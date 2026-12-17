@@ -6,6 +6,7 @@ qt_add_qml_module(md3e_components
     DEPENDENCIES MD3E.Color MD3E.Theme
     QML_FILES
         README.qml
+        StateLayer/StateLayer.qml
 )
 
 target_link_libraries(md3e_components PUBLIC
@@ -18,5 +19,5 @@ target_link_libraries(md3e_components PUBLIC
 )
 
 # Components are added one at a time, each in its own directory, e.g.
-#   add_subdirectory(Button)
+#   add_subdirectory(StateLayer)
 # and expose their QML files through MD3E.Components or a dedicated target.
