@@ -45,6 +45,28 @@ TestCase {
         compare(layer.activeOpacity, layer.selectedOpacity);
     }
 
+    function test_stateLayerInactivePublicValues() {
+        const layer = createTemporaryObject(stateLayerComponent, testCase);
+        layer.color = "#123456";
+        compare(layer.hoverColor, "#123456");
+        compare(layer.focusColor, "#123456");
+        compare(layer.pressedColor, "#123456");
+        compare(layer.selectedColor, "#123456");
+        compare(layer.activeColor, "#123456");
+        compare(layer.activeOpacity, 0);
+    }
+
+    function test_stateLayerMotionAndRadius() {
+        const layer = createTemporaryObject(stateLayerComponent, testCase);
+        const rect = layer.children[0];
+        compare(rect.radius, Appearance.rounding.small);
+        compare(rect.opacity, 0);
+        layer.hovered = true;
+        wait(40);
+        verify(rect.opacity > 0 && rect.opacity < Appearance.interaction.hoverStateLayerOpacity);
+        tryCompare(rect, "opacity", Appearance.interaction.hoverStateLayerOpacity);
+    }
+
     function test_stateLayerDisabled() {
         const layer = createTemporaryObject(stateLayerComponent, testCase);
         layer.hovered = true;

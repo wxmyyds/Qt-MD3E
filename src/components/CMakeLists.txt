@@ -18,6 +18,5 @@ target_link_libraries(md3e_components PUBLIC
     Qt6::Quick
 )
 
-# Components are added one at a time, each in its own directory, e.g.
-#   add_subdirectory(StateLayer)
-# and expose their QML files through MD3E.Components or a dedicated target.
+# Each accepted component lives in its own directory under src/components/
+# and its QML files are listed in this module's QML_FILES.

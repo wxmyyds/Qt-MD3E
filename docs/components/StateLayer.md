@@ -47,8 +47,8 @@
 只读属性：
 
 - `active: bool` — 当前是否有任一状态生效。
-- `activeColor: color` — 当前生效颜色。
-- `activeOpacity: real` — 当前生效不透明度。
+- `activeColor: color` — 当前生效颜色；未激活时为 `color`。
+- `activeOpacity: real` — 当前生效不透明度；未激活时为 `0`。
 
 可写属性：
 

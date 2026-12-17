@@ -55,6 +55,11 @@ right, and supports Light/Dark plus seed-colour changes.
 ./build/bin/Qt-MD3E-Gallery
 ```
 
+## Tools
+
+`tools/generate_palette.py` regenerates `src/color/ColorPalette.{h,cpp}` from
+the Clavis default palette JSON in `tests/data/`.
+
 ## Licensing
 
 Qt-MD3E is licensed under GPL-3.0-or-later (see `LICENSE`). Third-party

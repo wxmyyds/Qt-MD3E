@@ -27,11 +27,11 @@ Item {
 
     readonly property bool active: root.enabled
         && (root.pressed || root.hovered || root.focused || (root.selectedEnabled && root.selected))
-    readonly property color activeColor: root.pressed ? root.pressedColor : root.hovered
-        ? root.hoverColor : root.focused ? root.focusColor
+    readonly property color activeColor: !root.active ? root.color : root.pressed ? root.pressedColor
+        : root.hovered ? root.hoverColor : root.focused ? root.focusColor
         : root.selectedEnabled && root.selected ? root.selectedColor : root.color
-    readonly property real activeOpacity: root.pressed ? root.pressedOpacity : root.hovered
-        ? root.hoverOpacity : root.focused ? root.focusOpacity : root.selectedOpacity
+    readonly property real activeOpacity: !root.active ? 0 : root.pressed ? root.pressedOpacity
+        : root.hovered ? root.hoverOpacity : root.focused ? root.focusOpacity : root.selectedOpacity
 
     Rectangle {
         anchors.fill: parent
