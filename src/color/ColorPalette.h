@@ -514,10 +514,10 @@ class ColorPalette : public QObject {
     static const QVector<QColor> &defaultDark();
     static const QVector<QColor> &defaultLight();
 
-    static QColor mix(const QColor &first, const QColor &second, qreal amount = 0.5);
-    static QColor transparentize(const QColor &color, qreal amount = 1.0);
-    static QColor applyAlpha(const QColor &color, qreal alpha);
-    static QColor solveOverlayColor(const QColor &base, const QColor &target, qreal opacity);
+    Q_INVOKABLE static QColor mix(const QColor &first, const QColor &second, qreal amount = 0.5);
+    Q_INVOKABLE static QColor transparentize(const QColor &color, qreal amount = 1.0);
+    Q_INVOKABLE static QColor applyAlpha(const QColor &color, qreal alpha);
+    Q_INVOKABLE static QColor solveOverlayColor(const QColor &base, const QColor &target, qreal opacity);
 
   signals:
     void roleValueChanged();

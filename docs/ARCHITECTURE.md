@@ -16,7 +16,7 @@ src/
 MD3E.Color ──┬─> MD3E.Theme ──> [MCU 可选实现 md3e::McuColorEngine]
              ├─> MD3E.Animation
              ├─> MD3E.Icons
-             └─> MD3E.Components <── MD3E.Animation / MD3E.Icons / MD3E.Theme(可选)
+             └─> MD3E.Components ──> MD3E.Theme (必选；当前组件均基于主题 token)
 MD3E.Icons   ──> (可独立关闭；组件在缺少图标模块时仍可构建)
 ```
 
@@ -30,9 +30,10 @@ MD3E.Icons   ──> (可独立关闭；组件在缺少图标模块时仍可构�
 - `MD3E.WithMcu`（编译期宏 `MD3E_HAS_MCU`）由 `md3e_mcu` 目标导出：启用时
   `Theme` 自动加载 `McuColorEngine` 作为默认引擎；关闭时 `Theme` 的静态配色、
   手动角色覆盖和主题切换全部保持可用。
-- `MD3E.Animation` 与 `MD3E.Icons` 为可选模块，互不依赖，也不依赖 Theme。
-- `MD3E.Components` 只依赖 Color，按需使用 Animation/Icons；组件目录预留
-  `src/components/<Component>/` 供未来组件级裁剪。
+- `MD3E.Animation` 与 `MD3E.Icons` 为可选模块，当前不参与 `MD3E.Components`
+  的基础依赖；关闭 Animation 时，组件使用的动效 token 仍由 `MD3E.Theme` 提供。
+- `MD3E.Components` 依赖 Color 与 Theme；组件目录 `src/components/<Component>/`
+  预留组件级裁剪。
 
 ## 颜色角色
 

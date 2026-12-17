@@ -49,6 +49,9 @@ if(MD3E_BUILD_THEME)
     if(TARGET md3e_mcu)
         target_link_libraries(qml_test_runner PRIVATE md3e_mcu)
     endif()
+    if(TARGET md3e_components)
+        target_link_libraries(qml_test_runner PRIVATE md3e_components)
+    endif()
     add_test(
         NAME qml_color_tests
         COMMAND Qt6::qmltestrunner -input ${CMAKE_SOURCE_DIR}/tests/qml
