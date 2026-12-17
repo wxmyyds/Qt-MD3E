@@ -1,0 +1,39 @@
+# Qt-MD3E-Gallery is a local development tool and is never committed.
+gallery/
+src/gallery/
+src/gallery/**
+
+# Build outputs
+build/
+build-*/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dll
+*.dylib
+*.bin
+.qmlls.ini
+.qt/
+.rcc/
+*_autogen/
+meta_types/
+
+# Local IDE / tooling state
+.vscode/
+.idea/
+.cache/
+agent/
+.local/
+
+# Runtime notes
+*.log
+*.tmp
+*.bak
+*~

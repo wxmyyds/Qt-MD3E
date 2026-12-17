@@ -1,0 +1,55 @@
+# Qt-MD3E 架构
+
+```
+src/
+  color/       MD3E.Color       语义颜色角色、ColorEngine 接口、默认配色（Clavis）
+  theme/       MD3E.Theme       Light/Dark、种子色、方案、角色覆盖、动态配色调度
+  animation/   MD3E.Animation   MD3E 表达性动效 token
+  icons/       MD3E.Icons       Material Symbols 渲染器
+  components/  MD3E.Components  MD3E 组件（阶段二逐个实现）
+  gallery/     Qt-MD3E-Gallery  本地预览工具（.gitignore 排除）
+```
+
+## 依赖方向
+
+```
+MD3E.Color ──┬─> MD3E.Theme ──> [MCU 可选实现 md3e::McuColorEngine]
+             ├─> MD3E.Animation
+             ├─> MD3E.Icons
+             └─> MD3E.Components <── MD3E.Animation / MD3E.Icons / MD3E.Theme(可选)
+MD3E.Icons   ──> (可独立关闭；组件在缺少图标模块时仍可构建)
+```
+
+- `MD3E.Color` 是纯基座：提供 49 个 M3 语义角色（与 Clavis 默认配色一致）、
+  `colLayerN` 等按层级派生的颜色角色、`ColorEngine` C++ 抽象接口，以及
+  `ColorUtils` 颜色计算工具。它不依赖 MCU、Quickshell 或 Themes。
+- `MD3E.Theme` 负责主题状态（`themeMode`、`themeScheme`、`seedColor`、`colorSpec`、
+  `contrastLevel`）与角色覆盖。静态配色走内置的 Clavis 默认调色板（spec 2021，
+  种子 `#669cb1`）；动态配色在启用 MCU 时同步生成，或通过 `setColorEngine()`
+  接入自定义引擎。
+- `MD3E.WithMcu`（编译期宏 `MD3E_HAS_MCU`）由 `md3e_mcu` 目标导出：启用时
+  `Theme` 自动加载 `McuColorEngine` 作为默认引擎；关闭时 `Theme` 的静态配色、
+  手动角色覆盖和主题切换全部保持可用。
+- `MD3E.Animation` 与 `MD3E.Icons` 为可选模块，互不依赖，也不依赖 Theme。
+- `MD3E.Components` 只依赖 Color，按需使用 Animation/Icons；组件目录预留
+  `src/components/<Component>/` 供未来组件级裁剪。
+
+## 颜色角色
+
+所有组件颜色经由语义角色访问（`Theme.colors.colPrimary`、`ColorScheme.colOnSurface`、
+`Theme.m3colors.m3surface` 等）。默认角色值来自原 quickshell 项目 `Appearance.qml`
+（spec 2021、种子 `#669cb1`、Light/Dark 两套），并允许在任意层级手动指定：
+
+1. `Theme.colors` 上的属性赋值（单次覆盖）；
+2. `Theme.setRole("primary", "#ff0000")` / `Theme.setRoles({...})`（覆盖状态，
+   `clearRoleOverrides()` 恢复）；
+3. 组件构造参数 / `roleOverrides` 属性。
+
+显式指定的角色始终优先于引擎输出；未指定时使用引擎或默认调色板的值。
+
+## 构建裁剪
+
+顶层 CMake 选项：`MD3E_BUILD_COLOR`、`MD3E_BUILD_THEME`、
+`MD3E_BUILD_ANIMATION`、`MD3E_BUILD_ICONS`、`MD3E_BUILD_COMPONENTS`、
+`MD3E_WITH_MCU`、`MD3E_BUILD_GALLERY`。当前裁剪粒度是模块级；组件级裁剪
+留待阶段三，通过 `src/components/<Component>/` 独立构建单元预留。
