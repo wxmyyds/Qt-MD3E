@@ -57,7 +57,7 @@ if(MD3E_BUILD_THEME)
 endif()
 if(MD3E_WITH_MCU)
     # md3e_mcu is a static helper linked privately into md3e_theme; install it
-    # without exporting the vendored cirrus_mcu target.
+    # without exporting the vendored color-engine helper library.
     install(TARGETS md3e_mcu
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
         LIBRARY DESTINATION "${MD3E_QML_INSTALL_DIR}/MD3E/Theme"

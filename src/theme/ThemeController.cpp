@@ -10,9 +10,8 @@
 namespace md3e {
 namespace {
 
-// Static engine: returns the built-in Clavis default palette for the requested
-// mode. It never invents a dynamic palette, so the theme still works fully
-// when MCU is disabled or switched off.
+// Static engine backed by the compiled-in default palette. It never invents a
+// dynamic palette, so the theme keeps working when MCU is disabled or off.
 class StaticColorEngine : public ColorEngine {
   public:
     explicit StaticColorEngine(QObject *parent = nullptr) : ColorEngine(parent) {}
@@ -261,7 +260,7 @@ bool ThemeController::setColorEngine(ColorEngine *engine)
 bool ThemeController::setColorEngineName(const QString &name)
 {
     const QString key = name.trimmed().toLower();
-    if (key == QStringLiteral("static") || key == QStringLiteral("clavis")) {
+    if (key == QStringLiteral("static")) {
         installStaticEngine();
         setError(QString());
         emit engineChanged();

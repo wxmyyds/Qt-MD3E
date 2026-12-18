@@ -23,7 +23,7 @@ if(MD3E_WITH_MCU)
     add_test(NAME mcu_color_tests COMMAND mcu_color_tests)
 endif()
 
-# Static Clavis palette defaults (spec 2021, seed #669cb1) for both modes.
+# Compiled-in default palette (spec 2021, seed #669cb1) for both modes.
 qt_add_executable(color_palette_tests
     test_color_palette.cpp
 )
@@ -37,12 +37,12 @@ target_link_libraries(color_palette_tests PRIVATE
     Qt6::Test
 )
 target_compile_definitions(color_palette_tests PRIVATE
-    MD3E_DATA_DIR="${CMAKE_SOURCE_DIR}/tests/data"
+    MD3E_DATA_DIR="${CMAKE_SOURCE_DIR}/src/color/data"
 )
 add_test(NAME color_palette_tests COMMAND color_palette_tests)
 
 # Theme colour results in both configurations: the MCU engine must generate the
-# reference palette from a seed, the static engine must keep Clavis exact.
+# reference palette from a seed, the static engine must keep the default exact.
 if(MD3E_BUILD_THEME)
     qt_add_executable(theme_color_tests
         test_theme_color.cpp

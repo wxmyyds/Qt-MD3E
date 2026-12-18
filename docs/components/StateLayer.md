@@ -2,8 +2,6 @@
 
 `MD3E.Components` — 交互表面状态层，负责 hover / focus / press / selected 四种状态的色调叠加与过渡动画。
 
-来源：迁移自 quickshell `Widgets/common/StateLayer.qml`，去除 `qs.Common` 依赖，改用 `MD3E.Theme` 的 `Appearance.interaction` 与 `Appearance.animation` token。
-
 ## 外观与视觉状态
 
 `StateLayer` 本身是一个透明 `Item`，内部单个 `Rectangle` 填充当前激活状态的颜色并铺满父级：

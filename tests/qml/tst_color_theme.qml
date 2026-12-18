@@ -7,7 +7,7 @@ TestCase {
     id: testCase
     name: "ColorTheme"
 
-    function test_defaultsAreClavisPalette() {
+    function test_defaultsFollowThemeMode() {
         compare(ColorScheme.m3primary.toString(), "#88d0ec");
         compare(ColorScheme.m3surfaceContainer.toString(), "#1b2023");
         compare(ColorScheme.colPrimary.toString(), ColorScheme.m3primary.toString());

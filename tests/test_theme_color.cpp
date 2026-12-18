@@ -6,8 +6,8 @@
 #include "ThemeController.h"
 
 // Verifies the theme actually produces the expected colours in both build
-// configurations: with MCU the dynamic engine must generate the reference
-// palette from a seed; without MCU the static Clavis palette must stay exact.
+// configurations: with MCU the dynamic engine generates the reference palette
+// from a seed; without MCU the compiled-in default palette must stay exact.
 
 namespace {
 
@@ -46,7 +46,7 @@ class ThemeColorTest : public QObject {
 #endif
     }
 
-    void defaultPaletteMatchesClavis()
+    void defaultPaletteForDefaultSeed()
     {
         md3e::ThemeController *theme = md3e::ThemeController::instance();
         theme->setThemeMode(QStringLiteral("dark"));

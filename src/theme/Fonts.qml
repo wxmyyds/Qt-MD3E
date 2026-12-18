@@ -1,33 +1,33 @@
 pragma Singleton
 import QtQuick
 
-// Family registry for MD3E.Theme. The bundled Google Sans Flex variable font
-// is loaded from the MD3E.Theme module resources; system Material Symbols is
-// resolved by family name. Unlike the source shell, no user-configuration
-// files are read at this stage.
+// Font family registry for MD3E.Theme. The bundled Google Sans Flex variable
+// font ships inside the module resources; other families are resolved from the
+// system by name.
 QtObject {
     id: root
 
     readonly property FontLoader bundledFont: FontLoader {
         source: "qrc:/MD3E/Theme/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf"
     }
-    readonly property string bundledFamilyName: root.bundledFont.name || "Google Sans Flex"
+
+    readonly property string bundledFamilyName: root.bundledFont.name || root.defaultUi
+    readonly property string defaultUi: "Google Sans Flex"
+    readonly property string defaultMono: "monospace"
+
     readonly property string ui: root.familyAvailable(root.defaultUi) ? root.defaultUi : root.bundledFamilyName
-    readonly property string mono: root.familyAvailable(root.defaultMono) ? root.defaultMono : "monospace"
+    readonly property string mono: root.familyAvailable(root.defaultMono) ? root.defaultMono : root.bundledFamilyName
     readonly property string numeric: root.mono
     readonly property string expressive: root.bundledFamilyName
-    readonly property string systemClock: root.bundledFamilyName
     readonly property string materialSymbolsRounded: "Material Symbols Rounded"
     readonly property string materialSymbolsOutlined: "Material Symbols Outlined"
-    readonly property string defaultUi: "Google Sans Flex"
-    readonly property string defaultMono: "JetBrainsMono Nerd Font"
 
     function familyAvailable(family) {
-        const value = String(family || "").trim();
-        if (value === "")
+        const name = String(family || "").trim();
+        if (name === "")
             return false;
-        if (value === root.bundledFamilyName)
+        if (name === root.bundledFamilyName)
             return root.bundledFont.status === FontLoader.Ready;
-        return Qt.fontFamilies().indexOf(value) !== -1;
+        return Qt.fontFamilies().indexOf(name) !== -1;
     }
 }

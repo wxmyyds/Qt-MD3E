@@ -24,19 +24,21 @@ class ColorPaletteTest : public QObject {
     Q_OBJECT
 
   private slots:
-    void defaultsMatchClavisPalette_data()
+    void defaultsMatchBundledPalette_data()
     {
         QTest::addColumn<bool>("dark");
         QTest::addColumn<QString>("file");
-        QTest::newRow("dark") << true << QStringLiteral(MD3E_DATA_DIR "/clavis-palette-dark.json");
-        QTest::newRow("light") << false << QStringLiteral(MD3E_DATA_DIR "/clavis-palette-light.json");
+        QTest::newRow("dark") << true << QStringLiteral(MD3E_DATA_DIR "/default-palette-dark.json");
+        QTest::newRow("light") << false << QStringLiteral(MD3E_DATA_DIR "/default-palette-light.json");
     }
 
-    void defaultsMatchClavisPalette()
+    void defaultsMatchBundledPalette()
     {
         QFETCH(bool, dark);
         QFETCH(QString, file);
-        const QJsonObject expected = loadJson(file);
+        const QJsonObject payload = loadJson(file);
+        QVERIFY(!payload.isEmpty());
+        const QJsonObject expected = payload.value(QStringLiteral("roles")).toObject();
         QVERIFY(!expected.isEmpty());
 
         md3e::ColorPalette palette(nullptr);
@@ -53,17 +55,19 @@ class ColorPaletteTest : public QObject {
         QCOMPARE(roles.size(), 49);
     }
 
-    void derivedRolesFollowSourceFormulas()
+    void derivedRolesFollowStateLayerModel()
     {
         md3e::ColorPalette palette(nullptr);
         palette.resetToDefaults(true);
         const QColor primary = palette.color(QStringLiteral("primary"));
+        const QColor onPrimary = palette.color(QStringLiteral("on_primary"));
         QCOMPARE(palette.color(QStringLiteral("colPrimary")), primary);
-        QCOMPARE(palette.color(QStringLiteral("colLayer0Base")),
-                 palette.color(QStringLiteral("surface_container")));
-        QCOMPARE(palette.color(QStringLiteral("colLayer3Base")),
-                 palette.color(QStringLiteral("surface_bright")));
+        QCOMPARE(palette.colLayer0(), palette.color(QStringLiteral("surface")));
+        QCOMPARE(palette.colLayer2(), palette.color(QStringLiteral("surface_container")));
+        QCOMPARE(palette.colLayer4(), palette.color(QStringLiteral("surface_container_highest")));
         QCOMPARE(palette.colSubtext(), palette.color(QStringLiteral("outline")));
+        QCOMPARE(palette.colPrimaryHover(), md3e::ColorPalette::mix(primary, onPrimary, 0.08));
+        QCOMPARE(palette.colPrimaryActive(), md3e::ColorPalette::mix(primary, onPrimary, 0.12));
     }
 
     void explicitOverridesWinOverComputedValues()

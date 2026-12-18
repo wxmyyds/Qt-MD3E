@@ -2,8 +2,6 @@
 
 `MD3E.Components` — 可复用的涟漪反馈组件，在裁剪后的表面上从指定点扩散圆形水波，用于按钮等可按下表面。
 
-来源：迁移自 quickshell `Widgets/common/RippleEffect.qml`，改用 `MD3E.Theme` 的 `Appearance.interaction` 动效 token，并修正了释放时无法缩短动画、禁用态仍可触发的问题。
-
 ## 外观与视觉状态
 
 - 未激活（`active == false`）：画布不可见，不绘制任何内容。

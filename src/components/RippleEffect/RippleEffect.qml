@@ -1,9 +1,9 @@
 import QtQuick
 import MD3E.Theme
 
-// MD3E ripple: radial press feedback clipped to the owning surface.
-// Public reusable component: startAt(x, y) expands a ripple from the press
-// point, finish() shortens it to completion on release, and clear() resets it.
+// Radial press feedback clipped to its parent surface. Call startAt(x, y) on
+// press, finish() on release to shorten the remaining expansion, and clear()
+// to reset immediately.
 Item {
     id: root
 
@@ -14,16 +14,10 @@ Item {
     property real shapeRadius: 0
     property real targetDiameter: 0
 
-    readonly property bool active: rippleAnimation.running || ripple.progress > 0
+    readonly property bool active: progressAnimation.running || ripple.progress > 0
     readonly property real centerX: ripple.centerX
     readonly property real centerY: ripple.centerY
     readonly property real progress: ripple.progress
-
-    function clear() {
-        rippleAnimation.stop();
-        ripple.progress = 0;
-        root.targetDiameter = 0;
-    }
 
     function startAt(x, y) {
         if (!root.enabled)
@@ -31,91 +25,97 @@ Item {
         root.clear();
         ripple.centerX = x;
         ripple.centerY = y;
-        root.targetDiameter = Math.sqrt(root.width * root.width + root.height * root.height) * 2.2;
-        rippleAnimation.from = 0;
-        rippleAnimation.duration = root.duration;
-        rippleAnimation.restart();
+        root.targetDiameter = Math.hypot(root.width, root.height) * 2.2;
+        progressAnimation.from = 0;
+        progressAnimation.to = 1;
+        progressAnimation.duration = root.duration;
+        progressAnimation.restart();
     }
 
     function finish() {
-        if (!rippleAnimation.running)
+        if (!progressAnimation.running)
             return;
-        rippleAnimation.stop();
-        rippleAnimation.from = ripple.progress;
-        rippleAnimation.duration = Math.max(80, root.duration * (1 - ripple.progress) * 0.3);
-        rippleAnimation.restart();
+        progressAnimation.stop();
+        progressAnimation.from = ripple.progress;
+        progressAnimation.to = 1;
+        progressAnimation.duration = Math.max(80, root.duration * (1 - ripple.progress) * 0.3);
+        progressAnimation.restart();
     }
 
-    onColorChanged: rippleCanvas.requestPaint()
-    onEffectOpacityChanged: rippleCanvas.requestPaint()
-    onShapeRadiusChanged: rippleCanvas.requestPaint()
-    onTargetDiameterChanged: rippleCanvas.requestPaint()
+    function clear() {
+        progressAnimation.stop();
+        ripple.progress = 0;
+        root.targetDiameter = 0;
+        canvas.requestPaint();
+    }
+
+    clip: true
+
+    onColorChanged: canvas.requestPaint()
+    onEffectOpacityChanged: canvas.requestPaint()
+    onShapeRadiusChanged: canvas.requestPaint()
     onEnabledChanged: {
         if (!root.enabled)
             root.clear();
     }
-    clip: true
 
-    Item {
+    QtObject {
         id: ripple
 
         property real centerX: root.width / 2
         property real centerY: root.height / 2
         property real progress: 0
-        readonly property real diameter: root.targetDiameter * progress
-        readonly property real rippleOpacity: root.effectOpacity * (1 - progress)
 
-        visible: false
-        onCenterXChanged: rippleCanvas.requestPaint()
-        onCenterYChanged: rippleCanvas.requestPaint()
-        onProgressChanged: rippleCanvas.requestPaint()
+        onProgressChanged: canvas.requestPaint()
+        onCenterXChanged: canvas.requestPaint()
+        onCenterYChanged: canvas.requestPaint()
     }
 
     Canvas {
-        id: rippleCanvas
+        id: canvas
 
         anchors.fill: parent
         visible: root.active
-        renderStrategy: Canvas.Immediate
         antialiasing: true
+        renderStrategy: Canvas.Cooperative
+
         onVisibleChanged: {
             if (visible)
                 requestPaint();
         }
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+
         onPaint: {
-            const context = getContext("2d");
-            context.reset();
-            context.clearRect(0, 0, width, height);
+            const ctx = getContext("2d");
+            ctx.reset();
+            ctx.clearRect(0, 0, width, height);
             if (!root.active || width <= 0 || height <= 0)
                 return;
 
-            const cornerRadius = Math.min(root.shapeRadius, width / 2, height / 2);
-            context.beginPath();
-            context.moveTo(cornerRadius, 0);
-            context.lineTo(width - cornerRadius, 0);
-            context.quadraticCurveTo(width, 0, width, cornerRadius);
-            context.lineTo(width, height - cornerRadius);
-            context.quadraticCurveTo(width, height, width - cornerRadius, height);
-            context.lineTo(cornerRadius, height);
-            context.quadraticCurveTo(0, height, 0, height - cornerRadius);
-            context.lineTo(0, cornerRadius);
-            context.quadraticCurveTo(0, 0, cornerRadius, 0);
-            context.closePath();
-            context.clip();
-            context.globalAlpha = ripple.rippleOpacity;
-            context.fillStyle = String(root.color);
-            context.beginPath();
-            context.arc(ripple.centerX, ripple.centerY, ripple.diameter / 2, 0, Math.PI * 2);
-            context.fill();
+            const radius = Math.min(root.shapeRadius, width / 2, height / 2);
+            ctx.beginPath();
+            ctx.moveTo(radius, 0);
+            ctx.arcTo(width, 0, width, height, radius);
+            ctx.arcTo(width, height, 0, height, radius);
+            ctx.arcTo(0, height, 0, 0, radius);
+            ctx.arcTo(0, 0, width, 0, radius);
+            ctx.closePath();
+            ctx.clip();
+
+            ctx.globalAlpha = root.effectOpacity * (1 - ripple.progress);
+            ctx.fillStyle = String(root.color);
+            ctx.beginPath();
+            ctx.arc(ripple.centerX, ripple.centerY, root.targetDiameter * ripple.progress / 2, 0, Math.PI * 2);
+            ctx.fill();
         }
     }
 
     NumberAnimation {
-        id: rippleAnimation
+        id: progressAnimation
 
         target: ripple
         property: "progress"
-        to: 1
         easing.type: root.easingType
         onFinished: root.clear()
     }

@@ -14,7 +14,7 @@
 #include "cpp/score/score.h"
 #include "cpp/utils/utils.h"
 
-// Cirrus C++ port of the official TypeScript dynamic-color specs (2021/2025).
+// C++ implementation of the official Material Color Utilities dynamic-color specs (2021/2025).
 #include "cirrus/color_spec.h"
 #include "cirrus/dynamic_scheme.h"
 

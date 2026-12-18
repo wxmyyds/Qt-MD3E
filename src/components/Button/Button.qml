@@ -5,9 +5,9 @@ import MD3E.Color
 import MD3E.Theme
 import MD3E.Icons
 
-// MD3E button. One implementation covers the filled, tonal and text variants;
-// state overlay and ripple are shared building blocks rather than a parallel
-// button stack. Sizes: small 32, medium 40, large 56, extraLarge 96.
+// MD3E button. A single implementation provides the filled, tonal and text
+// variants across four sizes, composed from the shared StateLayer and
+// RippleEffect building blocks.
 T.Button {
     id: root
 
@@ -25,18 +25,12 @@ T.Button {
     readonly property bool isFilled: root.variant === "filled"
     readonly property bool isTonal: root.variant === "tonal"
     readonly property bool isText: root.variant === "text"
-    readonly property QtObject sizeToken: {
-        switch (root.size) {
-        case "small":
-            return root.smallToken;
-        case "large":
-            return root.largeToken;
-        case "extraLarge":
-            return root.extraLargeToken;
-        default:
-            return root.mediumToken;
-        }
-    }
+
+    readonly property QtObject sizeToken: root.size === "small" ? root.smallToken
+        : root.size === "large" ? root.largeToken
+        : root.size === "extraLarge" ? root.extraLargeToken
+        : root.mediumToken
+
     readonly property real effectiveFontSize: root.fontSize > 0 ? root.fontSize : root.sizeToken.fontPixelSize
     readonly property real effectiveIconSize: root.iconSize > 0 ? root.iconSize : root.sizeToken.iconSize
     readonly property real contentPadding: root.sizeToken.horizontalPadding
@@ -51,9 +45,9 @@ T.Button {
         : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
     readonly property color defaultRippleColor: root.isFilled ? Appearance.colors.colOnPrimary
         : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
-    readonly property color effectiveContainerColor: !root.enabled
-        ? (root.isText ? "transparent" : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12))
-        : root.containerColor
+
+    readonly property color effectiveContainerColor: root.enabled ? root.containerColor
+        : (root.isText ? "transparent" : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12))
     readonly property color effectiveContentColor: root.enabled ? root.contentColor
         : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.38)
 
@@ -103,9 +97,8 @@ T.Button {
     Accessible.role: Accessible.Button
 
     function beginRipple() {
-        if (!root.enabled)
-            return;
-        rippleEffect.startAt(root.pressX, root.pressY);
+        if (root.enabled)
+            rippleEffect.startAt(root.pressX, root.pressY);
     }
 
     onDownChanged: {

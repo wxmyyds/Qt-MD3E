@@ -80,7 +80,7 @@ class McuColorTest : public QObject {
         QVERIFY(checked >= 49 * 12);
     }
 
-    void staticPaletteMatchesMcuForClavisSeed()
+    void defaultPaletteMatchesMcuForDefaultSeed()
     {
         md3e::McuColorEngine engine;
         const QVariantMap dark =

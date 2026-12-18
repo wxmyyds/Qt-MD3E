@@ -2,8 +2,6 @@
 
 `MD3E.Components` — MD3E 图标按钮，组合 `StateLayer` 状态层与 `RippleEffect` 涟漪，支持 `filled` / `tonal` / `outlined` / `standard` 四种变体、圆形与方形两种外形和四档尺寸，并可切换 `selected` 选中状态。
 
-来源：参考 quickshell `Widgets/common/IconButton.qml` 与 Material 3 Expressive 规范重新实现，复用本项目的 `StateLayer`、`Appearance` token、`RippleEffect` 与 `MaterialSymbol`。
-
 ## 外观与视觉状态
 
 - 基础形态：正方形点击区域，默认圆形（`shape: "circle"`，radius = `height / 2`）；`shape: "square"` 时使用按尺寸递增的圆角。

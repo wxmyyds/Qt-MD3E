@@ -14,11 +14,10 @@ class QJSEngine;
 
 namespace md3e {
 
-// Live MD3 semantic palette for MD3E.Color. Raw m3 roles default to the
-// Clavis project palette (spec 2021, seed #669cb1) per Light/Dark mode and can
-// be replaced by any ColorEngine through MD3E.Theme. Derived col* roles mirror
-// the source project Appearance.colors formulas. Every raw or derived role can
-// also be overridden explicitly through setRole() or the property setter; the
+// Live Material 3 semantic palette exposed to QML as ColorScheme.
+// The 49 raw roles are replaced by any ColorEngine through MD3E.Theme;
+// the col* roles derive hover/active tints and layer aliases from them.
+// Raw and derived roles can both be overridden explicitly, and explicit
 // overrides always win over computed values.
 class ColorPalette : public QObject {
     Q_OBJECT
@@ -28,8 +27,6 @@ class ColorPalette : public QObject {
     Q_PROPERTY(QStringList roleNames READ roleNames CONSTANT)
     Q_PROPERTY(QColor sourceColor READ sourceColor WRITE setSourceColor NOTIFY sourceColorChanged)
     Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY darkChanged)
-    Q_PROPERTY(qreal backgroundTransparency READ backgroundTransparency WRITE setBackgroundTransparency NOTIFY appearanceChanged)
-    Q_PROPERTY(qreal contentTransparency READ contentTransparency WRITE setContentTransparency NOTIFY appearanceChanged)
     Q_PROPERTY(QObject *colors READ colors CONSTANT)
     Q_PROPERTY(QObject *m3colors READ colors CONSTANT)
     Q_PROPERTY(QColor m3background READ m3background WRITE set_m3background NOTIFY roleValueChanged)
@@ -82,35 +79,26 @@ class ColorPalette : public QObject {
     Q_PROPERTY(QColor m3errorContainer READ m3errorContainer WRITE set_m3errorContainer NOTIFY roleValueChanged)
     Q_PROPERTY(QColor m3onErrorContainer READ m3onErrorContainer WRITE set_m3onErrorContainer NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colSubtext READ colSubtext WRITE set_colSubtext NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer0Base READ colLayer0Base WRITE set_colLayer0Base NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer0 READ colLayer0 WRITE set_colLayer0 NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor colLayer1 READ colLayer1 WRITE set_colLayer1 NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor colLayer2 READ colLayer2 WRITE set_colLayer2 NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor colLayer3 READ colLayer3 WRITE set_colLayer3 NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor colLayer4 READ colLayer4 WRITE set_colLayer4 NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colOnLayer0 READ colOnLayer0 WRITE set_colOnLayer0 NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor colOnLayer1 READ colOnLayer1 WRITE set_colOnLayer1 NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor colOnLayer2 READ colOnLayer2 WRITE set_colOnLayer2 NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor colOnLayer3 READ colOnLayer3 WRITE set_colOnLayer3 NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor colOnLayer4 READ colOnLayer4 WRITE set_colOnLayer4 NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer0Hover READ colLayer0Hover WRITE set_colLayer0Hover NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer0Active READ colLayer0Active WRITE set_colLayer0Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer0Border READ colLayer0Border WRITE set_colLayer0Border NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer1Base READ colLayer1Base WRITE set_colLayer1Base NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer1 READ colLayer1 WRITE set_colLayer1 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer1 READ colOnLayer1 WRITE set_colOnLayer1 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer1Inactive READ colOnLayer1Inactive WRITE set_colOnLayer1Inactive NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer1Hover READ colLayer1Hover WRITE set_colLayer1Hover NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer1Active READ colLayer1Active WRITE set_colLayer1Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer2Base READ colLayer2Base WRITE set_colLayer2Base NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer2 READ colLayer2 WRITE set_colLayer2 NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer2Hover READ colLayer2Hover WRITE set_colLayer2Hover NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer2Active READ colLayer2Active WRITE set_colLayer2Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer2Disabled READ colLayer2Disabled WRITE set_colLayer2Disabled NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer2 READ colOnLayer2 WRITE set_colOnLayer2 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer2Disabled READ colOnLayer2Disabled WRITE set_colOnLayer2Disabled NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer3Base READ colLayer3Base WRITE set_colLayer3Base NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer3 READ colLayer3 WRITE set_colLayer3 NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer3Hover READ colLayer3Hover WRITE set_colLayer3Hover NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer3Active READ colLayer3Active WRITE set_colLayer3Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer3 READ colOnLayer3 WRITE set_colOnLayer3 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer4Base READ colLayer4Base WRITE set_colLayer4Base NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer4 READ colLayer4 WRITE set_colLayer4 NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer4Hover READ colLayer4Hover WRITE set_colLayer4Hover NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colLayer4Active READ colLayer4Active WRITE set_colLayer4Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer4 READ colOnLayer4 WRITE set_colOnLayer4 NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colPrimary READ colPrimary WRITE set_colPrimary NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colOnPrimary READ colOnPrimary WRITE set_colOnPrimary NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colPrimaryHover READ colPrimaryHover WRITE set_colPrimaryHover NOTIFY roleValueChanged)
@@ -147,7 +135,6 @@ class ColorPalette : public QObject {
     Q_PROPERTY(QColor colTertiaryFixedDim READ colTertiaryFixedDim WRITE set_colTertiaryFixedDim NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colOnTertiaryFixed READ colOnTertiaryFixed WRITE set_colOnTertiaryFixed NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colOnTertiaryFixedVariant READ colOnTertiaryFixedVariant WRITE set_colOnTertiaryFixedVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colBackgroundSurfaceContainer READ colBackgroundSurfaceContainer WRITE set_colBackgroundSurfaceContainer NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colSurfaceContainerLow READ colSurfaceContainerLow WRITE set_colSurfaceContainerLow NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colSurfaceContainer READ colSurfaceContainer WRITE set_colSurfaceContainer NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colSurfaceContainerHigh READ colSurfaceContainerHigh WRITE set_colSurfaceContainerHigh NOTIFY roleValueChanged)
@@ -157,11 +144,6 @@ class ColorPalette : public QObject {
     Q_PROPERTY(QColor colOnSurface READ colOnSurface WRITE set_colOnSurface NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colOnSurfaceVariant READ colOnSurfaceVariant WRITE set_colOnSurfaceVariant NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colInversePrimary READ colInversePrimary WRITE set_colInversePrimary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnImage READ colOnImage WRITE set_colOnImage NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnImageMuted READ colOnImageMuted WRITE set_colOnImageMuted NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colWeatherCardSurface READ colWeatherCardSurface WRITE set_colWeatherCardSurface NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnWeatherCardSurface READ colOnWeatherCardSurface WRITE set_colOnWeatherCardSurface NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnWeatherCardSurfaceVariant READ colOnWeatherCardSurfaceVariant WRITE set_colOnWeatherCardSurfaceVariant NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colTooltip READ colTooltip WRITE set_colTooltip NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colOnTooltip READ colOnTooltip WRITE set_colOnTooltip NOTIFY roleValueChanged)
     Q_PROPERTY(QColor colScrim READ colScrim WRITE set_colScrim NOTIFY roleValueChanged)
@@ -178,7 +160,7 @@ class ColorPalette : public QObject {
     Q_PROPERTY(QColor colErrorContainerActive READ colErrorContainerActive WRITE set_colErrorContainerActive NOTIFY roleValueChanged)
 
   public:
-    explicit ColorPalette(QObject *parent);
+    explicit ColorPalette(QObject *parent = nullptr);
     static ColorPalette *instance();
     static ColorPalette *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
@@ -187,11 +169,8 @@ class ColorPalette : public QObject {
     void setSourceColor(const QColor &color);
     bool dark() const;
     void setDark(bool dark);
-    qreal backgroundTransparency() const;
-    void setBackgroundTransparency(qreal value);
-    qreal contentTransparency() const;
-    void setContentTransparency(qreal value);
     QObject *colors();
+
     QColor m3background() const;
     void set_m3background(const QColor &color);
     QColor m3onBackground() const;
@@ -292,64 +271,46 @@ class ColorPalette : public QObject {
     void set_m3onErrorContainer(const QColor &color);
     QColor colSubtext() const;
     void set_colSubtext(const QColor &color);
-    QColor colLayer0Base() const;
-    void set_colLayer0Base(const QColor &color);
     QColor colLayer0() const;
     void set_colLayer0(const QColor &color);
+    QColor colLayer1() const;
+    void set_colLayer1(const QColor &color);
+    QColor colLayer2() const;
+    void set_colLayer2(const QColor &color);
+    QColor colLayer3() const;
+    void set_colLayer3(const QColor &color);
+    QColor colLayer4() const;
+    void set_colLayer4(const QColor &color);
     QColor colOnLayer0() const;
     void set_colOnLayer0(const QColor &color);
+    QColor colOnLayer1() const;
+    void set_colOnLayer1(const QColor &color);
+    QColor colOnLayer2() const;
+    void set_colOnLayer2(const QColor &color);
+    QColor colOnLayer3() const;
+    void set_colOnLayer3(const QColor &color);
+    QColor colOnLayer4() const;
+    void set_colOnLayer4(const QColor &color);
     QColor colLayer0Hover() const;
     void set_colLayer0Hover(const QColor &color);
     QColor colLayer0Active() const;
     void set_colLayer0Active(const QColor &color);
-    QColor colLayer0Border() const;
-    void set_colLayer0Border(const QColor &color);
-    QColor colLayer1Base() const;
-    void set_colLayer1Base(const QColor &color);
-    QColor colLayer1() const;
-    void set_colLayer1(const QColor &color);
-    QColor colOnLayer1() const;
-    void set_colOnLayer1(const QColor &color);
-    QColor colOnLayer1Inactive() const;
-    void set_colOnLayer1Inactive(const QColor &color);
     QColor colLayer1Hover() const;
     void set_colLayer1Hover(const QColor &color);
     QColor colLayer1Active() const;
     void set_colLayer1Active(const QColor &color);
-    QColor colLayer2Base() const;
-    void set_colLayer2Base(const QColor &color);
-    QColor colLayer2() const;
-    void set_colLayer2(const QColor &color);
     QColor colLayer2Hover() const;
     void set_colLayer2Hover(const QColor &color);
     QColor colLayer2Active() const;
     void set_colLayer2Active(const QColor &color);
-    QColor colLayer2Disabled() const;
-    void set_colLayer2Disabled(const QColor &color);
-    QColor colOnLayer2() const;
-    void set_colOnLayer2(const QColor &color);
-    QColor colOnLayer2Disabled() const;
-    void set_colOnLayer2Disabled(const QColor &color);
-    QColor colLayer3Base() const;
-    void set_colLayer3Base(const QColor &color);
-    QColor colLayer3() const;
-    void set_colLayer3(const QColor &color);
     QColor colLayer3Hover() const;
     void set_colLayer3Hover(const QColor &color);
     QColor colLayer3Active() const;
     void set_colLayer3Active(const QColor &color);
-    QColor colOnLayer3() const;
-    void set_colOnLayer3(const QColor &color);
-    QColor colLayer4Base() const;
-    void set_colLayer4Base(const QColor &color);
-    QColor colLayer4() const;
-    void set_colLayer4(const QColor &color);
     QColor colLayer4Hover() const;
     void set_colLayer4Hover(const QColor &color);
     QColor colLayer4Active() const;
     void set_colLayer4Active(const QColor &color);
-    QColor colOnLayer4() const;
-    void set_colOnLayer4(const QColor &color);
     QColor colPrimary() const;
     void set_colPrimary(const QColor &color);
     QColor colOnPrimary() const;
@@ -422,8 +383,6 @@ class ColorPalette : public QObject {
     void set_colOnTertiaryFixed(const QColor &color);
     QColor colOnTertiaryFixedVariant() const;
     void set_colOnTertiaryFixedVariant(const QColor &color);
-    QColor colBackgroundSurfaceContainer() const;
-    void set_colBackgroundSurfaceContainer(const QColor &color);
     QColor colSurfaceContainerLow() const;
     void set_colSurfaceContainerLow(const QColor &color);
     QColor colSurfaceContainer() const;
@@ -442,16 +401,6 @@ class ColorPalette : public QObject {
     void set_colOnSurfaceVariant(const QColor &color);
     QColor colInversePrimary() const;
     void set_colInversePrimary(const QColor &color);
-    QColor colOnImage() const;
-    void set_colOnImage(const QColor &color);
-    QColor colOnImageMuted() const;
-    void set_colOnImageMuted(const QColor &color);
-    QColor colWeatherCardSurface() const;
-    void set_colWeatherCardSurface(const QColor &color);
-    QColor colOnWeatherCardSurface() const;
-    void set_colOnWeatherCardSurface(const QColor &color);
-    QColor colOnWeatherCardSurfaceVariant() const;
-    void set_colOnWeatherCardSurfaceVariant(const QColor &color);
     QColor colTooltip() const;
     void set_colTooltip(const QColor &color);
     QColor colOnTooltip() const;
@@ -481,29 +430,16 @@ class ColorPalette : public QObject {
     QColor colErrorContainerActive() const;
     void set_colErrorContainerActive(const QColor &color);
 
-    // Lookup by snake_case role, m3<Role> or col<Role> property name.
     Q_INVOKABLE QColor color(const QString &role) const;
     Q_INVOKABLE bool hasRole(const QString &role) const;
     Q_INVOKABLE QColor defaultColor(const QString &role, bool dark) const;
-
-    // Sets an explicit override (raw m3 role or derived col role). Setting a
-    // raw role also clears nothing else; derived roles recompute from it.
     Q_INVOKABLE bool setRole(const QString &role, const QColor &color);
     Q_INVOKABLE void clearRole(const QString &role);
     Q_INVOKABLE void clearOverrides();
-
-    // Applies a snake_case/col role map as explicit overrides. Returns true if
-    // every entry was recognised and valid; ok reports the same result.
     Q_INVOKABLE bool applyOverrides(const QVariantMap &roles, bool *ok = nullptr);
     Q_INVOKABLE QVariantMap roleOverrides() const;
-
-    // Replaces the raw base roles from an engine result (snake_case map) and
-    // resets roles absent from the map to the built-in default for the mode.
-    // Explicit derived-role overrides are kept unless clearOverrides is called.
     void setBaseRoles(const QVariantMap &roles, bool dark);
     Q_INVOKABLE void resetToDefaults(bool dark);
-
-    // The raw base palette as snake_case role -> #rrggbb, source_color included.
     Q_INVOKABLE QVariantMap roles() const;
 
     static QString roleToProperty(const QString &role);
@@ -515,29 +451,23 @@ class ColorPalette : public QObject {
     static const QVector<QColor> &defaultLight();
 
     Q_INVOKABLE static QColor mix(const QColor &first, const QColor &second, qreal amount = 0.5);
-    Q_INVOKABLE static QColor transparentize(const QColor &color, qreal amount = 1.0);
     Q_INVOKABLE static QColor applyAlpha(const QColor &color, qreal alpha);
-    Q_INVOKABLE static QColor solveOverlayColor(const QColor &base, const QColor &target, qreal opacity);
 
   signals:
     void roleValueChanged();
     void roleChanged(const QString &role);
     void sourceColorChanged();
     void darkChanged();
-    void appearanceChanged();
 
   private:
     QColor raw(const char *role) const;
     QColor derived(const char *name) const;
     QColor overrideFor(const char *name) const;
-    void setOverride(const QString &name, const QColor &color);
 
     QVector<QColor> m_values;
     QHash<QString, QColor> m_overrides;
     QColor m_sourceColor;
     bool m_dark = true;
-    qreal m_backgroundTransparency = 0.0;
-    qreal m_contentTransparency = 0.0;
 };
 
 } // namespace md3e

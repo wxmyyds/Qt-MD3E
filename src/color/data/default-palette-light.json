@@ -1,4 +1,8 @@
 {
+  "source": "material-color-utilities 2021 spec, scheme-tonal-spot",
+  "seed": "#669cb1",
+  "dark": false,
+  "roles": {
     "background": "#f5fafd",
     "error": "#ba1a1a",
     "error_container": "#ffdad6",
@@ -34,7 +38,6 @@
     "secondary_fixed": "#cfe6f1",
     "secondary_fixed_dim": "#b3cad5",
     "shadow": "#000000",
-    "source_color": "#669cb1",
     "surface": "#f5fafd",
     "surface_bright": "#f5fafd",
     "surface_container": "#eaeef2",
@@ -48,6 +51,7 @@
     "tertiary": "#5b5b7e",
     "tertiary_container": "#e1e0ff",
     "tertiary_fixed": "#e1e0ff",
-    "tertiary_fixed_dim": "#c3c3eb"
+    "tertiary_fixed_dim": "#c3c3eb",
+    "source_color": "#669cb1"
+  }
 }
-

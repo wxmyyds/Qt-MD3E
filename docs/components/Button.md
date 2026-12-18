@@ -2,8 +2,6 @@
 
 `MD3E.Components` — MD3E 通用按钮，组合 `StateLayer` 状态层与 `RippleEffect` 涟漪，支持 `filled` / `tonal` / `text` 三种变体和四档尺寸。
 
-来源：参考 quickshell `Widgets/common/RippleButton.qml` 与 Material 3 Expressive 规范重新实现，复用本项目的 `StateLayer`、`Appearance` token 与 `MaterialSymbol`。
-
 ## 外观与视觉状态
 
 - 基础形态：完整胶囊形（radius = `height / 2`），所有尺寸默认一致。

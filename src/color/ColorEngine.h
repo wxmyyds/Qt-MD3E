@@ -9,9 +9,9 @@
 
 namespace md3e {
 
-// Unified colour engine interface. Any palette source (static Clavis palette,
-// the optional Material Color Utilities module, or an application-provided
-// implementation) is consumed through this class by MD3E.Theme.
+// Unified colour engine interface. Any palette source (the built-in static
+// palette, the optional Material Color Utilities module, or an application
+// provided implementation) is consumed through this class by MD3E.Theme.
 class ColorEngine : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -45,8 +45,8 @@ class ColorEngine : public QObject {
     // the canonical "scheme-*" name, or an empty string when unknown.
     static QString normalizeScheme(const QString &scheme);
 
-    // MD3 spec 2021 supports every scheme; spec 2025 is limited to the four
-    // expressive schemes, matching Clavis/InstallerX behaviour.
+    // MD3 spec 2021 supports every scheme; spec 2025 is defined for the four
+    // schemes that received a 2025 specification update.
     static bool schemeSupportsSpec(const QString &scheme, int spec);
 
     static int effectiveSpec(const QString &scheme, int spec);

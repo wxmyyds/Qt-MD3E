@@ -10,7 +10,6 @@
 | Button | MD3E 通用按钮，带状态层、按下形状形变与涟漪反馈 | 变体：`filled`、`tonal`、`text`；尺寸：`small`、`medium`、`large`、`extraLarge` | [Button](components/Button.md) |
 | RippleEffect | 可复用的涟漪反馈，从指定点扩散并随释放快速收尾 | 无变体；通过 `color`、`shapeRadius`、`duration` 等属性配置 | [RippleEffect](components/RippleEffect.md) |
 | IconButton | 图标按钮，带状态层、按下涟漪与可选选中态，可仅图标或图标加文字 | 变体：`filled`、`tonal`、`outlined`、`standard`；外形：`circle`、`square`；尺寸：`small`、`medium`、`large`、`extraLarge` | [IconButton](components/IconButton.md) |
-| IconButton | 图标按钮，带状态层、按下涟漪与可选选中态，可仅图标或图标加文字 | 变体：`filled`、`tonal`、`outlined`、`standard`；外形：`circle`、`square`；尺寸：`small`、`medium`、`large`、`extraLarge` | [IconButton](components/IconButton.md) |
 
 ## 说明
 

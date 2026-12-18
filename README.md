@@ -12,7 +12,7 @@ disabled independently at CMake configure time.
 
 | CMake target | QML module | Role |
 | --- | --- | --- |
-| `md3e_color` | `MD3E.Color` | Semantic colour roles, colour engine interface, default (Clavis) palette |
+| `md3e_color` | `MD3E.Color` | Semantic colour roles, colour engine interface, default palette |
 | `md3e_theme` | `MD3E.Theme` | Light/Dark mode, seed colour, scheme, role overrides, static/dynamic palettes |
 | `md3e_animation` | `MD3E.Animation` | MD3E expressive motion curves and durations |
 | `md3e_icons` | `MD3E.Icons` | Material Symbols renderer |
@@ -77,10 +77,10 @@ build, install and tests do not include the Gallery.
 ## Tools
 
 `tools/generate_palette.py` regenerates `src/color/ColorPalette.{h,cpp}` from
-the Clavis default palette JSON in `tests/data/`.
+the bundled default palette JSON in `src/color/data/`.
 
 ## Licensing
 
-Qt-MD3E is licensed under GPL-3.0-or-later (see `LICENSE`). Third-party
-notices are kept in `licenses/`; the bundled material-color-utilities and
-Google Sans Flex font keep their own licenses in their respective directories.
+Qt-MD3E is licensed under the MIT License (see `LICENSE`). Third-party notices
+are kept in `licenses/` and next to the bundled material-color-utilities code
+and the Google Sans Flex font, each under its own license.
