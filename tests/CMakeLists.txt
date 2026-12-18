@@ -18,6 +18,7 @@ if(MD3E_WITH_MCU)
     )
     target_compile_definitions(mcu_color_tests PRIVATE
         MD3E_MCU_REFERENCE="${CMAKE_SOURCE_DIR}/tests/data/mcu_reference.json"
+        MD3E_DATA_DIR="${CMAKE_SOURCE_DIR}/tests/data"
     )
     add_test(NAME mcu_color_tests COMMAND mcu_color_tests)
 endif()

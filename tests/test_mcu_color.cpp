@@ -11,7 +11,6 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QString>
-#include <QTemporaryDir>
 
 #include "McuColorEngine.h"
 
@@ -103,20 +102,24 @@ class McuColorTest : public QObject {
         QCOMPARE(md3e::ColorEngine::effectiveSpec(QStringLiteral("scheme-tonal-spot"), 2025), 2025);
     }
 
-    void imageSeedExtractsSolidColor()
+    void imageSeedMatchesOfficialReference()
     {
-        QTemporaryDir dir;
-        QVERIFY(dir.isValid());
-        QImage image(64, 64, QImage::Format_ARGB32);
-        image.fill(QColor(QStringLiteral("#6750a4")));
-        const QString path = dir.filePath(QStringLiteral("seed.png"));
-        QVERIFY(image.save(path));
-
+        // The PNGs are fixtures; the expected seeds come from the official
+        // material-color-utilities JS package (Celebi quantize + Score).
+        // The C++ engine decodes images the way a native app would, then runs
+        // the same quantize + score pipeline.
         md3e::McuColorEngine engine;
-        const QColor seed = engine.seedFromImage(path);
-        QVERIFY(seed.isValid());
-        QVERIFY2(channelDiff(seed.name(QColor::HexRgb), QStringLiteral("#6750a4")) <= 2,
-                 qPrintable(seed.name(QColor::HexRgb)));
+        const QColor image = engine.seedFromImage(
+            QStringLiteral(MD3E_DATA_DIR "/mcu_seed_image.png"));
+        QVERIFY(image.isValid());
+        QVERIFY2(channelDiff(image.name(QColor::HexRgb), QStringLiteral("#4a672d")) <= 1,
+                 qPrintable(image.name(QColor::HexRgb)));
+
+        const QColor gradient = engine.seedFromImage(
+            QStringLiteral(MD3E_DATA_DIR "/mcu_seed_gradient.png"));
+        QVERIFY(gradient.isValid());
+        QVERIFY2(channelDiff(gradient.name(QColor::HexRgb), QStringLiteral("#8b65a4")) <= 1,
+                 qPrintable(gradient.name(QColor::HexRgb)));
     }
 
     void imageSeedRejectsMissingFile()
