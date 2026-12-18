@@ -20,11 +20,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Qt 6 and build tools
+      - name: Install system packages
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build g++ qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools
+            cmake ninja-build g++ libgl1 libegl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          cache: true
 
       - name: Configure
         run: cmake -S . -B build -G Ninja ${{ matrix.cmake_args }}
@@ -36,17 +42,24 @@ jobs:
         run: ctest --test-dir build --output-on-failure
         env:
           QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
 
   color-only:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Qt 6 and build tools
+      - name: Install system packages
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build g++ qt6-base-dev qt6-declarative-dev
+            cmake ninja-build g++ libgl1 libegl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          cache: true
 
       - name: Configure
         run: |
