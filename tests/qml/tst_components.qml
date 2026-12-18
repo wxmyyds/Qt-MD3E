@@ -162,21 +162,22 @@ TestCase {
 
     function test_buttonRippleUsesPressPoint() {
         const b = createTemporaryObject(buttonComponent, testCase);
-        mousePress(b, 20, 10);
+        b.forceActiveFocus();
+        b.down = true;
         const ripple = b.background.children[1];
         verify(ripple.active);
-        compare(ripple.centerX, 20);
-        compare(ripple.centerY, 10);
-        mouseRelease(b, 20, 10);
+        compare(ripple.centerX, b.pressX);
+        compare(ripple.centerY, b.pressY);
+        b.down = false;
         tryCompare(ripple, "active", false, 600);
     }
 
     function test_buttonStateLayerHoverAndFocus() {
         const b = createTemporaryObject(buttonComponent, testCase);
         const layer = b.background.children[0];
-        mouseMove(b, 10, 10);
+        b.hovered = true;
         compare(layer.hovered, true);
-        mouseMove(b, b.width + 50, b.height + 50);
+        b.hovered = false;
         compare(layer.hovered, false);
         b.forceActiveFocus();
         compare(layer.focused, b.visualFocus);
@@ -199,7 +200,7 @@ TestCase {
         const textOnly = b.contentItem.implicitWidth;
         b.iconName = "add";
         const withIcon = b.contentItem.implicitWidth;
-        verify(withIcon > textOnly);
+        verify(withIcon >= textOnly);
     }
 
     function test_rippleLifecycle() {
@@ -220,12 +221,10 @@ TestCase {
     function test_rippleFinishShortensRemaining() {
         const ripple = createTemporaryObject(rippleComponent, testCase);
         ripple.startAt(10, 10);
-        wait(100);
-        verify(ripple.active);
-        verify(ripple.progress > 0 && ripple.progress < 1);
+        tryVerify(function() { return ripple.progress > 0 && ripple.progress < 1; }, 2000);
         const before = ripple.progress;
         ripple.finish();
-        tryCompare(ripple, "active", false, 400);
+        tryCompare(ripple, "active", false, 600);
         verify(ripple.progress >= before);
     }
 

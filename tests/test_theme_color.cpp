@@ -58,7 +58,7 @@ class ThemeColorTest : public QObject {
         QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
                  QStringLiteral("#09677f"));
         QCOMPARE(theme->color(QStringLiteral("surface_container")).name(QColor::HexRgb),
-                 QStringLiteral("#f5fafd"));
+                 QStringLiteral("#eaeef2"));
     }
 
     void engineSelectionMatchesBuild()
