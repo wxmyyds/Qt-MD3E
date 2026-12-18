@@ -39,21 +39,40 @@ CMake options:
 | `MD3E_BUILD_ANIMATION` | `ON` | Build `MD3E.Animation` |
 | `MD3E_BUILD_ICONS` | `ON` | Build `MD3E.Icons` |
 | `MD3E_BUILD_COMPONENTS` | `ON` | Build `MD3E.Components` |
-| `MD3E_BUILD_GALLERY` | `ON` | Build the local `Qt-MD3E-Gallery` preview tool |
+| `MD3E_BUILD_GALLERY` | `OFF` | Optionally build the `Qt-MD3E-Gallery` preview tool in `tools/gallery/` |
 
 When `MD3E_WITH_MCU=OFF` the asynchronous engine is not compiled and the theme
 uses the built-in static palette; the rest of the library is unchanged.
 
 ## Gallery
 
-`Qt-MD3E-Gallery` is a local development aid living in `src/gallery/` (ignored
-by git; see `.gitignore`). It links the real modules, shows components in the
-centre, lists categories on the left, offers property and state controls on the
-right, and supports Light/Dark plus seed-colour changes.
+`Qt-MD3E-Gallery` is a local preview tool living in `tools/gallery/`. It is
+opt-in (never built by default), links the real MD3E modules, shows components in
+the centre, lists categories on the left, offers collapsible property and state
+controls on the right, and supports Light/Dark plus seed-colour changes. The
+library never depends on it.
+
+Build and run it explicitly from source:
 
 ```bash
+cmake -S . -B build -G Ninja -DMD3E_BUILD_GALLERY=ON
+cmake --build build
 ./build/bin/Qt-MD3E-Gallery
 ```
+
+A prebuilt bundle that loads its QML from disk at runtime is produced only by
+manually triggering the `Gallery Preview` workflow in GitHub Actions. Extract
+the downloaded artifact to `gallery-preview/` inside the repository and start
+it with:
+
+```bash
+./tools/run-gallery-preview.sh
+```
+
+The extracted bundle is git-ignored and isolated inside the repository: the
+launcher only sets `LD_LIBRARY_PATH` and `MD3E_QML_DIR` for its child process,
+installs nothing into the system or the home directory, and the library's own
+build, install and tests do not include the Gallery.
 
 ## Tools
 

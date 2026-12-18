@@ -1,0 +1,80 @@
+name: Gallery Preview
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-gallery:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: pip install --upgrade cmake ninja
+
+      - name: Install Qt 6.12.1
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.12.1"
+          cache: true
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DMD3E_WITH_MCU=ON \
+            -DMD3E_BUILD_GALLERY=ON \
+            -DBUILD_TESTING=OFF
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Assemble preview bundle
+        run: |
+          set -e
+          rm -rf preview
+          mkdir -p preview/bin preview/lib preview/qml
+          cp build/bin/Qt-MD3E-Gallery preview/bin/
+          cp -r build/qml/. preview/qml/
+          find build -name 'libmd3e_*.so*' -type f -exec cp -v {} preview/lib/ \;
+          # Disk-load mode: drop the resource redirect and flatten subdirectory
+          # QML files into their module directory so same-module implicit
+          # imports resolve from the filesystem.
+          for f in $(find preview/qml -name qmldir); do
+            d=$(dirname "$f")
+            if ! grep -q '^module ' "$f"; then
+              rm -f "$f"
+              continue
+            fi
+            sed -i '/^prefer /d' "$f"
+            for sub in "$d"/*/; do
+              [ -d "$sub" ] || continue
+              name=$(basename "$sub")
+              if [ -f "$sub/$name.qml" ]; then
+                cp "$sub/$name.qml" "$d/$name.qml"
+              fi
+              sed -i -E "s#^(singleton )?([A-Za-z0-9_]+) 1\.0 [A-Za-z0-9_]+/\2\.qml#\1\2 1.0 \2.qml#" "$f"
+              rm -rf "$sub"
+            done
+          done
+          cat > preview/run.sh <<'RUN'
+          #!/bin/sh
+          here="$(dirname "$(readlink -f "$0")")"
+          export LD_LIBRARY_PATH="$here/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export MD3E_QML_DIR="$here/qml"
+          exec "$here/bin/Qt-MD3E-Gallery" "$@"
+          RUN
+          chmod +x preview/run.sh
+          find preview -type f | sort
+          tar -C preview -czf Qt-MD3E-Gallery-linux-x86_64.tar.gz .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Qt-MD3E-Gallery-linux-x86_64
+          path: Qt-MD3E-Gallery-linux-x86_64.tar.gz
+          if-no-files-found: error
