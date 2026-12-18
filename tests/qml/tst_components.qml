@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import MD3E.Components
+import MD3E.Color
 import MD3E.Theme
 
 TestCase {
@@ -67,13 +68,6 @@ TestCase {
         tryCompare(rect, "opacity", Appearance.interaction.hoverStateLayerOpacity);
     }
 
-    function test_stateLayerDisabled() {
-        const layer = createTemporaryObject(stateLayerComponent, testCase);
-        layer.hovered = true;
-        layer.enabled = false;
-        compare(layer.active, false);
-    }
-
     function test_stateLayerColorOverrides() {
         const layer = createTemporaryObject(stateLayerComponent, testCase);
         layer.hovered = true;
@@ -84,10 +78,191 @@ TestCase {
         compare(layer.activeColor, "#ff0000");
     }
 
+    function test_stateLayerDisabled() {
+        const layer = createTemporaryObject(stateLayerComponent, testCase);
+        layer.hovered = true;
+        layer.enabled = false;
+        compare(layer.active, false);
+    }
+
+    function test_buttonSizesAndFonts() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        verify(b);
+        compare(b.implicitHeight, 40);
+        compare(b.size, "medium");
+        compare(b.effectiveFontSize, Typography.labelLarge.pixelSize);
+        compare(b.effectiveIconSize, 18);
+        compare(b.contentPadding, 24);
+
+        b.size = "small";
+        compare(b.implicitHeight, 32);
+        compare(b.effectiveFontSize, Typography.labelLarge.pixelSize);
+        compare(b.effectiveIconSize, 16);
+        compare(b.contentPadding, 16);
+
+        b.size = "large";
+        compare(b.implicitHeight, 56);
+        compare(b.effectiveFontSize, Typography.titleSmall.pixelSize);
+        compare(b.effectiveIconSize, 24);
+        compare(b.contentPadding, 32);
+
+        b.size = "extraLarge";
+        compare(b.implicitHeight, 96);
+        compare(b.effectiveFontSize, Typography.titleLarge.pixelSize);
+        compare(b.effectiveIconSize, 32);
+        compare(b.contentPadding, 40);
+
+        // Independent overrides keep the size geometry but change glyph metrics.
+        b.fontSize = 20;
+        b.iconSize = 40;
+        compare(b.implicitHeight, 96);
+        compare(b.effectiveFontSize, 20);
+        compare(b.effectiveIconSize, 40);
+    }
+
+    function test_buttonVariantsAndOverrides() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        compare(b.variant, "filled");
+        compare(b.containerColor, Appearance.colors.colPrimary);
+        compare(b.contentColor, Appearance.colors.colOnPrimary);
+        compare(b.rippleColor, Appearance.colors.colOnPrimary);
+
+        b.variant = "tonal";
+        compare(b.containerColor, Appearance.colors.colSecondaryContainer);
+        compare(b.contentColor, Appearance.colors.colOnSecondaryContainer);
+        compare(b.stateLayerColor, Appearance.colors.colOnSecondaryContainer);
+
+        b.variant = "text";
+        compare(b.containerColor.a, 0);
+        compare(b.contentColor, Appearance.colors.colPrimary);
+        compare(b.rippleColor, Appearance.colors.colPrimary);
+
+        b.containerColor = "#123456";
+        b.contentColor = "#abcdef";
+        compare(b.effectiveContainerColor, "#123456");
+        compare(b.effectiveContentColor, "#abcdef");
+
+        b.enabled = false;
+        compare(b.effectiveContentColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.38));
+        b.variant = "filled";
+        compare(b.effectiveContainerColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12));
+    }
+
+    function test_buttonPressMorphAndRipple() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        compare(b.effectiveRadius, b.height / 2);
+        b.down = true;
+        compare(b.effectiveRadius, Appearance.rounding.small);
+        const surface = b.background;
+        const ripple = surface.children[1];
+        verify(ripple.active);
+        b.down = false;
+        tryCompare(ripple, "active", false, 600);
+    }
+
+    function test_buttonRippleUsesPressPoint() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        b.forceActiveFocus();
+        b.down = true;
+        const ripple = b.background.children[1];
+        verify(ripple.active);
+        compare(ripple.centerX, b.pressX);
+        compare(ripple.centerY, b.pressY);
+        b.down = false;
+        tryCompare(ripple, "active", false, 600);
+    }
+
+    function test_buttonStateLayerHoverAndFocus() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        const layer = b.background.children[0];
+        // hovered is read-only on AbstractButton; the layer must follow the
+        // button's own hovered flag rather than a separate handler.
+        mouseMove(b, 10, 10);
+        compare(layer.hovered, b.hovered);
+        mouseMove(b, b.width + 50, b.height + 50);
+        compare(layer.hovered, b.hovered);
+        b.forceActiveFocus();
+        compare(layer.focused, b.visualFocus);
+    }
+
+    function test_buttonDisabledBlocksRipple() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        b.enabled = false;
+        b.down = true;
+        const ripple = b.background.children[1];
+        verify(!ripple.active);
+        compare(ripple.enabled, false);
+        b.down = false;
+    }
+
+    function test_buttonIconSpacing() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        b.text = "Button";
+        b.iconName = "";
+        const textOnly = b.contentItem.implicitWidth;
+        b.iconName = "add";
+        const withIcon = b.contentItem.implicitWidth;
+        verify(withIcon >= textOnly);
+    }
+
+    function test_rippleLifecycle() {
+        const ripple = createTemporaryObject(rippleComponent, testCase);
+        verify(ripple);
+        compare(ripple.active, false);
+        compare(ripple.effectOpacity, Appearance.interaction.rippleOpacity);
+        compare(ripple.duration, Appearance.interaction.rippleDuration);
+        ripple.startAt(30, 20);
+        verify(ripple.active);
+        verify(ripple.targetDiameter > 0);
+        compare(ripple.centerX, 30);
+        compare(ripple.centerY, 20);
+        wait(Appearance.interaction.rippleDuration + 150);
+        compare(ripple.active, false);
+    }
+
+    function test_rippleFinishShortensRemaining() {
+        const ripple = createTemporaryObject(rippleComponent, testCase);
+        ripple.startAt(10, 10);
+        tryVerify(function() { return ripple.progress > 0.2 && ripple.progress < 0.6; }, 2000);
+        ripple.finish();
+        // Shortened remainder (~30% of the remaining 700ms) must end well
+        // before a full uninterrupted ripple would.
+        tryCompare(ripple, "active", false, 350);
+    }
+
+    function test_rippleDisabled() {
+        const ripple = createTemporaryObject(rippleComponent, testCase);
+        ripple.enabled = false;
+        ripple.startAt(10, 10);
+        verify(!ripple.active);
+        ripple.enabled = true;
+        ripple.startAt(10, 10);
+        verify(ripple.active);
+        ripple.enabled = false;
+        verify(!ripple.active);
+    }
+
     Component {
         id: stateLayerComponent
         StateLayer {
             layerRadius: Appearance.rounding.small
+        }
+    }
+
+    Component {
+        id: buttonComponent
+        Button {
+            width: 200
+            height: 40
+            text: "Button"
+        }
+    }
+
+    Component {
+        id: rippleComponent
+        RippleEffect {
+            width: 120
+            height: 48
         }
     }
 }

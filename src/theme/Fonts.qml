@@ -9,7 +9,7 @@ QtObject {
     id: root
 
     readonly property FontLoader bundledFont: FontLoader {
-        source: "qrc:/MD3E/Theme/fonts/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf"
+        source: "qrc:/MD3E/Theme/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf"
     }
     readonly property string bundledFamilyName: root.bundledFont.name || "Google Sans Flex"
     readonly property string ui: root.familyAvailable(root.defaultUi) ? root.defaultUi : root.bundledFamilyName
