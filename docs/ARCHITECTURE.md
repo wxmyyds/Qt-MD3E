@@ -7,8 +7,15 @@ src/
   animation/   MD3E.Animation   MD3E 表达性动效 token
   icons/       MD3E.Icons       Material Symbols 渲染器
   components/  MD3E.Components  MD3E 组件（阶段二逐个实现）
-  gallery/     Qt-MD3E-Gallery  本地预览工具（.gitignore 排除）
+tools/
+  gallery/     Qt-MD3E-Gallery  本地预览工具（默认不构建，不参与库安装）
 ```
+
+- `tools/gallery/` 是独立于库的预览工具：仅当显式设置 `-DMD3E_BUILD_GALLERY=ON`
+  时才加入构建，链接真实的 MD3E 模块，库模块不依赖它，也不被安装规则导出。
+- 从 Actions 下载的解压产物放在本地 `gallery-preview/`（已加入 `.gitignore`）；
+  启动脚本 `tools/run-gallery-preview.sh` 仅在子进程内设置 `LD_LIBRARY_PATH`
+  与 `MD3E_QML_DIR`，不修改系统 Qt、用户目录或其它项目。
 
 ## 依赖方向
 

@@ -1,7 +1,5 @@
-# Qt-MD3E-Gallery is a local development tool and is never committed.
-gallery/
-src/gallery/
-src/gallery/**
+# Extracted GitHub Actions preview bundle for tools/gallery (local only).
+gallery-preview/
 
 # Build outputs
 build/
