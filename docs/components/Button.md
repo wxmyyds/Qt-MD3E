@@ -1,0 +1,72 @@
+# Button
+
+`MD3E.Components` — MD3E 通用按钮，组合 `StateLayer` 状态层与 `RippleEffect` 涟漪，支持 `filled` / `tonal` / `text` 三种变体和四档尺寸。
+
+来源：参考 quickshell `Widgets/common/RippleButton.qml` 与 Material 3 Expressive 规范重新实现，复用本项目的 `StateLayer`、`Appearance` token 与 `MaterialSymbol`。
+
+## 外观与视觉状态
+
+- 基础形态：完整胶囊形（radius = `height / 2`），所有尺寸默认一致。
+- `filled`：`colPrimary` 容器 + `colOnPrimary` 内容。
+- `tonal`：`colSecondaryContainer` 容器 + `colOnSecondaryContainer` 内容。
+- `text`：透明容器 + `colPrimary` 内容与图标。
+- 按下：圆角从胶囊形形变到 `Appearance.rounding.small`（12），同时显示涟漪与 `StateLayer` 的 pressed 叠加。
+- 悬停 / 聚焦 / 按下：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10、press 0.12）。
+- 禁用：容器色使用 `colOnSurface` @ 0.12（`text` 保持透明），内容色使用 `colOnSurface` @ 0.38；状态层与涟漪不生效。
+
+## 配色角色
+
+| 变体 | 容器色 `containerColor` | 内容色 `contentColor` | 状态层 `stateLayerColor` | 涟漪 `rippleColor` |
+| --- | --- | --- | --- | --- |
+| `filled` | `colPrimary` | `colOnPrimary` | `colOnPrimary` | `colOnPrimary` |
+| `tonal` | `colSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` |
+| `text` | 透明 | `colPrimary` | `colPrimary` | `colPrimary` |
+
+四个颜色属性均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器与内容颜色由 `colOnSurface` 按透明度派生。
+
+## 尺寸与圆角
+
+| `size` | 高度 | 水平内边距 `contentPadding` | 图标尺寸 | 字体 token |
+| --- | --- | --- | --- | --- |
+| `small` | 32 | 16 | 16 | `Typography.labelLarge` |
+| `medium`（默认） | 40 | 24 | 18 | `Typography.labelLarge` |
+| `large` | 56 | 32 | 24 | `Typography.titleSmall` |
+| `extraLarge` | 96 | 40 | 32 | `Typography.titleLarge` |
+
+- `implicitWidth = max(64, 内容行宽 + contentPadding * 2)`，高度由 `size` 决定。
+- `fontSize`、`iconSize` 默认 `-1` 表示跟随尺寸 token；设为正数可独立覆盖字体像素大小和图标尺寸，不影响尺寸几何。
+- 圆角：默认 `height / 2`（胶囊形）；按下时形变为 `Appearance.rounding.small`。
+- 图标与文字间距：`small` / `medium` / `large` 为 8，`extraLarge` 为 12；未设置 `iconName` 时无间距。
+
+## 动效
+
+- 圆角：`Appearance.animation.expressiveFastSpatial`（按下 / 释放时在胶囊与 12 之间过渡）。
+- 容器色变化：`Appearance.animation.expressiveEffects`。
+- 状态层：沿用 `StateLayer` 的 150ms `expressiveFastEffects` 过渡。
+- 涟漪：`Appearance.interaction.rippleDuration`（700ms）、`rippleOpacity`（0.22）、`rippleEasing`（`OutCubic`），从按下点向外扩散，受容器圆角裁剪。
+
+## 公开接口
+
+基于 `QtQuick.Templates.Button`，具备其 `text`、`enabled`、`down`、`hovered`、`clicked()`、`visualFocus` 等能力，另增加：
+
+- `variant: string` — `"filled"`（默认）/ `"tonal"` / `"text"`。
+- `size: string` — `"small"` / `"medium"`（默认）/ `"large"` / `"extraLarge"`。
+- `iconName: string` — Material Symbols 名称，空字符串表示不显示图标。
+- `fontSize: real`、`iconSize: real` — `<= 0` 使用尺寸默认值。
+- `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor` — 颜色覆盖。
+- 只读：`contentPadding`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`effectiveContainerColor`、`effectiveContentColor` 及 `default*Color` 系列。
+
+注意：与 `QtQuick.Controls` 的 `Button` 同名；同时导入时使用别名（如 `import MD3E.Components as MD3E` 后写 `MD3E.Button`）。
+
+## 依赖
+
+- `MD3E.Color`：`ColorScheme.applyAlpha`（禁用态透明色）。
+- `MD3E.Theme`：`Appearance.colors`、`Appearance.rounding`、`Appearance.animation`、`Appearance.interaction`、`Typography`。
+- `MD3E.Icons`：`MaterialSymbol`（图标渲染）。
+- 内部：`StateLayer`、`RippleEffect`。
+
+## 已知限制
+
+- 不包含 `outlined` 变体（项目约定不使用描边按钮）。
+- 涟漪仅由鼠标按下触发；键盘激活（Space/Enter）复用居中起点。
+- 未实现 toggle/checked 视觉态，需由调用方组合。

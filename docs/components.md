@@ -7,6 +7,7 @@
 | 组件 | 主要功能 | 可用变体 | 文档 |
 | --- | --- | --- | --- |
 | StateLayer | 交互表面状态层，提供 hover / focus / press / selected 的色调叠加与过渡动画 | 无变体；状态由 `hovered`、`focused`、`pressed`、`selected` 组合 | [StateLayer](components/StateLayer.md) |
+| Button | MD3E 通用按钮，带状态层、按下形状形变与涟漪反馈 | 变体：`filled`、`tonal`、`text`；尺寸：`small`、`medium`、`large`、`extraLarge` | [Button](components/Button.md) |
 
 ## 说明
 
