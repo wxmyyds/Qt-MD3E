@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Templates as T
 import MD3E.Color
 import MD3E.Theme
@@ -162,7 +163,7 @@ T.Button {
         implicitWidth: contentRow.implicitWidth
         implicitHeight: contentRow.implicitHeight
 
-        Row {
+        RowLayout {
             id: contentRow
 
             anchors.centerIn: parent
@@ -170,6 +171,7 @@ T.Button {
 
             MaterialSymbol {
                 visible: root.iconName !== ""
+                Layout.alignment: Qt.AlignVCenter
                 text: root.iconName
                 iconSize: root.effectiveIconSize
                 color: root.effectiveContentColor
@@ -177,6 +179,7 @@ T.Button {
 
             Text {
                 visible: root.text !== ""
+                Layout.alignment: Qt.AlignVCenter
                 text: root.text
                 color: root.effectiveContentColor
                 font.family: root.sizeToken.font.family

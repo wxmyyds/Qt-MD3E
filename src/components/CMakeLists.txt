@@ -7,6 +7,7 @@ qt_add_qml_module(md3e_components
     QML_FILES
         README.qml
         Button/Button.qml
+        IconButton/IconButton.qml
         RippleEffect/RippleEffect.qml
         StateLayer/StateLayer.qml
 )
