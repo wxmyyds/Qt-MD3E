@@ -11,7 +11,7 @@
 - `tonal`：`colSecondaryContainer` 容器 + `colOnSecondaryContainer` 内容。
 - `text`：透明容器 + `colPrimary` 内容与图标。
 - 按下：圆角从胶囊形形变到 `Appearance.rounding.small`（12），同时显示涟漪与 `StateLayer` 的 pressed 叠加。
-- 悬停 / 聚焦 / 按下：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10、press 0.12）。
+- 悬停 / 聚焦 / 按下：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10、press 0.12）；悬停直接读取按钮自身的 `hovered`。
 - 禁用：容器色使用 `colOnSurface` @ 0.12（`text` 保持透明），内容色使用 `colOnSurface` @ 0.38；状态层与涟漪不生效。
 
 ## 配色角色
@@ -35,15 +35,15 @@
 
 - `implicitWidth = max(64, 内容行宽 + contentPadding * 2)`，高度由 `size` 决定。
 - `fontSize`、`iconSize` 默认 `-1` 表示跟随尺寸 token；设为正数可独立覆盖字体像素大小和图标尺寸，不影响尺寸几何。
-- 圆角：默认 `height / 2`（胶囊形）；按下时形变为 `Appearance.rounding.small`。
-- 图标与文字间距：`small` / `medium` / `large` 为 8，`extraLarge` 为 12；未设置 `iconName` 时无间距。
+- 圆角：默认 `height / 2`（胶囊形）；按下时形变为 `Appearance.rounding.small`。`StateLayer` 与 `RippleEffect` 的裁剪圆角绑定到表面实际的动画圆角，形变过程中保持一致。
+- 图标与文字间距：`small` / `medium` / `large` 为 8，`extraLarge` 为 12；仅当图标与文字同时存在时才应用间距。
 
 ## 动效
 
 - 圆角：`Appearance.animation.expressiveFastSpatial`（按下 / 释放时在胶囊与 12 之间过渡）。
 - 容器色变化：`Appearance.animation.expressiveEffects`。
 - 状态层：沿用 `StateLayer` 的 150ms `expressiveFastEffects` 过渡。
-- 涟漪：`Appearance.interaction.rippleDuration`（700ms）、`rippleOpacity`（0.22）、`rippleEasing`（`OutCubic`），从按下点向外扩散，受容器圆角裁剪。
+- 涟漪：`Appearance.interaction.rippleDuration`（700ms）、`rippleOpacity`（0.22）、`rippleEasing`（`OutCubic`），从 `pressX/pressY`（按下点）向外扩散，受容器圆角裁剪；松手时 `finish()` 缩短剩余动画。
 
 ## 公开接口
 
@@ -63,10 +63,10 @@
 - `MD3E.Color`：`ColorScheme.applyAlpha`（禁用态透明色）。
 - `MD3E.Theme`：`Appearance.colors`、`Appearance.rounding`、`Appearance.animation`、`Appearance.interaction`、`Typography`。
 - `MD3E.Icons`：`MaterialSymbol`（图标渲染）。
-- 内部：`StateLayer`、`RippleEffect`。
+- 内部：`StateLayer`、`RippleEffect`（`RippleEffect` 同时作为公开组件独立文档化）。
 
 ## 已知限制
 
 - 不包含 `outlined` 变体（项目约定不使用描边按钮）。
-- 涟漪仅由鼠标按下触发；键盘激活（Space/Enter）复用居中起点。
-- 未实现 toggle/checked 视觉态，需由调用方组合。
+- 涟漪由按下状态触发；键盘激活时 Qt 会把按下点设为中心，涟漪从按钮中心扩散。
+- 未实现 toggle/checked 视觉态，需由调用方组合；`highlighted`、`display` 等基类属性不改变视觉，仅保留基类语义。

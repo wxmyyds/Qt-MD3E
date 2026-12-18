@@ -1,10 +1,9 @@
 import QtQuick
 import MD3E.Theme
 
-// MD3E ripple: the radial press feedback painted inside a clipped surface.
-// Ported from the source project Widgets/common/RippleEffect.qml and driven by
-// Appearance.interaction motion tokens. It is used by Button and any other
-// surface that needs the same ripple without duplicating the canvas logic.
+// MD3E ripple: radial press feedback clipped to the owning surface.
+// Public reusable component: startAt(x, y) expands a ripple from the press
+// point, finish() shortens it to completion on release, and clear() resets it.
 Item {
     id: root
 
@@ -16,6 +15,9 @@ Item {
     property real targetDiameter: 0
 
     readonly property bool active: rippleAnimation.running || ripple.progress > 0
+    readonly property real centerX: ripple.centerX
+    readonly property real centerY: ripple.centerY
+    readonly property real progress: ripple.progress
 
     function clear() {
         rippleAnimation.stop();
@@ -24,22 +26,34 @@ Item {
     }
 
     function startAt(x, y) {
+        if (!root.enabled)
+            return;
         root.clear();
         ripple.centerX = x;
         ripple.centerY = y;
         root.targetDiameter = Math.sqrt(root.width * root.width + root.height * root.height) * 2.2;
+        rippleAnimation.from = 0;
+        rippleAnimation.duration = root.duration;
         rippleAnimation.restart();
     }
 
     function finish() {
         if (!rippleAnimation.running)
-            root.clear();
+            return;
+        rippleAnimation.stop();
+        rippleAnimation.from = ripple.progress;
+        rippleAnimation.duration = Math.max(80, root.duration * (1 - ripple.progress) * 0.3);
+        rippleAnimation.restart();
     }
 
     onColorChanged: rippleCanvas.requestPaint()
     onEffectOpacityChanged: rippleCanvas.requestPaint()
     onShapeRadiusChanged: rippleCanvas.requestPaint()
     onTargetDiameterChanged: rippleCanvas.requestPaint()
+    onEnabledChanged: {
+        if (!root.enabled)
+            root.clear();
+    }
     clip: true
 
     Item {
@@ -101,9 +115,7 @@ Item {
 
         target: ripple
         property: "progress"
-        from: 0
         to: 1
-        duration: root.duration
         easing.type: root.easingType
         onFinished: root.clear()
     }

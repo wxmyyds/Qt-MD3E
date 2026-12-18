@@ -5,11 +5,13 @@
 #include <cstdint>
 
 #include <QFile>
+#include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QString>
+#include <QTemporaryDir>
 
 #include "McuColorEngine.h"
 
@@ -99,6 +101,28 @@ class McuColorTest : public QObject {
         QVERIFY(!md3e::ColorEngine::schemeSupportsSpec(QStringLiteral("scheme-rainbow"), 2025));
         QCOMPARE(md3e::ColorEngine::effectiveSpec(QStringLiteral("scheme-rainbow"), 2025), 2021);
         QCOMPARE(md3e::ColorEngine::effectiveSpec(QStringLiteral("scheme-tonal-spot"), 2025), 2025);
+    }
+
+    void imageSeedExtractsSolidColor()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QImage image(64, 64, QImage::Format_ARGB32);
+        image.fill(QColor(QStringLiteral("#6750a4")));
+        const QString path = dir.filePath(QStringLiteral("seed.png"));
+        QVERIFY(image.save(path));
+
+        md3e::McuColorEngine engine;
+        const QColor seed = engine.seedFromImage(path);
+        QVERIFY(seed.isValid());
+        QVERIFY2(channelDiff(seed.name(QColor::HexRgb), QStringLiteral("#6750a4")) <= 2,
+                 qPrintable(seed.name(QColor::HexRgb)));
+    }
+
+    void imageSeedRejectsMissingFile()
+    {
+        md3e::McuColorEngine engine;
+        QVERIFY(!engine.seedFromImage(QStringLiteral("/nonexistent/seed.png")).isValid());
     }
 
     void invalidSeedIsRejected()

@@ -154,9 +154,52 @@ TestCase {
         b.down = true;
         compare(b.effectiveRadius, Appearance.rounding.small);
         const surface = b.background;
-        // background contains the StateLayer and the RippleEffect.
-        verify(surface.children.length >= 2);
+        const ripple = surface.children[1];
+        verify(ripple.active);
         b.down = false;
+        tryCompare(ripple, "active", false, 600);
+    }
+
+    function test_buttonRippleUsesPressPoint() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        mousePress(b, 20, 10);
+        const ripple = b.background.children[1];
+        verify(ripple.active);
+        compare(ripple.centerX, 20);
+        compare(ripple.centerY, 10);
+        mouseRelease(b, 20, 10);
+        tryCompare(ripple, "active", false, 600);
+    }
+
+    function test_buttonStateLayerHoverAndFocus() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        const layer = b.background.children[0];
+        mouseMove(b, 10, 10);
+        compare(layer.hovered, true);
+        mouseMove(b, b.width + 50, b.height + 50);
+        compare(layer.hovered, false);
+        b.forceActiveFocus();
+        compare(layer.focused, b.visualFocus);
+    }
+
+    function test_buttonDisabledBlocksRipple() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        b.enabled = false;
+        b.down = true;
+        const ripple = b.background.children[1];
+        verify(!ripple.active);
+        compare(ripple.enabled, false);
+        b.down = false;
+    }
+
+    function test_buttonIconSpacing() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        b.text = "Button";
+        b.iconName = "";
+        const textOnly = b.contentItem.implicitWidth;
+        b.iconName = "add";
+        const withIcon = b.contentItem.implicitWidth;
+        verify(withIcon > textOnly);
     }
 
     function test_rippleLifecycle() {
@@ -168,8 +211,34 @@ TestCase {
         ripple.startAt(30, 20);
         verify(ripple.active);
         verify(ripple.targetDiameter > 0);
+        compare(ripple.centerX, 30);
+        compare(ripple.centerY, 20);
         wait(Appearance.interaction.rippleDuration + 150);
         compare(ripple.active, false);
+    }
+
+    function test_rippleFinishShortensRemaining() {
+        const ripple = createTemporaryObject(rippleComponent, testCase);
+        ripple.startAt(10, 10);
+        wait(100);
+        verify(ripple.active);
+        verify(ripple.progress > 0 && ripple.progress < 1);
+        const before = ripple.progress;
+        ripple.finish();
+        tryCompare(ripple, "active", false, 400);
+        verify(ripple.progress >= before);
+    }
+
+    function test_rippleDisabled() {
+        const ripple = createTemporaryObject(rippleComponent, testCase);
+        ripple.enabled = false;
+        ripple.startAt(10, 10);
+        verify(!ripple.active);
+        ripple.enabled = true;
+        ripple.startAt(10, 10);
+        verify(ripple.active);
+        ripple.enabled = false;
+        verify(!ripple.active);
     }
 
     Component {
@@ -182,6 +251,8 @@ TestCase {
     Component {
         id: buttonComponent
         Button {
+            width: 200
+            height: 40
             text: "Button"
         }
     }

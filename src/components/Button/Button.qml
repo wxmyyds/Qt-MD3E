@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Templates as T
-import QtQuick.Layouts
 import MD3E.Color
 import MD3E.Theme
 import MD3E.Icons
@@ -91,7 +90,7 @@ T.Button {
     }
 
     implicitHeight: root.sizeToken.height
-    implicitWidth: Math.max(64, contentRow.implicitWidth + root.contentPadding * 2)
+    implicitWidth: Math.max(64, contentHost.implicitWidth + root.contentPadding * 2)
     padding: 0
     leftPadding: root.contentPadding
     rightPadding: root.contentPadding
@@ -103,8 +102,9 @@ T.Button {
     Accessible.role: Accessible.Button
 
     function beginRipple() {
-        const point = hoverHandler.point.position;
-        rippleEffect.startAt(point.x, point.y);
+        if (!root.enabled)
+            return;
+        rippleEffect.startAt(root.pressX, root.pressY);
     }
 
     onDownChanged: {
@@ -112,10 +112,6 @@ T.Button {
             root.beginRipple();
         else
             rippleEffect.finish();
-    }
-
-    HoverHandler {
-        id: hoverHandler
     }
 
     background: Rectangle {
@@ -142,9 +138,9 @@ T.Button {
 
         StateLayer {
             anchors.fill: parent
-            layerRadius: root.effectiveRadius
+            layerRadius: surface.radius
             enabled: root.enabled
-            hovered: hoverHandler.hovered
+            hovered: root.hovered
             focused: root.visualFocus
             pressed: root.down
             color: root.stateLayerColor
@@ -154,34 +150,41 @@ T.Button {
             id: rippleEffect
 
             anchors.fill: parent
+            enabled: root.enabled
             color: root.rippleColor
-            shapeRadius: root.effectiveRadius
+            shapeRadius: surface.radius
         }
     }
 
-    contentItem: RowLayout {
-        id: contentRow
+    contentItem: Item {
+        id: contentHost
 
-        spacing: root.iconName !== "" ? root.contentSpacing : 0
+        implicitWidth: contentRow.implicitWidth
+        implicitHeight: contentRow.implicitHeight
 
-        MaterialSymbol {
-            Layout.alignment: Qt.AlignVCenter
-            visible: root.iconName !== ""
-            text: root.iconName
-            iconSize: root.effectiveIconSize
-            color: root.effectiveContentColor
-        }
+        Row {
+            id: contentRow
 
-        Text {
-            Layout.alignment: Qt.AlignVCenter
-            visible: root.text !== ""
-            text: root.text
-            color: root.effectiveContentColor
-            font.family: root.sizeToken.font.family
-            font.pixelSize: root.effectiveFontSize
-            font.weight: root.sizeToken.font.weight
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+            anchors.centerIn: parent
+            spacing: root.iconName !== "" && root.text !== "" ? root.contentSpacing : 0
+
+            MaterialSymbol {
+                visible: root.iconName !== ""
+                text: root.iconName
+                iconSize: root.effectiveIconSize
+                color: root.effectiveContentColor
+            }
+
+            Text {
+                visible: root.text !== ""
+                text: root.text
+                color: root.effectiveContentColor
+                font.family: root.sizeToken.font.family
+                font.pixelSize: root.effectiveFontSize
+                font.weight: root.sizeToken.font.weight
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
         }
     }
 }
