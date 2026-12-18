@@ -175,10 +175,12 @@ TestCase {
     function test_buttonStateLayerHoverAndFocus() {
         const b = createTemporaryObject(buttonComponent, testCase);
         const layer = b.background.children[0];
-        b.hovered = true;
-        compare(layer.hovered, true);
-        b.hovered = false;
-        compare(layer.hovered, false);
+        // hovered is read-only on AbstractButton; the layer must follow the
+        // button's own hovered flag rather than a separate handler.
+        mouseMove(b, 10, 10);
+        compare(layer.hovered, b.hovered);
+        mouseMove(b, b.width + 50, b.height + 50);
+        compare(layer.hovered, b.hovered);
         b.forceActiveFocus();
         compare(layer.focused, b.visualFocus);
     }
@@ -221,11 +223,11 @@ TestCase {
     function test_rippleFinishShortensRemaining() {
         const ripple = createTemporaryObject(rippleComponent, testCase);
         ripple.startAt(10, 10);
-        tryVerify(function() { return ripple.progress > 0 && ripple.progress < 1; }, 2000);
-        const before = ripple.progress;
+        tryVerify(function() { return ripple.progress > 0.2 && ripple.progress < 0.6; }, 2000);
         ripple.finish();
-        tryCompare(ripple, "active", false, 600);
-        verify(ripple.progress >= before);
+        // Shortened remainder (~30% of the remaining 700ms) must end well
+        // before a full uninterrupted ripple would.
+        tryCompare(ripple, "active", false, 350);
     }
 
     function test_rippleDisabled() {
