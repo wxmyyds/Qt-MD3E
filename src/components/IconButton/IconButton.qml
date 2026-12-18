@@ -175,11 +175,11 @@ T.AbstractButton {
     contentItem: Item {
         id: contentHost
 
-        implicitWidth: (iconGlyph.visible ? iconGlyph.implicitWidth : 0)
-            + (iconGlyph.visible && contentLabel.visible ? contentRow.spacing : 0)
-            + (contentLabel.visible ? contentLabel.implicitWidth : 0)
-        implicitHeight: Math.max(iconGlyph.visible ? iconGlyph.implicitHeight : 0,
-            contentLabel.visible ? contentLabel.implicitHeight : 0)
+        implicitWidth: (root.effectiveIconName !== "" ? iconGlyph.implicitWidth : 0)
+            + (root.effectiveIconName !== "" && root.text !== "" ? contentRow.spacing : 0)
+            + (root.text !== "" ? contentLabel.implicitWidth : 0)
+        implicitHeight: Math.max(root.effectiveIconName !== "" ? iconGlyph.implicitHeight : 0,
+            root.text !== "" ? contentLabel.implicitHeight : 0)
 
         Row {
             id: contentRow
