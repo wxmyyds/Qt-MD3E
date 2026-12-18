@@ -12,7 +12,7 @@ T.AbstractButton {
     property string size: "medium"
     property string iconName: ""
     property string selectedIconName: ""
-    property bool selected: false
+    property alias selected: root.checked
     property real fontSize: -1
     property real iconSize: -1
     property real iconFill: 1
@@ -109,14 +109,11 @@ T.AbstractButton {
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     checkable: true
-    checked: root.selected
     Accessible.name: root.effectiveAccessibleName
     Accessible.role: Accessible.Button
     Accessible.checkable: true
     Accessible.checked: root.selected
 
-    onSelectedChanged: root.checked = root.selected
-    onToggled: root.selected = root.checked
 
     function beginRipple() {
         if (!root.enabled)
@@ -178,16 +175,20 @@ T.AbstractButton {
     contentItem: Item {
         id: contentHost
 
-        implicitWidth: contentRow.implicitWidth
-        implicitHeight: contentRow.implicitHeight
+        implicitWidth: (iconGlyph.visible ? iconGlyph.implicitWidth : 0)
+            + (iconGlyph.visible && contentLabel.visible ? contentRow.spacing : 0)
+            + (contentLabel.visible ? contentLabel.implicitWidth : 0)
+        implicitHeight: Math.max(iconGlyph.visible ? iconGlyph.implicitHeight : 0,
+            contentLabel.visible ? contentLabel.implicitHeight : 0)
 
         Row {
             id: contentRow
 
             anchors.centerIn: parent
-            spacing: root.iconName !== "" && root.text !== "" ? 4 : 0
+            spacing: iconGlyph.visible && contentLabel.visible ? 4 : 0
 
             MaterialSymbol {
+                id: iconGlyph
                 visible: root.effectiveIconName !== ""
                 text: root.effectiveIconName
                 iconSize: root.effectiveIconSize
@@ -197,6 +198,7 @@ T.AbstractButton {
             }
 
             Text {
+                id: contentLabel
                 visible: root.text !== ""
                 text: root.text
                 color: root.effectiveContentColor
