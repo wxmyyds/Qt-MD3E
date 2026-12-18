@@ -196,7 +196,7 @@ def main():
             f"    Q_PROPERTY(QColor {name} READ {name} WRITE set_{name} NOTIFY roleValueChanged)\n"
         )
     header.append("\n  public:\n")
-    header.append("    explicit ColorPalette(QObject *parent = nullptr);\n")
+    header.append("    explicit ColorPalette(QObject *parent);\n")
     header.append("    static ColorPalette *instance();\n")
     header.append("    static ColorPalette *create(QQmlEngine *engine, QJSEngine *jsEngine);\n\n")
     header.append("    QStringList roleNames() const;\n")

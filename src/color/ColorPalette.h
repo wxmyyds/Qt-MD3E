@@ -160,7 +160,7 @@ class ColorPalette : public QObject {
     Q_PROPERTY(QColor colErrorContainerActive READ colErrorContainerActive WRITE set_colErrorContainerActive NOTIFY roleValueChanged)
 
   public:
-    explicit ColorPalette(QObject *parent = nullptr);
+    explicit ColorPalette(QObject *parent);
     static ColorPalette *instance();
     static ColorPalette *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
