@@ -51,12 +51,15 @@ MD3E.Components 必选依赖：MD3E.Color、MD3E.Theme、MD3E.Icons
 所有组件颜色经由语义角色访问（`Theme.colors.colPrimary`、`ColorScheme.colOnSurface`、
 `Theme.m3colors.m3surface` 等）。每个角色都允许在任意层级手动指定：
 
-1. `Theme.colors` 上的属性赋值（单次覆盖）；
-2. `Theme.setRole("primary", "#ff0000")` / `Theme.setRoles({...})`（覆盖状态，
-   `clearRoleOverrides()` 恢复）；
-3. 组件构造参数 / `roleOverrides` 属性。
-
-显式指定的角色始终优先于引擎输出；未指定时使用引擎或默认调色板的值。
+- `Theme.colors` 属性赋值、`ColorScheme.setRole()` 和 `Theme.setRole()` 共用
+  `ColorPalette` 中的一份覆盖表。切换主题和刷新引擎只更新底色，不重放覆盖值。
+- `primary` 与 `m3primary` 表示同一原始角色；`colPrimary` 是独立的派生角色。
+  `sourceColor` 与 `source_color` 也共享覆盖项，覆盖它不会改变引擎的种子参数。
+- `Theme.setRoles({...})` 先校验整批输入，未知角色、无效颜色或同一角色的冲突值
+  均返回 `false`，且不修改任何覆盖。导出时原始角色使用下划线名称，半透明色保留
+  `#AARRGGBB`。使用 `Theme.clearRole(name)` 或 `Theme.clearRoleOverrides()` 恢复底色。
+- Hover / Active 派生色使用内容色向容器色叠加 8% / 10%。透明度由 `ColorScheme`
+  提供，`Appearance.interaction` 读取相同数值。组件实例的显式颜色设置优先。
 
 ## 构建裁剪
 

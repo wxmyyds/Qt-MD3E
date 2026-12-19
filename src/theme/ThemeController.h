@@ -146,7 +146,6 @@ class ThemeController : public QObject {
     qreal m_contrastLevel = 0.0;
     bool m_dynamicColor = false;
     QString m_error;
-    QVariantMap m_roleOverrides;
     bool m_applying = false;
 };
 

@@ -4,7 +4,7 @@
 Input: src/color/data/default-palette-dark.json and default-palette-light.json.
 Each file stores the 49 M3 role values produced by the optional MCU engine for
 the library's default seed (tonal-spot, spec 2021). The derived col* roles are
-defined below from the MD3 state-layer model: a coloured layer plus 8% / 12%
+defined below from the MD3 state-layer model: a coloured layer plus 8% / 10%
 content overlays for hover and pressed states.
 
 The generator is deliberately small and data driven. Run it after editing the
@@ -36,6 +36,13 @@ ROLE_ORDER = [
     "on_error_container",
 ]
 
+def state_colors(container, content):
+    return [
+        (container + "Hover", f"mix(D({content}), D({container}), hoverStateLayerOpacity())"),
+        (container + "Active", f"mix(D({content}), D({container}), pressedStateLayerOpacity())"),
+    ]
+
+
 # Derived roles. `M3(role)` reads a raw role, `D(colRole)` reads another
 # derived role, `mix(a, b, weight)` blends toward `a`, and `applyAlpha(color,
 # alpha)` replaces the alpha channel.
@@ -51,48 +58,37 @@ DERIVED = [
     ("colOnLayer2", "M3(on_surface)"),
     ("colOnLayer3", "M3(on_surface)"),
     ("colOnLayer4", "M3(on_surface)"),
-    ("colLayer0Hover", "mix(D(colLayer0), D(colOnLayer0), 0.08)"),
-    ("colLayer0Active", "mix(D(colLayer0), D(colOnLayer0), 0.12)"),
-    ("colLayer1Hover", "mix(D(colLayer1), D(colOnLayer1), 0.08)"),
-    ("colLayer1Active", "mix(D(colLayer1), D(colOnLayer1), 0.12)"),
-    ("colLayer2Hover", "mix(D(colLayer2), D(colOnLayer2), 0.08)"),
-    ("colLayer2Active", "mix(D(colLayer2), D(colOnLayer2), 0.12)"),
-    ("colLayer3Hover", "mix(D(colLayer3), D(colOnLayer3), 0.08)"),
-    ("colLayer3Active", "mix(D(colLayer3), D(colOnLayer3), 0.12)"),
-    ("colLayer4Hover", "mix(D(colLayer4), D(colOnLayer4), 0.08)"),
-    ("colLayer4Active", "mix(D(colLayer4), D(colOnLayer4), 0.12)"),
+    *state_colors("colLayer0", "colOnLayer0"),
+    *state_colors("colLayer1", "colOnLayer1"),
+    *state_colors("colLayer2", "colOnLayer2"),
+    *state_colors("colLayer3", "colOnLayer3"),
+    *state_colors("colLayer4", "colOnLayer4"),
     ("colPrimary", "M3(primary)"),
     ("colOnPrimary", "M3(on_primary)"),
-    ("colPrimaryHover", "mix(D(colPrimary), D(colOnPrimary), 0.08)"),
-    ("colPrimaryActive", "mix(D(colPrimary), D(colOnPrimary), 0.12)"),
+    *state_colors("colPrimary", "colOnPrimary"),
     ("colPrimaryContainer", "M3(primary_container)"),
     ("colOnPrimaryContainer", "M3(on_primary_container)"),
-    ("colPrimaryContainerHover", "mix(D(colPrimaryContainer), D(colOnPrimaryContainer), 0.08)"),
-    ("colPrimaryContainerActive", "mix(D(colPrimaryContainer), D(colOnPrimaryContainer), 0.12)"),
+    *state_colors("colPrimaryContainer", "colOnPrimaryContainer"),
     ("colPrimaryFixed", "M3(primary_fixed)"),
     ("colPrimaryFixedDim", "M3(primary_fixed_dim)"),
     ("colOnPrimaryFixed", "M3(on_primary_fixed)"),
     ("colOnPrimaryFixedVariant", "M3(on_primary_fixed_variant)"),
     ("colSecondary", "M3(secondary)"),
     ("colOnSecondary", "M3(on_secondary)"),
-    ("colSecondaryHover", "mix(D(colSecondary), D(colOnSecondary), 0.08)"),
-    ("colSecondaryActive", "mix(D(colSecondary), D(colOnSecondary), 0.12)"),
+    *state_colors("colSecondary", "colOnSecondary"),
     ("colSecondaryContainer", "M3(secondary_container)"),
     ("colOnSecondaryContainer", "M3(on_secondary_container)"),
-    ("colSecondaryContainerHover", "mix(D(colSecondaryContainer), D(colOnSecondaryContainer), 0.08)"),
-    ("colSecondaryContainerActive", "mix(D(colSecondaryContainer), D(colOnSecondaryContainer), 0.12)"),
+    *state_colors("colSecondaryContainer", "colOnSecondaryContainer"),
     ("colSecondaryFixed", "M3(secondary_fixed)"),
     ("colSecondaryFixedDim", "M3(secondary_fixed_dim)"),
     ("colOnSecondaryFixed", "M3(on_secondary_fixed)"),
     ("colOnSecondaryFixedVariant", "M3(on_secondary_fixed_variant)"),
     ("colTertiary", "M3(tertiary)"),
     ("colOnTertiary", "M3(on_tertiary)"),
-    ("colTertiaryHover", "mix(D(colTertiary), D(colOnTertiary), 0.08)"),
-    ("colTertiaryActive", "mix(D(colTertiary), D(colOnTertiary), 0.12)"),
+    *state_colors("colTertiary", "colOnTertiary"),
     ("colTertiaryContainer", "M3(tertiary_container)"),
     ("colOnTertiaryContainer", "M3(on_tertiary_container)"),
-    ("colTertiaryContainerHover", "mix(D(colTertiaryContainer), D(colOnTertiaryContainer), 0.08)"),
-    ("colTertiaryContainerActive", "mix(D(colTertiaryContainer), D(colOnTertiaryContainer), 0.12)"),
+    *state_colors("colTertiaryContainer", "colOnTertiaryContainer"),
     ("colTertiaryFixed", "M3(tertiary_fixed)"),
     ("colTertiaryFixedDim", "M3(tertiary_fixed_dim)"),
     ("colOnTertiaryFixed", "M3(on_tertiary_fixed)"),
@@ -101,8 +97,7 @@ DERIVED = [
     ("colSurfaceContainer", "M3(surface_container)"),
     ("colSurfaceContainerHigh", "M3(surface_container_high)"),
     ("colSurfaceContainerHighest", "M3(surface_container_highest)"),
-    ("colSurfaceContainerHighestHover", "mix(M3(surface_container_highest), M3(on_surface), 0.08)"),
-    ("colSurfaceContainerHighestActive", "mix(M3(surface_container_highest), M3(on_surface), 0.12)"),
+    *state_colors("colSurfaceContainerHighest", "colOnSurface"),
     ("colOnSurface", "M3(on_surface)"),
     ("colOnSurfaceVariant", "M3(on_surface_variant)"),
     ("colInversePrimary", "M3(inverse_primary)"),
@@ -114,30 +109,16 @@ DERIVED = [
     ("colOutlineVariant", "M3(outline_variant)"),
     ("colError", "M3(error)"),
     ("colOnError", "M3(on_error)"),
-    ("colErrorHover", "mix(D(colError), D(colOnError), 0.08)"),
-    ("colErrorActive", "mix(D(colError), D(colOnError), 0.12)"),
+    *state_colors("colError", "colOnError"),
     ("colErrorContainer", "M3(error_container)"),
     ("colOnErrorContainer", "M3(on_error_container)"),
-    ("colErrorContainerHover", "mix(D(colErrorContainer), D(colOnErrorContainer), 0.08)"),
-    ("colErrorContainerActive", "mix(D(colErrorContainer), D(colOnErrorContainer), 0.12)"),
+    *state_colors("colErrorContainer", "colOnErrorContainer"),
 ]
 
 
 def m3_property(role):
     head, *tail = role.split("_")
     return "m3" + head + "".join(part[:1].upper() + part[1:] for part in tail)
-
-
-def camel_to_snake(name):
-    snake = ""
-    for char in name:
-        if char.isupper():
-            if snake:
-                snake += "_"
-            snake += char.lower()
-        else:
-            snake += char
-    return snake
 
 
 def translate(expr):
@@ -183,6 +164,8 @@ def main():
     header.append("class ColorPalette : public QObject {\n")
     header.append("    Q_OBJECT\n    QML_SINGLETON\n    QML_NAMED_ELEMENT(ColorScheme)\n\n")
     header.append("    Q_PROPERTY(QStringList roleNames READ roleNames CONSTANT)\n")
+    header.append("    Q_PROPERTY(qreal hoverStateLayerOpacity READ hoverStateLayerOpacity CONSTANT)\n")
+    header.append("    Q_PROPERTY(qreal pressedStateLayerOpacity READ pressedStateLayerOpacity CONSTANT)\n")
     header.append("    Q_PROPERTY(QColor sourceColor READ sourceColor WRITE setSourceColor NOTIFY sourceColorChanged)\n")
     header.append("    Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY darkChanged)\n")
     header.append("    Q_PROPERTY(QObject *colors READ colors CONSTANT)\n")
@@ -200,6 +183,8 @@ def main():
     header.append("    static ColorPalette *instance();\n")
     header.append("    static ColorPalette *create(QQmlEngine *engine, QJSEngine *jsEngine);\n\n")
     header.append("    QStringList roleNames() const;\n")
+    header.append("    qreal hoverStateLayerOpacity() const { return 0.08; }\n")
+    header.append("    qreal pressedStateLayerOpacity() const { return 0.10; }\n")
     header.append("    QColor sourceColor() const;\n    void setSourceColor(const QColor &color);\n")
     header.append("    bool dark() const;\n    void setDark(bool dark);\n")
     header.append("    QObject *colors();\n\n")
@@ -231,10 +216,12 @@ def main():
         "    Q_INVOKABLE static QColor applyAlpha(const QColor &color, qreal alpha);\n\n"
         "  signals:\n"
         "    void roleValueChanged();\n"
+        "    void overridesChanged();\n"
         "    void roleChanged(const QString &role);\n"
         "    void sourceColorChanged();\n"
         "    void darkChanged();\n\n"
         "  private:\n"
+        "    static QString canonicalRole(const QString &role);\n"
         "    QColor raw(const char *role) const;\n"
         "    QColor derived(const char *name) const;\n"
         "    QColor overrideFor(const char *name) const;\n\n"
@@ -264,6 +251,8 @@ def main():
         "    for (int i = 0; i < kRoleCount; ++i)\n"
         "        result.append(QColor(QString::fromLatin1(hex[i])));\n"
         "    return result;\n}\n\n"
+        "QString colorString(const QColor &color)\n{\n"
+        "    return color.name(color.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb);\n}\n\n"
         "QString camelToSnake(const QString &name)\n{\n"
         "    QString snake;\n    for (const QChar ch : name) {\n"
         "        if (ch.isUpper()) {\n            if (!snake.isEmpty())\n                snake += QLatin1Char('_');\n"
@@ -283,10 +272,10 @@ def main():
         "    static const QVector<QColor> values = colorsFrom(kRoleValuesDark);\n    return values;\n}\n\n"
         "QVector<QColor> const &ColorPalette::defaultLight()\n{\n"
         "    static const QVector<QColor> values = colorsFrom(kRoleValuesLight);\n    return values;\n}\n\n"
-        "QColor ColorPalette::sourceColor() const { return m_sourceColor; }\n\n"
+        "QColor ColorPalette::sourceColor() const\n{\n"
+        "    return m_overrides.value(QStringLiteral(\"source_color\"), m_sourceColor);\n}\n\n"
         "void ColorPalette::setSourceColor(const QColor &color)\n{\n"
-        "    if (!color.isValid() || m_sourceColor == color)\n        return;\n"
-        "    m_sourceColor = color;\n    emit sourceColorChanged();\n}\n\n"
+        "    setRole(QStringLiteral(\"source_color\"), color);\n}\n\n"
         "bool ColorPalette::dark() const { return m_dark; }\n\n"
         "void ColorPalette::setDark(bool dark)\n{\n"
         "    if (m_dark == dark)\n        return;\n"
@@ -306,10 +295,7 @@ def main():
             f"QColor ColorPalette::{prop}() const\n{{\n"
             f"    return m_overrides.value(QStringLiteral(\"{role}\"), m_values.at({index}));\n}}\n\n"
             f"void ColorPalette::set_{prop}(const QColor &color)\n{{\n"
-            f"    if (!color.isValid())\n        return;\n"
-            f"    if (m_overrides.value(QStringLiteral(\"{role}\"), m_values.at({index})) == color)\n        return;\n"
-            f"    m_overrides.insert(QStringLiteral(\"{role}\"), color);\n"
-            f"    emit roleValueChanged();\n    emit roleChanged(QStringLiteral(\"{role}\"));\n}}\n\n"
+            f"    setRole(QStringLiteral(\"{role}\"), color);\n}}\n\n"
         )
     cpp.append(
         "QColor ColorPalette::mix(const QColor &first, const QColor &second, qreal amount)\n{\n"
@@ -327,31 +313,39 @@ def main():
             f"    const QColor ov = overrideFor(\"{name}\");\n    if (ov.isValid())\n        return ov;\n"
             f"    return {translate(expr)};\n}}\n\n"
             f"void ColorPalette::set_{name}(const QColor &color)\n{{\n"
-            f"    if (!color.isValid())\n        return;\n"
-            f"    if (m_overrides.value(QStringLiteral(\"{name}\")) == color)\n        return;\n"
-            f"    m_overrides.insert(QStringLiteral(\"{name}\"), color);\n"
-            f"    emit roleValueChanged();\n    emit roleChanged(QStringLiteral(\"{name}\"));\n}}\n\n"
+            f"    setRole(QStringLiteral(\"{name}\"), color);\n}}\n\n"
         )
     cpp.append("QColor ColorPalette::derived(const char *name) const\n{\n")
-    cpp.append("    const QColor ov = overrideFor(name);\n    if (ov.isValid())\n        return ov;\n")
     for index, (name, _) in enumerate(DERIVED):
         keyword = "if" if index == 0 else "else if"
         cpp.append(f'    {keyword} (qstrcmp(name, "{name}") == 0)\n        return {name}();\n')
     cpp.append("    return {};\n}\n\n")
     cpp.append(
-        "QString ColorPalette::roleToProperty(const QString &role)\n{\n"
-        "    QString name = role.trimmed();\n    if (name.isEmpty())\n        return {};\n"
-        "    if (name.startsWith(QStringLiteral(\"m3\")) && name.size() > 2) {\n"
-        "        return roleNamesList().contains(camelToSnake(name.mid(2))) ? name : QString();\n"
-        "    }\n"
-        "    if (name.startsWith(QStringLiteral(\"col\")) && name.size() > 3)\n"
-        "        name = name.mid(3);\n"
-        "    const QString snake = camelToSnake(name);\n"
-        "    if (!roleNamesList().contains(snake))\n        return {};\n"
-        "    return snakeToM3(snake);\n}\n\n"
-        "QString ColorPalette::propertyToRole(const QString &property)\n{\n"
-        "    if (!property.startsWith(QStringLiteral(\"m3\")) || property.size() <= 2)\n        return {};\n"
-        "    return camelToSnake(property.mid(2));\n}\n\n"
+        """QString ColorPalette::roleToProperty(const QString &role)
+{
+    QString name = role.trimmed();
+    if (name == QStringLiteral("source_color") || name == QStringLiteral("sourceColor"))
+        return QStringLiteral("sourceColor");
+    if (name.startsWith(QStringLiteral("m3")))
+        return propertyNamesList().contains(name) ? name : QString();
+    if (name.startsWith(QStringLiteral("col"))) {
+        if (name.size() <= 3 || !name.at(3).isUpper())
+            return {};
+        name = name.mid(3);
+    }
+    const QString snake = camelToSnake(name);
+    return roleNamesList().contains(snake) ? snakeToM3(snake) : QString();
+}
+
+QString ColorPalette::propertyToRole(const QString &property)
+{
+    if (property == QStringLiteral("sourceColor"))
+        return QStringLiteral("source_color");
+    const auto index = propertyNamesList().indexOf(property);
+    return index < 0 ? QString() : roleNamesList().at(index);
+}
+
+"""
         "QStringList ColorPalette::roleNamesList()\n{\n"
         "    static const QStringList names = [] {\n"
         "        QStringList list;\n        for (const char *name : kRoleNames)\n"
@@ -368,89 +362,119 @@ def main():
         "    for (int i = 1; i < parts.size(); ++i)\n"
         "        result += parts.at(i).left(1).toUpper() + parts.at(i).mid(1);\n"
         "    return result;\n}\n\n"
-        "bool ColorPalette::hasRole(const QString &role) const\n{\n"
+        "QString ColorPalette::canonicalRole(const QString &role)\n{\n"
         "    static const QStringList derivedNames = [] {\n"
         "        QStringList list;\n"
     )
     cpp.extend(f'        list.append(QStringLiteral("{name}"));\n' for name in derived_names)
     cpp.append(
         "        return list;\n    }();\n"
-        "    const QString name = role.trimmed();\n"
-        "    if (name.startsWith(QStringLiteral(\"col\")) && derivedNames.contains(name))\n        return true;\n"
-        "    if (name == QStringLiteral(\"source_color\") || name == QStringLiteral(\"sourceColor\"))\n        return true;\n"
-        "    return !roleToProperty(name).isEmpty();\n}\n\n"
-        "QColor ColorPalette::color(const QString &role) const\n{\n"
-        "    const QString name = role.trimmed();\n"
-        "    if (name.startsWith(QStringLiteral(\"col\")) && name.size() > 3)\n"
-        "        return derived(name.toLatin1().constData());\n"
-        "    if (name == QStringLiteral(\"source_color\") || name == QStringLiteral(\"sourceColor\"))\n"
-        "        return m_sourceColor;\n"
-        "    const QString property = roleToProperty(name);\n"
-        "    if (property.isEmpty())\n        return {};\n"
-        "    const int index = propertyNamesList().indexOf(property);\n"
-        "    if (index < 0)\n        return {};\n"
-        "    const QString snake = roleNamesList().at(index);\n"
-        "    return m_overrides.value(snake, m_values.at(index));\n}\n\n"
-        "bool ColorPalette::setRole(const QString &role, const QColor &color)\n{\n"
-        "    if (!color.isValid())\n        return false;\n"
-        "    const QString name = role.trimmed();\n"
-        "    if (name == QStringLiteral(\"source_color\") || name == QStringLiteral(\"sourceColor\")) {\n"
-        "        setSourceColor(color);\n        return true;\n    }\n"
-        "    if (name.startsWith(QStringLiteral(\"col\")) && name.size() > 3) {\n"
-        "        if (!hasRole(name))\n            return false;\n"
-        "        if (m_overrides.value(name) == color)\n            return true;\n"
-        "        m_overrides.insert(name, color);\n        emit roleValueChanged();\n"
-        "        emit roleChanged(name);\n        return true;\n    }\n"
-        "    const QString property = roleToProperty(name);\n"
-        "    if (property.isEmpty())\n        return false;\n"
-        "    const int index = propertyNamesList().indexOf(property);\n"
-        "    if (index < 0)\n        return false;\n"
-        "    const QString snake = roleNamesList().at(index);\n"
-        "    m_overrides.insert(snake, color);\n    emit roleValueChanged();\n"
-        "    emit roleChanged(snake);\n    return true;\n}\n\n"
-        "void ColorPalette::clearRole(const QString &role)\n{\n"
-        "    const QString name = role.trimmed();\n"
-        "    if (name.startsWith(QStringLiteral(\"col\"))) {\n"
-        "        if (m_overrides.remove(name) > 0) {\n"
-        "            emit roleValueChanged();\n            emit roleChanged(name);\n        }\n        return;\n    }\n"
-        "    const QString property = roleToProperty(name);\n"
-        "    const int index = property.isEmpty() ? -1 : propertyNamesList().indexOf(property);\n"
-        "    if (index >= 0) {\n"
-        "        const QString snake = roleNamesList().at(index);\n"
-        "        if (m_overrides.remove(snake) > 0) {\n"
-        "            emit roleValueChanged();\n            emit roleChanged(snake);\n        }\n    }\n}\n\n"
-        "void ColorPalette::clearOverrides()\n{\n"
-        "    if (m_overrides.isEmpty())\n        return;\n"
-        "    m_overrides.clear();\n    emit roleValueChanged();\n}\n\n"
-        "QVariantMap ColorPalette::roleOverrides() const\n{\n"
-        "    QVariantMap result;\n"
-        "    for (auto it = m_overrides.constBegin(); it != m_overrides.constEnd(); ++it)\n"
-        "        result.insert(it.key(), it.value().name(QColor::HexRgb));\n    return result;\n}\n\n"
-        f"QColor ColorPalette::defaultColor(const QString &role, bool dark) const\n{{\n"
-        f"    if (role == QStringLiteral(\"source_color\"))\n        return QColor(QStringLiteral(\"{seed}\"));\n"
-        "    const QString property = roleToProperty(role);\n"
-        "    if (property.isEmpty())\n        return {};\n"
-        "    const int index = propertyNamesList().indexOf(property);\n"
-        "    if (index < 0)\n        return {};\n"
-        "    return (dark ? defaultDark() : defaultLight()).at(index);\n}\n\n"
-        "bool ColorPalette::applyOverrides(const QVariantMap &input, bool *ok)\n{\n"
-        "    bool allValid = true;\n    bool changed = false;\n"
-        "    for (auto it = input.begin(); it != input.end(); ++it) {\n"
-        "        const QString key = it.key();\n"
-        "        const QColor value = it.value().canConvert<QColor>() ? it.value().value<QColor>()\n"
-        "                                                             : QColor(it.value().toString());\n"
-        "        if (!value.isValid() || !hasRole(key)) {\n"
-        "            allValid = false;\n            continue;\n        }\n"
-        "        if (key == QStringLiteral(\"source_color\")) {\n"
-        "            setSourceColor(value);\n            continue;\n        }\n"
-        "        QString canonical = key;\n"
-        "        if (!canonical.startsWith(QStringLiteral(\"col\")))\n"
-        "            canonical = propertyToRole(roleToProperty(canonical));\n"
-        "        if (m_overrides.value(canonical) == value)\n            continue;\n"
-        "        m_overrides.insert(canonical, value);\n        changed = true;\n"
-        "        emit roleChanged(canonical);\n    }\n"
-        "    if (changed)\n        emit roleValueChanged();\n"
-        "    if (ok != nullptr)\n        *ok = allValid;\n    return allValid;\n}\n\n"
+        """    const QString name = role.trimmed();
+    if (name.startsWith(QStringLiteral("col")) && derivedNames.contains(name))
+        return name;
+    return propertyToRole(roleToProperty(name));
+}
+
+bool ColorPalette::hasRole(const QString &role) const
+{
+    return !canonicalRole(role).isEmpty();
+}
+
+QColor ColorPalette::color(const QString &role) const
+{
+    const QString name = canonicalRole(role);
+    if (name.isEmpty())
+        return {};
+    if (name == QStringLiteral("source_color"))
+        return sourceColor();
+    if (name.startsWith(QStringLiteral("col")))
+        return derived(name.toLatin1().constData());
+    return raw(name.toLatin1().constData());
+}
+
+bool ColorPalette::setRole(const QString &role, const QColor &color)
+{
+    return applyOverrides({{role, color}});
+}
+
+void ColorPalette::clearRole(const QString &role)
+{
+    const QString name = canonicalRole(role);
+    if (!m_overrides.remove(name))
+        return;
+    if (name == QStringLiteral("source_color"))
+        emit sourceColorChanged();
+    emit overridesChanged();
+    emit roleValueChanged();
+    emit roleChanged(name);
+}
+
+void ColorPalette::clearOverrides()
+{
+    if (m_overrides.isEmpty())
+        return;
+    const bool hasSource = m_overrides.contains(QStringLiteral("source_color"));
+    m_overrides.clear();
+    if (hasSource)
+        emit sourceColorChanged();
+    emit overridesChanged();
+    emit roleValueChanged();
+}
+
+QVariantMap ColorPalette::roleOverrides() const
+{
+    QVariantMap result;
+    for (auto it = m_overrides.constBegin(); it != m_overrides.constEnd(); ++it)
+        result.insert(it.key(), colorString(it.value()));
+    return result;
+}
+
+QColor ColorPalette::defaultColor(const QString &role, bool dark) const
+{
+    const QString property = roleToProperty(role);
+    if (property == QStringLiteral("sourceColor"))
+"""
+        f'        return QColor(QStringLiteral("{seed}"));\n'
+        """    const auto index = propertyNamesList().indexOf(property);
+    if (index < 0)
+        return {};
+    return (dark ? defaultDark() : defaultLight()).at(index);
+}
+
+bool ColorPalette::applyOverrides(const QVariantMap &input, bool *ok)
+{
+    if (ok)
+        *ok = false;
+    QHash<QString, QColor> pending;
+    for (auto it = input.constBegin(); it != input.constEnd(); ++it) {
+        const QString name = canonicalRole(it.key());
+        const QColor value = it.value().value<QColor>();
+        if (name.isEmpty() || !value.isValid() || (pending.contains(name) && pending.value(name) != value))
+            return false;
+        pending.insert(name, value);
+    }
+
+    QStringList changed;
+    for (auto it = pending.constBegin(); it != pending.constEnd(); ++it) {
+        if (m_overrides.value(it.key()) != it.value()) {
+            m_overrides.insert(it.key(), it.value());
+            changed.append(it.key());
+        }
+    }
+    if (ok)
+        *ok = true;
+    if (changed.isEmpty())
+        return true;
+    if (changed.contains(QStringLiteral("source_color")))
+        emit sourceColorChanged();
+    emit overridesChanged();
+    emit roleValueChanged();
+    for (const QString &name : changed)
+        emit roleChanged(name);
+    return true;
+}
+
+"""
         "void ColorPalette::setBaseRoles(const QVariantMap &input, bool dark)\n{\n"
         "    const QVector<QColor> &fallback = dark ? defaultDark() : defaultLight();\n"
         "    QVector<QColor> next = fallback;\n"
@@ -465,20 +489,22 @@ def main():
         "    if (m_dark != dark) {\n        m_dark = dark;\n        emit darkChanged();\n    }\n"
         "    m_values = next;\n"
         "    if (input.contains(QStringLiteral(\"source_color\"))) {\n"
-        "        const QColor source = QColor(input.value(QStringLiteral(\"source_color\")).toString());\n"
+        "        const QColor source = input.value(QStringLiteral(\"source_color\")).value<QColor>();\n"
         "        if (source.isValid() && source != m_sourceColor) {\n"
-        "            m_sourceColor = source;\n            emit sourceColorChanged();\n        }\n    }\n"
+        "            m_sourceColor = source;\n"
+        "            if (!m_overrides.contains(QStringLiteral(\"source_color\")))\n"
+        "                emit sourceColorChanged();\n        }\n    }\n"
         "    emit roleValueChanged();\n}\n\n"
         "QVariantMap ColorPalette::roles() const\n{\n"
         "    QVariantMap result;\n    const QStringList &names = roleNamesList();\n"
         "    for (int i = 0; i < names.size(); ++i) {\n"
         "        const QString &name = names.at(i);\n"
-        "        result.insert(name, m_overrides.value(name, m_values.at(i)).name(QColor::HexRgb));\n    }\n"
-        "    result.insert(QStringLiteral(\"source_color\"), m_sourceColor.name(QColor::HexRgb));\n"
+        "        result.insert(name, colorString(m_overrides.value(name, m_values.at(i))));\n    }\n"
+        "    result.insert(QStringLiteral(\"source_color\"), colorString(sourceColor()));\n"
         "    return result;\n}\n\n"
         "void ColorPalette::resetToDefaults(bool dark)\n{\n"
-        "    m_overrides.clear();\n    setBaseRoles(QVariantMap(), dark);\n"
-        f"    setSourceColor(QColor(QStringLiteral(\"{seed}\")));\n}}\n\n"
+        "    clearOverrides();\n"
+        f'    setBaseRoles({{{{QStringLiteral("source_color"), QStringLiteral("{seed}")}}}}, dark);\n}}\n\n'
         "} // namespace md3e\n"
     )
     with open(os.path.join(ROOT, "src", "color", "ColorPalette.cpp"), "w") as handle:

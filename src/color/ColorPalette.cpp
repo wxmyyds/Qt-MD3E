@@ -178,6 +178,11 @@ QVector<QColor> colorsFrom(const char *const *hex)
     return result;
 }
 
+QString colorString(const QColor &color)
+{
+    return color.name(color.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb);
+}
+
 QString camelToSnake(const QString &name)
 {
     QString snake;
@@ -227,14 +232,14 @@ QVector<QColor> const &ColorPalette::defaultLight()
     return values;
 }
 
-QColor ColorPalette::sourceColor() const { return m_sourceColor; }
+QColor ColorPalette::sourceColor() const
+{
+    return m_overrides.value(QStringLiteral("source_color"), m_sourceColor);
+}
 
 void ColorPalette::setSourceColor(const QColor &color)
 {
-    if (!color.isValid() || m_sourceColor == color)
-        return;
-    m_sourceColor = color;
-    emit sourceColorChanged();
+    setRole(QStringLiteral("source_color"), color);
 }
 
 bool ColorPalette::dark() const { return m_dark; }
@@ -274,13 +279,7 @@ QColor ColorPalette::m3background() const
 
 void ColorPalette::set_m3background(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("background"), m_values.at(0)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("background"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("background"));
+    setRole(QStringLiteral("background"), color);
 }
 
 QColor ColorPalette::m3onBackground() const
@@ -290,13 +289,7 @@ QColor ColorPalette::m3onBackground() const
 
 void ColorPalette::set_m3onBackground(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_background"), m_values.at(1)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_background"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_background"));
+    setRole(QStringLiteral("on_background"), color);
 }
 
 QColor ColorPalette::m3surface() const
@@ -306,13 +299,7 @@ QColor ColorPalette::m3surface() const
 
 void ColorPalette::set_m3surface(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface"), m_values.at(2)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface"));
+    setRole(QStringLiteral("surface"), color);
 }
 
 QColor ColorPalette::m3onSurface() const
@@ -322,13 +309,7 @@ QColor ColorPalette::m3onSurface() const
 
 void ColorPalette::set_m3onSurface(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_surface"), m_values.at(3)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_surface"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_surface"));
+    setRole(QStringLiteral("on_surface"), color);
 }
 
 QColor ColorPalette::m3surfaceVariant() const
@@ -338,13 +319,7 @@ QColor ColorPalette::m3surfaceVariant() const
 
 void ColorPalette::set_m3surfaceVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface_variant"), m_values.at(4)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface_variant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface_variant"));
+    setRole(QStringLiteral("surface_variant"), color);
 }
 
 QColor ColorPalette::m3onSurfaceVariant() const
@@ -354,13 +329,7 @@ QColor ColorPalette::m3onSurfaceVariant() const
 
 void ColorPalette::set_m3onSurfaceVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_surface_variant"), m_values.at(5)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_surface_variant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_surface_variant"));
+    setRole(QStringLiteral("on_surface_variant"), color);
 }
 
 QColor ColorPalette::m3surfaceDim() const
@@ -370,13 +339,7 @@ QColor ColorPalette::m3surfaceDim() const
 
 void ColorPalette::set_m3surfaceDim(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface_dim"), m_values.at(6)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface_dim"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface_dim"));
+    setRole(QStringLiteral("surface_dim"), color);
 }
 
 QColor ColorPalette::m3surfaceBright() const
@@ -386,13 +349,7 @@ QColor ColorPalette::m3surfaceBright() const
 
 void ColorPalette::set_m3surfaceBright(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface_bright"), m_values.at(7)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface_bright"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface_bright"));
+    setRole(QStringLiteral("surface_bright"), color);
 }
 
 QColor ColorPalette::m3surfaceContainerLowest() const
@@ -402,13 +359,7 @@ QColor ColorPalette::m3surfaceContainerLowest() const
 
 void ColorPalette::set_m3surfaceContainerLowest(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface_container_lowest"), m_values.at(8)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface_container_lowest"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface_container_lowest"));
+    setRole(QStringLiteral("surface_container_lowest"), color);
 }
 
 QColor ColorPalette::m3surfaceContainerLow() const
@@ -418,13 +369,7 @@ QColor ColorPalette::m3surfaceContainerLow() const
 
 void ColorPalette::set_m3surfaceContainerLow(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface_container_low"), m_values.at(9)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface_container_low"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface_container_low"));
+    setRole(QStringLiteral("surface_container_low"), color);
 }
 
 QColor ColorPalette::m3surfaceContainer() const
@@ -434,13 +379,7 @@ QColor ColorPalette::m3surfaceContainer() const
 
 void ColorPalette::set_m3surfaceContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface_container"), m_values.at(10)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface_container"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface_container"));
+    setRole(QStringLiteral("surface_container"), color);
 }
 
 QColor ColorPalette::m3surfaceContainerHigh() const
@@ -450,13 +389,7 @@ QColor ColorPalette::m3surfaceContainerHigh() const
 
 void ColorPalette::set_m3surfaceContainerHigh(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface_container_high"), m_values.at(11)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface_container_high"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface_container_high"));
+    setRole(QStringLiteral("surface_container_high"), color);
 }
 
 QColor ColorPalette::m3surfaceContainerHighest() const
@@ -466,13 +399,7 @@ QColor ColorPalette::m3surfaceContainerHighest() const
 
 void ColorPalette::set_m3surfaceContainerHighest(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface_container_highest"), m_values.at(12)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface_container_highest"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface_container_highest"));
+    setRole(QStringLiteral("surface_container_highest"), color);
 }
 
 QColor ColorPalette::m3surfaceTint() const
@@ -482,13 +409,7 @@ QColor ColorPalette::m3surfaceTint() const
 
 void ColorPalette::set_m3surfaceTint(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("surface_tint"), m_values.at(13)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("surface_tint"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("surface_tint"));
+    setRole(QStringLiteral("surface_tint"), color);
 }
 
 QColor ColorPalette::m3inverseSurface() const
@@ -498,13 +419,7 @@ QColor ColorPalette::m3inverseSurface() const
 
 void ColorPalette::set_m3inverseSurface(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("inverse_surface"), m_values.at(14)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("inverse_surface"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("inverse_surface"));
+    setRole(QStringLiteral("inverse_surface"), color);
 }
 
 QColor ColorPalette::m3inverseOnSurface() const
@@ -514,13 +429,7 @@ QColor ColorPalette::m3inverseOnSurface() const
 
 void ColorPalette::set_m3inverseOnSurface(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("inverse_on_surface"), m_values.at(15)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("inverse_on_surface"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("inverse_on_surface"));
+    setRole(QStringLiteral("inverse_on_surface"), color);
 }
 
 QColor ColorPalette::m3inversePrimary() const
@@ -530,13 +439,7 @@ QColor ColorPalette::m3inversePrimary() const
 
 void ColorPalette::set_m3inversePrimary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("inverse_primary"), m_values.at(16)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("inverse_primary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("inverse_primary"));
+    setRole(QStringLiteral("inverse_primary"), color);
 }
 
 QColor ColorPalette::m3outline() const
@@ -546,13 +449,7 @@ QColor ColorPalette::m3outline() const
 
 void ColorPalette::set_m3outline(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("outline"), m_values.at(17)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("outline"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("outline"));
+    setRole(QStringLiteral("outline"), color);
 }
 
 QColor ColorPalette::m3outlineVariant() const
@@ -562,13 +459,7 @@ QColor ColorPalette::m3outlineVariant() const
 
 void ColorPalette::set_m3outlineVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("outline_variant"), m_values.at(18)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("outline_variant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("outline_variant"));
+    setRole(QStringLiteral("outline_variant"), color);
 }
 
 QColor ColorPalette::m3scrim() const
@@ -578,13 +469,7 @@ QColor ColorPalette::m3scrim() const
 
 void ColorPalette::set_m3scrim(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("scrim"), m_values.at(19)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("scrim"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("scrim"));
+    setRole(QStringLiteral("scrim"), color);
 }
 
 QColor ColorPalette::m3shadow() const
@@ -594,13 +479,7 @@ QColor ColorPalette::m3shadow() const
 
 void ColorPalette::set_m3shadow(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("shadow"), m_values.at(20)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("shadow"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("shadow"));
+    setRole(QStringLiteral("shadow"), color);
 }
 
 QColor ColorPalette::m3primary() const
@@ -610,13 +489,7 @@ QColor ColorPalette::m3primary() const
 
 void ColorPalette::set_m3primary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("primary"), m_values.at(21)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("primary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("primary"));
+    setRole(QStringLiteral("primary"), color);
 }
 
 QColor ColorPalette::m3onPrimary() const
@@ -626,13 +499,7 @@ QColor ColorPalette::m3onPrimary() const
 
 void ColorPalette::set_m3onPrimary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_primary"), m_values.at(22)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_primary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_primary"));
+    setRole(QStringLiteral("on_primary"), color);
 }
 
 QColor ColorPalette::m3primaryContainer() const
@@ -642,13 +509,7 @@ QColor ColorPalette::m3primaryContainer() const
 
 void ColorPalette::set_m3primaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("primary_container"), m_values.at(23)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("primary_container"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("primary_container"));
+    setRole(QStringLiteral("primary_container"), color);
 }
 
 QColor ColorPalette::m3onPrimaryContainer() const
@@ -658,13 +519,7 @@ QColor ColorPalette::m3onPrimaryContainer() const
 
 void ColorPalette::set_m3onPrimaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_primary_container"), m_values.at(24)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_primary_container"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_primary_container"));
+    setRole(QStringLiteral("on_primary_container"), color);
 }
 
 QColor ColorPalette::m3primaryFixed() const
@@ -674,13 +529,7 @@ QColor ColorPalette::m3primaryFixed() const
 
 void ColorPalette::set_m3primaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("primary_fixed"), m_values.at(25)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("primary_fixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("primary_fixed"));
+    setRole(QStringLiteral("primary_fixed"), color);
 }
 
 QColor ColorPalette::m3primaryFixedDim() const
@@ -690,13 +539,7 @@ QColor ColorPalette::m3primaryFixedDim() const
 
 void ColorPalette::set_m3primaryFixedDim(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("primary_fixed_dim"), m_values.at(26)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("primary_fixed_dim"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("primary_fixed_dim"));
+    setRole(QStringLiteral("primary_fixed_dim"), color);
 }
 
 QColor ColorPalette::m3onPrimaryFixed() const
@@ -706,13 +549,7 @@ QColor ColorPalette::m3onPrimaryFixed() const
 
 void ColorPalette::set_m3onPrimaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_primary_fixed"), m_values.at(27)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_primary_fixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_primary_fixed"));
+    setRole(QStringLiteral("on_primary_fixed"), color);
 }
 
 QColor ColorPalette::m3onPrimaryFixedVariant() const
@@ -722,13 +559,7 @@ QColor ColorPalette::m3onPrimaryFixedVariant() const
 
 void ColorPalette::set_m3onPrimaryFixedVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_primary_fixed_variant"), m_values.at(28)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_primary_fixed_variant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_primary_fixed_variant"));
+    setRole(QStringLiteral("on_primary_fixed_variant"), color);
 }
 
 QColor ColorPalette::m3secondary() const
@@ -738,13 +569,7 @@ QColor ColorPalette::m3secondary() const
 
 void ColorPalette::set_m3secondary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("secondary"), m_values.at(29)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("secondary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("secondary"));
+    setRole(QStringLiteral("secondary"), color);
 }
 
 QColor ColorPalette::m3onSecondary() const
@@ -754,13 +579,7 @@ QColor ColorPalette::m3onSecondary() const
 
 void ColorPalette::set_m3onSecondary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_secondary"), m_values.at(30)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_secondary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_secondary"));
+    setRole(QStringLiteral("on_secondary"), color);
 }
 
 QColor ColorPalette::m3secondaryContainer() const
@@ -770,13 +589,7 @@ QColor ColorPalette::m3secondaryContainer() const
 
 void ColorPalette::set_m3secondaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("secondary_container"), m_values.at(31)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("secondary_container"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("secondary_container"));
+    setRole(QStringLiteral("secondary_container"), color);
 }
 
 QColor ColorPalette::m3onSecondaryContainer() const
@@ -786,13 +599,7 @@ QColor ColorPalette::m3onSecondaryContainer() const
 
 void ColorPalette::set_m3onSecondaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_secondary_container"), m_values.at(32)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_secondary_container"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_secondary_container"));
+    setRole(QStringLiteral("on_secondary_container"), color);
 }
 
 QColor ColorPalette::m3secondaryFixed() const
@@ -802,13 +609,7 @@ QColor ColorPalette::m3secondaryFixed() const
 
 void ColorPalette::set_m3secondaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("secondary_fixed"), m_values.at(33)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("secondary_fixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("secondary_fixed"));
+    setRole(QStringLiteral("secondary_fixed"), color);
 }
 
 QColor ColorPalette::m3secondaryFixedDim() const
@@ -818,13 +619,7 @@ QColor ColorPalette::m3secondaryFixedDim() const
 
 void ColorPalette::set_m3secondaryFixedDim(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("secondary_fixed_dim"), m_values.at(34)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("secondary_fixed_dim"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("secondary_fixed_dim"));
+    setRole(QStringLiteral("secondary_fixed_dim"), color);
 }
 
 QColor ColorPalette::m3onSecondaryFixed() const
@@ -834,13 +629,7 @@ QColor ColorPalette::m3onSecondaryFixed() const
 
 void ColorPalette::set_m3onSecondaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_secondary_fixed"), m_values.at(35)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_secondary_fixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_secondary_fixed"));
+    setRole(QStringLiteral("on_secondary_fixed"), color);
 }
 
 QColor ColorPalette::m3onSecondaryFixedVariant() const
@@ -850,13 +639,7 @@ QColor ColorPalette::m3onSecondaryFixedVariant() const
 
 void ColorPalette::set_m3onSecondaryFixedVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_secondary_fixed_variant"), m_values.at(36)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_secondary_fixed_variant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_secondary_fixed_variant"));
+    setRole(QStringLiteral("on_secondary_fixed_variant"), color);
 }
 
 QColor ColorPalette::m3tertiary() const
@@ -866,13 +649,7 @@ QColor ColorPalette::m3tertiary() const
 
 void ColorPalette::set_m3tertiary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("tertiary"), m_values.at(37)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("tertiary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("tertiary"));
+    setRole(QStringLiteral("tertiary"), color);
 }
 
 QColor ColorPalette::m3onTertiary() const
@@ -882,13 +659,7 @@ QColor ColorPalette::m3onTertiary() const
 
 void ColorPalette::set_m3onTertiary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_tertiary"), m_values.at(38)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_tertiary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_tertiary"));
+    setRole(QStringLiteral("on_tertiary"), color);
 }
 
 QColor ColorPalette::m3tertiaryContainer() const
@@ -898,13 +669,7 @@ QColor ColorPalette::m3tertiaryContainer() const
 
 void ColorPalette::set_m3tertiaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("tertiary_container"), m_values.at(39)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("tertiary_container"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("tertiary_container"));
+    setRole(QStringLiteral("tertiary_container"), color);
 }
 
 QColor ColorPalette::m3onTertiaryContainer() const
@@ -914,13 +679,7 @@ QColor ColorPalette::m3onTertiaryContainer() const
 
 void ColorPalette::set_m3onTertiaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_tertiary_container"), m_values.at(40)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_tertiary_container"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_tertiary_container"));
+    setRole(QStringLiteral("on_tertiary_container"), color);
 }
 
 QColor ColorPalette::m3tertiaryFixed() const
@@ -930,13 +689,7 @@ QColor ColorPalette::m3tertiaryFixed() const
 
 void ColorPalette::set_m3tertiaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("tertiary_fixed"), m_values.at(41)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("tertiary_fixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("tertiary_fixed"));
+    setRole(QStringLiteral("tertiary_fixed"), color);
 }
 
 QColor ColorPalette::m3tertiaryFixedDim() const
@@ -946,13 +699,7 @@ QColor ColorPalette::m3tertiaryFixedDim() const
 
 void ColorPalette::set_m3tertiaryFixedDim(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("tertiary_fixed_dim"), m_values.at(42)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("tertiary_fixed_dim"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("tertiary_fixed_dim"));
+    setRole(QStringLiteral("tertiary_fixed_dim"), color);
 }
 
 QColor ColorPalette::m3onTertiaryFixed() const
@@ -962,13 +709,7 @@ QColor ColorPalette::m3onTertiaryFixed() const
 
 void ColorPalette::set_m3onTertiaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_tertiary_fixed"), m_values.at(43)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_tertiary_fixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_tertiary_fixed"));
+    setRole(QStringLiteral("on_tertiary_fixed"), color);
 }
 
 QColor ColorPalette::m3onTertiaryFixedVariant() const
@@ -978,13 +719,7 @@ QColor ColorPalette::m3onTertiaryFixedVariant() const
 
 void ColorPalette::set_m3onTertiaryFixedVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_tertiary_fixed_variant"), m_values.at(44)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_tertiary_fixed_variant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_tertiary_fixed_variant"));
+    setRole(QStringLiteral("on_tertiary_fixed_variant"), color);
 }
 
 QColor ColorPalette::m3error() const
@@ -994,13 +729,7 @@ QColor ColorPalette::m3error() const
 
 void ColorPalette::set_m3error(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("error"), m_values.at(45)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("error"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("error"));
+    setRole(QStringLiteral("error"), color);
 }
 
 QColor ColorPalette::m3onError() const
@@ -1010,13 +739,7 @@ QColor ColorPalette::m3onError() const
 
 void ColorPalette::set_m3onError(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_error"), m_values.at(46)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_error"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_error"));
+    setRole(QStringLiteral("on_error"), color);
 }
 
 QColor ColorPalette::m3errorContainer() const
@@ -1026,13 +749,7 @@ QColor ColorPalette::m3errorContainer() const
 
 void ColorPalette::set_m3errorContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("error_container"), m_values.at(47)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("error_container"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("error_container"));
+    setRole(QStringLiteral("error_container"), color);
 }
 
 QColor ColorPalette::m3onErrorContainer() const
@@ -1042,13 +759,7 @@ QColor ColorPalette::m3onErrorContainer() const
 
 void ColorPalette::set_m3onErrorContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("on_error_container"), m_values.at(48)) == color)
-        return;
-    m_overrides.insert(QStringLiteral("on_error_container"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("on_error_container"));
+    setRole(QStringLiteral("on_error_container"), color);
 }
 
 QColor ColorPalette::mix(const QColor &first, const QColor &second, qreal amount)
@@ -1075,13 +786,7 @@ QColor ColorPalette::colSubtext() const
 
 void ColorPalette::set_colSubtext(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSubtext")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSubtext"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSubtext"));
+    setRole(QStringLiteral("colSubtext"), color);
 }
 
 QColor ColorPalette::colLayer0() const
@@ -1094,13 +799,7 @@ QColor ColorPalette::colLayer0() const
 
 void ColorPalette::set_colLayer0(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer0")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer0"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer0"));
+    setRole(QStringLiteral("colLayer0"), color);
 }
 
 QColor ColorPalette::colLayer1() const
@@ -1113,13 +812,7 @@ QColor ColorPalette::colLayer1() const
 
 void ColorPalette::set_colLayer1(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer1")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer1"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer1"));
+    setRole(QStringLiteral("colLayer1"), color);
 }
 
 QColor ColorPalette::colLayer2() const
@@ -1132,13 +825,7 @@ QColor ColorPalette::colLayer2() const
 
 void ColorPalette::set_colLayer2(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer2")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer2"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer2"));
+    setRole(QStringLiteral("colLayer2"), color);
 }
 
 QColor ColorPalette::colLayer3() const
@@ -1151,13 +838,7 @@ QColor ColorPalette::colLayer3() const
 
 void ColorPalette::set_colLayer3(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer3")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer3"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer3"));
+    setRole(QStringLiteral("colLayer3"), color);
 }
 
 QColor ColorPalette::colLayer4() const
@@ -1170,13 +851,7 @@ QColor ColorPalette::colLayer4() const
 
 void ColorPalette::set_colLayer4(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer4")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer4"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer4"));
+    setRole(QStringLiteral("colLayer4"), color);
 }
 
 QColor ColorPalette::colOnLayer0() const
@@ -1189,13 +864,7 @@ QColor ColorPalette::colOnLayer0() const
 
 void ColorPalette::set_colOnLayer0(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnLayer0")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnLayer0"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnLayer0"));
+    setRole(QStringLiteral("colOnLayer0"), color);
 }
 
 QColor ColorPalette::colOnLayer1() const
@@ -1208,13 +877,7 @@ QColor ColorPalette::colOnLayer1() const
 
 void ColorPalette::set_colOnLayer1(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnLayer1")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnLayer1"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnLayer1"));
+    setRole(QStringLiteral("colOnLayer1"), color);
 }
 
 QColor ColorPalette::colOnLayer2() const
@@ -1227,13 +890,7 @@ QColor ColorPalette::colOnLayer2() const
 
 void ColorPalette::set_colOnLayer2(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnLayer2")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnLayer2"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnLayer2"));
+    setRole(QStringLiteral("colOnLayer2"), color);
 }
 
 QColor ColorPalette::colOnLayer3() const
@@ -1246,13 +903,7 @@ QColor ColorPalette::colOnLayer3() const
 
 void ColorPalette::set_colOnLayer3(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnLayer3")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnLayer3"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnLayer3"));
+    setRole(QStringLiteral("colOnLayer3"), color);
 }
 
 QColor ColorPalette::colOnLayer4() const
@@ -1265,13 +916,7 @@ QColor ColorPalette::colOnLayer4() const
 
 void ColorPalette::set_colOnLayer4(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnLayer4")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnLayer4"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnLayer4"));
+    setRole(QStringLiteral("colOnLayer4"), color);
 }
 
 QColor ColorPalette::colLayer0Hover() const
@@ -1279,18 +924,12 @@ QColor ColorPalette::colLayer0Hover() const
     const QColor ov = overrideFor("colLayer0Hover");
     if (ov.isValid())
         return ov;
-    return mix(colLayer0(), colOnLayer0(), 0.08);
+    return mix(colOnLayer0(), colLayer0(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer0Hover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer0Hover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer0Hover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer0Hover"));
+    setRole(QStringLiteral("colLayer0Hover"), color);
 }
 
 QColor ColorPalette::colLayer0Active() const
@@ -1298,18 +937,12 @@ QColor ColorPalette::colLayer0Active() const
     const QColor ov = overrideFor("colLayer0Active");
     if (ov.isValid())
         return ov;
-    return mix(colLayer0(), colOnLayer0(), 0.12);
+    return mix(colOnLayer0(), colLayer0(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer0Active(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer0Active")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer0Active"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer0Active"));
+    setRole(QStringLiteral("colLayer0Active"), color);
 }
 
 QColor ColorPalette::colLayer1Hover() const
@@ -1317,18 +950,12 @@ QColor ColorPalette::colLayer1Hover() const
     const QColor ov = overrideFor("colLayer1Hover");
     if (ov.isValid())
         return ov;
-    return mix(colLayer1(), colOnLayer1(), 0.08);
+    return mix(colOnLayer1(), colLayer1(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer1Hover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer1Hover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer1Hover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer1Hover"));
+    setRole(QStringLiteral("colLayer1Hover"), color);
 }
 
 QColor ColorPalette::colLayer1Active() const
@@ -1336,18 +963,12 @@ QColor ColorPalette::colLayer1Active() const
     const QColor ov = overrideFor("colLayer1Active");
     if (ov.isValid())
         return ov;
-    return mix(colLayer1(), colOnLayer1(), 0.12);
+    return mix(colOnLayer1(), colLayer1(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer1Active(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer1Active")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer1Active"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer1Active"));
+    setRole(QStringLiteral("colLayer1Active"), color);
 }
 
 QColor ColorPalette::colLayer2Hover() const
@@ -1355,18 +976,12 @@ QColor ColorPalette::colLayer2Hover() const
     const QColor ov = overrideFor("colLayer2Hover");
     if (ov.isValid())
         return ov;
-    return mix(colLayer2(), colOnLayer2(), 0.08);
+    return mix(colOnLayer2(), colLayer2(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer2Hover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer2Hover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer2Hover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer2Hover"));
+    setRole(QStringLiteral("colLayer2Hover"), color);
 }
 
 QColor ColorPalette::colLayer2Active() const
@@ -1374,18 +989,12 @@ QColor ColorPalette::colLayer2Active() const
     const QColor ov = overrideFor("colLayer2Active");
     if (ov.isValid())
         return ov;
-    return mix(colLayer2(), colOnLayer2(), 0.12);
+    return mix(colOnLayer2(), colLayer2(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer2Active(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer2Active")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer2Active"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer2Active"));
+    setRole(QStringLiteral("colLayer2Active"), color);
 }
 
 QColor ColorPalette::colLayer3Hover() const
@@ -1393,18 +1002,12 @@ QColor ColorPalette::colLayer3Hover() const
     const QColor ov = overrideFor("colLayer3Hover");
     if (ov.isValid())
         return ov;
-    return mix(colLayer3(), colOnLayer3(), 0.08);
+    return mix(colOnLayer3(), colLayer3(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer3Hover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer3Hover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer3Hover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer3Hover"));
+    setRole(QStringLiteral("colLayer3Hover"), color);
 }
 
 QColor ColorPalette::colLayer3Active() const
@@ -1412,18 +1015,12 @@ QColor ColorPalette::colLayer3Active() const
     const QColor ov = overrideFor("colLayer3Active");
     if (ov.isValid())
         return ov;
-    return mix(colLayer3(), colOnLayer3(), 0.12);
+    return mix(colOnLayer3(), colLayer3(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer3Active(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer3Active")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer3Active"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer3Active"));
+    setRole(QStringLiteral("colLayer3Active"), color);
 }
 
 QColor ColorPalette::colLayer4Hover() const
@@ -1431,18 +1028,12 @@ QColor ColorPalette::colLayer4Hover() const
     const QColor ov = overrideFor("colLayer4Hover");
     if (ov.isValid())
         return ov;
-    return mix(colLayer4(), colOnLayer4(), 0.08);
+    return mix(colOnLayer4(), colLayer4(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer4Hover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer4Hover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer4Hover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer4Hover"));
+    setRole(QStringLiteral("colLayer4Hover"), color);
 }
 
 QColor ColorPalette::colLayer4Active() const
@@ -1450,18 +1041,12 @@ QColor ColorPalette::colLayer4Active() const
     const QColor ov = overrideFor("colLayer4Active");
     if (ov.isValid())
         return ov;
-    return mix(colLayer4(), colOnLayer4(), 0.12);
+    return mix(colOnLayer4(), colLayer4(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colLayer4Active(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colLayer4Active")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colLayer4Active"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colLayer4Active"));
+    setRole(QStringLiteral("colLayer4Active"), color);
 }
 
 QColor ColorPalette::colPrimary() const
@@ -1474,13 +1059,7 @@ QColor ColorPalette::colPrimary() const
 
 void ColorPalette::set_colPrimary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colPrimary")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colPrimary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colPrimary"));
+    setRole(QStringLiteral("colPrimary"), color);
 }
 
 QColor ColorPalette::colOnPrimary() const
@@ -1493,13 +1072,7 @@ QColor ColorPalette::colOnPrimary() const
 
 void ColorPalette::set_colOnPrimary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnPrimary")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnPrimary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnPrimary"));
+    setRole(QStringLiteral("colOnPrimary"), color);
 }
 
 QColor ColorPalette::colPrimaryHover() const
@@ -1507,18 +1080,12 @@ QColor ColorPalette::colPrimaryHover() const
     const QColor ov = overrideFor("colPrimaryHover");
     if (ov.isValid())
         return ov;
-    return mix(colPrimary(), colOnPrimary(), 0.08);
+    return mix(colOnPrimary(), colPrimary(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colPrimaryHover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colPrimaryHover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colPrimaryHover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colPrimaryHover"));
+    setRole(QStringLiteral("colPrimaryHover"), color);
 }
 
 QColor ColorPalette::colPrimaryActive() const
@@ -1526,18 +1093,12 @@ QColor ColorPalette::colPrimaryActive() const
     const QColor ov = overrideFor("colPrimaryActive");
     if (ov.isValid())
         return ov;
-    return mix(colPrimary(), colOnPrimary(), 0.12);
+    return mix(colOnPrimary(), colPrimary(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colPrimaryActive(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colPrimaryActive")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colPrimaryActive"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colPrimaryActive"));
+    setRole(QStringLiteral("colPrimaryActive"), color);
 }
 
 QColor ColorPalette::colPrimaryContainer() const
@@ -1550,13 +1111,7 @@ QColor ColorPalette::colPrimaryContainer() const
 
 void ColorPalette::set_colPrimaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colPrimaryContainer")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colPrimaryContainer"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colPrimaryContainer"));
+    setRole(QStringLiteral("colPrimaryContainer"), color);
 }
 
 QColor ColorPalette::colOnPrimaryContainer() const
@@ -1569,13 +1124,7 @@ QColor ColorPalette::colOnPrimaryContainer() const
 
 void ColorPalette::set_colOnPrimaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnPrimaryContainer")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnPrimaryContainer"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnPrimaryContainer"));
+    setRole(QStringLiteral("colOnPrimaryContainer"), color);
 }
 
 QColor ColorPalette::colPrimaryContainerHover() const
@@ -1583,18 +1132,12 @@ QColor ColorPalette::colPrimaryContainerHover() const
     const QColor ov = overrideFor("colPrimaryContainerHover");
     if (ov.isValid())
         return ov;
-    return mix(colPrimaryContainer(), colOnPrimaryContainer(), 0.08);
+    return mix(colOnPrimaryContainer(), colPrimaryContainer(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colPrimaryContainerHover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colPrimaryContainerHover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colPrimaryContainerHover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colPrimaryContainerHover"));
+    setRole(QStringLiteral("colPrimaryContainerHover"), color);
 }
 
 QColor ColorPalette::colPrimaryContainerActive() const
@@ -1602,18 +1145,12 @@ QColor ColorPalette::colPrimaryContainerActive() const
     const QColor ov = overrideFor("colPrimaryContainerActive");
     if (ov.isValid())
         return ov;
-    return mix(colPrimaryContainer(), colOnPrimaryContainer(), 0.12);
+    return mix(colOnPrimaryContainer(), colPrimaryContainer(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colPrimaryContainerActive(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colPrimaryContainerActive")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colPrimaryContainerActive"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colPrimaryContainerActive"));
+    setRole(QStringLiteral("colPrimaryContainerActive"), color);
 }
 
 QColor ColorPalette::colPrimaryFixed() const
@@ -1626,13 +1163,7 @@ QColor ColorPalette::colPrimaryFixed() const
 
 void ColorPalette::set_colPrimaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colPrimaryFixed")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colPrimaryFixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colPrimaryFixed"));
+    setRole(QStringLiteral("colPrimaryFixed"), color);
 }
 
 QColor ColorPalette::colPrimaryFixedDim() const
@@ -1645,13 +1176,7 @@ QColor ColorPalette::colPrimaryFixedDim() const
 
 void ColorPalette::set_colPrimaryFixedDim(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colPrimaryFixedDim")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colPrimaryFixedDim"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colPrimaryFixedDim"));
+    setRole(QStringLiteral("colPrimaryFixedDim"), color);
 }
 
 QColor ColorPalette::colOnPrimaryFixed() const
@@ -1664,13 +1189,7 @@ QColor ColorPalette::colOnPrimaryFixed() const
 
 void ColorPalette::set_colOnPrimaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnPrimaryFixed")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnPrimaryFixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnPrimaryFixed"));
+    setRole(QStringLiteral("colOnPrimaryFixed"), color);
 }
 
 QColor ColorPalette::colOnPrimaryFixedVariant() const
@@ -1683,13 +1202,7 @@ QColor ColorPalette::colOnPrimaryFixedVariant() const
 
 void ColorPalette::set_colOnPrimaryFixedVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnPrimaryFixedVariant")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnPrimaryFixedVariant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnPrimaryFixedVariant"));
+    setRole(QStringLiteral("colOnPrimaryFixedVariant"), color);
 }
 
 QColor ColorPalette::colSecondary() const
@@ -1702,13 +1215,7 @@ QColor ColorPalette::colSecondary() const
 
 void ColorPalette::set_colSecondary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSecondary")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSecondary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSecondary"));
+    setRole(QStringLiteral("colSecondary"), color);
 }
 
 QColor ColorPalette::colOnSecondary() const
@@ -1721,13 +1228,7 @@ QColor ColorPalette::colOnSecondary() const
 
 void ColorPalette::set_colOnSecondary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnSecondary")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnSecondary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnSecondary"));
+    setRole(QStringLiteral("colOnSecondary"), color);
 }
 
 QColor ColorPalette::colSecondaryHover() const
@@ -1735,18 +1236,12 @@ QColor ColorPalette::colSecondaryHover() const
     const QColor ov = overrideFor("colSecondaryHover");
     if (ov.isValid())
         return ov;
-    return mix(colSecondary(), colOnSecondary(), 0.08);
+    return mix(colOnSecondary(), colSecondary(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colSecondaryHover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSecondaryHover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSecondaryHover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSecondaryHover"));
+    setRole(QStringLiteral("colSecondaryHover"), color);
 }
 
 QColor ColorPalette::colSecondaryActive() const
@@ -1754,18 +1249,12 @@ QColor ColorPalette::colSecondaryActive() const
     const QColor ov = overrideFor("colSecondaryActive");
     if (ov.isValid())
         return ov;
-    return mix(colSecondary(), colOnSecondary(), 0.12);
+    return mix(colOnSecondary(), colSecondary(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colSecondaryActive(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSecondaryActive")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSecondaryActive"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSecondaryActive"));
+    setRole(QStringLiteral("colSecondaryActive"), color);
 }
 
 QColor ColorPalette::colSecondaryContainer() const
@@ -1778,13 +1267,7 @@ QColor ColorPalette::colSecondaryContainer() const
 
 void ColorPalette::set_colSecondaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSecondaryContainer")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSecondaryContainer"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSecondaryContainer"));
+    setRole(QStringLiteral("colSecondaryContainer"), color);
 }
 
 QColor ColorPalette::colOnSecondaryContainer() const
@@ -1797,13 +1280,7 @@ QColor ColorPalette::colOnSecondaryContainer() const
 
 void ColorPalette::set_colOnSecondaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnSecondaryContainer")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnSecondaryContainer"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnSecondaryContainer"));
+    setRole(QStringLiteral("colOnSecondaryContainer"), color);
 }
 
 QColor ColorPalette::colSecondaryContainerHover() const
@@ -1811,18 +1288,12 @@ QColor ColorPalette::colSecondaryContainerHover() const
     const QColor ov = overrideFor("colSecondaryContainerHover");
     if (ov.isValid())
         return ov;
-    return mix(colSecondaryContainer(), colOnSecondaryContainer(), 0.08);
+    return mix(colOnSecondaryContainer(), colSecondaryContainer(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colSecondaryContainerHover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSecondaryContainerHover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSecondaryContainerHover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSecondaryContainerHover"));
+    setRole(QStringLiteral("colSecondaryContainerHover"), color);
 }
 
 QColor ColorPalette::colSecondaryContainerActive() const
@@ -1830,18 +1301,12 @@ QColor ColorPalette::colSecondaryContainerActive() const
     const QColor ov = overrideFor("colSecondaryContainerActive");
     if (ov.isValid())
         return ov;
-    return mix(colSecondaryContainer(), colOnSecondaryContainer(), 0.12);
+    return mix(colOnSecondaryContainer(), colSecondaryContainer(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colSecondaryContainerActive(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSecondaryContainerActive")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSecondaryContainerActive"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSecondaryContainerActive"));
+    setRole(QStringLiteral("colSecondaryContainerActive"), color);
 }
 
 QColor ColorPalette::colSecondaryFixed() const
@@ -1854,13 +1319,7 @@ QColor ColorPalette::colSecondaryFixed() const
 
 void ColorPalette::set_colSecondaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSecondaryFixed")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSecondaryFixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSecondaryFixed"));
+    setRole(QStringLiteral("colSecondaryFixed"), color);
 }
 
 QColor ColorPalette::colSecondaryFixedDim() const
@@ -1873,13 +1332,7 @@ QColor ColorPalette::colSecondaryFixedDim() const
 
 void ColorPalette::set_colSecondaryFixedDim(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSecondaryFixedDim")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSecondaryFixedDim"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSecondaryFixedDim"));
+    setRole(QStringLiteral("colSecondaryFixedDim"), color);
 }
 
 QColor ColorPalette::colOnSecondaryFixed() const
@@ -1892,13 +1345,7 @@ QColor ColorPalette::colOnSecondaryFixed() const
 
 void ColorPalette::set_colOnSecondaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnSecondaryFixed")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnSecondaryFixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnSecondaryFixed"));
+    setRole(QStringLiteral("colOnSecondaryFixed"), color);
 }
 
 QColor ColorPalette::colOnSecondaryFixedVariant() const
@@ -1911,13 +1358,7 @@ QColor ColorPalette::colOnSecondaryFixedVariant() const
 
 void ColorPalette::set_colOnSecondaryFixedVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnSecondaryFixedVariant")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnSecondaryFixedVariant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnSecondaryFixedVariant"));
+    setRole(QStringLiteral("colOnSecondaryFixedVariant"), color);
 }
 
 QColor ColorPalette::colTertiary() const
@@ -1930,13 +1371,7 @@ QColor ColorPalette::colTertiary() const
 
 void ColorPalette::set_colTertiary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colTertiary")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colTertiary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colTertiary"));
+    setRole(QStringLiteral("colTertiary"), color);
 }
 
 QColor ColorPalette::colOnTertiary() const
@@ -1949,13 +1384,7 @@ QColor ColorPalette::colOnTertiary() const
 
 void ColorPalette::set_colOnTertiary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnTertiary")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnTertiary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnTertiary"));
+    setRole(QStringLiteral("colOnTertiary"), color);
 }
 
 QColor ColorPalette::colTertiaryHover() const
@@ -1963,18 +1392,12 @@ QColor ColorPalette::colTertiaryHover() const
     const QColor ov = overrideFor("colTertiaryHover");
     if (ov.isValid())
         return ov;
-    return mix(colTertiary(), colOnTertiary(), 0.08);
+    return mix(colOnTertiary(), colTertiary(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colTertiaryHover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colTertiaryHover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colTertiaryHover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colTertiaryHover"));
+    setRole(QStringLiteral("colTertiaryHover"), color);
 }
 
 QColor ColorPalette::colTertiaryActive() const
@@ -1982,18 +1405,12 @@ QColor ColorPalette::colTertiaryActive() const
     const QColor ov = overrideFor("colTertiaryActive");
     if (ov.isValid())
         return ov;
-    return mix(colTertiary(), colOnTertiary(), 0.12);
+    return mix(colOnTertiary(), colTertiary(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colTertiaryActive(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colTertiaryActive")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colTertiaryActive"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colTertiaryActive"));
+    setRole(QStringLiteral("colTertiaryActive"), color);
 }
 
 QColor ColorPalette::colTertiaryContainer() const
@@ -2006,13 +1423,7 @@ QColor ColorPalette::colTertiaryContainer() const
 
 void ColorPalette::set_colTertiaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colTertiaryContainer")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colTertiaryContainer"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colTertiaryContainer"));
+    setRole(QStringLiteral("colTertiaryContainer"), color);
 }
 
 QColor ColorPalette::colOnTertiaryContainer() const
@@ -2025,13 +1436,7 @@ QColor ColorPalette::colOnTertiaryContainer() const
 
 void ColorPalette::set_colOnTertiaryContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnTertiaryContainer")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnTertiaryContainer"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnTertiaryContainer"));
+    setRole(QStringLiteral("colOnTertiaryContainer"), color);
 }
 
 QColor ColorPalette::colTertiaryContainerHover() const
@@ -2039,18 +1444,12 @@ QColor ColorPalette::colTertiaryContainerHover() const
     const QColor ov = overrideFor("colTertiaryContainerHover");
     if (ov.isValid())
         return ov;
-    return mix(colTertiaryContainer(), colOnTertiaryContainer(), 0.08);
+    return mix(colOnTertiaryContainer(), colTertiaryContainer(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colTertiaryContainerHover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colTertiaryContainerHover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colTertiaryContainerHover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colTertiaryContainerHover"));
+    setRole(QStringLiteral("colTertiaryContainerHover"), color);
 }
 
 QColor ColorPalette::colTertiaryContainerActive() const
@@ -2058,18 +1457,12 @@ QColor ColorPalette::colTertiaryContainerActive() const
     const QColor ov = overrideFor("colTertiaryContainerActive");
     if (ov.isValid())
         return ov;
-    return mix(colTertiaryContainer(), colOnTertiaryContainer(), 0.12);
+    return mix(colOnTertiaryContainer(), colTertiaryContainer(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colTertiaryContainerActive(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colTertiaryContainerActive")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colTertiaryContainerActive"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colTertiaryContainerActive"));
+    setRole(QStringLiteral("colTertiaryContainerActive"), color);
 }
 
 QColor ColorPalette::colTertiaryFixed() const
@@ -2082,13 +1475,7 @@ QColor ColorPalette::colTertiaryFixed() const
 
 void ColorPalette::set_colTertiaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colTertiaryFixed")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colTertiaryFixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colTertiaryFixed"));
+    setRole(QStringLiteral("colTertiaryFixed"), color);
 }
 
 QColor ColorPalette::colTertiaryFixedDim() const
@@ -2101,13 +1488,7 @@ QColor ColorPalette::colTertiaryFixedDim() const
 
 void ColorPalette::set_colTertiaryFixedDim(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colTertiaryFixedDim")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colTertiaryFixedDim"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colTertiaryFixedDim"));
+    setRole(QStringLiteral("colTertiaryFixedDim"), color);
 }
 
 QColor ColorPalette::colOnTertiaryFixed() const
@@ -2120,13 +1501,7 @@ QColor ColorPalette::colOnTertiaryFixed() const
 
 void ColorPalette::set_colOnTertiaryFixed(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnTertiaryFixed")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnTertiaryFixed"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnTertiaryFixed"));
+    setRole(QStringLiteral("colOnTertiaryFixed"), color);
 }
 
 QColor ColorPalette::colOnTertiaryFixedVariant() const
@@ -2139,13 +1514,7 @@ QColor ColorPalette::colOnTertiaryFixedVariant() const
 
 void ColorPalette::set_colOnTertiaryFixedVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnTertiaryFixedVariant")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnTertiaryFixedVariant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnTertiaryFixedVariant"));
+    setRole(QStringLiteral("colOnTertiaryFixedVariant"), color);
 }
 
 QColor ColorPalette::colSurfaceContainerLow() const
@@ -2158,13 +1527,7 @@ QColor ColorPalette::colSurfaceContainerLow() const
 
 void ColorPalette::set_colSurfaceContainerLow(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSurfaceContainerLow")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSurfaceContainerLow"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSurfaceContainerLow"));
+    setRole(QStringLiteral("colSurfaceContainerLow"), color);
 }
 
 QColor ColorPalette::colSurfaceContainer() const
@@ -2177,13 +1540,7 @@ QColor ColorPalette::colSurfaceContainer() const
 
 void ColorPalette::set_colSurfaceContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSurfaceContainer")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSurfaceContainer"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSurfaceContainer"));
+    setRole(QStringLiteral("colSurfaceContainer"), color);
 }
 
 QColor ColorPalette::colSurfaceContainerHigh() const
@@ -2196,13 +1553,7 @@ QColor ColorPalette::colSurfaceContainerHigh() const
 
 void ColorPalette::set_colSurfaceContainerHigh(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSurfaceContainerHigh")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSurfaceContainerHigh"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSurfaceContainerHigh"));
+    setRole(QStringLiteral("colSurfaceContainerHigh"), color);
 }
 
 QColor ColorPalette::colSurfaceContainerHighest() const
@@ -2215,13 +1566,7 @@ QColor ColorPalette::colSurfaceContainerHighest() const
 
 void ColorPalette::set_colSurfaceContainerHighest(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSurfaceContainerHighest")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSurfaceContainerHighest"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSurfaceContainerHighest"));
+    setRole(QStringLiteral("colSurfaceContainerHighest"), color);
 }
 
 QColor ColorPalette::colSurfaceContainerHighestHover() const
@@ -2229,18 +1574,12 @@ QColor ColorPalette::colSurfaceContainerHighestHover() const
     const QColor ov = overrideFor("colSurfaceContainerHighestHover");
     if (ov.isValid())
         return ov;
-    return mix(raw("surface_container_highest"), raw("on_surface"), 0.08);
+    return mix(colOnSurface(), colSurfaceContainerHighest(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colSurfaceContainerHighestHover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSurfaceContainerHighestHover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSurfaceContainerHighestHover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSurfaceContainerHighestHover"));
+    setRole(QStringLiteral("colSurfaceContainerHighestHover"), color);
 }
 
 QColor ColorPalette::colSurfaceContainerHighestActive() const
@@ -2248,18 +1587,12 @@ QColor ColorPalette::colSurfaceContainerHighestActive() const
     const QColor ov = overrideFor("colSurfaceContainerHighestActive");
     if (ov.isValid())
         return ov;
-    return mix(raw("surface_container_highest"), raw("on_surface"), 0.12);
+    return mix(colOnSurface(), colSurfaceContainerHighest(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colSurfaceContainerHighestActive(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colSurfaceContainerHighestActive")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colSurfaceContainerHighestActive"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colSurfaceContainerHighestActive"));
+    setRole(QStringLiteral("colSurfaceContainerHighestActive"), color);
 }
 
 QColor ColorPalette::colOnSurface() const
@@ -2272,13 +1605,7 @@ QColor ColorPalette::colOnSurface() const
 
 void ColorPalette::set_colOnSurface(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnSurface")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnSurface"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnSurface"));
+    setRole(QStringLiteral("colOnSurface"), color);
 }
 
 QColor ColorPalette::colOnSurfaceVariant() const
@@ -2291,13 +1618,7 @@ QColor ColorPalette::colOnSurfaceVariant() const
 
 void ColorPalette::set_colOnSurfaceVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnSurfaceVariant")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnSurfaceVariant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnSurfaceVariant"));
+    setRole(QStringLiteral("colOnSurfaceVariant"), color);
 }
 
 QColor ColorPalette::colInversePrimary() const
@@ -2310,13 +1631,7 @@ QColor ColorPalette::colInversePrimary() const
 
 void ColorPalette::set_colInversePrimary(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colInversePrimary")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colInversePrimary"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colInversePrimary"));
+    setRole(QStringLiteral("colInversePrimary"), color);
 }
 
 QColor ColorPalette::colTooltip() const
@@ -2329,13 +1644,7 @@ QColor ColorPalette::colTooltip() const
 
 void ColorPalette::set_colTooltip(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colTooltip")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colTooltip"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colTooltip"));
+    setRole(QStringLiteral("colTooltip"), color);
 }
 
 QColor ColorPalette::colOnTooltip() const
@@ -2348,13 +1657,7 @@ QColor ColorPalette::colOnTooltip() const
 
 void ColorPalette::set_colOnTooltip(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnTooltip")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnTooltip"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnTooltip"));
+    setRole(QStringLiteral("colOnTooltip"), color);
 }
 
 QColor ColorPalette::colScrim() const
@@ -2367,13 +1670,7 @@ QColor ColorPalette::colScrim() const
 
 void ColorPalette::set_colScrim(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colScrim")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colScrim"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colScrim"));
+    setRole(QStringLiteral("colScrim"), color);
 }
 
 QColor ColorPalette::colShadow() const
@@ -2386,13 +1683,7 @@ QColor ColorPalette::colShadow() const
 
 void ColorPalette::set_colShadow(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colShadow")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colShadow"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colShadow"));
+    setRole(QStringLiteral("colShadow"), color);
 }
 
 QColor ColorPalette::colOutline() const
@@ -2405,13 +1696,7 @@ QColor ColorPalette::colOutline() const
 
 void ColorPalette::set_colOutline(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOutline")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOutline"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOutline"));
+    setRole(QStringLiteral("colOutline"), color);
 }
 
 QColor ColorPalette::colOutlineVariant() const
@@ -2424,13 +1709,7 @@ QColor ColorPalette::colOutlineVariant() const
 
 void ColorPalette::set_colOutlineVariant(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOutlineVariant")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOutlineVariant"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOutlineVariant"));
+    setRole(QStringLiteral("colOutlineVariant"), color);
 }
 
 QColor ColorPalette::colError() const
@@ -2443,13 +1722,7 @@ QColor ColorPalette::colError() const
 
 void ColorPalette::set_colError(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colError")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colError"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colError"));
+    setRole(QStringLiteral("colError"), color);
 }
 
 QColor ColorPalette::colOnError() const
@@ -2462,13 +1735,7 @@ QColor ColorPalette::colOnError() const
 
 void ColorPalette::set_colOnError(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnError")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnError"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnError"));
+    setRole(QStringLiteral("colOnError"), color);
 }
 
 QColor ColorPalette::colErrorHover() const
@@ -2476,18 +1743,12 @@ QColor ColorPalette::colErrorHover() const
     const QColor ov = overrideFor("colErrorHover");
     if (ov.isValid())
         return ov;
-    return mix(colError(), colOnError(), 0.08);
+    return mix(colOnError(), colError(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colErrorHover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colErrorHover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colErrorHover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colErrorHover"));
+    setRole(QStringLiteral("colErrorHover"), color);
 }
 
 QColor ColorPalette::colErrorActive() const
@@ -2495,18 +1756,12 @@ QColor ColorPalette::colErrorActive() const
     const QColor ov = overrideFor("colErrorActive");
     if (ov.isValid())
         return ov;
-    return mix(colError(), colOnError(), 0.12);
+    return mix(colOnError(), colError(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colErrorActive(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colErrorActive")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colErrorActive"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colErrorActive"));
+    setRole(QStringLiteral("colErrorActive"), color);
 }
 
 QColor ColorPalette::colErrorContainer() const
@@ -2519,13 +1774,7 @@ QColor ColorPalette::colErrorContainer() const
 
 void ColorPalette::set_colErrorContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colErrorContainer")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colErrorContainer"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colErrorContainer"));
+    setRole(QStringLiteral("colErrorContainer"), color);
 }
 
 QColor ColorPalette::colOnErrorContainer() const
@@ -2538,13 +1787,7 @@ QColor ColorPalette::colOnErrorContainer() const
 
 void ColorPalette::set_colOnErrorContainer(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colOnErrorContainer")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colOnErrorContainer"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colOnErrorContainer"));
+    setRole(QStringLiteral("colOnErrorContainer"), color);
 }
 
 QColor ColorPalette::colErrorContainerHover() const
@@ -2552,18 +1795,12 @@ QColor ColorPalette::colErrorContainerHover() const
     const QColor ov = overrideFor("colErrorContainerHover");
     if (ov.isValid())
         return ov;
-    return mix(colErrorContainer(), colOnErrorContainer(), 0.08);
+    return mix(colOnErrorContainer(), colErrorContainer(), hoverStateLayerOpacity());
 }
 
 void ColorPalette::set_colErrorContainerHover(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colErrorContainerHover")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colErrorContainerHover"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colErrorContainerHover"));
+    setRole(QStringLiteral("colErrorContainerHover"), color);
 }
 
 QColor ColorPalette::colErrorContainerActive() const
@@ -2571,25 +1808,16 @@ QColor ColorPalette::colErrorContainerActive() const
     const QColor ov = overrideFor("colErrorContainerActive");
     if (ov.isValid())
         return ov;
-    return mix(colErrorContainer(), colOnErrorContainer(), 0.12);
+    return mix(colOnErrorContainer(), colErrorContainer(), pressedStateLayerOpacity());
 }
 
 void ColorPalette::set_colErrorContainerActive(const QColor &color)
 {
-    if (!color.isValid())
-        return;
-    if (m_overrides.value(QStringLiteral("colErrorContainerActive")) == color)
-        return;
-    m_overrides.insert(QStringLiteral("colErrorContainerActive"), color);
-    emit roleValueChanged();
-    emit roleChanged(QStringLiteral("colErrorContainerActive"));
+    setRole(QStringLiteral("colErrorContainerActive"), color);
 }
 
 QColor ColorPalette::derived(const char *name) const
 {
-    const QColor ov = overrideFor(name);
-    if (ov.isValid())
-        return ov;
     if (qstrcmp(name, "colSubtext") == 0)
         return colSubtext();
     else if (qstrcmp(name, "colLayer0") == 0)
@@ -2756,24 +1984,25 @@ QColor ColorPalette::derived(const char *name) const
 QString ColorPalette::roleToProperty(const QString &role)
 {
     QString name = role.trimmed();
-    if (name.isEmpty())
-        return {};
-    if (name.startsWith(QStringLiteral("m3")) && name.size() > 2) {
-        return roleNamesList().contains(camelToSnake(name.mid(2))) ? name : QString();
-    }
-    if (name.startsWith(QStringLiteral("col")) && name.size() > 3)
+    if (name == QStringLiteral("source_color") || name == QStringLiteral("sourceColor"))
+        return QStringLiteral("sourceColor");
+    if (name.startsWith(QStringLiteral("m3")))
+        return propertyNamesList().contains(name) ? name : QString();
+    if (name.startsWith(QStringLiteral("col"))) {
+        if (name.size() <= 3 || !name.at(3).isUpper())
+            return {};
         name = name.mid(3);
+    }
     const QString snake = camelToSnake(name);
-    if (!roleNamesList().contains(snake))
-        return {};
-    return snakeToM3(snake);
+    return roleNamesList().contains(snake) ? snakeToM3(snake) : QString();
 }
 
 QString ColorPalette::propertyToRole(const QString &property)
 {
-    if (!property.startsWith(QStringLiteral("m3")) || property.size() <= 2)
-        return {};
-    return camelToSnake(property.mid(2));
+    if (property == QStringLiteral("sourceColor"))
+        return QStringLiteral("source_color");
+    const auto index = propertyNamesList().indexOf(property);
+    return index < 0 ? QString() : roleNamesList().at(index);
 }
 
 QStringList ColorPalette::roleNamesList()
@@ -2807,7 +2036,7 @@ QString ColorPalette::snakeToM3(const QString &role)
     return result;
 }
 
-bool ColorPalette::hasRole(const QString &role) const
+QString ColorPalette::canonicalRole(const QString &role)
 {
     static const QStringList derivedNames = [] {
         QStringList list;
@@ -2895,87 +2124,53 @@ bool ColorPalette::hasRole(const QString &role) const
     }();
     const QString name = role.trimmed();
     if (name.startsWith(QStringLiteral("col")) && derivedNames.contains(name))
-        return true;
-    if (name == QStringLiteral("source_color") || name == QStringLiteral("sourceColor"))
-        return true;
-    return !roleToProperty(name).isEmpty();
+        return name;
+    return propertyToRole(roleToProperty(name));
+}
+
+bool ColorPalette::hasRole(const QString &role) const
+{
+    return !canonicalRole(role).isEmpty();
 }
 
 QColor ColorPalette::color(const QString &role) const
 {
-    const QString name = role.trimmed();
-    if (name.startsWith(QStringLiteral("col")) && name.size() > 3)
+    const QString name = canonicalRole(role);
+    if (name.isEmpty())
+        return {};
+    if (name == QStringLiteral("source_color"))
+        return sourceColor();
+    if (name.startsWith(QStringLiteral("col")))
         return derived(name.toLatin1().constData());
-    if (name == QStringLiteral("source_color") || name == QStringLiteral("sourceColor"))
-        return m_sourceColor;
-    const QString property = roleToProperty(name);
-    if (property.isEmpty())
-        return {};
-    const int index = propertyNamesList().indexOf(property);
-    if (index < 0)
-        return {};
-    const QString snake = roleNamesList().at(index);
-    return m_overrides.value(snake, m_values.at(index));
+    return raw(name.toLatin1().constData());
 }
 
 bool ColorPalette::setRole(const QString &role, const QColor &color)
 {
-    if (!color.isValid())
-        return false;
-    const QString name = role.trimmed();
-    if (name == QStringLiteral("source_color") || name == QStringLiteral("sourceColor")) {
-        setSourceColor(color);
-        return true;
-    }
-    if (name.startsWith(QStringLiteral("col")) && name.size() > 3) {
-        if (!hasRole(name))
-            return false;
-        if (m_overrides.value(name) == color)
-            return true;
-        m_overrides.insert(name, color);
-        emit roleValueChanged();
-        emit roleChanged(name);
-        return true;
-    }
-    const QString property = roleToProperty(name);
-    if (property.isEmpty())
-        return false;
-    const int index = propertyNamesList().indexOf(property);
-    if (index < 0)
-        return false;
-    const QString snake = roleNamesList().at(index);
-    m_overrides.insert(snake, color);
-    emit roleValueChanged();
-    emit roleChanged(snake);
-    return true;
+    return applyOverrides({{role, color}});
 }
 
 void ColorPalette::clearRole(const QString &role)
 {
-    const QString name = role.trimmed();
-    if (name.startsWith(QStringLiteral("col"))) {
-        if (m_overrides.remove(name) > 0) {
-            emit roleValueChanged();
-            emit roleChanged(name);
-        }
+    const QString name = canonicalRole(role);
+    if (!m_overrides.remove(name))
         return;
-    }
-    const QString property = roleToProperty(name);
-    const int index = property.isEmpty() ? -1 : propertyNamesList().indexOf(property);
-    if (index >= 0) {
-        const QString snake = roleNamesList().at(index);
-        if (m_overrides.remove(snake) > 0) {
-            emit roleValueChanged();
-            emit roleChanged(snake);
-        }
-    }
+    if (name == QStringLiteral("source_color"))
+        emit sourceColorChanged();
+    emit overridesChanged();
+    emit roleValueChanged();
+    emit roleChanged(name);
 }
 
 void ColorPalette::clearOverrides()
 {
     if (m_overrides.isEmpty())
         return;
+    const bool hasSource = m_overrides.contains(QStringLiteral("source_color"));
     m_overrides.clear();
+    if (hasSource)
+        emit sourceColorChanged();
+    emit overridesChanged();
     emit roleValueChanged();
 }
 
@@ -2983,18 +2178,16 @@ QVariantMap ColorPalette::roleOverrides() const
 {
     QVariantMap result;
     for (auto it = m_overrides.constBegin(); it != m_overrides.constEnd(); ++it)
-        result.insert(it.key(), it.value().name(QColor::HexRgb));
+        result.insert(it.key(), colorString(it.value()));
     return result;
 }
 
 QColor ColorPalette::defaultColor(const QString &role, bool dark) const
 {
-    if (role == QStringLiteral("source_color"))
-        return QColor(QStringLiteral("#669cb1"));
     const QString property = roleToProperty(role);
-    if (property.isEmpty())
-        return {};
-    const int index = propertyNamesList().indexOf(property);
+    if (property == QStringLiteral("sourceColor"))
+        return QColor(QStringLiteral("#669cb1"));
+    const auto index = propertyNamesList().indexOf(property);
     if (index < 0)
         return {};
     return (dark ? defaultDark() : defaultLight()).at(index);
@@ -3002,34 +2195,35 @@ QColor ColorPalette::defaultColor(const QString &role, bool dark) const
 
 bool ColorPalette::applyOverrides(const QVariantMap &input, bool *ok)
 {
-    bool allValid = true;
-    bool changed = false;
-    for (auto it = input.begin(); it != input.end(); ++it) {
-        const QString key = it.key();
-        const QColor value = it.value().canConvert<QColor>() ? it.value().value<QColor>()
-                                                             : QColor(it.value().toString());
-        if (!value.isValid() || !hasRole(key)) {
-            allValid = false;
-            continue;
-        }
-        if (key == QStringLiteral("source_color")) {
-            setSourceColor(value);
-            continue;
-        }
-        QString canonical = key;
-        if (!canonical.startsWith(QStringLiteral("col")))
-            canonical = propertyToRole(roleToProperty(canonical));
-        if (m_overrides.value(canonical) == value)
-            continue;
-        m_overrides.insert(canonical, value);
-        changed = true;
-        emit roleChanged(canonical);
+    if (ok)
+        *ok = false;
+    QHash<QString, QColor> pending;
+    for (auto it = input.constBegin(); it != input.constEnd(); ++it) {
+        const QString name = canonicalRole(it.key());
+        const QColor value = it.value().value<QColor>();
+        if (name.isEmpty() || !value.isValid() || (pending.contains(name) && pending.value(name) != value))
+            return false;
+        pending.insert(name, value);
     }
-    if (changed)
-        emit roleValueChanged();
-    if (ok != nullptr)
-        *ok = allValid;
-    return allValid;
+
+    QStringList changed;
+    for (auto it = pending.constBegin(); it != pending.constEnd(); ++it) {
+        if (m_overrides.value(it.key()) != it.value()) {
+            m_overrides.insert(it.key(), it.value());
+            changed.append(it.key());
+        }
+    }
+    if (ok)
+        *ok = true;
+    if (changed.isEmpty())
+        return true;
+    if (changed.contains(QStringLiteral("source_color")))
+        emit sourceColorChanged();
+    emit overridesChanged();
+    emit roleValueChanged();
+    for (const QString &name : changed)
+        emit roleChanged(name);
+    return true;
 }
 
 void ColorPalette::setBaseRoles(const QVariantMap &input, bool dark)
@@ -3054,10 +2248,11 @@ void ColorPalette::setBaseRoles(const QVariantMap &input, bool dark)
     }
     m_values = next;
     if (input.contains(QStringLiteral("source_color"))) {
-        const QColor source = QColor(input.value(QStringLiteral("source_color")).toString());
+        const QColor source = input.value(QStringLiteral("source_color")).value<QColor>();
         if (source.isValid() && source != m_sourceColor) {
             m_sourceColor = source;
-            emit sourceColorChanged();
+            if (!m_overrides.contains(QStringLiteral("source_color")))
+                emit sourceColorChanged();
         }
     }
     emit roleValueChanged();
@@ -3069,17 +2264,16 @@ QVariantMap ColorPalette::roles() const
     const QStringList &names = roleNamesList();
     for (int i = 0; i < names.size(); ++i) {
         const QString &name = names.at(i);
-        result.insert(name, m_overrides.value(name, m_values.at(i)).name(QColor::HexRgb));
+        result.insert(name, colorString(m_overrides.value(name, m_values.at(i))));
     }
-    result.insert(QStringLiteral("source_color"), m_sourceColor.name(QColor::HexRgb));
+    result.insert(QStringLiteral("source_color"), colorString(sourceColor()));
     return result;
 }
 
 void ColorPalette::resetToDefaults(bool dark)
 {
-    m_overrides.clear();
-    setBaseRoles(QVariantMap(), dark);
-    setSourceColor(QColor(QStringLiteral("#669cb1")));
+    clearOverrides();
+    setBaseRoles({{QStringLiteral("source_color"), QStringLiteral("#669cb1")}}, dark);
 }
 
 } // namespace md3e

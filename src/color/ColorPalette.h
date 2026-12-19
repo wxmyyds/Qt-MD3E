@@ -25,6 +25,8 @@ class ColorPalette : public QObject {
     QML_NAMED_ELEMENT(ColorScheme)
 
     Q_PROPERTY(QStringList roleNames READ roleNames CONSTANT)
+    Q_PROPERTY(qreal hoverStateLayerOpacity READ hoverStateLayerOpacity CONSTANT)
+    Q_PROPERTY(qreal pressedStateLayerOpacity READ pressedStateLayerOpacity CONSTANT)
     Q_PROPERTY(QColor sourceColor READ sourceColor WRITE setSourceColor NOTIFY sourceColorChanged)
     Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY darkChanged)
     Q_PROPERTY(QObject *colors READ colors CONSTANT)
@@ -165,6 +167,8 @@ class ColorPalette : public QObject {
     static ColorPalette *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
     QStringList roleNames() const;
+    qreal hoverStateLayerOpacity() const { return 0.08; }
+    qreal pressedStateLayerOpacity() const { return 0.10; }
     QColor sourceColor() const;
     void setSourceColor(const QColor &color);
     bool dark() const;
@@ -455,11 +459,13 @@ class ColorPalette : public QObject {
 
   signals:
     void roleValueChanged();
+    void overridesChanged();
     void roleChanged(const QString &role);
     void sourceColorChanged();
     void darkChanged();
 
   private:
+    static QString canonicalRole(const QString &role);
     QColor raw(const char *role) const;
     QColor derived(const char *name) const;
     QColor overrideFor(const char *name) const;

@@ -60,14 +60,65 @@ class ColorPaletteTest : public QObject {
         md3e::ColorPalette palette(nullptr);
         palette.resetToDefaults(true);
         const QColor primary = palette.color(QStringLiteral("primary"));
-        const QColor onPrimary = palette.color(QStringLiteral("on_primary"));
         QCOMPARE(palette.color(QStringLiteral("colPrimary")), primary);
         QCOMPARE(palette.colLayer0(), palette.color(QStringLiteral("surface")));
         QCOMPARE(palette.colLayer2(), palette.color(QStringLiteral("surface_container")));
         QCOMPARE(palette.colLayer4(), palette.color(QStringLiteral("surface_container_highest")));
         QCOMPARE(palette.colSubtext(), palette.color(QStringLiteral("outline")));
-        QCOMPARE(palette.colPrimaryHover(), md3e::ColorPalette::mix(primary, onPrimary, 0.08));
-        QCOMPARE(palette.colPrimaryActive(), md3e::ColorPalette::mix(primary, onPrimary, 0.12));
+        QCOMPARE(palette.colPrimaryHover().name(), QStringLiteral("#7dc4df"));
+        const QStringList bases = {"Layer0", "Layer1", "Layer2", "Layer3", "Layer4", "Primary",
+                                   "PrimaryContainer", "Secondary", "SecondaryContainer", "Tertiary",
+                                   "TertiaryContainer", "Error", "ErrorContainer", "SurfaceContainerHighest"};
+        for (const QString &base : bases) {
+            const QString container = QStringLiteral("col") + base;
+            const QString content = base == QStringLiteral("SurfaceContainerHighest")
+                ? QStringLiteral("colOnSurface") : QStringLiteral("colOn") + base;
+            QVERIFY(palette.setRole(container, QColor(Qt::white)));
+            QVERIFY(palette.setRole(content, QColor(Qt::black)));
+            QCOMPARE(palette.color(container + QStringLiteral("Hover")).name(), QStringLiteral("#ebebeb"));
+            QCOMPARE(palette.color(container + QStringLiteral("Active")).name(), QStringLiteral("#e6e6e6"));
+        }
+    }
+
+    void invalidBatchIsAtomic()
+    {
+        md3e::ColorPalette palette(nullptr);
+        palette.set_m3primary(QColor(Qt::green));
+        const auto original = palette.roleOverrides();
+        QSignalSpy changes(&palette, &md3e::ColorPalette::roleValueChanged);
+        QSignalSpy sourceChanges(&palette, &md3e::ColorPalette::sourceColorChanged);
+        bool ok = true;
+        QVERIFY(!palette.applyOverrides({{"sourceColor", "#123456"}, {"primary", "red"}, {"zzz", "blue"}}, &ok));
+        QVERIFY(!ok);
+        QVERIFY(!palette.applyOverrides({{"primary", "blue"}, {"secondary", "invalid-color"}}));
+        QVERIFY(!palette.applyOverrides({{"primary", "red"}, {"m3primary", "blue"}}));
+        QCOMPARE(palette.roleOverrides(), original);
+        QCOMPARE(changes.count(), 0);
+        QCOMPARE(sourceChanges.count(), 0);
+        QVERIFY(palette.applyOverrides({{"m3primary", "#80112233"}, {"colOnSurface", "red"}}, &ok));
+        QVERIFY(ok);
+        QCOMPARE(changes.count(), 1);
+        QCOMPARE(palette.roles().value("primary").toString(), QStringLiteral("#80112233"));
+        QCOMPARE(palette.roleOverrides().value("primary").toString(), QStringLiteral("#80112233"));
+    }
+
+    void canonicalNames()
+    {
+        md3e::ColorPalette palette(nullptr);
+        for (const QString &role : palette.roleNames()) {
+            const QString prop = palette.roleToProperty(role);
+            QCOMPARE(md3e::ColorEngine::roleToProperty(role), prop);
+            QCOMPARE(palette.propertyToRole(prop), role);
+            QVERIFY(palette.hasRole(prop));
+            QCOMPARE(palette.color(prop), palette.color(role));
+        }
+        QVERIFY(!palette.hasRole("m3Primary"));
+        QVERIFY(!palette.hasRole("m3on_surface"));
+        QVERIFY(!palette.hasRole("colprimary"));
+        QVERIFY(!palette.setRole("m3Primary", QColor(Qt::red)));
+        QVERIFY(palette.setRole(" m3primary ", QColor(Qt::blue)));
+        palette.clearRole("primary");
+        QVERIFY(palette.roleOverrides().isEmpty());
     }
 
     void explicitOverridesWinOverComputedValues()

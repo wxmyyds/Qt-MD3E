@@ -32,6 +32,9 @@ class StaticColorEngine : public ColorEngine {
 
 ThemeController::ThemeController(QObject *parent) : QObject(parent)
 {
+    auto *palette = ColorPalette::instance();
+    connect(palette, &ColorPalette::overridesChanged, this, &ThemeController::roleOverridesChanged);
+    connect(palette, &ColorPalette::roleValueChanged, this, &ThemeController::colorsChanged);
     m_seedColor = QColor(QStringLiteral("#669cb1"));
     installDefaultEngine();
     applyPalette();
@@ -185,7 +188,10 @@ QString ThemeController::errorString() const { return m_error; }
 
 QStringList ThemeController::schemeNames() const { return ColorEngine::supportedSchemes(); }
 
-QVariantMap ThemeController::roleOverrides() const { return m_roleOverrides; }
+QVariantMap ThemeController::roleOverrides() const
+{
+    return ColorPalette::instance()->roleOverrides();
+}
 
 QColor ThemeController::color(const QString &role) const
 {
@@ -194,49 +200,22 @@ QColor ThemeController::color(const QString &role) const
 
 bool ThemeController::setRole(const QString &role, const QColor &color)
 {
-    if (!color.isValid() || !ColorPalette::instance()->hasRole(role))
-        return false;
-    const QString canonical = role.trimmed();
-    m_roleOverrides.insert(canonical, color.name(QColor::HexRgb));
-    emit roleOverridesChanged();
-    ColorPalette::instance()->setRole(canonical, color);
-    emit colorsChanged();
-    return true;
+    return ColorPalette::instance()->setRole(role, color);
 }
 
 bool ThemeController::setRoles(const QVariantMap &roles)
 {
-    bool ok = false;
-    ColorPalette::instance()->applyOverrides(roles, &ok);
-    if (!ok)
-        return false;
-    for (auto it = roles.constBegin(); it != roles.constEnd(); ++it) {
-        const QColor value = it.value().canConvert<QColor>() ? it.value().value<QColor>()
-                                                             : QColor(it.value().toString());
-        if (value.isValid() && ColorPalette::instance()->hasRole(it.key()))
-            m_roleOverrides.insert(it.key(), value.name(QColor::HexRgb));
-    }
-    emit roleOverridesChanged();
-    emit colorsChanged();
-    return true;
+    return ColorPalette::instance()->applyOverrides(roles);
 }
 
 void ThemeController::clearRole(const QString &role)
 {
-    if (m_roleOverrides.remove(role) > 0)
-        emit roleOverridesChanged();
     ColorPalette::instance()->clearRole(role);
-    emit colorsChanged();
 }
 
 void ThemeController::clearRoleOverrides()
 {
-    if (m_roleOverrides.isEmpty())
-        return;
-    m_roleOverrides.clear();
-    emit roleOverridesChanged();
     ColorPalette::instance()->clearOverrides();
-    emit colorsChanged();
 }
 
 bool ThemeController::setColorEngine(ColorEngine *engine)
@@ -331,17 +310,10 @@ void ThemeController::applyPalette()
         roles = staticEngine.generateRoles(m_seedColor, m_themeScheme, dark(), 2021, 0.0);
     }
 
+    if (!m_dynamicColor || !roles.contains(QStringLiteral("source_color")))
+        roles.insert(QStringLiteral("source_color"), m_seedColor);
     palette->setBaseRoles(roles, dark());
-    if (m_dynamicColor && roles.contains(QStringLiteral("source_color")))
-        palette->setSourceColor(QColor(roles.value(QStringLiteral("source_color")).toString()));
-    else
-        palette->setSourceColor(m_seedColor);
-
-    if (!m_roleOverrides.isEmpty())
-        palette->applyOverrides(m_roleOverrides);
-
     m_applying = false;
-    emit colorsChanged();
 }
 
 void ThemeController::refresh()
@@ -356,7 +328,6 @@ void ThemeController::reset()
     m_seedColor = QColor(QStringLiteral("#669cb1"));
     m_colorSpec = 2021;
     m_contrastLevel = 0.0;
-    m_roleOverrides.clear();
     ColorPalette::instance()->clearOverrides();
     installDefaultEngine();
     setError(QString());
@@ -365,7 +336,6 @@ void ThemeController::reset()
     emit seedColorChanged();
     emit colorSpecChanged();
     emit contrastLevelChanged();
-    emit roleOverridesChanged();
     emit engineChanged();
     emit dynamicColorChanged();
     applyPalette();
