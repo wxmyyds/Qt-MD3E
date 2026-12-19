@@ -269,28 +269,21 @@ TestCase {
         verify(!ripple.active);
     }
 
-    function test_buttonIconOnlySizesShapeAndSelection() {
-        const b = createTemporaryObject(buttonComponent, testCase, {
-            contentMode: "iconOnly", iconName: "favorite_border", selectedIconName: "favorite"
-        });
-        compare(b.effectiveIconOnly, true);
-        compare(b.showIcon, true);
-        compare(b.showLabel, false);
-        compare(b.checkable, true);
+    function test_iconButtonSizesAndShape() {
+        const b = createTemporaryObject(iconButtonComponent, testCase);
+        verify(b);
+        compare(b.size, "medium");
+        compare(b.variant, "standard");
+        compare(b.shape, "circle");
         compare(b.implicitWidth, 40);
         compare(b.implicitHeight, 40);
         compare(b.effectiveIconSize, 18);
+        compare(b.effectiveFontSize, Typography.labelLarge.pixelSize);
         compare(b.effectiveRadius, 20);
-        compare(b.effectiveIconName, "favorite_border");
-        b.selected = true;
-        compare(b.checked, true);
-        compare(b.effectiveIconName, "favorite");
-        b.checked = false;
-        compare(b.selected, false);
-        b.toggle();
-        compare(b.selected, true);
-        b.toggle();
-        compare(b.selected, false);
+        b.down = true;
+        compare(b.effectiveRadius, Appearance.rounding.small);
+        b.down = false;
+        compare(b.effectiveRadius, 20);
 
         b.shape = "square";
         compare(b.effectiveRadius, Appearance.rounding.normal);
@@ -302,90 +295,99 @@ TestCase {
         b.size = "small";
         compare(b.implicitWidth, 32);
         compare(b.effectiveIconSize, 16);
+        compare(b.effectiveFontSize, Typography.labelMedium.pixelSize);
         compare(b.effectiveRadius, Appearance.rounding.small);
         b.shape = "circle";
-        compare(b.effectiveRadius, 16);
-        b.down = true;
-        compare(b.effectiveRadius, Appearance.rounding.small);
-        b.down = false;
         compare(b.effectiveRadius, 16);
 
         b.shape = "square";
         b.size = "large";
         compare(b.implicitWidth, 56);
         compare(b.effectiveIconSize, 24);
+        compare(b.effectiveFontSize, Typography.titleSmall.pixelSize);
         compare(b.effectiveRadius, Appearance.rounding.large);
 
         b.size = "extraLarge";
         compare(b.implicitWidth, 96);
         compare(b.effectiveIconSize, 32);
+        compare(b.effectiveFontSize, Typography.titleLarge.pixelSize);
         compare(b.effectiveRadius, Appearance.rounding.extraLarge);
 
         b.iconSize = 40;
+        b.fontSize = 22;
         compare(b.implicitWidth, 96);
         compare(b.effectiveIconSize, 40);
+        compare(b.effectiveFontSize, 22);
     }
 
-    function test_buttonIconOnlyVariants() {
-        const b = createTemporaryObject(buttonComponent, testCase, {
-            contentMode: "iconOnly", iconName: "add"
-        });
-        b.variant = "standard";
+    function test_iconButtonVariantsAndSelected() {
+        const b = createTemporaryObject(iconButtonComponent, testCase);
         compare(b.containerColor.a, 0);
         compare(b.contentColor, Appearance.colors.colOnSurfaceVariant);
-        compare(b.stateLayerColor, Appearance.colors.colOnSurfaceVariant);
-        compare(b.rippleColor, Appearance.colors.colPrimary);
-        compare(b.background.border.width, 0);
-        b.selected = true;
-        compare(b.contentColor, Appearance.colors.colPrimary);
-        compare(b.stateLayerColor, Appearance.colors.colPrimary);
+        compare(b.effectiveContainerColor.a, 0);
 
-        b.selected = false;
         b.variant = "outlined";
         compare(b.effectiveContainerColor.a, 0);
-        compare(b.contentColor, Appearance.colors.colOnSurfaceVariant);
         compare(b.background.border.width, 1);
-        compare(b.background.border.color, Appearance.colors.colOutline);
+        compare(b.contentColor, Appearance.colors.colOnSurfaceVariant);
+
         b.selected = true;
         compare(b.contentColor, Appearance.colors.colPrimary);
+        compare(b.effectiveContentColor, Appearance.colors.colPrimary);
+        compare(b.background.border.width, 1);
 
-        b.selected = false;
         b.variant = "filled";
         compare(b.containerColor, Appearance.colors.colPrimary);
         compare(b.contentColor, Appearance.colors.colOnPrimary);
         compare(b.rippleColor, Appearance.colors.colOnPrimary);
         compare(b.background.border.width, 0);
-        b.selected = true;
-        compare(b.contentColor, Appearance.colors.colOnPrimary);
 
         b.variant = "tonal";
         compare(b.containerColor, Appearance.colors.colSecondaryContainer);
         compare(b.contentColor, Appearance.colors.colOnSecondaryContainer);
         compare(b.stateLayerColor, Appearance.colors.colOnSecondaryContainer);
 
-        b.variant = "outlined";
         b.selected = false;
-        b.enabled = false;
-        compare(b.effectiveContainerColor.a, 0);
-        compare(b.effectiveContentColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.38));
-        compare(b.effectiveOutlineColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12));
-        compare(b.effectiveRippleColor.a, 0);
-        b.variant = "filled";
-        compare(b.effectiveContainerColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12));
-        b.enabled = true;
-        b.variant = "outlined";
-        b.outlineColor = "#654321";
-        compare(b.effectiveOutlineColor, "#654321");
+        compare(b.contentColor, Appearance.colors.colOnSecondaryContainer);
+
         b.containerColor = "#123456";
         b.contentColor = "#abcdef";
         compare(b.effectiveContainerColor, "#123456");
         compare(b.effectiveContentColor, "#abcdef");
     }
 
-    function test_buttonIconOnlyRippleAndStateLayer() {
-        const b = createTemporaryObject(buttonComponent, testCase, {
-            contentMode: "iconOnly", iconName: "add"
-        });
+    function test_iconButtonSelectedIconAndToggle() {
+        const b = createTemporaryObject(iconButtonComponent, testCase, { iconName: "favorite_border", selectedIconName: "favorite" });
+        compare(b.effectiveIconName, "favorite_border");
+        b.selected = true;
+        compare(b.effectiveIconName, "favorite");
+        compare(b.checked, true);
+        b.checked = false;
+        compare(b.selected, false);
+        b.selected = true;
+        compare(b.checked, true);
+        compare(b.effectiveIconName, "favorite");
+        b.selectedIconName = "";
+        compare(b.effectiveIconName, "favorite_border");
+    }
+
+    function test_iconButtonDisabled() {
+        const b = createTemporaryObject(iconButtonComponent, testCase);
+        b.enabled = false;
+        compare(b.effectiveContainerColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12));
+        compare(b.effectiveContentColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.38));
+        compare(b.effectiveRippleColor.a, 0);
+        compare(b.background.border.width, 0);
+        b.variant = "outlined";
+        compare(b.background.border.width, 0);
+        b.down = true;
+        const ripple = b.background.children[1];
+        verify(!ripple.active);
+        b.down = false;
+    }
+
+    function test_iconButtonRippleAndStateLayer() {
+        const b = createTemporaryObject(iconButtonComponent, testCase);
         b.down = true;
         const ripple = b.background.children[1];
         verify(ripple.active);
@@ -397,10 +399,26 @@ TestCase {
         b.forceActiveFocus();
         const layer = b.background.children[0];
         compare(layer.focused, b.visualFocus);
-        b.enabled = false;
-        b.down = true;
-        verify(!ripple.active);
-        b.down = false;
+        b.toggle();
+        compare(b.selected, true);
+    }
+
+    function test_iconButtonIconAndTextSpacing() {
+        const b = createTemporaryObject(iconButtonComponent, testCase, { iconName: "add", text: "Add" });
+        verify(b.contentItem.implicitWidth > 0);
+        const withText = b.contentItem.implicitWidth;
+        b.text = "";
+        verify(b.contentItem.implicitWidth < withText);
+        compare(b.effectiveAccessibleName, "");
+        b.text = "Add";
+        compare(b.effectiveAccessibleName, "Add");
+        b.accessibleName = "Add item";
+        compare(b.effectiveAccessibleName, "Add item");
+        b.iconName = "add";
+        b.text = "文字";
+        b.size = "medium";
+        verify(b.implicitWidth > 40);
+        compare(b.implicitHeight, 40);
     }
 
     Component {
@@ -414,7 +432,15 @@ TestCase {
         id: buttonComponent
         Button {
             width: 200
+            height: 40
             text: "Button"
+        }
+    }
+
+    Component {
+        id: iconButtonComponent
+        IconButton {
+            iconName: "add"
         }
     }
 

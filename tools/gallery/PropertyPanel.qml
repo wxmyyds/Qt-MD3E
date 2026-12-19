@@ -20,8 +20,13 @@ ColumnLayout {
     property string buttonVariant: "filled"
     property string buttonSize: "medium"
     property string buttonContentMode: "text"
-    property string buttonShape: "circle"
     property string buttonEnabled: "true"
+    property string iconButtonVariant: "filled"
+    property string iconButtonShape: "circle"
+    property string iconButtonSize: "medium"
+    property string iconButtonIcon: "add"
+    property string iconButtonSelected: "false"
+    property string iconButtonEnabled: "true"
 
     spacing: 10
 
@@ -104,7 +109,7 @@ ColumnLayout {
             font.pixelSize: Typography.titleSmall.pixelSize
         }
         Repeater {
-            model: ["filled", "tonal", "outlined", "text", "standard"]
+            model: ["filled", "tonal", "outlined", "text"]
             delegate: MD3EComponents.Button {
                 Layout.fillWidth: true
                 text: (root.buttonVariant === modelData ? "● " : "○ ") + modelData
@@ -128,28 +133,43 @@ ColumnLayout {
                 onClicked: root.buttonSize = modelData
             }
         }
+        MD3EComponents.Button {
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            text: "内容模式：" + (root.buttonContentMode === "iconText" ? "图标 + 文字" : "纯文本")
+            variant: root.buttonContentMode === "iconText" ? "filled" : "text"
+            onClicked: root.buttonContentMode = root.buttonContentMode === "iconText" ? "text" : "iconText"
+        }
+        MD3EComponents.Button {
+            Layout.fillWidth: true
+            text: (root.buttonEnabled === "true" ? "开" : "关") + " · 启用"
+            variant: root.buttonEnabled === "true" ? "filled" : "text"
+            onClicked: root.buttonEnabled = root.buttonEnabled === "true" ? "false" : "true"
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "IconButton"
+        Layout.fillWidth: true
+        spacing: 6
+
         Text {
-            text: "内容模式"
+            text: "变体"
             color: Appearance.colors.colOnSurface
             font.family: Typography.titleSmall.family
             font.pixelSize: Typography.titleSmall.pixelSize
-            Layout.topMargin: 6
         }
         Repeater {
-            model: [
-                { value: "text", label: "纯文本" },
-                { value: "iconText", label: "图标 + 文字" },
-                { value: "iconOnly", label: "仅图标" }
-            ]
+            model: ["filled", "tonal", "outlined", "standard"]
             delegate: MD3EComponents.Button {
                 Layout.fillWidth: true
-                text: (root.buttonContentMode === modelData.value ? "● " : "○ ") + modelData.label
-                variant: root.buttonContentMode === modelData.value ? "filled" : "text"
-                onClicked: root.buttonContentMode = modelData.value
+                text: (root.iconButtonVariant === modelData ? "● " : "○ ") + modelData
+                variant: root.iconButtonVariant === modelData ? "filled" : "text"
+                onClicked: root.iconButtonVariant = modelData
             }
         }
         Text {
-            text: "图标外形"
+            text: "外形"
             color: Appearance.colors.colOnSurface
             font.family: Typography.titleSmall.family
             font.pixelSize: Typography.titleSmall.pixelSize
@@ -159,17 +179,55 @@ ColumnLayout {
             model: ["circle", "square"]
             delegate: MD3EComponents.Button {
                 Layout.fillWidth: true
-                text: (root.buttonShape === modelData ? "● " : "○ ") + modelData
-                variant: root.buttonShape === modelData ? "filled" : "text"
-                onClicked: root.buttonShape = modelData
+                text: (root.iconButtonShape === modelData ? "● " : "○ ") + modelData
+                variant: root.iconButtonShape === modelData ? "filled" : "text"
+                onClicked: root.iconButtonShape = modelData
+            }
+        }
+        Text {
+            text: "尺寸"
+            color: Appearance.colors.colOnSurface
+            font.family: Typography.titleSmall.family
+            font.pixelSize: Typography.titleSmall.pixelSize
+            Layout.topMargin: 6
+        }
+        Repeater {
+            model: ["small", "medium", "large", "extraLarge"]
+            delegate: MD3EComponents.Button {
+                Layout.fillWidth: true
+                text: (root.iconButtonSize === modelData ? "● " : "○ ") + modelData
+                variant: root.iconButtonSize === modelData ? "filled" : "text"
+                onClicked: root.iconButtonSize = modelData
+            }
+        }
+        Text {
+            text: "图标"
+            color: Appearance.colors.colOnSurface
+            font.family: Typography.titleSmall.family
+            font.pixelSize: Typography.titleSmall.pixelSize
+            Layout.topMargin: 6
+        }
+        Repeater {
+            model: ["add", "favorite_border", "settings", "close"]
+            delegate: MD3EComponents.Button {
+                Layout.fillWidth: true
+                text: (root.iconButtonIcon === modelData ? "● " : "○ ") + modelData
+                variant: root.iconButtonIcon === modelData ? "filled" : "text"
+                onClicked: root.iconButtonIcon = modelData
             }
         }
         MD3EComponents.Button {
             Layout.fillWidth: true
             Layout.topMargin: 6
-            text: (root.buttonEnabled === "true" ? "开" : "关") + " · 启用"
-            variant: root.buttonEnabled === "true" ? "filled" : "text"
-            onClicked: root.buttonEnabled = root.buttonEnabled === "true" ? "false" : "true"
+            text: (root.iconButtonSelected === "true" ? "开" : "关") + " · 选中"
+            variant: root.iconButtonSelected === "true" ? "filled" : "text"
+            onClicked: root.iconButtonSelected = root.iconButtonSelected === "true" ? "false" : "true"
+        }
+        MD3EComponents.Button {
+            Layout.fillWidth: true
+            text: (root.iconButtonEnabled === "true" ? "开" : "关") + " · 启用"
+            variant: root.iconButtonEnabled === "true" ? "filled" : "text"
+            onClicked: root.iconButtonEnabled = root.iconButtonEnabled === "true" ? "false" : "true"
         }
     }
 

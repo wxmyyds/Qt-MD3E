@@ -22,8 +22,13 @@ Item {
     property string buttonVariant: "filled"
     property string buttonSize: "medium"
     property string buttonContentMode: "text"
-    property string buttonShape: "circle"
     property bool buttonEnabled: true
+    property string iconButtonVariant: "filled"
+    property string iconButtonShape: "circle"
+    property string iconButtonSize: "medium"
+    property string iconButtonIcon: "add"
+    property bool iconButtonSelected: false
+    property bool iconButtonEnabled: true
 
     ScrollView {
         anchors.fill: parent
@@ -240,7 +245,7 @@ Item {
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
-                text: "filled、tonal、outlined、text、standard 五种变体，文本、图标+文字、仅图标三种内容模式，circle 与 square 两种图标外形，四档尺寸；按下时圆角形变并产生涟漪。可直接点击预览。"
+                text: "filled、tonal、outlined 与 text 四种变体，四种尺寸；text 为纯文本变体（不显示图标）；按下时药丸形向小圆角令牌过渡并产生涟漪。可直接点击预览。"
                 color: Appearance.colors.colOnSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
@@ -250,8 +255,7 @@ Item {
 
             Text {
                 text: "当前组件 · " + root.buttonVariant + " / " + root.buttonSize
-                    + " / " + (root.buttonContentMode === "iconText" ? "图标+文字"
-                        : root.buttonContentMode === "iconOnly" ? "仅图标 / " + root.buttonShape : "纯文本")
+                    + " / " + (root.buttonContentMode === "iconText" ? "图标+文字" : "纯文本")
                     + (root.buttonEnabled ? "" : " / 禁用")
                     + " · 已点击 " + parent.clickCount + " 次"
                 color: Appearance.colors.colOnSurface
@@ -269,9 +273,7 @@ Item {
                     anchors.centerIn: parent
                     text: "按钮"
                     iconName: "add"
-                    selectedIconName: "check"
                     contentMode: root.buttonContentMode
-                    shape: root.buttonShape
                     variant: root.buttonVariant
                     size: root.buttonSize
                     enabled: root.buttonEnabled
@@ -289,26 +291,15 @@ Item {
                 Layout.fillWidth: true
                 spacing: 16
                 Repeater {
-                    model: ["filled", "tonal", "outlined", "text", "standard"]
-                    delegate: ColumnLayout {
-                        spacing: 6
-                        MD3EComponents.Button {
-                            text: modelData
-                            iconName: "arrow_forward"
-                            selectedIconName: "check"
-                            contentMode: root.buttonContentMode
-                            shape: root.buttonShape
-                            variant: modelData
-                            size: root.buttonSize
-                            enabled: root.buttonEnabled
-                            onClicked: root.buttonVariant = modelData
-                        }
-                        Text {
-                            text: modelData
-                            color: Appearance.colors.colOnSurfaceVariant
-                            font.family: Typography.labelSmall.family
-                            font.pixelSize: Typography.labelSmall.pixelSize
-                        }
+                    model: ["filled", "tonal", "outlined", "text"]
+                    delegate: MD3EComponents.Button {
+                        text: modelData
+                        iconName: "arrow_forward"
+                        contentMode: "iconText"
+                        variant: modelData
+                        size: root.buttonSize
+                        enabled: root.buttonEnabled
+                        onClicked: root.buttonVariant = modelData
                     }
                 }
             }
@@ -329,13 +320,131 @@ Item {
                         MD3EComponents.Button {
                             text: modelData
                             iconName: "add"
-                            selectedIconName: "check"
                             contentMode: root.buttonContentMode
-                            shape: root.buttonShape
                             variant: root.buttonVariant
                             size: modelData
                             enabled: root.buttonEnabled
                             onClicked: root.buttonSize = modelData
+                        }
+                        Text {
+                            text: modelData
+                            color: Appearance.colors.colOnSurfaceVariant
+                            font.family: Typography.labelSmall.family
+                            font.pixelSize: Typography.labelSmall.pixelSize
+                        }
+                    }
+                }
+            }
+        }
+
+        // IconButton 预览：真实的 MD3E.Components IconButton，支持四种变体、
+        // 圆形/方形外形与四档尺寸，点击直接切换选中状态。
+        ColumnLayout {
+            visible: root.pageId === "IconButton"
+            width: parent.width
+            spacing: 20
+
+            Text {
+                text: "IconButton 图标按钮"
+                color: Appearance.colors.colOnSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Text {
+                text: "filled、tonal、outlined、standard 四种变体，圆形与方形外形，四档尺寸；点击可切换选中状态。"
+                color: Appearance.colors.colOnSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Text {
+                text: "当前组件 · " + root.iconButtonVariant + " / " + root.iconButtonShape
+                    + " / " + root.iconButtonSize
+                    + (root.iconButtonSelected ? " / 选中" : " / 未选中")
+                    + (root.iconButtonEnabled ? "" : " / 禁用")
+                color: Appearance.colors.colOnSurface
+                font.family: Typography.titleMedium.family
+                font.pixelSize: Typography.titleMedium.pixelSize
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 120
+                radius: Appearance.rounding.large
+                color: Appearance.colors.colSurfaceContainer
+
+                MD3EComponents.IconButton {
+                    anchors.centerIn: parent
+                    iconName: root.iconButtonIcon
+                    selectedIconName: "check"
+                    variant: root.iconButtonVariant
+                    shape: root.iconButtonShape
+                    size: root.iconButtonSize
+                    selected: root.iconButtonSelected
+                    enabled: root.iconButtonEnabled
+                    onSelectedChanged: root.iconButtonSelected = selected
+                }
+            }
+            Text {
+                text: "所有变体（点击可切换，选中状态同步）"
+                color: Appearance.colors.colOnSurface
+                font.family: Typography.titleMedium.family
+                font.pixelSize: Typography.titleMedium.pixelSize
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 16
+                Repeater {
+                    model: ["filled", "tonal", "outlined", "standard"]
+                    delegate: ColumnLayout {
+                        spacing: 6
+                        MD3EComponents.IconButton {
+                            iconName: root.iconButtonIcon
+                            selectedIconName: "check"
+                            variant: modelData
+                            shape: root.iconButtonShape
+                            size: root.iconButtonSize
+                            selected: root.iconButtonSelected
+                            enabled: root.iconButtonEnabled
+                            onSelectedChanged: {
+                                root.iconButtonSelected = selected;
+                                root.iconButtonVariant = modelData;
+                            }
+                        }
+                        Text {
+                            text: modelData
+                            color: Appearance.colors.colOnSurfaceVariant
+                            font.family: Typography.labelSmall.family
+                            font.pixelSize: Typography.labelSmall.pixelSize
+                        }
+                    }
+                }
+            }
+            Text {
+                text: "所有尺寸（点击可切换）"
+                color: Appearance.colors.colOnSurface
+                font.family: Typography.titleMedium.family
+                font.pixelSize: Typography.titleMedium.pixelSize
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 16
+                Repeater {
+                    model: ["small", "medium", "large", "extraLarge"]
+                    delegate: ColumnLayout {
+                        spacing: 6
+                        MD3EComponents.IconButton {
+                            iconName: root.iconButtonIcon
+                            selectedIconName: "check"
+                            variant: root.iconButtonVariant
+                            shape: root.iconButtonShape
+                            size: modelData
+                            selected: root.iconButtonSelected
+                            enabled: root.iconButtonEnabled
+                            onSelectedChanged: {
+                                root.iconButtonSelected = selected;
+                                root.iconButtonSize = modelData;
+                            }
                         }
                         Text {
                             text: modelData

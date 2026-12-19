@@ -13,6 +13,7 @@ Rectangle {
         { id: "tokens", label: "设计令牌", category: "主题" },
         { id: "StateLayer", label: "StateLayer 状态层", category: "组件" },
         { id: "Button", label: "Button 按钮", category: "组件" },
+        { id: "IconButton", label: "IconButton 图标按钮", category: "组件" },
     ]
 
     property bool inspectorOpen: true
@@ -27,8 +28,13 @@ Rectangle {
     property string buttonVariant: "filled"
     property string buttonSize: "medium"
     property string buttonContentMode: "text"
-    property string buttonShape: "circle"
     property string buttonEnabled: "true"
+    property string iconButtonVariant: "filled"
+    property string iconButtonShape: "circle"
+    property string iconButtonSize: "medium"
+    property string iconButtonIcon: "add"
+    property string iconButtonSelected: "false"
+    property string iconButtonEnabled: "true"
 
     color: Appearance.colors.colLayer0
 
@@ -131,8 +137,13 @@ Rectangle {
                     buttonVariant: root.buttonVariant
                     buttonSize: root.buttonSize
                     buttonContentMode: root.buttonContentMode
-                    buttonShape: root.buttonShape
                     buttonEnabled: root.buttonEnabled === "true"
+                    iconButtonVariant: root.iconButtonVariant
+                    iconButtonShape: root.iconButtonShape
+                    iconButtonSize: root.iconButtonSize
+                    iconButtonIcon: root.iconButtonIcon
+                    iconButtonSelected: root.iconButtonSelected === "true"
+                    iconButtonEnabled: root.iconButtonEnabled === "true"
                 }
             }
         }
@@ -195,13 +206,23 @@ Rectangle {
                         buttonVariant: root.buttonVariant
                         buttonSize: root.buttonSize
                         buttonContentMode: root.buttonContentMode
-                        buttonShape: root.buttonShape
                         buttonEnabled: root.buttonEnabled
                         onButtonVariantChanged: root.buttonVariant = buttonVariant
                         onButtonSizeChanged: root.buttonSize = buttonSize
                         onButtonContentModeChanged: root.buttonContentMode = buttonContentMode
-                        onButtonShapeChanged: root.buttonShape = buttonShape
                         onButtonEnabledChanged: root.buttonEnabled = buttonEnabled
+                        iconButtonVariant: root.iconButtonVariant
+                        iconButtonShape: root.iconButtonShape
+                        iconButtonSize: root.iconButtonSize
+                        iconButtonIcon: root.iconButtonIcon
+                        iconButtonSelected: root.iconButtonSelected
+                        iconButtonEnabled: root.iconButtonEnabled
+                        onIconButtonVariantChanged: root.iconButtonVariant = iconButtonVariant
+                        onIconButtonShapeChanged: root.iconButtonShape = iconButtonShape
+                        onIconButtonSizeChanged: root.iconButtonSize = iconButtonSize
+                        onIconButtonIconChanged: root.iconButtonIcon = iconButtonIcon
+                        onIconButtonSelectedChanged: root.iconButtonSelected = iconButtonSelected
+                        onIconButtonEnabledChanged: root.iconButtonEnabled = iconButtonEnabled
                     }
                 }
             }
