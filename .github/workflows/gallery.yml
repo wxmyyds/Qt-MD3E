@@ -83,14 +83,16 @@ jobs:
           for file in Main.qml Gallery.qml ComponentPage.qml PropertyPanel.qml ThemeControls.qml; do
             link_qml "tools/gallery/$file" "preview/qml/QtMD3E/Gallery/$file" "../../../../tools/gallery/$file"
           done
+          cp tools/gallery/sync-preview-qml.sh preview/sync-preview-qml.sh
           cat > preview/run.sh <<'RUN'
           #!/bin/sh
           here="$(dirname "$(readlink -f "$0")")"
+          "$here/sync-preview-qml.sh" "$here"
           export LD_LIBRARY_PATH="$here/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           export MD3E_QML_DIR="$here/qml"
           exec "$here/bin/Qt-MD3E-Gallery" "$@"
           RUN
-          chmod +x preview/run.sh
+          chmod +x preview/run.sh preview/sync-preview-qml.sh
           find preview -type f | sort
           tar -C preview -czf Qt-MD3E-Gallery-linux-x86_64.tar.gz .
 
