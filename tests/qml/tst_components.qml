@@ -147,10 +147,10 @@ TestCase {
         compare(b.contentColor, Appearance.colors.colPrimary);
         compare(b.rippleColor, Appearance.colors.colPrimary);
         compare(b.background.border.width, 0);
+        b.contentMode = "iconText";
         b.iconName = "add";
         b.text = "纯文本";
-        tryVerify(function() { return !b.contentItem.children[0].children[0].visible; }, 500);
-        b.iconName = "";
+        compare(b.showIcon, false);
 
         b.variant = "outlined";
         b.enabled = false;
@@ -219,12 +219,17 @@ TestCase {
 
     function test_buttonIconSpacing() {
         const b = createTemporaryObject(buttonComponent, testCase);
+        compare(b.contentMode, "text");
         b.text = "Button";
-        b.iconName = "";
-        const textOnly = b.contentItem.implicitWidth;
         b.iconName = "add";
-        const withIcon = b.contentItem.implicitWidth;
-        verify(withIcon >= textOnly);
+        compare(b.showIcon, false);
+        b.contentMode = "iconText";
+        compare(b.showIcon, true);
+        b.variant = "text";
+        compare(b.showIcon, false);
+        b.variant = "filled";
+        b.contentMode = "text";
+        compare(b.showIcon, false);
     }
 
     function test_rippleLifecycle() {

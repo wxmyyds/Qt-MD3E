@@ -26,7 +26,7 @@ Rectangle {
 
     property string buttonVariant: "filled"
     property string buttonSize: "medium"
-    property string buttonIcon: "add"
+    property string buttonContentMode: "text"
     property string buttonEnabled: "true"
     property string iconButtonVariant: "filled"
     property string iconButtonShape: "circle"
@@ -136,7 +136,7 @@ Rectangle {
                     previewDisabled: root.stateDisabled === "true"
                     buttonVariant: root.buttonVariant
                     buttonSize: root.buttonSize
-                    buttonIcon: root.buttonIcon
+                    buttonContentMode: root.buttonContentMode
                     buttonEnabled: root.buttonEnabled === "true"
                     iconButtonVariant: root.iconButtonVariant
                     iconButtonShape: root.iconButtonShape
@@ -205,11 +205,11 @@ Rectangle {
                         onStateDisabledChanged: root.stateDisabled = stateDisabled
                         buttonVariant: root.buttonVariant
                         buttonSize: root.buttonSize
-                        buttonIcon: root.buttonIcon
+                        buttonContentMode: root.buttonContentMode
                         buttonEnabled: root.buttonEnabled
                         onButtonVariantChanged: root.buttonVariant = buttonVariant
                         onButtonSizeChanged: root.buttonSize = buttonSize
-                        onButtonIconChanged: root.buttonIcon = buttonIcon
+                        onButtonContentModeChanged: root.buttonContentMode = buttonContentMode
                         onButtonEnabledChanged: root.buttonEnabled = buttonEnabled
                         iconButtonVariant: root.iconButtonVariant
                         iconButtonShape: root.iconButtonShape

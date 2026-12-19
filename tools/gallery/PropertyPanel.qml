@@ -18,7 +18,7 @@ ColumnLayout {
 
     property string buttonVariant: "filled"
     property string buttonSize: "medium"
-    property string buttonIcon: "add"
+    property string buttonContentMode: "text"
     property string buttonEnabled: "true"
     property string iconButtonVariant: "filled"
     property string iconButtonShape: "circle"
@@ -135,9 +135,9 @@ ColumnLayout {
         Button {
             Layout.fillWidth: true
             Layout.topMargin: 6
-            text: (root.buttonIcon !== "" ? "开" : "关") + " · 图标"
-            highlighted: root.buttonIcon !== ""
-            onClicked: root.buttonIcon = root.buttonIcon !== "" ? "" : (root.buttonSize === "large" || root.buttonSize === "extraLarge" ? "shopping_cart" : "add")
+            text: "内容模式：" + (root.buttonContentMode === "iconText" ? "图标 + 文字" : "纯文本")
+            highlighted: root.buttonContentMode === "iconText"
+            onClicked: root.buttonContentMode = root.buttonContentMode === "iconText" ? "text" : "iconText"
         }
         Button {
             Layout.fillWidth: true

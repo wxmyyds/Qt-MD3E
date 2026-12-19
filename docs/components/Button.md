@@ -24,7 +24,7 @@
 
 `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` 均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器、描边与内容颜色由 `colOnSurface` 按透明度派生。
 
-`filled` / `tonal` / `outlined` 的图标由 `iconName` 控制：传入则显示图标，未传入时仅显示文本。`text` 变体固定为无图标纯文本。
+内容模式由 `contentMode` 控制：`filled` / `tonal` / `outlined` 在 `"text"`（默认）下为纯文本，在 `"iconText"` 下显示 `iconName` 指定的图标与文字；`text` 变体固定为无图标纯文本，忽略 `contentMode`。
 
 ## 尺寸与圆角
 
@@ -53,10 +53,11 @@
 
 - `variant: string` — `"filled"`（默认）/ `"tonal"` / `"outlined"` / `"text"`。
 - `size: string` — `"small"` / `"medium"`（默认）/ `"large"` / `"extraLarge"`。
-- `iconName: string` — Material Symbols 名称，空字符串表示不显示图标；`text` 变体忽略该属性。
+- `contentMode: string` — `"text"`（默认，纯文本）/ `"iconText"`（图标 + 文字）；仅对 `filled` / `tonal` / `outlined` 生效，`text` 变体恒为纯文本。
+- `iconName: string` — Material Symbols 名称，仅在 `contentMode: "iconText"` 且非 `text` 变体时显示。
 - `fontSize: real`、`iconSize: real` — `<= 0` 使用尺寸默认值。
 - `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` — 颜色覆盖。
-- 只读：`contentPadding`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`effectiveContainerColor`、`effectiveContentColor`、`effectiveOutlineColor` 及 `default*Color` 系列。
+- 只读：`contentPadding`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`effectiveContainerColor`、`effectiveContentColor`、`effectiveOutlineColor`、`showIcon` 及 `default*Color` 系列。
 
 注意：与 `QtQuick.Controls` 的 `Button` 同名；同时导入时使用别名（如 `import MD3E.Components as MD3E` 后写 `MD3E.Button`）。
 

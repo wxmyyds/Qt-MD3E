@@ -21,7 +21,7 @@ Item {
 
     property string buttonVariant: "filled"
     property string buttonSize: "medium"
-    property string buttonIcon: "add"
+    property string buttonContentMode: "text"
     property bool buttonEnabled: true
     property string iconButtonVariant: "filled"
     property string iconButtonShape: "circle"
@@ -256,6 +256,7 @@ Item {
 
             Text {
                 text: "当前：" + root.buttonVariant + " / " + root.buttonSize
+                    + " / " + (root.buttonContentMode === "iconText" ? "图标+文字" : "纯文本")
                     + (root.buttonEnabled ? "" : " / 禁用")
                     + " · 已点击 " + parent.clickCount + " 次"
                 color: Appearance.colors.colOnSurfaceVariant
@@ -272,7 +273,8 @@ Item {
                 MD3EComponents.Button {
                     anchors.centerIn: parent
                     text: "按钮"
-                    iconName: root.buttonIcon
+                    iconName: "add"
+                    contentMode: root.buttonContentMode
                     variant: root.buttonVariant
                     size: root.buttonSize
                     enabled: root.buttonEnabled
@@ -295,7 +297,8 @@ Item {
                         spacing: 6
                         MD3EComponents.Button {
                             text: modelData
-                            iconName: root.buttonIcon
+                            iconName: "add"
+                            contentMode: root.buttonContentMode
                             variant: root.buttonVariant
                             size: modelData
                             enabled: root.buttonEnabled
@@ -325,6 +328,7 @@ Item {
                     delegate: MD3EComponents.Button {
                         text: modelData
                         iconName: "arrow_forward"
+                        contentMode: "iconText"
                         variant: modelData
                         size: root.buttonSize
                         enabled: root.buttonEnabled
@@ -333,35 +337,6 @@ Item {
                 }
             }
 
-            Text {
-                text: "text 变体 · 纯文本按钮（点击可切换为 text 变体）"
-                color: Appearance.colors.colOnSurface
-                font.family: Typography.titleMedium.family
-                font.pixelSize: Typography.titleMedium.pixelSize
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 16
-                Repeater {
-                    model: ["small", "medium", "large", "extraLarge"]
-                    delegate: ColumnLayout {
-                        spacing: 6
-                        MD3EComponents.Button {
-                            text: "纯文本"
-                            variant: "text"
-                            size: modelData
-                            enabled: root.buttonEnabled
-                            onClicked: root.buttonVariant = "text"
-                        }
-                        Text {
-                            text: modelData
-                            color: Appearance.colors.colOnSurfaceVariant
-                            font.family: Typography.labelSmall.family
-                            font.pixelSize: Typography.labelSmall.pixelSize
-                        }
-                    }
-                }
-            }
         }
 
         // IconButton 预览：真实的 MD3E.Components IconButton，支持四种变体、

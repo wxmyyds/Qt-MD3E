@@ -13,6 +13,7 @@ T.Button {
 
     property string variant: "filled"
     property string size: "medium"
+    property string contentMode: "text"
     property string iconName: ""
     property real fontSize: -1
     property real iconSize: -1
@@ -27,6 +28,7 @@ T.Button {
     readonly property bool isTonal: root.variant === "tonal"
     readonly property bool isOutlined: root.variant === "outlined"
     readonly property bool isText: root.variant === "text"
+    readonly property bool showIcon: !root.isText && root.contentMode === "iconText"
 
     readonly property QtObject sizeToken: root.size === "small" ? root.smallToken
         : root.size === "large" ? root.largeToken
@@ -168,10 +170,10 @@ T.Button {
             id: contentRow
 
             anchors.centerIn: parent
-            spacing: !root.isText && root.iconName !== "" && root.text !== "" ? root.contentSpacing : 0
+            spacing: root.showIcon && root.text !== "" ? root.contentSpacing : 0
 
             MaterialSymbol {
-                visible: !root.isText && root.iconName !== ""
+                visible: root.showIcon
                 Layout.alignment: Qt.AlignVCenter
                 text: root.iconName
                 iconSize: root.effectiveIconSize
