@@ -103,42 +103,10 @@ ColumnLayout {
         spacing: 6
 
         Text {
-            text: "变体"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-        }
-        Repeater {
-            model: ["filled", "tonal", "outlined", "text"]
-            delegate: MD3EComponents.Button {
-                Layout.fillWidth: true
-                text: (root.buttonVariant === modelData ? "● " : "○ ") + modelData
-                variant: root.buttonVariant === modelData ? "filled" : "text"
-                onClicked: root.buttonVariant = modelData
-            }
-        }
-        Text {
-            text: "尺寸"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-            Layout.topMargin: 6
-        }
-        Repeater {
-            model: ["small", "medium", "large", "extraLarge"]
-            delegate: MD3EComponents.Button {
-                Layout.fillWidth: true
-                text: (root.buttonSize === modelData ? "● " : "○ ") + modelData
-                variant: root.buttonSize === modelData ? "filled" : "text"
-                onClicked: root.buttonSize = modelData
-            }
-        }
-        Text {
             text: "内容模式"
             color: Appearance.colors.colOnSurface
             font.family: Typography.titleSmall.family
             font.pixelSize: Typography.titleSmall.pixelSize
-            Layout.topMargin: 6
         }
         Repeater {
             model: [
@@ -155,6 +123,7 @@ ColumnLayout {
         }
         MD3EComponents.Button {
             Layout.fillWidth: true
+            Layout.topMargin: 6
             text: (root.buttonEnabled === "true" ? "开" : "关") + " · 启用"
             variant: root.buttonEnabled === "true" ? "filled" : "text"
             onClicked: root.buttonEnabled = root.buttonEnabled === "true" ? "false" : "true"
@@ -167,26 +136,10 @@ ColumnLayout {
         spacing: 6
 
         Text {
-            text: "变体"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-        }
-        Repeater {
-            model: ["filled", "tonal", "outlined", "standard"]
-            delegate: MD3EComponents.Button {
-                Layout.fillWidth: true
-                text: (root.iconButtonVariant === modelData ? "● " : "○ ") + modelData
-                variant: root.iconButtonVariant === modelData ? "filled" : "text"
-                onClicked: root.iconButtonVariant = modelData
-            }
-        }
-        Text {
             text: "外形"
             color: Appearance.colors.colOnSurface
             font.family: Typography.titleSmall.family
             font.pixelSize: Typography.titleSmall.pixelSize
-            Layout.topMargin: 6
         }
         Repeater {
             model: ["circle", "square"]
@@ -195,22 +148,6 @@ ColumnLayout {
                 text: (root.iconButtonShape === modelData ? "● " : "○ ") + modelData
                 variant: root.iconButtonShape === modelData ? "filled" : "text"
                 onClicked: root.iconButtonShape = modelData
-            }
-        }
-        Text {
-            text: "尺寸"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-            Layout.topMargin: 6
-        }
-        Repeater {
-            model: ["small", "medium", "large", "extraLarge"]
-            delegate: MD3EComponents.Button {
-                Layout.fillWidth: true
-                text: (root.iconButtonSize === modelData ? "● " : "○ ") + modelData
-                variant: root.iconButtonSize === modelData ? "filled" : "text"
-                onClicked: root.iconButtonSize = modelData
             }
         }
         Text {
@@ -232,12 +169,6 @@ ColumnLayout {
         MD3EComponents.Button {
             Layout.fillWidth: true
             Layout.topMargin: 6
-            text: (root.iconButtonSelected === "true" ? "开" : "关") + " · 选中"
-            variant: root.iconButtonSelected === "true" ? "filled" : "text"
-            onClicked: root.iconButtonSelected = root.iconButtonSelected === "true" ? "false" : "true"
-        }
-        MD3EComponents.Button {
-            Layout.fillWidth: true
             text: (root.iconButtonEnabled === "true" ? "开" : "关") + " · 启用"
             variant: root.iconButtonEnabled === "true" ? "filled" : "text"
             onClicked: root.iconButtonEnabled = root.iconButtonEnabled === "true" ? "false" : "true"
