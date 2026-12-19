@@ -7,8 +7,11 @@ import MD3E.Components as MD3EComponents
 
 // 显示当前选中组件的预览。每个条目都直接渲染真实的组件库组件，
 // 没有仅供预览的实现。组件可直接在预览区交互。
-Item {
+ScrollView {
     id: root
+    clip: true
+    contentWidth: availableWidth
+    onPageIdChanged: contentItem.contentY = 0
 
     property string pageId: "tokens"
     property bool previewHovered: false
@@ -29,10 +32,8 @@ Item {
     property bool iconButtonSelected: false
     property bool iconButtonEnabled: true
 
-    ScrollView {
-        anchors.fill: parent
-        clip: true
-        contentWidth: availableWidth
+    Column {
+        width: root.availableWidth
 
         ColumnLayout {
             visible: root.pageId === "tokens"
@@ -57,6 +58,7 @@ Item {
                     delegate: ColumnLayout {
                         spacing: 4
                         Rectangle {
+                            objectName: "role-" + modelData
                             Layout.preferredWidth: 120
                             Layout.preferredHeight: 56
                             radius: Appearance.rounding.normal
@@ -80,7 +82,8 @@ Item {
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
-            RowLayout {
+            Flow {
+                Layout.fillWidth: true
                 spacing: 12
                 Repeater {
                     model: [

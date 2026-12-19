@@ -96,6 +96,14 @@ jobs:
           find preview -type f | sort
           tar -C preview -czf Qt-MD3E-Gallery-linux-x86_64.tar.gz .
 
+      - name: Check disk-loaded palette and scrolling
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+        run: |
+          LD_LIBRARY_PATH="$PWD/preview/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+            qmltestrunner -import "$PWD/preview/qml" -input tests/gallery
+
       - uses: actions/upload-artifact@v4
         with:
           name: Qt-MD3E-Gallery-linux-x86_64
