@@ -90,8 +90,8 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
   `Theme.setRoles({primary: "#80112233", onPrimary: "#ffffff"})` 原子更新，未知角色或无效颜色
   使整批返回 `false`，半透明色以 `#AARRGGBB` 导出。主题切换和刷新保留覆盖；使用
   `Theme.clearRole(name)` 或 `Theme.clearRoleOverrides()` 恢复底色。
-- 不预计算交互色。`Appearance.interaction` 提供 hover 0.08、focus/pressed 0.10 等透明度；
-  按钮通过 `StateLayer` 和 `RippleEffect` 叠加。遮罩和阴影的透明度也由使用方指定。
+- 不预计算交互色。`Appearance.interaction` 提供悬停 0.08、聚焦与按下 0.10、拖动 0.16 的默认透明度。
+  `StateLayer` 同时只绘制一个状态；按钮按下时由 `RippleEffect` 单独反馈。选中配色由宿主负责。
 
 ## 构建裁剪
 

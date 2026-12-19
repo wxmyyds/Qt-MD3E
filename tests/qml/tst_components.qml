@@ -7,85 +7,99 @@ TestCase {
     id: testCase
     name: "Components"
 
-    function test_stateLayerProperties() {
+    function test_stateLayerDefaults() {
         const layer = createTemporaryObject(stateLayerComponent, testCase);
-        verify(layer);
         compare(layer.color, Theme.colors.onSurface);
-        compare(layer.active, false);
-        compare(layer.hovered, false);
-        compare(layer.selected, false);
-        compare(layer.hoverOpacity, Appearance.interaction.hoverStateLayerOpacity);
-        compare(layer.pressedOpacity, Appearance.interaction.pressedStateLayerOpacity);
-    }
-
-    function test_stateLayerActiveChain() {
-        const layer = createTemporaryObject(stateLayerComponent, testCase);
-        layer.hovered = true;
-        compare(layer.active, true);
-        compare(layer.activeColor, layer.hoverColor);
-        compare(layer.activeOpacity, layer.hoverOpacity);
-
-        layer.pressed = true;
-        compare(layer.activeColor, layer.pressedColor);
-        compare(layer.activeOpacity, layer.pressedOpacity);
-
-        layer.pressed = false;
-        layer.hovered = false;
-        layer.focused = true;
-        compare(layer.active, true);
-        compare(layer.activeColor, layer.focusColor);
-        compare(layer.activeOpacity, layer.focusOpacity);
-
-        layer.focused = false;
-        layer.selected = true;
-        compare(layer.active, false);
-        layer.selectedEnabled = true;
-        compare(layer.active, true);
-        compare(layer.activeColor, layer.selectedColor);
-        compare(layer.activeOpacity, layer.selectedOpacity);
-    }
-
-    function test_stateLayerInactivePublicValues() {
-        const layer = createTemporaryObject(stateLayerComponent, testCase);
-        layer.color = "#123456";
-        compare(layer.hoverColor, "#123456");
-        compare(layer.focusColor, "#123456");
-        compare(layer.pressedColor, "#123456");
-        compare(layer.selectedColor, "#123456");
-        compare(layer.activeColor, "#123456");
+        compare(layer.activeState, "none");
+        verify(!layer.active);
         compare(layer.activeOpacity, 0);
+        compare(layer.hoverOpacity, 0.08);
+        compare(layer.focusOpacity, 0.10);
+        compare(layer.pressedOpacity, 0.10);
+        compare(layer.draggedOpacity, 0.16);
+        layer.color = "#123456";
+        compare(layer.activeColor, layer.color);
+        compare(layer.hoverColor, layer.color);
+        compare(layer.focusColor, layer.color);
+        compare(layer.pressedColor, layer.color);
+        compare(layer.draggedColor, layer.color);
     }
 
-    function test_stateLayerMotionAndRadius() {
+    function test_stateLayerCombinations() {
+        const layer = createTemporaryObject(stateLayerComponent, testCase, {
+            color: "#123456", hoverColor: "red", focusColor: "green", pressedColor: "blue", draggedColor: "yellow",
+            hoverOpacity: 0.12, focusOpacity: 0.24, pressedOpacity: 0.36, draggedOpacity: 0.48
+        });
+        const states = ["none", "hovered", "focused", "pressed", "dragged"];
+        const colors = [layer.color, layer.hoverColor, layer.focusColor, layer.pressedColor, layer.draggedColor];
+        const opacities = [0, 0.12, 0.24, 0.36, 0.48];
+        const expected = [0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4];
+        for (let mask = 0; mask < expected.length; ++mask) {
+            layer.hovered = !!(mask & 1);
+            layer.focused = !!(mask & 2);
+            layer.pressed = !!(mask & 4);
+            layer.dragged = !!(mask & 8);
+            for (const enabled of [false, true]) {
+                layer.enabled = enabled;
+                const index = enabled ? expected[mask] : 0;
+                compare(layer.activeState, states[index]);
+                compare(layer.active, index !== 0);
+                compare(layer.activeColor, colors[index]);
+                compare(layer.activeOpacity, opacities[index]);
+            }
+        }
+    }
+
+    function test_stateLayerDisableDuringFade() {
+        const layer = createTemporaryObject(stateLayerComponent, testCase, { dragged: true });
+        const rect = layer.children[0];
+        tryCompare(rect, "opacity", 0.16);
+        layer.dragged = false;
+        layer.enabled = false;
+        compare(rect.opacity, 0);
+        layer.enabled = true;
+        compare(rect.opacity, 0);
+        layer.focused = true;
+        layer.enabled = false;
+        layer.hovered = true;
+        wait(80);
+        compare(rect.opacity, 0);
+        layer.enabled = true;
+        tryCompare(rect, "opacity", 0.10);
+    }
+
+    function test_stateLayerTransitions() {
         const layer = createTemporaryObject(stateLayerComponent, testCase);
+        compare(layer.children.length, 1);
         const rect = layer.children[0];
         compare(rect.radius, Appearance.rounding.small);
+        layer.layerRadius = 28;
+        compare(rect.radius, 28);
         compare(rect.opacity, 0);
         layer.hovered = true;
-        tryCompare(rect, "opacity", Appearance.interaction.hoverStateLayerOpacity);
+        tryCompare(rect, "opacity", 0.08);
+        layer.focused = true;
+        tryCompare(rect, "opacity", 0.10);
+        layer.pressedColor = "#ff0000";
+        layer.pressed = true;
+        compare(rect.color, layer.pressedColor);
+        layer.dragged = true;
+        tryCompare(rect, "opacity", 0.16);
+        layer.enabled = false;
+        compare(rect.opacity, 0);
+        layer.dragged = false;
+        layer.pressed = false;
+        layer.focused = false;
+        layer.hovered = false;
+        layer.enabled = true;
+        compare(rect.opacity, 0);
+        layer.hovered = true;
+        layer.focused = true;
+        tryCompare(rect, "opacity", 0.10);
+        layer.focused = false;
+        tryCompare(rect, "opacity", 0.08);
         layer.hovered = false;
         tryCompare(rect, "opacity", 0);
-        layer.focused = true;
-        tryCompare(rect, "opacity", Appearance.interaction.focusStateLayerOpacity);
-        layer.focused = false;
-        tryCompare(rect, "opacity", 0);
-    }
-
-    function test_stateLayerColorOverrides() {
-        const layer = createTemporaryObject(stateLayerComponent, testCase);
-        layer.hovered = true;
-        layer.hoverColor = "#ff0000";
-        layer.focusColor = "#00ff00";
-        layer.pressedColor = "#0000ff";
-        layer.selectedColor = "#ffff00";
-        compare(layer.activeColor, "#ff0000");
-    }
-
-    function test_stateLayerDisabled() {
-        const layer = createTemporaryObject(stateLayerComponent, testCase);
-        layer.hovered = true;
-        layer.enabled = false;
-        compare(layer.active, false);
     }
 
     function test_rippleLifecycle() {

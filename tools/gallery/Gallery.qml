@@ -17,13 +17,6 @@ Rectangle {
 
     property bool inspectorOpen: true
 
-    property string stateHovered: "false"
-    property string stateFocused: "false"
-    property string statePressed: "false"
-    property string stateSelected: "false"
-    property string stateSelectedEnabled: "false"
-    property string stateDisabled: "false"
-
     color: Theme.colors.surface
 
     RowLayout {
@@ -119,12 +112,6 @@ Rectangle {
                     Layout.rightMargin: 24
                     Layout.bottomMargin: 24
                     pageId: root.currentId
-                    previewHovered: root.stateHovered === "true"
-                    previewFocused: root.stateFocused === "true"
-                    previewPressed: root.statePressed === "true"
-                    previewSelected: root.stateSelected === "true"
-                    previewSelectedEnabled: root.stateSelectedEnabled === "true"
-                    previewDisabled: root.stateDisabled === "true"
                 }
             }
         }
@@ -174,18 +161,7 @@ Rectangle {
                     PropertyPanel {
                         Layout.fillWidth: true
                         pageId: root.currentId
-                        stateHovered: root.stateHovered
-                        stateFocused: root.stateFocused
-                        statePressed: root.statePressed
-                        stateSelected: root.stateSelected
-                        stateSelectedEnabled: root.stateSelectedEnabled
-                        stateDisabled: root.stateDisabled
-                        onStateHoveredChanged: root.stateHovered = stateHovered
-                        onStateFocusedChanged: root.stateFocused = stateFocused
-                        onStatePressedChanged: root.statePressed = statePressed
-                        onStateSelectedChanged: root.stateSelected = stateSelected
-                        onStateSelectedEnabledChanged: root.stateSelectedEnabled = stateSelectedEnabled
-                        onStateDisabledChanged: root.stateDisabled = stateDisabled
+                        stateLayer: componentPage.stateLayer
                         button: componentPage.button
                         iconButton: componentPage.iconButton
                     }

@@ -62,11 +62,13 @@ QtObject {
         readonly property real rippleStartRadiusFactor: 0.30
         readonly property int hoverStateLayerDuration: 15
         readonly property int focusStateLayerDuration: 45
+        readonly property int pressedStateLayerDuration: 15
+        readonly property int draggedStateLayerDuration: 15
         readonly property int stateLayerFadeOutDuration: 15
         readonly property real hoverStateLayerOpacity: 0.08
         readonly property real focusStateLayerOpacity: 0.10
         readonly property real pressedStateLayerOpacity: 0.10
-        readonly property real selectedStateLayerOpacity: 0.10
+        readonly property real draggedStateLayerOpacity: 0.16
     }
 
     readonly property QtObject button: QtObject {

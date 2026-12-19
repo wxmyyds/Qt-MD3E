@@ -207,6 +207,10 @@ Item {
             b.forceActiveFocus(Qt.TabFocusReason);
             verify(b.visualFocus);
             verify(findChild(b, "buttonFocus").visible);
+            mouseMove(b, 16, 16);
+            const layer = findChild(b, "buttonState");
+            tryVerify(() => layer.hovered && layer.focused);
+            compare(layer.activeState, "focused");
             compare(b.Accessible.name, b.text);
             verify(b.Accessible.checkable);
             let clicks = 0;

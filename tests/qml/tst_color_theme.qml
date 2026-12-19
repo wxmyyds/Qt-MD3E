@@ -12,7 +12,9 @@ TestCase {
 
     function test_interactionTokens() {
         compare(Appearance.interaction.hoverStateLayerOpacity, 0.08);
+        compare(Appearance.interaction.focusStateLayerOpacity, 0.10);
         compare(Appearance.interaction.pressedStateLayerOpacity, 0.10);
+        compare(Appearance.interaction.draggedStateLayerOpacity, 0.16);
         compare(Appearance.interaction.rippleOpacity, Appearance.interaction.pressedStateLayerOpacity);
     }
 

@@ -175,7 +175,7 @@ T.Button {
             anchors.fill: parent
             layerRadius: surface.radius
             visible: !ripple.active && root.enabled
-            hovered: root.hovered && !root.visualFocus
+            hovered: root.hovered
             focused: root.visualFocus
             color: root.stateLayerColor
         }

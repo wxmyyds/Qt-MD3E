@@ -159,6 +159,10 @@ Item {
             const next = createTemporaryObject(button, host, {x: 160});
             b.forceActiveFocus(Qt.TabFocusReason);
             verify(findChild(b, "iconButtonFocus").visible);
+            mouseMove(b, 16, 16);
+            const layer = findChild(b, "iconButtonState");
+            tryVerify(() => layer.hovered && layer.focused);
+            compare(layer.activeState, "focused");
             keyClick(Qt.Key_Space);
             compare(b.clicks, 1);
             verify(!b.checked && !b.selected);

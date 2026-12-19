@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Templates as T
 import MD3E.Theme
-import MD3E.Components
 import MD3E.Components as MD3EComponents
 
 // 显示当前选中组件的预览。每个条目都直接渲染真实的组件库组件，
@@ -14,12 +14,13 @@ ScrollView {
     onPageIdChanged: contentItem.contentY = 0
 
     property string pageId: "tokens"
-    property bool previewHovered: false
-    property bool previewFocused: false
-    property bool previewPressed: false
-    property bool previewSelected: false
-    property bool previewSelectedEnabled: false
-    property bool previewDisabled: false
+    readonly property QtObject stateLayer: QtObject {
+        property bool hovered: false
+        property bool focused: false
+        property bool pressed: false
+        property bool dragged: false
+        property bool disabled: false
+    }
 
     readonly property QtObject button: QtObject {
         property string variant: "filled"
@@ -129,8 +130,6 @@ ScrollView {
             }
         }
 
-        // StateLayer 预览：真实的 MD3E.Components StateLayer。可直接用鼠标
-        // 悬停、按下、点击选中，也可由右侧开关强制状态。
         ColumnLayout {
             visible: root.pageId === "StateLayer"
             width: parent.width
@@ -143,100 +142,87 @@ ScrollView {
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
-                text: "带悬停 / 聚焦 / 按下 / 选中标记的交互式状态叠加层。可直接在下方色块上交互，或使用右侧开关。"
+                text: "在色块上悬停、按下或拖动，或用 Tab 聚焦、空格按下。右侧开关可同时模拟多个状态。"
                 color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
-
-            RowLayout {
-                spacing: 24
+            Flow {
+                Layout.fillWidth: true
+                spacing: 16
                 Repeater {
                     model: [
                         { label: "表面", radius: Appearance.rounding.large,
-                          base: Theme.colors.surfaceContainerHigh },
+                          base: Theme.colors.surfaceContainerHigh, content: Theme.colors.onSurface },
                         { label: "主色", radius: Appearance.rounding.full,
-                          base: Theme.colors.primary },
+                          base: Theme.colors.primary, content: Theme.colors.onPrimary },
                         { label: "直角", radius: 0,
-                          base: Theme.colors.surfaceContainerHighest }
+                          base: Theme.colors.surfaceContainerHighest, content: Theme.colors.onSurface }
                     ]
                     delegate: ColumnLayout {
                         id: swatch
-                        property bool localHovered: false
-                        property bool localPressed: false
-                        property bool localFocused: false
-                        property bool localSelected: false
+                        required property var modelData
+                        required property int index
                         spacing: 8
-                        Rectangle {
-                            Layout.preferredWidth: 220
+
+                        T.AbstractButton {
+                            id: host
+                            objectName: "stateHost-" + swatch.index
+                            Layout.preferredWidth: 208
                             Layout.preferredHeight: 96
-                            radius: modelData.radius
-                            color: modelData.base
-                            opacity: root.previewDisabled ? 0.4 : 1
-                            StateLayer {
-                                anchors.fill: parent
-                                layerRadius: modelData.radius
-                                enabled: !root.previewDisabled
-                                hovered: root.previewHovered || swatch.localHovered
-                                focused: root.previewFocused || swatch.localFocused
-                                pressed: root.previewPressed || swatch.localPressed
-                                selected: root.previewSelected || swatch.localSelected
-                                selectedEnabled: root.previewSelectedEnabled || swatch.localSelected
-                                color: modelData.label === "主色"
-                                    ? Theme.colors.onPrimary
-                                    : Theme.colors.onSurface
+                            enabled: !root.stateLayer.disabled
+                            hoverEnabled: true
+                            focusPolicy: Qt.StrongFocus
+                            text: swatch.modelData.label
+                            Accessible.name: text
+                            opacity: enabled ? 1 : 0.4
+
+                            background: Rectangle {
+                                radius: swatch.modelData.radius
+                                color: swatch.modelData.base
+                                DragHandler {
+                                    id: drag
+                                    target: null
+                                }
+                                MD3EComponents.StateLayer {
+                                    id: feedback
+                                    objectName: "stateLayer-" + swatch.index
+                                    anchors.fill: parent
+                                    layerRadius: parent.radius
+                                    hovered: host.hovered || root.stateLayer.hovered
+                                    focused: host.visualFocus || root.stateLayer.focused
+                                    pressed: host.down || root.stateLayer.pressed
+                                    dragged: drag.active || root.stateLayer.dragged
+                                    color: swatch.modelData.content
+                                }
                             }
-                            Text {
-                                anchors.centerIn: parent
-                                text: modelData.label
-                                color: modelData.label === "主色"
-                                    ? Theme.colors.onPrimary
-                                    : Theme.colors.onSurface
+                            contentItem: Text {
+                                text: host.text
+                                color: swatch.modelData.content
                                 font.family: Typography.labelLarge.family
                                 font.pixelSize: Typography.labelLarge.pixelSize
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                focus: true
-                                enabled: !root.previewDisabled
-                                onEntered: swatch.localHovered = true
-                                onExited: {
-                                    swatch.localHovered = false;
-                                    swatch.localPressed = false;
-                                }
-                                onPressed: swatch.localPressed = true
-                                onReleased: swatch.localPressed = false
-                                onActiveFocusChanged: swatch.localFocused = activeFocus
-                                onClicked: {
-                                    swatch.localSelected = !swatch.localSelected;
-                                    forceActiveFocus();
-                                }
-                                Keys.onPressed: {
-                                    if (event.key === Qt.Key_Space || event.key === Qt.Key_Return) {
-                                        swatch.localSelected = !swatch.localSelected;
-                                        event.accepted = true;
-                                    }
-                                }
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
                         }
                         Text {
-                            text: "悬停=" + swatch.localHovered + " 按下=" + swatch.localPressed
-                                + " 聚焦=" + swatch.localFocused + " 选中=" + swatch.localSelected
+                            objectName: "stateStatus-" + swatch.index
+                            readonly property var labels: ({ none: "无", hovered: "悬停", focused: "聚焦", pressed: "按下", dragged: "拖动" })
+                            text: (host.enabled ? labels[feedback.activeState] : "禁用")
+                                + " · " + Math.round(feedback.activeOpacity * 100) + "%"
                             color: Theme.colors.onSurfaceVariant
-                            font.family: Typography.labelSmall.family
-                            font.pixelSize: Typography.labelSmall.pixelSize
+                            font.family: Typography.labelMedium.family
+                            font.pixelSize: Typography.labelMedium.pixelSize
                         }
                     }
                 }
             }
-
             Text {
-                text: "激活状态：" + (root.previewHovered || root.previewFocused || root.previewPressed
-                    || root.previewSelected)
-                    .toString()
+                text: "只显示一层：拖动 > 按下 > 聚焦 > 悬停。禁用时不显示状态层。"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
                 color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodySmall.family
                 font.pixelSize: Typography.bodySmall.pixelSize

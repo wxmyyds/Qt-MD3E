@@ -9,13 +9,7 @@ ColumnLayout {
     id: root
 
     property string pageId: "tokens"
-    property string stateHovered: "false"
-    property string stateFocused: "false"
-    property string statePressed: "false"
-    property string stateSelected: "false"
-    property string stateSelectedEnabled: "false"
-    property string stateDisabled: "false"
-
+    required property QtObject stateLayer
     required property QtObject button
     required property QtObject iconButton
 
@@ -59,12 +53,15 @@ ColumnLayout {
         font.pixelSize: Typography.bodySmall.pixelSize
     }
 
-    ColumnLayout {
+    GridLayout {
         visible: root.pageId === "StateLayer"
         Layout.fillWidth: true
-        spacing: 6
+        columns: 2
+        columnSpacing: 8
+        rowSpacing: 6
 
         Text {
+            Layout.columnSpan: 2
             text: "状态开关"
             color: Theme.colors.onSurface
             font.family: Typography.titleSmall.family
@@ -72,19 +69,21 @@ ColumnLayout {
         }
         Repeater {
             model: [
-                { label: "悬停", key: "stateHovered" },
-                { label: "聚焦", key: "stateFocused" },
-                { label: "按下", key: "statePressed" },
-                { label: "选中", key: "stateSelected" },
-                { label: "可选中", key: "stateSelectedEnabled" },
-                { label: "禁用", key: "stateDisabled" }
+                { label: "悬停", key: "hovered" },
+                { label: "聚焦", key: "focused" },
+                { label: "按下", key: "pressed" },
+                { label: "拖动", key: "dragged" },
+                { label: "禁用", key: "disabled" }
             ]
             delegate: MD3EComponents.Button {
                 required property var modelData
+                objectName: "state-" + modelData.key
+                Layout.columnSpan: modelData.key === "disabled" ? 2 : 1
                 Layout.fillWidth: true
-                text: (root[modelData.key] === "true" ? "开 · " : "关 · ") + modelData.label
-                variant: root[modelData.key] === "true" ? "filled" : "text"
-                onClicked: root[modelData.key] = root[modelData.key] === "true" ? "false" : "true"
+                text: modelData.label
+                checkable: true
+                checked: root.stateLayer[modelData.key]
+                onToggled: root.stateLayer[modelData.key] = checked
             }
         }
     }
