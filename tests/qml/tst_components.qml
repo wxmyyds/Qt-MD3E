@@ -138,9 +138,9 @@ TestCase {
 
         b.variant = "outlined";
         compare(b.containerColor.a, 0);
-        compare(b.contentColor, Appearance.colors.colPrimary);
-        compare(b.stateLayerColor, Appearance.colors.colPrimary);
-        compare(b.rippleColor, Appearance.colors.colPrimary);
+        compare(b.contentColor, Appearance.colors.colOnSurfaceVariant);
+        compare(b.stateLayerColor, Appearance.colors.colOnSurfaceVariant);
+        compare(b.rippleColor, Appearance.colors.colOnSurfaceVariant);
         compare(b.background.border.width, 1);
         compare(b.background.border.color, Appearance.colors.colOutline);
         b.outlineColor = "#654321";
@@ -392,10 +392,12 @@ TestCase {
         compare(b.effectiveContainerColor.a, 0);
         compare(b.background.border.width, 1);
         compare(b.contentColor, Appearance.colors.colOnSurfaceVariant);
+        compare(b.rippleColor, Appearance.colors.colOnSurfaceVariant);
 
         b.selected = true;
         compare(b.contentColor, Appearance.colors.colPrimary);
         compare(b.effectiveContentColor, Appearance.colors.colPrimary);
+        compare(b.rippleColor, Appearance.colors.colPrimary);
         compare(b.background.border.width, 1);
 
         b.variant = "filled";

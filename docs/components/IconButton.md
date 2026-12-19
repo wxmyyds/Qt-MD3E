@@ -16,14 +16,14 @@
 
 ## 配色角色
 
-| 变体 | 容器色 `containerColor` | 未选中内容色 | 选中内容色 | 涟漪色 `rippleColor` |
+| 变体 | 容器色 `containerColor` | 未选中内容色 | 选中内容色 | 状态层 / 涟漪色 |
 | --- | --- | --- | --- | --- |
-| `filled` | `colPrimary` | `colOnPrimary` | `colOnPrimary` | `colOnPrimary` |
-| `tonal` | `colSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` |
-| `outlined` | 透明 | `colOnSurfaceVariant` | `colPrimary` | `colPrimary` |
-| `standard` | 透明 | `colOnSurfaceVariant` | `colPrimary` | `colPrimary` |
+| `filled` | `colPrimary` | `colOnPrimary` | `colOnPrimary` | 同当前内容色 |
+| `tonal` | `colSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` | 同当前内容色 |
+| `outlined` | 透明 | `colOnSurfaceVariant` | `colPrimary` | 同当前内容色 |
+| `standard` | 透明 | `colOnSurfaceVariant` | `colPrimary` | 同当前内容色 |
 
-- 状态层颜色 `stateLayerColor` 默认取当前生效的内容色（`contentColor`）。
+- 状态层颜色 `stateLayerColor` 与涟漪色 `rippleColor` 默认取当前生效的内容色（`contentColor`），未选中时 `outlined` / `standard` 为灰色 `colOnSurfaceVariant`，选中时为 `colPrimary`。
 - `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor` 均可直接覆盖；未覆盖时按 `variant` 与 `selected` 取默认角色。
 - 描边颜色固定使用 `colOutline`；禁用态的容器与内容颜色由 `colOnSurface` 按透明度派生。
 

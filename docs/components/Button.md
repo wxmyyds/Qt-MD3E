@@ -7,7 +7,7 @@
 - 基础形态：完整胶囊形（radius = `height / 2`），所有尺寸默认一致。
 - `filled`：`colPrimary` 容器 + `colOnPrimary` 内容。
 - `tonal`：`colSecondaryContainer` 容器 + `colOnSecondaryContainer` 内容。
-- `outlined`：透明容器 + 1 像素 `colOutline` 描边 + `colPrimary` 内容与图标。
+- `outlined`：透明容器 + 1 像素 `colOutline` 描边 + `colOnSurfaceVariant` 内容与图标。
 - `text`：透明容器、无描边 + `colPrimary` 内容，纯文本变体，不显示图标（传入 `iconName` 也会被忽略）。
 - 按下：圆角从胶囊形形变到 `Appearance.rounding.small`（12），由 `RippleEffect` 表现按下涟漪与 0.10 的按下不透明度（不再叠加深色 pressed 状态层）。
 - 悬停 / 聚焦：由内部 `StateLayer` 以当前内容色叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10）；悬停直接读取按钮自身的 `hovered`。
@@ -19,10 +19,10 @@
 | --- | --- | --- | --- | --- |
 | `filled` | `colPrimary` | `colOnPrimary` | `colOnPrimary` | `colOnPrimary` |
 | `tonal` | `colSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` |
-| `outlined` | 透明（1px `colOutline` 描边） | `colPrimary` | `colPrimary` | `colPrimary` |
+| `outlined` | 透明（1px `colOutline` 描边） | `colOnSurfaceVariant` | `colOnSurfaceVariant` | `colOnSurfaceVariant` |
 | `text` | 透明 | `colPrimary` | `colPrimary` | `colPrimary` |
 
-`containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` 均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器、描边与内容颜色由 `colOnSurface` 按透明度派生。
+状态层与涟漪颜色默认都跟随当前内容色（`defaultContentColor`），即 `filled` / `tonal` 使用对应 on 颜色、`outlined` 使用灰色 `colOnSurfaceVariant`、`text` 使用 `colPrimary`。`containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` 均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器、描边与内容颜色由 `colOnSurface` 按透明度派生。
 
 内容模式由 `contentMode` 控制：`filled` / `tonal` / `outlined` 在 `"text"`（默认）下为纯文本，在 `"iconText"` 下显示 `iconName` 指定的图标与文字，在 `"iconOnly"` 下只显示 `iconName` 指定的图标并隐藏文字（仍保持按钮的胶囊外形、尺寸高度和最小宽度，不是 1:1 的 IconButton）；`text` 变体固定为无图标纯文本，忽略 `contentMode`。
 

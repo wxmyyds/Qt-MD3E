@@ -46,11 +46,10 @@ T.Button {
     readonly property color defaultContainerColor: root.isFilled ? Appearance.colors.colPrimary
         : root.isTonal ? Appearance.colors.colSecondaryContainer : "transparent"
     readonly property color defaultContentColor: root.isFilled ? Appearance.colors.colOnPrimary
-        : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
-    readonly property color defaultStateLayerColor: root.isFilled ? Appearance.colors.colOnPrimary
-        : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
-    readonly property color defaultRippleColor: root.isFilled ? Appearance.colors.colOnPrimary
-        : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
+        : root.isTonal ? Appearance.colors.colOnSecondaryContainer
+        : root.isOutlined ? Appearance.colors.colOnSurfaceVariant : Appearance.colors.colPrimary
+    readonly property color defaultStateLayerColor: root.defaultContentColor
+    readonly property color defaultRippleColor: root.defaultContentColor
     readonly property color defaultOutlineColor: Appearance.colors.colOutline
 
     readonly property color effectiveContainerColor: root.enabled ? root.containerColor

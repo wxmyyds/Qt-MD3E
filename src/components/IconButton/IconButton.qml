@@ -60,11 +60,8 @@ T.AbstractButton {
     readonly property color defaultContainerColor: root.defaultNormalContainerColor
     readonly property color defaultContentColor: root.selected
         ? root.defaultSelectedContentColor : root.defaultNormalContentColor
-    readonly property color defaultStateLayerColor: root.isFilled ? Appearance.colors.colOnPrimary
-        : root.isTonal ? Appearance.colors.colOnSecondaryContainer : root.defaultContentColor
-    readonly property color defaultRippleColor: !root.enabled ? "transparent"
-        : root.isFilled ? Appearance.colors.colOnPrimary
-        : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
+    readonly property color defaultStateLayerColor: root.defaultContentColor
+    readonly property color defaultRippleColor: root.enabled ? root.defaultContentColor : "transparent"
     readonly property color effectiveContainerColor: !root.enabled
         ? ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12)
         : root.containerColor
