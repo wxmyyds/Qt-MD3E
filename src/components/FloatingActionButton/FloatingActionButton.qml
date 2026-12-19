@@ -73,13 +73,6 @@ T.AbstractButton {
     ToolTip.text: text
     Keys.forwardTo: [surface]
 
-    Binding {
-        target: root
-        property: "enabled"
-        when: !root.valid
-        value: false
-    }
-
     QtObject {
         id: elevationMotion
         property real value: root.fabElevation
