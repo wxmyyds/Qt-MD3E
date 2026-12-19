@@ -50,6 +50,8 @@ for manifest in "$stage"/*/*/qmldir; do
     done < "$manifest"
 done
 
+[[ -f $stage/QtMD3E/Gallery/Main.qml ]] || fail "missing Gallery entry: QtMD3E/Gallery/Main.qml"
+
 if [[ -e $bundle/qml ]]; then
     previous=$(mktemp -d "$bundle/.previous.XXXXXXXX")
     mv -T "$bundle/qml" "$previous"

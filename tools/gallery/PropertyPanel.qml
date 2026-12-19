@@ -48,7 +48,8 @@ ColumnLayout {
         font.pixelSize: Typography.bodySmall.pixelSize
     }
     Text {
-        text: "色彩规范：" + Theme.colorSpec
+        objectName: "effectiveColorSpec"
+        text: "色彩规范：请求 " + Theme.colorSpec + " · 生效 " + Theme.effectiveColorSpec
         color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize

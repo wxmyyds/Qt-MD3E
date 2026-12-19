@@ -87,47 +87,21 @@ T.Button {
     Accessible.checkable: checkable
     Accessible.checked: selected
 
-    Keys.onPressed: event => {
-        if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter)
-            return;
-        event.accepted = true;
-        if (!event.isAutoRepeat && root.enabled && root.valid)
-            root.click();
-    }
-    Keys.onReleased: event => {
-        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-            event.accepted = true;
-    }
-    onDownChanged: {
-        if (down && enabled && valid) {
-            const y = Math.max(0, Math.min(pressY - surface.y, surface.height));
-            ripple.startAt(pressX, y);
-        } else {
-            ripple.finish();
-        }
-    }
+    Keys.forwardTo: [surface]
 
-    background: Rectangle {
+    background: ButtonSurface {
         id: surface
+        objectName: "button"
+        control: root
+        valid: root.valid
+        tokens: Appearance.button
+        focusIndicatorColor: root.focusIndicatorColor
+        stateLayerColor: root.stateLayerColor
+        rippleColor: root.rippleColor
         radius: root.effectiveRadius
         color: root.effectiveContainerColor
         border.width: root.hasOutline && root.sizeToken ? root.sizeToken.outline : 0
         border.color: root.effectiveOutlineColor
-
-        Behavior on radius {
-            NumberAnimation {
-                duration: Appearance.animation.expressiveFastSpatial.duration
-                easing.type: Appearance.animation.expressiveFastSpatial.type
-                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
-            }
-        }
-        Behavior on color {
-            ColorAnimation {
-                duration: Appearance.animation.expressiveEffects.duration
-                easing.type: Appearance.animation.expressiveEffects.type
-                easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
-            }
-        }
 
         Canvas {
             objectName: "buttonShadow"
@@ -157,36 +131,6 @@ T.Button {
                 ctx.globalAlpha = 0.30;
                 ctx.fill();
             }
-        }
-
-        Rectangle {
-            objectName: "buttonFocus"
-            visible: root.enabled && root.visualFocus
-            anchors.fill: parent
-            anchors.margins: -Appearance.button.focusOffset - border.width
-            color: "transparent"
-            radius: surface.radius - anchors.margins
-            border.width: Appearance.button.focusThickness
-            border.color: root.focusIndicatorColor
-        }
-
-        StateLayer {
-            objectName: "buttonState"
-            anchors.fill: parent
-            layerRadius: surface.radius
-            visible: !ripple.active && root.enabled
-            hovered: root.hovered
-            focused: root.visualFocus
-            color: root.stateLayerColor
-        }
-
-        RippleEffect {
-            id: ripple
-            objectName: "buttonRipple"
-            anchors.fill: parent
-            enabled: root.enabled && root.valid
-            color: root.rippleColor
-            shapeRadius: surface.radius
         }
     }
 

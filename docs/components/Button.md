@@ -51,7 +51,7 @@ Button {
 - `containerColor`、`contentColor`、`outlineColor` 可覆盖启用态，默认描边为 `outlineVariant`。`stateLayerColor`、`rippleColor` 默认跟随实际 `contentColor`，也可独立覆盖。只有 `elevated` 使用一级阴影（`shadowColor` 默认 `shadow`），悬停不增加高度。
 - 禁用时不响应输入，无阴影、状态层、焦点环和涟漪。内容为 `onSurface` 38%，普通或未选中的 `outlined` 保留透明底和 `outlineVariant` 描边，其余容器为 `onSurface` 10%。百分比分别来自 `Appearance.button.disabledContentOpacity`、`disabledContainerOpacity`。
 - 悬停状态层 8%，键盘焦点状态层 10%。按下由 10% 的有界涟漪单独表达，不叠加状态层。鼠标和触控从按下位置扩散，透明边缘映射至容器边界。拖出后在控件外释放取消操作。
-- Tab / Shift+Tab 移动焦点，空格使用 Qt 原生按钮行为，Return 和数字键盘 Enter 调用 Qt `click()`，忽略 Enter 的自动重复。键盘激活从中心扩散。外焦点环 `focusIndicatorColor` 默认 `secondary`。辅助技术读取按钮名称 `text`、可切换性和选中状态，装饰图标与内部文本不单独朗读。
+- Tab / Shift+Tab 移动焦点，空格使用 Qt 原生按钮行为，Return 和数字键盘 Enter 调用 Qt `click()`，忽略 Enter 的自动重复。控件或祖先隐藏时释放焦点，取消未完成的按压。无效配置即使显式显示也禁用输入，恢复有效后继续使用调用方的 `enabled` 绑定。键盘激活从中心扩散。外焦点环 `focusIndicatorColor` 默认 `secondary`。辅助技术读取按钮名称 `text`、可切换性和选中状态，装饰图标与内部文本不单独朗读。
 
 ## 项目选择与限制
 

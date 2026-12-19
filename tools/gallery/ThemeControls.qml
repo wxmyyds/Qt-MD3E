@@ -10,6 +10,13 @@ ColumnLayout {
 
     spacing: 10
 
+    property string seedError: ""
+
+    function syncSeed() {
+        seedField.text = Theme.seedColor.toString();
+        seedError = "";
+    }
+
     RowLayout {
         Layout.fillWidth: true
         spacing: 8
@@ -37,13 +44,35 @@ ColumnLayout {
     TextField {
         id: seedField
         Layout.fillWidth: true
-        text: Theme.seedColor.toString()
+        objectName: "seedColorField"
+        Component.onCompleted: root.syncSeed()
         selectByMouse: true
         onEditingFinished: {
-            const c = Qt.color(text);
-            if (c.valid)
-                Theme.setSeedColor(c);
+            let color;
+            try {
+                color = Qt.color(text.trim());
+            } catch (error) {
+                root.seedError = "请输入有效的颜色值。";
+                return;
+            }
+            Theme.setSeedColor(color);
+            root.syncSeed();
         }
+    }
+    Text {
+        objectName: "seedColorError"
+        visible: root.seedError.length > 0
+        text: root.seedError
+        color: Theme.colors.error
+        font.family: Typography.bodySmall.family
+        font.pixelSize: Typography.bodySmall.pixelSize
+        wrapMode: Text.Wrap
+        Layout.fillWidth: true
+    }
+    Connections {
+        target: Theme
+        function onSeedColorChanged() { root.syncSeed(); }
+        function onThemeReset() { root.syncSeed(); }
     }
     RowLayout {
         Layout.fillWidth: true
@@ -59,7 +88,10 @@ ColumnLayout {
                 border.color: Theme.colors.onSurface
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: Theme.setSeedColor(modelData)
+                    onClicked: {
+                        Theme.setSeedColor(modelData);
+                        root.syncSeed();
+                    }
                 }
             }
         }
@@ -74,12 +106,13 @@ ColumnLayout {
     ComboBox {
         Layout.fillWidth: true
         model: Theme.schemeNames
-        currentIndex: Math.max(0, Theme.schemeNames.indexOf(Theme.themeScheme))
+        currentIndex: Theme.schemeNames.indexOf(Theme.themeScheme)
         onActivated: Theme.setThemeScheme(currentText)
     }
 
     Text {
-        text: "色彩规范"
+        objectName: "requestedColorSpecLabel"
+        text: "色彩规范：请求 " + Theme.colorSpec + " · 生效 " + Theme.effectiveColorSpec
         color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelMedium.family
         font.pixelSize: Typography.labelMedium.pixelSize
@@ -124,6 +157,7 @@ ColumnLayout {
         }
     }
     MD3EComponents.Button {
+        objectName: "resetTheme"
         Layout.fillWidth: true
         text: "重置主题"
         variant: "tonal"

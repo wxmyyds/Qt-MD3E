@@ -2,6 +2,7 @@ qt_add_library(md3e_components SHARED)
 
 set(component_files
     Button/Button.qml
+    Button/ButtonSurface.qml
     IconButton/IconButton.qml
     RippleEffect/RippleEffect.qml
     StateLayer/StateLayer.qml

@@ -29,7 +29,7 @@ class StaticColorEngine : public ColorEngine {
 
 } // namespace
 
-ThemeController::ThemeController(QObject *parent) : QObject(parent)
+ThemeController::ThemeController()
 {
     auto *palette = ColorPalette::instance();
     connect(palette, &ColorPalette::overridesChanged, this, &ThemeController::roleOverridesChanged);
@@ -44,7 +44,7 @@ ThemeController::ThemeController(QObject *parent) : QObject(parent)
 
 ThemeController *ThemeController::instance()
 {
-    static ThemeController theme(nullptr);
+    static ThemeController theme;
     if (!theme.m_initialized) {
         theme.m_initialized = true;
         Settings initial;
@@ -241,7 +241,7 @@ bool ThemeController::setColorEngineName(const QString &name)
 
 int ThemeController::effectiveColorSpec() const
 {
-    return ColorEngine::effectiveSpec(themeScheme(), colorSpec());
+    return m_settings.effectiveSpec;
 }
 
 void ThemeController::setError(const QString &message)
@@ -263,14 +263,15 @@ bool ThemeController::applyPalette(Settings next, bool resetOverrides)
         return false;
     }
     const bool darkMode = next.themeMode == QStringLiteral("dark");
-    const int spec = ColorEngine::effectiveSpec(next.themeScheme, next.colorSpec);
+    next.effectiveSpec = next.dynamicColor
+        ? ColorEngine::effectiveSpec(next.themeScheme, next.colorSpec) : 2021;
     QVariantMap roles;
     QString error;
     {
         QScopedValueRollback<bool> generating(m_generating, true);
         ColorEngine *generator = next.dynamicColor ? next.engine.data() : m_staticEngine;
-        roles = generator->generateRoles(next.seedColor, next.themeScheme, darkMode, spec,
-                                         next.contrastLevel);
+        roles = generator->generateRoles(next.seedColor, next.themeScheme, darkMode,
+                                         next.effectiveSpec, next.contrastLevel);
         if (next.engine)
             error = generator->errorString();
     }
@@ -286,7 +287,6 @@ bool ThemeController::applyPalette(Settings next, bool resetOverrides)
         return false;
     }
     const Settings previous = m_settings;
-    const int previousSpec = effectiveColorSpec();
     const bool engineSwitched = previous.engine != next.engine;
     const bool clearedError = !m_error.isEmpty();
     m_settings = next;
@@ -316,7 +316,7 @@ bool ThemeController::applyPalette(Settings next, bool resetOverrides)
         emit themeModeChanged();
         emit darkChanged();
     }
-    if (previousSpec != spec)
+    if (previous.effectiveSpec != next.effectiveSpec)
         emit effectiveColorSpecChanged();
     if (previous.themeScheme != next.themeScheme)
         emit themeSchemeChanged();
@@ -339,7 +339,8 @@ void ThemeController::reset()
     Settings defaults;
     defaults.engine = m_defaultEngine;
     defaults.dynamicColor = m_defaultEngine != m_staticEngine;
-    applyPalette(defaults, true);
+    if (applyPalette(defaults, true))
+        emit themeReset();
 }
 
 } // namespace md3e

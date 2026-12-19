@@ -15,15 +15,12 @@ namespace md3e {
 class ColorEngine : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    QML_UNCREATABLE("ColorEngine is an abstract interface; subclass it in C++ or use StaticColorEngine")
+    QML_UNCREATABLE("ColorEngine is an abstract interface; subclass it in C++")
 
   public:
     explicit ColorEngine(QObject *parent = nullptr);
     ~ColorEngine() override;
 
-    // Returns the Material 3 role map (snake_case role -> #rrggbb) including
-    // the "source_color" entry. Implementations must not look at any global
-    // theme state.
     Q_INVOKABLE virtual QVariantMap generateRoles(const QColor &seed, const QString &scheme, bool dark,
                                                   int spec, double contrast) const = 0;
 

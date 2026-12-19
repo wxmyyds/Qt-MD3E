@@ -43,7 +43,6 @@ class ThemeController : public QObject {
     Q_PROPERTY(QVariantMap roleOverrides READ roleOverrides NOTIFY roleOverridesChanged)
 
   public:
-    explicit ThemeController(QObject *parent);
     static ThemeController *instance();
     static ThemeController *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
@@ -102,14 +101,18 @@ class ThemeController : public QObject {
     void errorStringChanged();
     void roleOverridesChanged();
     void colorsChanged();
+    void themeReset();
 
   private:
+    ThemeController();
+
     struct Settings {
         QPointer<ColorEngine> engine;
         QString themeMode = QStringLiteral("dark");
         QString themeScheme = QStringLiteral("scheme-tonal-spot");
         QColor seedColor = QColor(QStringLiteral("#669cb1"));
         int colorSpec = 2021;
+        int effectiveSpec = 2021;
         qreal contrastLevel = 0.0;
         bool dynamicColor = false;
     };

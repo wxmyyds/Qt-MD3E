@@ -46,7 +46,10 @@ CMake options:
 
 Theme generates palettes synchronously. With `MD3E_WITH_MCU=OFF` the default
 engine is static. Failed generation leaves the current theme unchanged and
-reports an error through `Theme.errorString`.
+reports an error through `Theme.errorString`. The QML singleton `Theme` is backed
+directly by `md3e::ThemeController::instance()`. Configure it with setters such
+as `Theme.setDark(false)`. The read-only `Theme.effectiveColorSpec` describes
+the published palette, not necessarily the requested `Theme.colorSpec`.
 
 ## Installed package
 
@@ -54,11 +57,17 @@ Install with `cmake --install build --prefix /path/to/prefix`. Pass that prefix
 in the consuming project's `CMAKE_PREFIX_PATH`:
 
 ```cmake
-find_package(Qt-MD3E CONFIG REQUIRED)
+find_package(Qt-MD3E CONFIG REQUIRED COMPONENTS Components)
 target_link_libraries(my_app PRIVATE Qt-MD3E::md3e_components)
 ```
 
-Only enabled targets are exported. C++ headers use the `md3e/` prefix, e.g.
+Only enabled targets are exported. Component names are case-sensitive:
+`Color`, `Theme`, `Animation`, `Icons`, `Components` and `MCU`. Omit `COMPONENTS` to
+load the installed targets without requiring a particular module. Use
+`OPTIONAL_COMPONENTS` for optional targets. CI verifies Linux builds and
+relocatable packages; Windows and macOS are not validated.
+
+C++ headers use the `md3e/` prefix, e.g.
 `#include <md3e/ThemeController.h>`. The package sets `MD3E_QML_IMPORT_PATH`
 to the installed QML root. Add it to the engine's import paths before loading
 QML or set `QML_IMPORT_PATH` for the application. The default install location
@@ -85,7 +94,7 @@ cmake --build build
 A prebuilt bundle that loads its QML from disk at runtime is produced only by
 manually triggering the `Gallery Preview` workflow in GitHub Actions. Extract
 the Linux archive into a clean `gallery-preview/` directory inside this
-checkout. It should contain `bin/`, `lib/` and `modules/`. Use the repository
+checkout. It should contain `bin/`, `lib/`, `modules/` and `licenses/`. Use the repository
 launcher (Bash and GNU coreutils are required):
 
 ```bash
@@ -112,7 +121,9 @@ Use `Theme.colors.primary`, `Theme.colors.onSurfaceVariant`, or any of the
 exposes the same palette as `ColorScheme`. Pass lowerCamelCase names to
 `Theme.setRoles({primary: "#6750a4", onPrimary: "#ffffff"})`. Set the seed
 separately with `Theme.setSeedColor()`. Only engine results use snake_case
-keys and include the additional `source_color` metadata.
+keys and include the additional `source_color` metadata. The built-in engines
+preserve seed alpha; MCU generates roles from RGB. Dynamic QML bindings can
+use `Theme.colors[name]`, `Theme.color(name)` or `ColorScheme.color(name)`.
 
 ## Tools
 

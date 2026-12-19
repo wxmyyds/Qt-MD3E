@@ -232,6 +232,27 @@ class ThemeColorTest : public QObject {
         QVERIFY(theme->errorString().isEmpty());
     }
 
+    void nestedPaletteNotificationSeesCommittedTheme()
+    {
+        auto *theme = md3e::ThemeController::instance();
+        auto *palette = theme->colors();
+        QObject receiver;
+        int snapshots = 0;
+        connect(palette, &md3e::ColorPalette::roleValueChanged, &receiver, [&] {
+            ++snapshots;
+            QCOMPARE(theme->dark(), palette->dark());
+            QCOMPARE(theme->seedColor(), palette->sourceColor());
+            QVERIFY(theme->errorString().isEmpty());
+            if (snapshots == 1)
+                theme->setSeedColor(QColor("#80112233"));
+        });
+        theme->setThemeMode("invalid");
+        theme->setDark(false);
+        QCOMPARE(snapshots, 2);
+        QCOMPARE(theme->seedColor(), QColor("#80112233"));
+        QVERIFY(!theme->dark());
+    }
+
     void resetPublishesOneCompletePalette()
     {
         auto *theme = md3e::ThemeController::instance();

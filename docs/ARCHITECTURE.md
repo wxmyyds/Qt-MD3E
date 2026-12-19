@@ -13,6 +13,8 @@ tools/
 
 - `tools/gallery/` 是独立于库的预览工具：仅当显式设置 `-DMD3E_BUILD_GALLERY=ON`
   时才加入构建，链接真实的 MD3E 模块，库模块不依赖它，也不被安装规则导出。
+- Gallery 归档复用安装树中的库、插件和许可证（MIT、Google Sans Flex OFL、MCU Apache-2.0），
+  解包后核对许可证并通过仓库启动器验证实际产物。预览页面和控件仍从磁盘加载。
 - 从 Actions 下载的解压产物放在本地 `gallery-preview/`（已加入 `.gitignore`）；
   启动脚本 `tools/run-gallery-preview.sh` 仅在子进程内设置 `LD_LIBRARY_PATH`、`MD3E_QML_DIR` 和
   `QT_FORCE_STDERR_LOGGING`，让 Qt 诊断信息输出到终端，不修改系统 Qt、用户目录或其它项目。
@@ -67,6 +69,12 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 
 ## 主题配置和设计令牌
 
+- QML 只注册 `Theme`，直接对应 C++ 的 `md3e::ThemeController::instance()`。单例构造完成后初始化底色，
+  生成和校验成功后先提交底色、配置与引擎连接，再同步发出通知。通知回调可以再次调用 setter；
+  引擎生成期间不允许递归生成。未知模式、非有限对比度等无效输入保留原状态并报告错误。
+- `Theme.colorSpec` 是请求值；`Theme.effectiveColorSpec` 是上次提交的调色板使用的规范。
+  静态配色固定为 2021，动态配色仅 tonal-spot、neutral、vibrant、expressive 支持 2025。
+  成功执行 `Theme.reset()` 后发出 `themeReset()`，供编辑界面丢弃未生效的输入。
 - `Theme.themeMode`、`dark`、`themeScheme`、`seedColor`、`colorSpec`、`contrastLevel` 和
   `dynamicColor` 是只读视图。用对应的 `Theme.set*()` 写入，例如将 `Theme.dark = false`
   迁移为 `Theme.setDark(false)`。不要给这些属性直接赋值。
@@ -84,7 +92,7 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 ## 颜色角色
 
 组件统一通过 `Theme.colors` 读取颜色，例如 `Theme.colors.onPrimary`。仅使用 Color 时，
-`ColorScheme` 提供同一调色板。属性、`roleNames`、`roles()`、按名称查询与覆盖均使用小驼峰。
+`ColorScheme` 提供同一调色板。`Theme.colors[name]`、`Theme.color(name)` 及 `ColorScheme.color(name)` 均可用于响应式绑定。属性、`roleNames`、`roles()`、按名称查询与覆盖均使用小驼峰。
 
 本库依据 [MD3 颜色角色](https://m3.material.io/styles/color/roles) 选用以下 46 项，不将它们视为所有平台的固定数量：
 
@@ -102,6 +110,8 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 - 引擎和静态 JSON 的角色键使用下划线。C++ 的 `ColorEngine::roleNames()` 列出 46 个引擎键，
   `roleToProperty()` 和 `propertyToRole()` 负责名称转换。引擎另返回 `source_color`，
   可通过只读 `Theme.colors.sourceColor` 查看；它不是角色。使用 `Theme.setSeedColor()` 改变生成参数。
+- 两种内置引擎保留种子的 Alpha 元数据，MCU 按 RGB 生成角色；从图片提取种子时仅统计完全不透明的采样像素，
+  无可用像素时返回无效颜色。
 - `Theme.colors.primary = "#123456"`、`ColorScheme.setRole()` 和 `Theme.setRole()` 共用一份覆盖表。
   `Theme.setRoles({primary: "#80112233", onPrimary: "#ffffff"})` 原子更新，未知角色或无效颜色
   使整批返回 `false`，半透明色以 `#AARRGGBB` 导出。主题切换和刷新保留覆盖；使用
@@ -123,6 +133,7 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
   标准库目录；插件、`qmldir`、类型信息及 QML 源文件按 URI 安装到 `MD3E_QML_INSTALL_DIR`。
 - `find_package(Qt-MD3E CONFIG REQUIRED)` 导出 `Qt-MD3E::` 目标和 `MD3E_QML_IMPORT_PATH`。
   启用 Theme 时随包安装 Google Sans Flex 的 OFL；启用 MCU 时安装其 Apache-2.0 许可和静态链接依赖。
-- CI 测试 MCU 开关、关闭 Animation、仅 Theme 与 Color、仅 Color、仅 Icons 六种配置。
+- `COMPONENTS` 与 `OPTIONAL_COMPONENTS` 按导出目标检查模块，名称区分大小写：Color、Theme、Animation、Icons、Components、MCU。
+- Linux CI 测试 MCU 开关、关闭 Animation、仅 Theme 与 Color、仅 Color 与 MCU、仅 Color、仅 Icons 七种配置。
   每组先运行对应模块的测试，再移动安装目录和原构建目录，用 `tests/consumer/` 独立配置、
   链接并运行 C++ 示例，使用单独的 `qmltestrunner` 进程从安装目录重新执行 QML 测试。

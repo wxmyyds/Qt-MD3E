@@ -61,6 +61,11 @@ mv src/hidden src/components
 mv tools/gallery/Main.qml tools/gallery/Main.hidden
 expect_error 'missing QML source:' "$sync"
 mv tools/gallery/Main.hidden tools/gallery/Main.qml
+manifest=gallery-preview/modules/QtMD3E/Gallery/qmldir
+sed -i.bak '/ Main[.]qml$/d' "$manifest"
+expect_error 'missing Gallery entry:' "$sync"
+[[ -L $qml/QtMD3E/Gallery/Main.qml ]]
+mv "$manifest.bak" "$manifest"
 mv gallery-preview/modules/MD3E/Components gallery-preview/modules/MD3E/hidden
 expect_error 'modules/MD3E/Components/qmldir' "$sync"
 cmp original "$components/qmldir"

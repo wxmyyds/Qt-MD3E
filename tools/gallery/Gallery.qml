@@ -18,6 +18,30 @@ Rectangle {
 
     property bool inspectorOpen: true
 
+    function containsItem(item, ancestor) {
+        for (let current = item; current; current = current.parent) {
+            if (current === ancestor)
+                return true;
+        }
+        return false;
+    }
+
+    function revealFocus() {
+        const focused = root.Window.window?.activeFocusItem;
+        if (!focused || !focused.visible || !focused.enabled)
+            return;
+        for (const view of [componentPage, inspector]) {
+            if (!containsItem(focused, view.contentItem))
+                continue;
+            const y = focused.mapToItem(view, 0, 0).y;
+            const margin = 6;
+            const delta = y < margin ? y - margin : Math.max(0, y + focused.height + margin - view.availableHeight);
+            const flickable = view.contentItem;
+            flickable.contentY = Math.max(0, Math.min(flickable.contentY + delta, view.contentHeight - view.availableHeight));
+            return;
+        }
+    }
+
     color: Theme.colors.surface
 
     RowLayout {
@@ -98,6 +122,8 @@ Rectangle {
                     Item { Layout.fillWidth: true }
 
                     MD3EComponents.Button {
+                        id: inspectorToggle
+                        objectName: "inspectorToggle"
                         text: root.inspectorOpen ? "收起属性面板" : "展开属性面板"
                         variant: root.inspectorOpen ? "tonal" : "text"
                         onClicked: root.inspectorOpen = !root.inspectorOpen
@@ -130,12 +156,14 @@ Rectangle {
 
             ScrollView {
                 id: inspector
+                objectName: "inspectorPanel"
                 width: 300 - 2 * anchors.margins
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.margins: 16
                 clip: true
+                enabled: root.inspectorOpen
                 contentWidth: availableWidth
 
                 ColumnLayout {
@@ -170,5 +198,17 @@ Rectangle {
                 }
             }
         }
+    }
+
+    Connections {
+        target: root.Window.window
+        function onActiveFocusItemChanged() {
+            Qt.callLater(root.revealFocus);
+        }
+    }
+
+    onInspectorOpenChanged: {
+        if (!inspectorOpen)
+            inspectorToggle.forceActiveFocus(Qt.OtherFocusReason);
     }
 }
