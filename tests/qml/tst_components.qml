@@ -132,10 +132,35 @@ TestCase {
         compare(b.contentColor, Appearance.colors.colOnSecondaryContainer);
         compare(b.stateLayerColor, Appearance.colors.colOnSecondaryContainer);
 
+        b.variant = "outlined";
+        compare(b.containerColor.a, 0);
+        compare(b.contentColor, Appearance.colors.colPrimary);
+        compare(b.stateLayerColor, Appearance.colors.colPrimary);
+        compare(b.rippleColor, Appearance.colors.colPrimary);
+        compare(b.background.border.width, 1);
+        compare(b.background.border.color, Appearance.colors.colOutline);
+        b.outlineColor = "#654321";
+        compare(b.effectiveOutlineColor, "#654321");
+
         b.variant = "text";
         compare(b.containerColor.a, 0);
         compare(b.contentColor, Appearance.colors.colPrimary);
         compare(b.rippleColor, Appearance.colors.colPrimary);
+        compare(b.background.border.width, 0);
+        b.iconName = "";
+        b.text = "纯文本";
+        const textOnlyWidth = b.contentItem.implicitWidth;
+        verify(textOnlyWidth > 0);
+        b.iconName = "add";
+        tryVerify(function() { return b.contentItem.implicitWidth > textOnlyWidth; }, 500);
+        b.iconName = "";
+
+        b.variant = "outlined";
+        b.enabled = false;
+        compare(b.effectiveContainerColor.a, 0);
+        compare(b.effectiveOutlineColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12));
+        b.enabled = true;
+        b.variant = "filled";
 
         b.containerColor = "#123456";
         b.contentColor = "#abcdef";

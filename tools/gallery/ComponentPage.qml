@@ -246,7 +246,7 @@ Item {
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
-                text: "filled、tonal 与 text 三种变体，四种尺寸；按下时药丸形向小圆角令牌过渡并产生涟漪。可直接点击预览。"
+                text: "filled、tonal、outlined 与 text 四种变体，四种尺寸；按下时药丸形向小圆角令牌过渡并产生涟漪。可直接点击预览。"
                 color: Appearance.colors.colOnSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
@@ -321,7 +321,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 16
                 Repeater {
-                    model: ["filled", "tonal", "text"]
+                    model: ["filled", "tonal", "outlined", "text"]
                     delegate: MD3EComponents.Button {
                         text: modelData
                         iconName: "arrow_forward"
@@ -329,6 +329,36 @@ Item {
                         size: root.buttonSize
                         enabled: root.buttonEnabled
                         onClicked: root.buttonVariant = modelData
+                    }
+                }
+            }
+
+            Text {
+                text: "纯文本按钮 · 无图标（点击可切换为 text 变体）"
+                color: Appearance.colors.colOnSurface
+                font.family: Typography.titleMedium.family
+                font.pixelSize: Typography.titleMedium.pixelSize
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 16
+                Repeater {
+                    model: ["small", "medium", "large", "extraLarge"]
+                    delegate: ColumnLayout {
+                        spacing: 6
+                        MD3EComponents.Button {
+                            text: "纯文本"
+                            variant: "text"
+                            size: modelData
+                            enabled: root.buttonEnabled
+                            onClicked: root.buttonVariant = "text"
+                        }
+                        Text {
+                            text: modelData
+                            color: Appearance.colors.colOnSurfaceVariant
+                            font.family: Typography.labelSmall.family
+                            font.pixelSize: Typography.labelSmall.pixelSize
+                        }
                     }
                 }
             }

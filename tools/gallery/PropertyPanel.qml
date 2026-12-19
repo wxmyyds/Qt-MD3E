@@ -108,7 +108,7 @@ ColumnLayout {
             font.pixelSize: Typography.titleSmall.pixelSize
         }
         Repeater {
-            model: ["filled", "tonal", "text"]
+            model: ["filled", "tonal", "outlined", "text"]
             delegate: Button {
                 Layout.fillWidth: true
                 text: (root.buttonVariant === modelData ? "● " : "○ ") + modelData

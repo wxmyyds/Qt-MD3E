@@ -1,16 +1,17 @@
 # Button
 
-`MD3E.Components` — MD3E 通用按钮，组合 `StateLayer` 状态层与 `RippleEffect` 涟漪，支持 `filled` / `tonal` / `text` 三种变体和四档尺寸。
+`MD3E.Components` — MD3E 通用按钮，组合 `StateLayer` 状态层与 `RippleEffect` 涟漪，支持 `filled` / `tonal` / `outlined` / `text` 四种变体和四档尺寸。
 
 ## 外观与视觉状态
 
 - 基础形态：完整胶囊形（radius = `height / 2`），所有尺寸默认一致。
 - `filled`：`colPrimary` 容器 + `colOnPrimary` 内容。
 - `tonal`：`colSecondaryContainer` 容器 + `colOnSecondaryContainer` 内容。
-- `text`：透明容器 + `colPrimary` 内容与图标。
+- `outlined`：透明容器 + 1 像素 `colOutline` 描边 + `colPrimary` 内容与图标。
+- `text`：透明容器、无描边 + `colPrimary` 内容与图标；图标由 `iconName` 控制，不传入时仅显示纯文本。
 - 按下：圆角从胶囊形形变到 `Appearance.rounding.small`（12），同时显示涟漪与 `StateLayer` 的 pressed 叠加。
 - 悬停 / 聚焦 / 按下：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10、press 0.12）；悬停直接读取按钮自身的 `hovered`。
-- 禁用：容器色使用 `colOnSurface` @ 0.12（`text` 保持透明），内容色使用 `colOnSurface` @ 0.38；状态层与涟漪不生效。
+- 禁用：容器色使用 `colOnSurface` @ 0.12（`outlined` 与 `text` 保持透明），`outlined` 描边使用 `colOnSurface` @ 0.12，内容色使用 `colOnSurface` @ 0.38；状态层与涟漪不生效。
 
 ## 配色角色
 
@@ -18,9 +19,12 @@
 | --- | --- | --- | --- | --- |
 | `filled` | `colPrimary` | `colOnPrimary` | `colOnPrimary` | `colOnPrimary` |
 | `tonal` | `colSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` |
+| `outlined` | 透明（1px `colOutline` 描边） | `colPrimary` | `colPrimary` | `colPrimary` |
 | `text` | 透明 | `colPrimary` | `colPrimary` | `colPrimary` |
 
-四个颜色属性均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器与内容颜色由 `colOnSurface` 按透明度派生。
+`containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` 均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器、描边与内容颜色由 `colOnSurface` 按透明度派生。
+
+所有变体的图标都由 `iconName` 控制：传入则显示图标，未传入时仅显示文本（可构造无图标纯文本按钮）。
 
 ## 尺寸与圆角
 
@@ -47,12 +51,12 @@
 
 基于 `QtQuick.Templates.Button`，具备其 `text`、`enabled`、`down`、`hovered`、`clicked()`、`visualFocus` 等能力，另增加：
 
-- `variant: string` — `"filled"`（默认）/ `"tonal"` / `"text"`。
+- `variant: string` — `"filled"`（默认）/ `"tonal"` / `"outlined"` / `"text"`。
 - `size: string` — `"small"` / `"medium"`（默认）/ `"large"` / `"extraLarge"`。
 - `iconName: string` — Material Symbols 名称，空字符串表示不显示图标。
 - `fontSize: real`、`iconSize: real` — `<= 0` 使用尺寸默认值。
-- `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor` — 颜色覆盖。
-- 只读：`contentPadding`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`effectiveContainerColor`、`effectiveContentColor` 及 `default*Color` 系列。
+- `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` — 颜色覆盖。
+- 只读：`contentPadding`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`effectiveContainerColor`、`effectiveContentColor`、`effectiveOutlineColor` 及 `default*Color` 系列。
 
 注意：与 `QtQuick.Controls` 的 `Button` 同名；同时导入时使用别名（如 `import MD3E.Components as MD3E` 后写 `MD3E.Button`）。
 

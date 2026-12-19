@@ -5,8 +5,8 @@ import MD3E.Color
 import MD3E.Theme
 import MD3E.Icons
 
-// MD3E button. A single implementation provides the filled, tonal and text
-// variants across four sizes, composed from the shared StateLayer and
+// MD3E button. A single implementation provides the filled, tonal, outlined
+// and text variants across four sizes, composed from the shared StateLayer and
 // RippleEffect building blocks.
 T.Button {
     id: root
@@ -21,9 +21,11 @@ T.Button {
     property color contentColor: root.defaultContentColor
     property color stateLayerColor: root.defaultStateLayerColor
     property color rippleColor: root.defaultRippleColor
+    property color outlineColor: root.defaultOutlineColor
 
     readonly property bool isFilled: root.variant === "filled"
     readonly property bool isTonal: root.variant === "tonal"
+    readonly property bool isOutlined: root.variant === "outlined"
     readonly property bool isText: root.variant === "text"
 
     readonly property QtObject sizeToken: root.size === "small" ? root.smallToken
@@ -45,11 +47,15 @@ T.Button {
         : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
     readonly property color defaultRippleColor: root.isFilled ? Appearance.colors.colOnPrimary
         : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
+    readonly property color defaultOutlineColor: Appearance.colors.colOutline
 
     readonly property color effectiveContainerColor: root.enabled ? root.containerColor
-        : (root.isText ? "transparent" : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12))
+        : (root.isText || root.isOutlined ? "transparent"
+           : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12))
     readonly property color effectiveContentColor: root.enabled ? root.contentColor
         : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.38)
+    readonly property color effectiveOutlineColor: root.enabled ? root.outlineColor
+        : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12)
 
     readonly property QtObject smallToken: QtObject {
         readonly property real height: 32
@@ -113,6 +119,8 @@ T.Button {
 
         radius: root.effectiveRadius
         color: root.effectiveContainerColor
+        border.width: root.isOutlined ? 1 : 0
+        border.color: root.effectiveOutlineColor
         clip: true
 
         Behavior on radius {
