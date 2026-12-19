@@ -66,6 +66,19 @@ ScrollView {
         property bool enabled: true
     }
 
+    readonly property QtObject floatingActionButton: QtObject {
+        property string size: "medium"
+        property string variant: "primaryContainer"
+        property bool enabled: true
+    }
+
+    readonly property QtObject tooltip: QtObject {
+        property bool showHeadline: true
+        property int actions: 2
+        property bool expanded: false
+        property string result: "尚未选择操作"
+    }
+
     readonly property QtObject badge: QtObject {
         property bool shown: true
         property bool rtl: false
@@ -532,6 +545,137 @@ ScrollView {
             }
             Text {
                 text: "方向键移动焦点，空格或回车激活。空间不足时可横向滚动。"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodySmall.family
+                font.pixelSize: Typography.bodySmall.pixelSize
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "FloatingActionButton"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                text: "FloatingActionButton 悬浮操作按钮"
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Text {
+                objectName: "fabStatus"
+                text: currentFab.size + " · " + currentFab.variant + " · 标高 " + currentFab.fabElevation
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+            Rectangle {
+                objectName: "fabPreviewSurface"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 240
+                radius: Appearance.rounding.large
+                color: Theme.colors.surfaceContainer
+                MD3EComponents.FloatingActionButton {
+                    id: currentFab
+                    objectName: "currentFloatingActionButton"
+                    anchors.centerIn: parent
+                    text: "创建内容"
+                    iconName: "add"
+                    size: root.floatingActionButton.size
+                    variant: root.floatingActionButton.variant
+                    enabled: root.floatingActionButton.enabled
+                }
+            }
+            Text {
+                objectName: "fabSizeReference"
+                text: "FAB 56 × 56　·　Medium 80 × 80　·　Large 96 × 96"
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+            Text {
+                text: "悬停或聚焦显示动作提示；空格或回车执行主要操作。"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodySmall.family
+                font.pixelSize: Typography.bodySmall.pixelSize
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "Tooltip"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                text: "Tooltip 提示"
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Text {
+                text: "Plain 用于补充无文字图标按钮的简短标签；Rich 可提供说明和最多两个操作。"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 300
+                radius: Appearance.rounding.large
+                color: Theme.colors.surfaceContainerLow
+
+                RowLayout {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    anchors.topMargin: 64
+                    spacing: 32
+
+                    MD3EComponents.IconButton {
+                        objectName: "plainTooltipAnchor"
+                        text: "格式设置"
+                        iconName: "tune"
+                        variant: "tonal"
+                    }
+                    MD3EComponents.Button {
+                        id: richTooltipAnchor
+                        objectName: "richTooltipAnchor"
+                        text: root.tooltip.expanded ? "隐藏说明" : "显示说明"
+                        variant: "filled"
+                        onClicked: root.tooltip.expanded = !root.tooltip.expanded
+
+                        MD3EComponents.Tooltip {
+                            objectName: "richTooltipPreview"
+                            target: richTooltipAnchor
+                            width: Math.min(implicitWidth, root.availableWidth - 24)
+                            variant: "rich"
+                            persistent: true
+                            requested: root.tooltip.expanded
+                            onClosed: root.tooltip.expanded = false
+                            headline: root.tooltip.showHeadline ? "快速编辑" : ""
+                            supportingText: "选中文字后，可调整字号、颜色和对齐方式。"
+                            action1Text: root.tooltip.actions > 0 ? "了解更多" : ""
+                            action2Text: root.tooltip.actions === 2 ? "关闭" : ""
+                            onAction1Triggered: root.tooltip.result = "了解更多"
+                            onAction2Triggered: root.tooltip.result = "关闭"
+                        }
+                    }
+                }
+            }
+            Text {
+                objectName: "tooltipActionStatus"
+                text: root.tooltip.result
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodySmall.family
+                font.pixelSize: Typography.bodySmall.pixelSize
+            }
+            Text {
+                text: "悬停、长按或用 Tab 聚焦图标查看短提示。点击右侧按钮打开详细说明，有操作时按 Tab 进入。"
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 color: Theme.colors.onSurfaceVariant

@@ -5,9 +5,11 @@ set(component_files
     Button/Button.qml
     Button/ButtonSurface.qml
     ButtonGroup/ButtonGroup.qml
+    FloatingActionButton/FloatingActionButton.qml
     IconButton/IconButton.qml
     RippleEffect/RippleEffect.qml
     StateLayer/StateLayer.qml
+    Tooltip/Tooltip.qml
 )
 foreach(file IN LISTS component_files)
     get_filename_component(component "${file}" DIRECTORY)

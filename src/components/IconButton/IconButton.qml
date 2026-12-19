@@ -85,6 +85,13 @@ T.AbstractButton {
 
     Keys.forwardTo: [surface]
 
+    Tooltip {
+        objectName: "iconButtonTooltip"
+        target: root
+        text: root.text
+        gap: Appearance.tooltip.gap + surface.focusOutset
+    }
+
     background: ButtonSurface {
         id: surface
         objectName: "iconButton"

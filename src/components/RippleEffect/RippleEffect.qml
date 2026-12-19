@@ -4,6 +4,8 @@ import MD3E.Theme
 Item {
     id: root
 
+    Accessible.ignored: true
+
     property color color: Theme.colors.onSurface
     property real effectOpacity: Appearance.interaction.rippleOpacity
     property int fadeInDuration: Appearance.interaction.rippleFadeInDuration

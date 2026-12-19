@@ -4,6 +4,8 @@ import MD3E.Theme
 Item {
     id: root
 
+    Accessible.ignored: true
+
     property bool hovered: false
     property bool focused: false
     property bool pressed: false

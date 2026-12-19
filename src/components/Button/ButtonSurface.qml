@@ -12,6 +12,7 @@ Rectangle {
     required property color stateLayerColor
     required property color rippleColor
 
+    readonly property real focusOutset: control.visualFocus ? tokens.focusOffset + tokens.focusThickness : 0
     readonly property var group: control.parent instanceof ButtonGroup ? control.parent : null
     readonly property var slot: group ? group.slots[group.members.indexOf(control)] : null
     property real preferredWidth: control.implicitWidth
@@ -119,7 +120,7 @@ Rectangle {
         objectName: surface.objectName + "Focus"
         visible: control.enabled && control.visualFocus
         anchors.fill: parent
-        anchors.margins: -surface.tokens.focusOffset - border.width
+        anchors.margins: -surface.focusOutset
         color: "transparent"
         radius: surface.radius - anchors.margins
         topLeftRadius: surface.topLeftRadius - anchors.margins

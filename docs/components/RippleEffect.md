@@ -16,7 +16,7 @@ RippleEffect {
 }
 ```
 
-- 用 `anchors.fill` 贴合视觉容器，不要扩大到容器之外的透明命中区。宿主负责至少 48 × 48 的按钮交互区域、可访问名称、角色、Tab 导航和焦点环。涟漪自身不参与键盘导航。
+- 用 `anchors.fill` 贴合视觉容器，不要扩大到容器之外的透明命中区。宿主负责至少 48 × 48 的按钮交互区域、可访问名称、角色、Tab 导航和焦点环。涟漪自身不参与键盘导航，通过 `Accessible.ignored` 排除装饰节点。
 - 鼠标或触控按下时，宿主将坐标映射到视觉容器，调用 `ripple.startAt(x, y)`；空格或 Enter 激活时从容器中心开始。释放或取消时调用 `ripple.finish()`。若要立即移除反馈则调用 `ripple.clear()`。
 - [Button](Button.md) 和 [IconButton](IconButton.md) 将涟漪颜色默认绑定到实际内容色，允许单独覆盖 `rippleColor`。当 `ripple.active` 为真时隐藏 [StateLayer](StateLayer.md)，避免与悬停、聚焦或按下层叠加。选中配色、圆角形变和键盘焦点环仍由宿主控制。
 
