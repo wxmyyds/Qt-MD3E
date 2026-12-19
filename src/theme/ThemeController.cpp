@@ -7,6 +7,7 @@
 #include <QScopedValueRollback>
 
 #include <cmath>
+#include <utility>
 
 #ifdef MD3E_HAS_MCU
 #include "McuFactory.h"
@@ -79,9 +80,9 @@ void ThemeController::setThemeMode(const QString &mode)
         setError(QStringLiteral("unknown theme mode: %1").arg(mode));
         return;
     }
-    if (m_settings.themeMode == normalized)
+    auto next = requestedSettings();
+    if (next.themeMode == normalized)
         return;
-    auto next = m_settings;
     next.themeMode = normalized;
     applyPalette(next);
 }
@@ -101,9 +102,9 @@ void ThemeController::setThemeScheme(const QString &scheme)
         setError(QStringLiteral("unknown theme scheme: %1").arg(scheme));
         return;
     }
-    if (m_settings.themeScheme == scheme)
+    auto next = requestedSettings();
+    if (next.themeScheme == scheme)
         return;
-    auto next = m_settings;
     next.themeScheme = scheme;
     applyPalette(next);
 }
@@ -116,9 +117,9 @@ void ThemeController::setSeedColor(const QColor &color)
         setError(QStringLiteral("invalid seed color"));
         return;
     }
-    if (m_settings.seedColor == color)
+    auto next = requestedSettings();
+    if (next.seedColor == color)
         return;
-    auto next = m_settings;
     next.seedColor = color;
     applyPalette(next);
 }
@@ -131,9 +132,9 @@ void ThemeController::setColorSpec(int spec)
         setError(QStringLiteral("unsupported color spec: %1").arg(spec));
         return;
     }
-    if (m_settings.colorSpec == spec)
+    auto next = requestedSettings();
+    if (next.colorSpec == spec)
         return;
-    auto next = m_settings;
     next.colorSpec = spec;
     applyPalette(next);
 }
@@ -147,9 +148,9 @@ void ThemeController::setContrastLevel(qreal level)
         return;
     }
     const qreal clamped = level < -1.0 ? -1.0 : (level > 1.0 ? 1.0 : level);
-    if (qFuzzyCompare(m_settings.contrastLevel + 2.0, clamped + 2.0))
+    auto next = requestedSettings();
+    if (qFuzzyCompare(next.contrastLevel + 2.0, clamped + 2.0))
         return;
-    auto next = m_settings;
     next.contrastLevel = clamped;
     applyPalette(next);
 }
@@ -158,9 +159,9 @@ bool ThemeController::dynamicColor() const { return m_settings.dynamicColor; }
 
 void ThemeController::setDynamicColor(bool enabled)
 {
-    if (enabled == m_settings.dynamicColor || !engineReady() || m_settings.engine == m_staticEngine)
+    auto next = requestedSettings();
+    if (enabled == next.dynamicColor || !next.engine || next.engine == m_staticEngine)
         return;
-    auto next = m_settings;
     next.dynamicColor = enabled;
     applyPalette(next);
 }
@@ -220,7 +221,7 @@ void ThemeController::clearRoleOverrides()
 
 bool ThemeController::setColorEngine(ColorEngine *engine)
 {
-    auto next = m_settings;
+    auto next = requestedSettings();
     next.engine = engine;
     next.dynamicColor = engine != m_staticEngine;
     return applyPalette(next);
@@ -252,6 +253,11 @@ void ThemeController::setError(const QString &message)
     emit errorStringChanged();
 }
 
+ThemeController::Settings ThemeController::requestedSettings() const
+{
+    return m_pending.isEmpty() ? m_settings : m_pending.constLast().settings;
+}
+
 bool ThemeController::applyPalette(Settings next, bool resetOverrides)
 {
     if (m_generating) {
@@ -280,11 +286,26 @@ bool ThemeController::applyPalette(Settings next, bool resetOverrides)
         return false;
     }
 
-    auto *palette = colors();
-    ColorPalette::BaseChanges changes;
-    if (!palette->commitBase(roles, darkMode, resetOverrides, this, changes)) {
+    ColorPalette::Base base;
+    if (!colors()->prepareBase(roles, this, base)) {
         setError(QStringLiteral("color engine returned an incomplete or invalid palette"));
         return false;
+    }
+    m_pending.enqueue(Publication{next, std::move(base), resetOverrides});
+    if (m_publishing)
+        return true;
+    QScopedValueRollback<bool> publishing(m_publishing, true);
+    while (!m_pending.isEmpty())
+        publish(m_pending.dequeue());
+    return true;
+}
+
+void ThemeController::publish(Publication update)
+{
+    const auto &next = update.settings;
+    if (!next.engine) {
+        setError(QStringLiteral("color engine destroyed before publication"));
+        return;
     }
     const Settings previous = m_settings;
     const bool engineSwitched = previous.engine != next.engine;
@@ -305,7 +326,7 @@ bool ThemeController::applyPalette(Settings next, bool resetOverrides)
         }
     }
 
-    palette->publishBase(changes);
+    colors()->publishBase(std::move(update.base), dark(), update.resetOverrides, this);
     if (clearedError)
         emit errorStringChanged();
     if (engineSwitched)
@@ -326,12 +347,13 @@ bool ThemeController::applyPalette(Settings next, bool resetOverrides)
         emit colorSpecChanged();
     if (previous.contrastLevel != next.contrastLevel)
         emit contrastLevelChanged();
-    return true;
+    if (update.resetOverrides)
+        emit themeReset();
 }
 
 void ThemeController::refresh()
 {
-    applyPalette(m_settings);
+    applyPalette(requestedSettings());
 }
 
 void ThemeController::reset()
@@ -339,8 +361,7 @@ void ThemeController::reset()
     Settings defaults;
     defaults.engine = m_defaultEngine;
     defaults.dynamicColor = m_defaultEngine != m_staticEngine;
-    if (applyPalette(defaults, true))
-        emit themeReset();
+    applyPalette(defaults, true);
 }
 
 } // namespace md3e

@@ -31,6 +31,38 @@ TestCase {
         compare(Theme.colors.sourceColor.toString(), "#80112233");
     }
 
+    function test_nestedModeReversal() {
+        const observed = [];
+        const reverse = () => {
+            if (!Theme.dark) {
+                Theme.setDark(true);
+                Theme.setSeedColor("#80112233");
+            }
+        };
+        const observe = () => observed.push([Theme.dark, Theme.colors.dark]);
+        ColorScheme.roleValueChanged.connect(reverse);
+        Theme.darkChanged.connect(observe);
+        try {
+            Theme.setDark(false);
+            compare(observed, [[false, false], [true, true]]);
+            compare(Theme.dark, true);
+            compare(Theme.seedColor.toString(), "#80112233");
+        } finally {
+            Theme.darkChanged.disconnect(observe);
+            ColorScheme.roleValueChanged.disconnect(reverse);
+        }
+    }
+
+    function test_seedPrecision() {
+        const seed = Qt.rgba(0.5, 0.1, 0.8, 0.5);
+        Theme.setSeedColor(seed);
+        compare(Theme.colors.sourceColor.a, seed.a);
+        compare(Theme.colors.sourceColor.r, seed.r);
+        verify(Theme.setColorEngineName("static"));
+        compare(Theme.colors.sourceColor.a, seed.a);
+        compare(Theme.colors.sourceColor.r, seed.r);
+    }
+
     function test_invalidSettings() {
         Theme.setDark(false);
         const before = Theme.colors.roles();

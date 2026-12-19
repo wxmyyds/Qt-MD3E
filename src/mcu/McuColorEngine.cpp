@@ -148,7 +148,7 @@ QVariantMap McuColorEngine::generateRoles(const QColor &seed, const QString &sch
         const auto &color = (specRef.*role.accessor)();
         roles.insert(QString::fromLatin1(role.key), hex6(color.GetArgb(dynamic)));
     }
-    roles.insert(QStringLiteral("source_color"), seed.name(seed.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb));
+    roles.insert(QStringLiteral("source_color"), seed);
     return roles;
 }
 

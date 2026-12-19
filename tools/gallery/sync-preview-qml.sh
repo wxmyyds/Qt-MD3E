@@ -25,7 +25,7 @@ for manifest in "$stage"/*/*/qmldir; do
     sed -i '/^prefer /d' "$manifest"
     if [[ $module == MD3E/Components ]]; then
         sed -i '/\.qml$/d' "$manifest"
-        "$repo/tools/component-qmldir.sh" >> "$manifest"
+        "$repo/tools/component-qmldir.sh" --stage "$dir" >> "$manifest"
     fi
     if [[ $module == QtMD3E/Gallery ]]; then
         source_dir="$repo/tools/gallery"
@@ -39,13 +39,10 @@ for manifest in "$stage"/*/*/qmldir; do
             'optional plugin '*|'plugin '*)
                 [[ -f $dir/lib$file.so ]] || fail "missing $bundle/modules/$module/lib$file.so" ;;
             *' '*.qml)
-                [[ -f $source_dir/$file ]] || fail "missing QML source: $source_dir/$file"
-                if [[ $module == MD3E/Components ]]; then
-                    subdir="$dir/${file%/*}"
-                    mkdir -p "$subdir"
-                    printf 'import MD3E.Components auto\n' > "$subdir/qmldir"
+                if [[ $module != MD3E/Components ]]; then
+                    ln -sr "$source_dir/$file" "$dir/$file"
                 fi
-                ln -sr "$source_dir/$file" "$dir/$file" ;;
+                [[ -f $dir/$file ]] || fail "missing QML source: $source_dir/$file" ;;
         esac
     done < "$manifest"
 done

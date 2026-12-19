@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QObject>
 #include <QPointer>
+#include <QQueue>
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
@@ -117,13 +118,23 @@ class ThemeController : public QObject {
         bool dynamicColor = false;
     };
 
+    struct Publication {
+        Settings settings;
+        ColorPalette::Base base;
+        bool resetOverrides;
+    };
+
+    Settings requestedSettings() const;
     bool applyPalette(Settings next, bool resetOverrides = false);
+    void publish(Publication update);
     void setError(const QString &message);
 
     ColorEngine *m_staticEngine;
     ColorEngine *m_defaultEngine;
     QMetaObject::Connection m_engineDestroyed;
     Settings m_settings;
+    QQueue<Publication> m_pending;
+    bool m_publishing = false;
     QString m_error;
     bool m_initialized = false;
     bool m_generating = false;

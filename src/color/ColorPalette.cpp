@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <utility>
 
 namespace md3e {
 namespace {
@@ -143,52 +144,52 @@ QVariantMap ColorPalette::defaultRoles(bool dark, const QColor &seed)
     QVariantMap result;
     for (const auto &role : palette::roles)
         result.insert(QString::fromLatin1(role.key), colorString(baseColor(role, dark)));
-    result.insert(QStringLiteral("source_color"), colorString(seed));
+    result.insert(QStringLiteral("source_color"), seed);
     return result;
 }
 
 bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetOverrides, QObject *owner)
 {
-    BaseChanges changes;
-    if (!commitBase(input, dark, resetOverrides, owner, changes))
+    Base base;
+    if (!prepareBase(input, owner, base))
         return false;
-    publishBase(changes);
+    publishBase(std::move(base), dark, resetOverrides, owner);
     return true;
 }
 
-bool ColorPalette::commitBase(const QVariantMap &input, bool dark, bool resetOverrides, QObject *owner,
-                              BaseChanges &changes)
+bool ColorPalette::prepareBase(const QVariantMap &input, QObject *owner, Base &base) const
 {
     if ((m_baseOwner && m_baseOwner != owner) || input.size() != qsizetype(std::size(palette::roles)) + 1)
         return false;
-    const QColor source = input.value(QStringLiteral("source_color")).value<QColor>();
-    if (!source.isValid())
+    base.source = input.value(QStringLiteral("source_color")).value<QColor>();
+    if (!base.source.isValid())
         return false;
-    QVector<QColor> next;
-    next.reserve(std::size(palette::roles));
+    base.values.reserve(std::size(palette::roles));
     for (const auto &role : palette::roles) {
         const QColor value = input.value(QString::fromLatin1(role.key)).value<QColor>();
         if (!value.isValid())
             return false;
-        next.append(value);
+        base.values.append(value);
     }
-    changes = {m_dark != dark, m_sourceColor != source, resetOverrides && !m_overrides.isEmpty()};
-    if (changes.overrides)
-        m_overrides.clear();
-    m_baseOwner = owner;
-    m_values.swap(next);
-    m_dark = dark;
-    m_sourceColor = source;
     return true;
 }
 
-void ColorPalette::publishBase(const BaseChanges &changes)
+void ColorPalette::publishBase(Base base, bool dark, bool resetOverrides, QObject *owner)
 {
-    if (changes.mode)
+    const bool modeChanged = m_dark != dark;
+    const bool sourceChanged = m_sourceColor != base.source;
+    const bool clear = resetOverrides && !m_overrides.isEmpty();
+    if (clear)
+        m_overrides.clear();
+    m_baseOwner = owner;
+    m_values.swap(base.values);
+    m_dark = dark;
+    m_sourceColor = base.source;
+    if (modeChanged)
         emit darkChanged();
-    if (changes.source)
+    if (sourceChanged)
         emit sourceColorChanged();
-    if (changes.overrides)
+    if (clear)
         emit overridesChanged();
     emit roleValueChanged();
 }

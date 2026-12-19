@@ -28,7 +28,9 @@ tools/
   预览也使用这份发现规则，允许开发阶段先在本地增删组件，再登记正式清单。
 - Linux 预览包仅含 `bin/`、`lib/` 和 `modules/`（Qt 生成的模块元数据和插件）。首次使用新格式时需重新下载并解压到空目录。
   Actions 与本地启动共用仓库中的 `tools/gallery/sync-preview-qml.sh`。脚本从元数据移除资源重定向，保留插件、依赖和单例声明，
-  在 `gallery-preview/` 内创建临时导入树，链接源码，保留组件子目录并导入所属模块。校验成功后替换生成的 `qml/`；不要在其中手工编辑文件。
+  在 `gallery-preview/` 内创建临时导入树，链接源码。源码仍按组件分目录；正式构建通过 `QT_RESOURCE_ALIAS`、
+  磁盘预览通过同名链接把组件入口和内部文件放在同一模块根目录，满足 Qt 6.8 内部类型的可见性要求。
+  校验成功后替换生成的 `qml/`；不要在其中手工编辑文件。
 - 修改 QML 或增删组件后，退出并重新运行 `./tools/run-gallery-preview.sh`。不会监视文件或自动生成示例页面。
   删除组件时应同步清理调用它的页面。Gallery 导航、示例和属性面板由开发者显式维护。当前只发现一级组件目录下的 QML，
   不自动收集嵌套目录、脚本或资源。修改 C++、插件或其它模块的登记信息后需从 Actions 获取匹配的新包。
@@ -70,7 +72,8 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 ## 主题配置和设计令牌
 
 - QML 只注册 `Theme`，直接对应 C++ 的 `md3e::ThemeController::instance()`。单例构造完成后初始化底色，
-  生成和校验成功后先提交底色、配置与引擎连接，再同步发出通知。通知回调可以再次调用 setter；
+  生成和校验成功后先提交底色、配置与引擎连接，再同步发出通知。通知回调中再次调用配置 setter 时，
+  按请求顺序校验和排队，等当前批次通知完成后逐个发布，在最外层调用返回前完成；
   引擎生成期间不允许递归生成。未知模式、非有限对比度等无效输入保留原状态并报告错误。
 - `Theme.colorSpec` 是请求值；`Theme.effectiveColorSpec` 是上次提交的调色板使用的规范。
   静态配色固定为 2021，动态配色仅 tonal-spot、neutral、vibrant、expressive 支持 2025。
@@ -110,7 +113,7 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 - 引擎和静态 JSON 的角色键使用下划线。C++ 的 `ColorEngine::roleNames()` 列出 46 个引擎键，
   `roleToProperty()` 和 `propertyToRole()` 负责名称转换。引擎另返回 `source_color`，
   可通过只读 `Theme.colors.sourceColor` 查看；它不是角色。使用 `Theme.setSeedColor()` 改变生成参数。
-- 两种内置引擎保留种子的 Alpha 元数据，MCU 按 RGB 生成角色；从图片提取种子时仅统计完全不透明的采样像素，
+- 两种内置引擎以 `QColor` 返回 `source_color`，保留种子原有精度和 Alpha 元数据，MCU 按 RGB 生成角色；从图片提取种子时仅统计完全不透明的采样像素，
   无可用像素时返回无效颜色。
 - `Theme.colors.primary = "#123456"`、`ColorScheme.setRole()` 和 `Theme.setRole()` 共用一份覆盖表。
   `Theme.setRoles({primary: "#80112233", onPrimary: "#ffffff"})` 原子更新，未知角色或无效颜色

@@ -129,14 +129,12 @@ class ColorPalette : public QObject {
 
   private:
     friend class ThemeController;
-    struct BaseChanges {
-        bool mode;
-        bool source;
-        bool overrides;
+    struct Base {
+        QVector<QColor> values;
+        QColor source;
     };
-    bool commitBase(const QVariantMap &roles, bool dark, bool resetOverrides, QObject *owner,
-                    BaseChanges &changes);
-    void publishBase(const BaseChanges &changes);
+    bool prepareBase(const QVariantMap &roles, QObject *owner, Base &base) const;
+    void publishBase(Base base, bool dark, bool resetOverrides, QObject *owner);
     QColor valueAt(int index) const;
     QPointer<QObject> m_baseOwner;
     QVector<QColor> m_values;

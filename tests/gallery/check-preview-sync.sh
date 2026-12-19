@@ -36,7 +36,7 @@ printf 'import QtQuick\nItem { readonly property int value: 42 }\n' > src/compon
 printf 'import QtQuick\nimport QtTest\nimport MD3E.Components\nTestCase { name: "PreviewSync"; PreviewProbe { id: probe } function test_value() { compare(probe.value, 42); } }\n' > tst_probe.qml
 expect_error QML_FILES tools/component-qmldir.sh original
 "$sync"
-grep -Fxq 'internal ProbeDetail PreviewProbe/ProbeDetail.qml' "$components/qmldir"
+grep -Fxq 'internal ProbeDetail ProbeDetail.qml' "$components/qmldir"
 qmltestrunner -import "$qml" -input tst_probe.qml
 sed 's/PreviewProbe/ProbeDetail/' tst_probe.qml > tst_private.qml
 expect_error 'ProbeDetail is not a type' qmltestrunner -import "$qml" -input tst_private.qml
@@ -52,7 +52,7 @@ cmp with-probe "$components/qmldir"
 rm -r src/components/PreviewProbe
 "$sync"
 cmp original "$components/qmldir"
-[[ ! -e $components/PreviewProbe ]]
+[[ ! -e $components/PreviewProbe.qml && ! -e $components/ProbeDetail.qml ]]
 expect_error 'PreviewProbe is not a type' qmltestrunner -import "$qml" -input tst_probe.qml
 
 mv src/components src/hidden

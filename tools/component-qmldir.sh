@@ -13,6 +13,12 @@ fail() {
 [[ -d $source_dir ]] || fail "missing directory: $source_dir"
 declare -A names=()
 entries=()
+stage=
+if [[ $# == 2 && $1 == --stage ]]; then
+    stage=$2
+    [[ -d $stage ]] || fail "missing staging directory: $stage"
+    shift 2
+fi
 for file in "$source_dir"/*/*.qml; do
     relative=${file#"$source_dir/"}
     component=${relative%%/*}
@@ -23,10 +29,13 @@ for file in "$source_dir"/*/*.qml; do
     [[ -f $source_dir/$component/$component.qml ]] || fail "missing entry: $source_dir/$component/$component.qml"
     [[ ! ${names[$name]+found} ]] || fail "duplicate type $name: ${names[$name]} and $relative"
     names[$name]=$relative
+    if [[ -n $stage ]]; then
+        ln -sr "$file" "$stage/$name.qml"
+    fi
     if [[ $component == "$name" ]]; then
-        entries+=("$name 1.0 $relative")
+        entries+=("$name 1.0 $name.qml")
     else
-        entries+=("internal $name $relative")
+        entries+=("internal $name $name.qml")
     fi
 done
 ((${#entries[@]})) || fail "no components found under $source_dir"

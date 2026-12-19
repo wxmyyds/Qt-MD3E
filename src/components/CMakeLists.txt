@@ -9,6 +9,8 @@ set(component_files
 )
 foreach(file IN LISTS component_files)
     get_filename_component(component "${file}" DIRECTORY)
+    get_filename_component(filename "${file}" NAME)
+    set_source_files_properties("${file}" PROPERTIES QT_RESOURCE_ALIAS "${filename}")
     if(NOT file STREQUAL "${component}/${component}.qml")
         set_source_files_properties("${file}" PROPERTIES QT_QML_INTERNAL_TYPE TRUE)
     endif()
