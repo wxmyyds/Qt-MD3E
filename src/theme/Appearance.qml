@@ -73,6 +73,18 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject badge: QtObject {
+        property real dotSize: 6
+        property real height: 16
+        property real maximumWidth: 34
+        property real horizontalPadding: 4
+        property real trailingInset: 12
+        property real bottomFromTop: 14
+        property QtObject typography: Typography.labelSmall
+        property color containerColor: Theme.colors.error
+        property color contentColor: Theme.colors.onError
+    }
+
     readonly property QtObject button: QtObject {
         property real minimumTarget: 48
         property real focusThickness: 3

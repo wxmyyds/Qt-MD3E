@@ -13,6 +13,7 @@ ColumnLayout {
     required property QtObject ripple
     required property QtObject button
     required property QtObject iconButton
+    required property QtObject badge
 
     spacing: 10
 
@@ -197,6 +198,30 @@ ColumnLayout {
                     onClicked: root.iconButton.actionIndex = index
                 }
             }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Badge"
+        Layout.fillWidth: true
+        spacing: 6
+
+        MD3EComponents.Button {
+            objectName: "badgeShown"
+            Layout.fillWidth: true
+            text: "显示徽标"
+            checkable: true
+            enabled: root.badge.value !== 0
+            checked: root.badge.shown
+            onToggled: root.badge.shown = checked
+        }
+        MD3EComponents.Button {
+            objectName: "badgeMirror"
+            Layout.fillWidth: true
+            text: "从右向左（RTL）"
+            checkable: true
+            checked: root.badge.rtl
+            onToggled: root.badge.rtl = checked
         }
     }
 

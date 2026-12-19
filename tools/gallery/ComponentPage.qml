@@ -57,6 +57,12 @@ ScrollView {
         onActionIndexChanged: currentIconButton.checked = false
     }
 
+    readonly property QtObject badge: QtObject {
+        property bool shown: true
+        property bool rtl: false
+        property var value: 12
+    }
+
     Column {
         width: root.availableWidth
 
@@ -410,6 +416,105 @@ ScrollView {
                         size: modelData
                         shape: root.button.shape
                         onClicked: root.button.size = modelData
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "Badge"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                text: "Badge 徽标"
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: currentBadge.active ? notifications.Accessible.description : "无未读通知"
+                color: Theme.colors.onSurface
+                font.family: Typography.titleMedium.family
+                font.pixelSize: Typography.titleMedium.pixelSize
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 168
+                radius: Appearance.rounding.large
+                color: Theme.colors.surfaceContainerLow
+
+                MD3EComponents.IconButton {
+                    id: notifications
+                    objectName: "badgeHost"
+                    anchors.centerIn: parent
+                    text: "通知"
+                    iconName: "notifications"
+                    variant: "standard"
+                    size: "medium"
+                    Accessible.description: !currentBadge.active ? "" : root.badge.value === undefined ? "有新通知"
+                        : typeof root.badge.value === "number" ? root.badge.value + " 条未读通知" : "状态：" + currentBadge.displayText
+                    onClicked: root.badge.shown = false
+
+                    Item {
+                        id: iconBounds
+                        z: 1
+                        anchors.centerIn: parent
+                        width: notifications.effectiveIconSize
+                        height: width
+                        LayoutMirroring.enabled: root.badge.rtl
+                        MD3EComponents.Badge {
+                            id: currentBadge
+                            objectName: "currentBadge"
+                            target: iconBounds
+                            value: root.badge.value
+                            shown: root.badge.shown
+                        }
+                    }
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: "点击通知图标标为已读，选择下方示例重新显示。"
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodySmall.family
+                font.pixelSize: Typography.bodySmall.pixelSize
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 12
+                Repeater {
+                    model: [
+                        { label: "圆点", value: undefined }, { label: "1", value: 1 },
+                        { label: "12", value: 12 }, { label: "999", value: 999 },
+                        { label: "1200", value: 1200 }, { label: "NEW", value: "NEW" },
+                        { label: "0", value: 0 }
+                    ]
+                    delegate: ColumnLayout {
+                        id: example
+                        required property var modelData
+                        spacing: 4
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 20
+                            MD3EComponents.Badge {
+                                anchors.centerIn: parent
+                                value: example.modelData.value
+                            }
+                        }
+                        MD3EComponents.Button {
+                            objectName: "badge-" + text
+                            text: example.modelData.label
+                            size: "extraSmall"
+                            variant: root.badge.value === example.modelData.value ? "tonal" : "text"
+                            onClicked: {
+                                root.badge.value = example.modelData.value;
+                                root.badge.shown = root.badge.value !== 0;
+                            }
+                        }
                     }
                 }
             }
