@@ -168,10 +168,10 @@ T.Button {
             id: contentRow
 
             anchors.centerIn: parent
-            spacing: root.iconName !== "" && root.text !== "" ? root.contentSpacing : 0
+            spacing: !root.isText && root.iconName !== "" && root.text !== "" ? root.contentSpacing : 0
 
             MaterialSymbol {
-                visible: root.iconName !== ""
+                visible: !root.isText && root.iconName !== ""
                 Layout.alignment: Qt.AlignVCenter
                 text: root.iconName
                 iconSize: root.effectiveIconSize

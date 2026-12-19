@@ -147,12 +147,9 @@ TestCase {
         compare(b.contentColor, Appearance.colors.colPrimary);
         compare(b.rippleColor, Appearance.colors.colPrimary);
         compare(b.background.border.width, 0);
-        b.iconName = "";
-        b.text = "纯文本";
-        const textOnlyWidth = b.contentItem.implicitWidth;
-        verify(textOnlyWidth > 0);
         b.iconName = "add";
-        tryVerify(function() { return b.contentItem.implicitWidth > textOnlyWidth; }, 500);
+        b.text = "纯文本";
+        tryVerify(function() { return !b.contentItem.children[0].children[0].visible; }, 500);
         b.iconName = "";
 
         b.variant = "outlined";

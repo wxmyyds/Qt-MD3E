@@ -8,7 +8,7 @@
 - `filled`：`colPrimary` 容器 + `colOnPrimary` 内容。
 - `tonal`：`colSecondaryContainer` 容器 + `colOnSecondaryContainer` 内容。
 - `outlined`：透明容器 + 1 像素 `colOutline` 描边 + `colPrimary` 内容与图标。
-- `text`：透明容器、无描边 + `colPrimary` 内容与图标；图标由 `iconName` 控制，不传入时仅显示纯文本。
+- `text`：透明容器、无描边 + `colPrimary` 内容，纯文本变体，不显示图标（传入 `iconName` 也会被忽略）。
 - 按下：圆角从胶囊形形变到 `Appearance.rounding.small`（12），同时显示涟漪与 `StateLayer` 的 pressed 叠加。
 - 悬停 / 聚焦 / 按下：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10、press 0.12）；悬停直接读取按钮自身的 `hovered`。
 - 禁用：容器色使用 `colOnSurface` @ 0.12（`outlined` 与 `text` 保持透明），`outlined` 描边使用 `colOnSurface` @ 0.12，内容色使用 `colOnSurface` @ 0.38；状态层与涟漪不生效。
@@ -24,7 +24,7 @@
 
 `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` 均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器、描边与内容颜色由 `colOnSurface` 按透明度派生。
 
-所有变体的图标都由 `iconName` 控制：传入则显示图标，未传入时仅显示文本（可构造无图标纯文本按钮）。
+`filled` / `tonal` / `outlined` 的图标由 `iconName` 控制：传入则显示图标，未传入时仅显示文本。`text` 变体固定为无图标纯文本。
 
 ## 尺寸与圆角
 
@@ -53,7 +53,7 @@
 
 - `variant: string` — `"filled"`（默认）/ `"tonal"` / `"outlined"` / `"text"`。
 - `size: string` — `"small"` / `"medium"`（默认）/ `"large"` / `"extraLarge"`。
-- `iconName: string` — Material Symbols 名称，空字符串表示不显示图标。
+- `iconName: string` — Material Symbols 名称，空字符串表示不显示图标；`text` 变体忽略该属性。
 - `fontSize: real`、`iconSize: real` — `<= 0` 使用尺寸默认值。
 - `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` — 颜色覆盖。
 - 只读：`contentPadding`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`effectiveContainerColor`、`effectiveContentColor`、`effectiveOutlineColor` 及 `default*Color` 系列。

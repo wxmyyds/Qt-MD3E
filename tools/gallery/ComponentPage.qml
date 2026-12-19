@@ -246,7 +246,7 @@ Item {
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
-                text: "filled、tonal、outlined 与 text 四种变体，四种尺寸；按下时药丸形向小圆角令牌过渡并产生涟漪。可直接点击预览。"
+                text: "filled、tonal、outlined 与 text 四种变体，四种尺寸；text 为纯文本变体（不显示图标）；按下时药丸形向小圆角令牌过渡并产生涟漪。可直接点击预览。"
                 color: Appearance.colors.colOnSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
@@ -334,7 +334,7 @@ Item {
             }
 
             Text {
-                text: "纯文本按钮 · 无图标（点击可切换为 text 变体）"
+                text: "text 变体 · 纯文本按钮（点击可切换为 text 变体）"
                 color: Appearance.colors.colOnSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
