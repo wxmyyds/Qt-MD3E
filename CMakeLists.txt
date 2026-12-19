@@ -43,12 +43,9 @@ if(MD3E_BUILD_COMPONENTS AND NOT MD3E_BUILD_ICONS)
     message(FATAL_ERROR "MD3E_BUILD_COMPONENTS requires MD3E_BUILD_ICONS")
 endif()
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick)
 # Tests only need QtTest when BUILD_TESTING is on.
-qt_standard_project_setup(REQUIRES 6.5)
-if(QT_KNOWN_POLICY_QTP0004)
-    qt_policy(SET QTP0004 NEW)
-endif()
+qt_standard_project_setup(REQUIRES 6.8)
 
 set(MD3E_QML_IMPORT_PATH "${CMAKE_BINARY_DIR}/qml" CACHE PATH
     "Directory where the module QML files are staged for local development")

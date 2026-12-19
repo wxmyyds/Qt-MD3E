@@ -17,7 +17,7 @@
 | 组件 | 主要功能 | 可用变体 | 文档 |
 | --- | --- | --- | --- |
 | StateLayer | 交互表面状态层，提供 hover / focus / press / selected 的色调叠加与过渡动画 | 无变体；状态由 `hovered`、`focused`、`pressed`、`selected` 组合 | [StateLayer](components/StateLayer.md) |
-| Button | MD3E 通用按钮，带状态层、按下形状形变与涟漪反馈，支持纯文本、图标+文字、仅图标内容模式 | 变体：`filled`、`tonal`、`outlined`、`text`；内容模式：`text`、`iconText`、`iconOnly`；尺寸：`small`、`medium`、`large`、`extraLarge` | [Button](components/Button.md) |
+| Button | 普通或切换按钮，必含文字，可带前置图标；仅图标操作使用 IconButton | 配色：`elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；形状：`round`、`square`；尺寸：`extraSmall` 至 `extraLarge` 五档 | [Button](components/Button.md) |
 | RippleEffect | 可复用的涟漪反馈，从指定点扩散并随释放快速收尾 | 无变体；通过 `color`、`shapeRadius`、`fadeInDuration`、`expandDuration`、`fadeOutDuration` 等属性配置 | [RippleEffect](components/RippleEffect.md) |
 | IconButton | 图标按钮，带状态层、按下涟漪与可选选中态，可仅图标或图标加文字 | 变体：`filled`、`tonal`、`outlined`、`standard`；外形：`circle`、`square`；尺寸：`small`、`medium`、`large`、`extraLarge` | [IconButton](components/IconButton.md) |
 

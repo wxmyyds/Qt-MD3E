@@ -69,6 +69,21 @@ QtObject {
         readonly property real selectedStateLayerOpacity: 0.10
     }
 
+    readonly property QtObject button: QtObject {
+        property real minimumTarget: 48
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledContainerOpacity: 0.10
+        property real disabledContentOpacity: 0.38
+        property var sizes: ({
+            extraSmall: { height: 32, padding: 12, icon: 20, gap: 4, square: 12, pressed: 8, outline: 1, font: Typography.labelLarge },
+            small: { height: 40, padding: 16, icon: 20, gap: 8, square: 12, pressed: 8, outline: 1, font: Typography.labelLarge },
+            medium: { height: 56, padding: 24, icon: 24, gap: 8, square: 16, pressed: 12, outline: 1, font: Typography.titleMedium },
+            large: { height: 96, padding: 48, icon: 32, gap: 12, square: 28, pressed: 16, outline: 2, font: Typography.headlineSmall },
+            extraLarge: { height: 136, padding: 64, icon: 40, gap: 16, square: 28, pressed: 16, outline: 3, font: Typography.headlineLarge }
+        })
+    }
+
     readonly property QtObject animation: QtObject {
         readonly property QtObject standard: QtObject {
             readonly property int duration: root.durations.normal

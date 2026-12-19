@@ -1,6 +1,8 @@
 # Qt-MD3E
 
-Modular Material Design 3 Expressive Component Library for Qt.
+Modular Material Design 3 Expressive Component Library for Qt. Requires Qt 6.8 or newer.
+
+Component design and behavior follow the [official Material Design 3 components](https://m3.material.io/components). See the [component index](docs/components.md) for implementation status and documented differences.
 
 Qt-MD3E provides MD3E design tokens (shape, motion, typography), an M3
 semantic colour-role system, an optional native Material Color Utilities (MCU)

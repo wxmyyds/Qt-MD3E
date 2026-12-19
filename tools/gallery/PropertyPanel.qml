@@ -16,10 +16,7 @@ ColumnLayout {
     property string stateSelectedEnabled: "false"
     property string stateDisabled: "false"
 
-    property string buttonVariant: "filled"
-    property string buttonSize: "medium"
-    property string buttonContentMode: "text"
-    property string buttonEnabled: "true"
+    required property QtObject button
     property string iconButtonVariant: "filled"
     property string iconButtonShape: "circle"
     property string iconButtonSize: "medium"
@@ -88,6 +85,7 @@ ColumnLayout {
                 { label: "禁用", key: "stateDisabled" }
             ]
             delegate: MD3EComponents.Button {
+                required property var modelData
                 Layout.fillWidth: true
                 text: (root[modelData.key] === "true" ? "开 · " : "关 · ") + modelData.label
                 variant: root[modelData.key] === "true" ? "filled" : "text"
@@ -101,31 +99,38 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 6
 
-        Text {
-            text: "内容模式"
-            color: Theme.colors.onSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-        }
-        Repeater {
-            model: [
-                { value: "text", label: "纯文本" },
-                { value: "iconText", label: "图标 + 文字" },
-                { value: "iconOnly", label: "仅图标" }
-            ]
-            delegate: MD3EComponents.Button {
-                Layout.fillWidth: true
-                text: (root.buttonContentMode === modelData.value ? "● " : "○ ") + modelData.label
-                variant: root.buttonContentMode === modelData.value ? "filled" : "text"
-                onClicked: root.buttonContentMode = modelData.value
-            }
+        MD3EComponents.Button {
+            objectName: "toggleMode"
+            Layout.fillWidth: true
+            text: root.button.variant === "text" ? "文字样式不支持切换" : "切换按钮"
+            enabled: root.button.variant !== "text"
+            checkable: true
+            checked: root.button.toggle
+            onToggled: root.button.toggle = checked
         }
         MD3EComponents.Button {
+            objectName: "squareMode"
             Layout.fillWidth: true
-            Layout.topMargin: 6
-            text: (root.buttonEnabled === "true" ? "开" : "关") + " · 启用"
-            variant: root.buttonEnabled === "true" ? "filled" : "text"
-            onClicked: root.buttonEnabled = root.buttonEnabled === "true" ? "false" : "true"
+            text: "方形外观"
+            checkable: true
+            checked: root.button.shape === "square"
+            onToggled: root.button.shape = checked ? "square" : "round"
+        }
+        MD3EComponents.Button {
+            objectName: "leadingIcon"
+            Layout.fillWidth: true
+            text: "前置图标"
+            checkable: true
+            checked: root.button.withIcon
+            onToggled: root.button.withIcon = checked
+        }
+        MD3EComponents.Button {
+            objectName: "enablePreview"
+            Layout.fillWidth: true
+            text: "启用预览"
+            checkable: true
+            checked: root.button.enabled
+            onToggled: root.button.enabled = checked
         }
     }
 
@@ -143,6 +148,7 @@ ColumnLayout {
         Repeater {
             model: ["circle", "square"]
             delegate: MD3EComponents.Button {
+                required property var modelData
                 Layout.fillWidth: true
                 text: (root.iconButtonShape === modelData ? "● " : "○ ") + modelData
                 variant: root.iconButtonShape === modelData ? "filled" : "text"
@@ -159,6 +165,7 @@ ColumnLayout {
         Repeater {
             model: ["add", "favorite_border", "settings", "close"]
             delegate: MD3EComponents.Button {
+                required property var modelData
                 Layout.fillWidth: true
                 text: (root.iconButtonIcon === modelData ? "● " : "○ ") + modelData
                 variant: root.iconButtonIcon === modelData ? "filled" : "text"

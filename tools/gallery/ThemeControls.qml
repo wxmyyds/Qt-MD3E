@@ -115,6 +115,7 @@ ColumnLayout {
         Repeater {
             model: Theme.availableEngines
             delegate: MD3EComponents.Button {
+                required property var modelData
                 Layout.fillWidth: true
                 text: modelData
                 variant: Theme.engineName.toLowerCase().indexOf(modelData.toLowerCase()) !== -1 ? "filled" : "text"

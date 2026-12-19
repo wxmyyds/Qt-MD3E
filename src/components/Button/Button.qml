@@ -5,126 +5,114 @@ import MD3E.Color
 import MD3E.Theme
 import MD3E.Icons
 
-// MD3E button. A single implementation provides the filled, tonal, outlined
-// and text variants across four sizes, composed from the shared StateLayer and
-// RippleEffect building blocks.
 T.Button {
     id: root
 
+    required text
     property string variant: "filled"
-    property string size: "medium"
-    property string contentMode: "text"
+    property string size: "small"
+    property string shape: "round"
     property string iconName: ""
     property real fontSize: -1
     property real iconSize: -1
+    property color containerColor: defaultContainerColor
+    property color contentColor: defaultContentColor
+    property color stateLayerColor: contentColor
+    property color rippleColor: contentColor
+    property color outlineColor: Theme.colors.outlineVariant
+    property color focusIndicatorColor: Theme.colors.secondary
+    property color shadowColor: Theme.colors.shadow
 
-    property color containerColor: root.defaultContainerColor
-    property color contentColor: root.defaultContentColor
-    property color stateLayerColor: root.defaultStateLayerColor
-    property color rippleColor: root.defaultRippleColor
-    property color outlineColor: root.defaultOutlineColor
-
-    readonly property bool isFilled: root.variant === "filled"
-    readonly property bool isTonal: root.variant === "tonal"
-    readonly property bool isOutlined: root.variant === "outlined"
-    readonly property bool isText: root.variant === "text"
-    readonly property bool isIconOnly: root.contentMode === "iconOnly" && !root.isText
-    readonly property bool showIcon: !root.isText && (root.contentMode === "iconText" || root.contentMode === "iconOnly")
-    readonly property bool showLabel: !root.isIconOnly && root.text !== ""
-
-    readonly property QtObject sizeToken: root.size === "small" ? root.smallToken
-        : root.size === "large" ? root.largeToken
-        : root.size === "extraLarge" ? root.extraLargeToken
-        : root.mediumToken
-
-    readonly property real effectiveFontSize: root.fontSize > 0 ? root.fontSize : root.sizeToken.fontPixelSize
-    readonly property real effectiveIconSize: root.iconSize > 0 ? root.iconSize : root.sizeToken.iconSize
-    readonly property real contentPadding: root.sizeToken.horizontalPadding
-    readonly property real contentSpacing: root.sizeToken.spacing
-    readonly property real effectiveRadius: root.down ? Appearance.rounding.small : root.height / 2
-
-    readonly property color defaultContainerColor: root.isFilled ? Theme.colors.primary
-        : root.isTonal ? Theme.colors.secondaryContainer : "transparent"
-    readonly property color defaultContentColor: root.isFilled ? Theme.colors.onPrimary
-        : root.isTonal ? Theme.colors.onSecondaryContainer
-        : root.isOutlined ? Theme.colors.onSurfaceVariant : Theme.colors.primary
-    readonly property color defaultStateLayerColor: root.defaultContentColor
-    readonly property color defaultRippleColor: root.defaultContentColor
-    readonly property color defaultOutlineColor: Theme.colors.outline
-
-    readonly property color effectiveContainerColor: root.enabled ? root.containerColor
-        : (root.isText || root.isOutlined ? "transparent"
-           : ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12))
-    readonly property color effectiveContentColor: root.enabled ? root.contentColor
-        : ColorScheme.applyAlpha(Theme.colors.onSurface, 0.38)
-    readonly property color effectiveOutlineColor: root.enabled ? root.outlineColor
-        : ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12)
-
-    readonly property QtObject smallToken: QtObject {
-        readonly property real height: 32
-        readonly property real iconSize: 16
-        readonly property real horizontalPadding: 16
-        readonly property real spacing: 8
-        readonly property QtObject font: Typography.labelLarge
-        readonly property real fontPixelSize: Typography.labelLarge.pixelSize
+    readonly property var sizeToken: Object.prototype.hasOwnProperty.call(Appearance.button.sizes, size)
+        ? Appearance.button.sizes[size] : null
+    readonly property bool isElevated: variant === "elevated"
+    readonly property bool isFilled: variant === "filled"
+    readonly property bool isTonal: variant === "tonal"
+    readonly property bool isOutlined: variant === "outlined"
+    readonly property bool isText: variant === "text"
+    readonly property bool selected: checkable && checked
+    readonly property bool valid: text.trim().length > 0 && !/[\r\n\u2028\u2029]/.test(text) && !(isText && checkable)
+        && (isElevated || isFilled || isTonal || isOutlined || isText)
+        && (shape === "round" || shape === "square") && !!sizeToken
+    readonly property bool showIcon: valid && iconName.length > 0
+    readonly property real effectiveFontSize: !sizeToken ? 0 : fontSize > 0 ? fontSize : sizeToken.font.pixelSize
+    readonly property real effectiveIconSize: !sizeToken ? 0 : iconSize > 0 ? iconSize : sizeToken.icon
+    readonly property real contentPadding: sizeToken ? sizeToken.padding : 0
+    readonly property real contentSpacing: sizeToken ? sizeToken.gap : 0
+    readonly property real containerHeight: sizeToken ? Math.max(sizeToken.height, contentItem.implicitHeight) : 0
+    readonly property real effectiveRadius: !sizeToken ? 0 : enabled && down ? sizeToken.pressed
+        : (shape === "square") !== selected ? sizeToken.square : surface.height / 2
+    readonly property bool hasOutline: isOutlined && !selected
+    readonly property color defaultContainerColor: {
+        if (isElevated)
+            return selected ? Theme.colors.primary : Theme.colors.surfaceContainerLow;
+        if (isFilled)
+            return checkable && !selected ? Theme.colors.surfaceContainer : Theme.colors.primary;
+        if (isTonal)
+            return selected ? Theme.colors.secondary : Theme.colors.secondaryContainer;
+        return isOutlined && selected ? Theme.colors.inverseSurface : "transparent";
     }
-    readonly property QtObject mediumToken: QtObject {
-        readonly property real height: 40
-        readonly property real iconSize: 18
-        readonly property real horizontalPadding: 24
-        readonly property real spacing: 8
-        readonly property QtObject font: Typography.labelLarge
-        readonly property real fontPixelSize: Typography.labelLarge.pixelSize
+    readonly property color defaultContentColor: {
+        if (isText || (isElevated && !selected))
+            return Theme.colors.primary;
+        if (isTonal)
+            return selected ? Theme.colors.onSecondary : Theme.colors.onSecondaryContainer;
+        if (isOutlined && selected)
+            return Theme.colors.inverseOnSurface;
+        if (isOutlined || (isFilled && checkable && !selected))
+            return Theme.colors.onSurfaceVariant;
+        return Theme.colors.onPrimary;
     }
-    readonly property QtObject largeToken: QtObject {
-        readonly property real height: 56
-        readonly property real iconSize: 24
-        readonly property real horizontalPadding: 32
-        readonly property real spacing: 8
-        readonly property QtObject font: Typography.titleSmall
-        readonly property real fontPixelSize: Typography.titleSmall.pixelSize
-    }
-    readonly property QtObject extraLargeToken: QtObject {
-        readonly property real height: 96
-        readonly property real iconSize: 32
-        readonly property real horizontalPadding: 40
-        readonly property real spacing: 12
-        readonly property QtObject font: Typography.titleLarge
-        readonly property real fontPixelSize: Typography.titleLarge.pixelSize
-    }
+    readonly property color effectiveContainerColor: enabled ? containerColor
+        : hasOutline ? "transparent"
+        : ColorScheme.applyAlpha(Theme.colors.onSurface, Appearance.button.disabledContainerOpacity)
+    readonly property color effectiveContentColor: enabled ? contentColor
+        : ColorScheme.applyAlpha(Theme.colors.onSurface, Appearance.button.disabledContentOpacity)
+    readonly property color effectiveOutlineColor: enabled ? outlineColor : Theme.colors.outlineVariant
 
-    implicitHeight: root.sizeToken.height
-    implicitWidth: Math.max(64, contentHost.implicitWidth + root.contentPadding * 2)
+    visible: valid
+    implicitHeight: Math.max(Appearance.button.minimumTarget, containerHeight)
+    implicitWidth: Math.max(Appearance.button.minimumTarget, contentItem.implicitWidth + leftPadding + rightPadding)
+    Layout.minimumWidth: implicitWidth
+    Layout.minimumHeight: implicitHeight
     padding: 0
-    leftPadding: root.contentPadding
-    rightPadding: root.contentPadding
-    topPadding: 0
-    bottomPadding: 0
+    leftPadding: contentPadding
+    rightPadding: contentPadding
+    topInset: Math.max(0, (height - containerHeight) / 2)
+    bottomInset: topInset
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    Accessible.name: root.text
+    Accessible.name: text
     Accessible.role: Accessible.Button
+    Accessible.checkable: checkable
+    Accessible.checked: selected
 
-    function beginRipple() {
-        if (root.enabled)
-            rippleEffect.startAt(root.pressX, root.pressY);
+    Keys.onPressed: event => {
+        if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter)
+            return;
+        event.accepted = true;
+        if (!event.isAutoRepeat && root.enabled && root.valid)
+            root.click();
     }
-
+    Keys.onReleased: event => {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+            event.accepted = true;
+    }
     onDownChanged: {
-        if (root.down)
-            root.beginRipple();
-        else
-            rippleEffect.finish();
+        if (down && enabled && valid) {
+            const y = Math.max(0, Math.min(pressY - surface.y, surface.height));
+            ripple.startAt(pressX, y);
+        } else {
+            ripple.finish();
+        }
     }
 
     background: Rectangle {
         id: surface
-
         radius: root.effectiveRadius
         color: root.effectiveContainerColor
-        border.width: root.isOutlined ? 1 : 0
+        border.width: root.hasOutline && root.sizeToken ? root.sizeToken.outline : 0
         border.color: root.effectiveOutlineColor
-        clip: true
 
         Behavior on radius {
             NumberAnimation {
@@ -141,65 +129,100 @@ T.Button {
             }
         }
 
+        Canvas {
+            objectName: "buttonShadow"
+            visible: root.enabled && root.isElevated
+            anchors.fill: parent
+            anchors.margins: -5
+            z: -1
+            readonly property real corner: Math.min(surface.radius, surface.height / 2, surface.width / 2)
+            readonly property color tint: root.shadowColor
+            onVisibleChanged: if (visible) requestPaint()
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onCornerChanged: requestPaint()
+            onTintChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.clearRect(0, 0, width, height);
+                ctx.beginPath();
+                ctx.roundedRect(5, 5, surface.width, surface.height, corner, corner);
+                ctx.shadowColor = tint;
+                ctx.shadowOffsetY = 1;
+                ctx.shadowBlur = 3;
+                ctx.globalAlpha = 0.15;
+                ctx.fill();
+                ctx.shadowBlur = 2;
+                ctx.globalAlpha = 0.30;
+                ctx.fill();
+            }
+        }
+
+        Rectangle {
+            objectName: "buttonFocus"
+            visible: root.enabled && root.visualFocus
+            anchors.fill: parent
+            anchors.margins: -Appearance.button.focusOffset - border.width
+            color: "transparent"
+            radius: surface.radius - anchors.margins
+            border.width: Appearance.button.focusThickness
+            border.color: root.focusIndicatorColor
+        }
+
         StateLayer {
+            objectName: "buttonState"
             anchors.fill: parent
             layerRadius: surface.radius
-            enabled: root.enabled
-            hovered: root.hovered
+            visible: !ripple.active && root.enabled
+            hovered: root.hovered && !root.visualFocus
             focused: root.visualFocus
             color: root.stateLayerColor
         }
 
         RippleEffect {
-            id: rippleEffect
-
+            id: ripple
+            objectName: "buttonRipple"
             anchors.fill: parent
-            enabled: root.enabled
+            enabled: root.enabled && root.valid
             color: root.rippleColor
             shapeRadius: surface.radius
         }
     }
 
     contentItem: Item {
-        id: contentHost
-
-        readonly property real iconWidth: root.showIcon ? iconSymbol.implicitWidth : 0
-        readonly property real labelWidth: root.showLabel ? labelText.implicitWidth : 0
-        readonly property real iconHeight: root.showIcon ? iconSymbol.implicitHeight : 0
-        readonly property real labelHeight: root.showLabel ? labelText.implicitHeight : 0
-        readonly property real gap: root.showIcon && root.showLabel ? root.contentSpacing : 0
-
-        implicitWidth: iconWidth + labelWidth + gap
-        implicitHeight: Math.max(iconHeight, labelHeight)
+        implicitWidth: label.implicitWidth + (root.showIcon ? root.effectiveIconSize + root.contentSpacing : 0)
+        implicitHeight: Math.max(label.implicitHeight, root.showIcon ? root.effectiveIconSize : 0)
 
         RowLayout {
-            id: contentRow
-
-            width: contentHost.implicitWidth
-            height: contentHost.implicitHeight
             anchors.centerIn: parent
-            spacing: contentHost.gap
+            spacing: root.contentSpacing
 
             MaterialSymbol {
-                id: iconSymbol
+                objectName: "buttonIcon"
                 visible: root.showIcon
                 Layout.alignment: Qt.AlignVCenter
+                Layout.preferredWidth: root.effectiveIconSize
                 text: root.showIcon ? root.iconName : ""
                 iconSize: root.effectiveIconSize
+                fill: root.checkable && !root.checked ? 0 : 1
                 color: root.effectiveContentColor
+                Accessible.ignored: true
             }
 
             Text {
-                id: labelText
-                visible: root.showLabel
+                id: label
+                objectName: "buttonLabel"
                 Layout.alignment: Qt.AlignVCenter
-                text: root.showLabel ? root.text : ""
+                text: root.text
+                textFormat: Text.PlainText
+                wrapMode: Text.NoWrap
                 color: root.effectiveContentColor
-                font.family: root.sizeToken.font.family
-                font.pixelSize: root.effectiveFontSize
-                font.weight: root.sizeToken.font.weight
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+                font.family: root.sizeToken ? root.sizeToken.font.family : ""
+                font.pixelSize: Math.max(1, root.effectiveFontSize)
+                font.weight: root.sizeToken ? root.sizeToken.font.weight : Font.Normal
+                font.letterSpacing: root.sizeToken ? root.sizeToken.font.letterSpacing : 0
+                Accessible.ignored: true
             }
         }
     }

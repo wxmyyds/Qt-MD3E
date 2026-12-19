@@ -24,10 +24,6 @@ Rectangle {
     property string stateSelectedEnabled: "false"
     property string stateDisabled: "false"
 
-    property string buttonVariant: "filled"
-    property string buttonSize: "medium"
-    property string buttonContentMode: "text"
-    property string buttonEnabled: "true"
     property string iconButtonVariant: "filled"
     property string iconButtonShape: "circle"
     property string iconButtonSize: "medium"
@@ -75,6 +71,7 @@ Rectangle {
                     spacing: 2
                     model: root.pages
                     delegate: MD3EComponents.Button {
+                        required property var modelData
                         width: ListView.view.width
                         text: modelData.label
                         variant: root.currentId === modelData.id ? "filled" : "text"
@@ -121,6 +118,7 @@ Rectangle {
                 }
 
                 ComponentPage {
+                    id: componentPage
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.leftMargin: 24
@@ -133,10 +131,6 @@ Rectangle {
                     previewSelected: root.stateSelected === "true"
                     previewSelectedEnabled: root.stateSelectedEnabled === "true"
                     previewDisabled: root.stateDisabled === "true"
-                    buttonVariant: root.buttonVariant
-                    buttonSize: root.buttonSize
-                    buttonContentMode: root.buttonContentMode
-                    buttonEnabled: root.buttonEnabled === "true"
                     iconButtonVariant: root.iconButtonVariant
                     iconButtonShape: root.iconButtonShape
                     iconButtonSize: root.iconButtonSize
@@ -159,7 +153,9 @@ Rectangle {
             }
 
             ScrollView {
-                width: 300
+                id: inspector
+                width: 300 - 2 * anchors.margins
+                anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.margins: 16
@@ -167,7 +163,7 @@ Rectangle {
                 contentWidth: availableWidth
 
                 ColumnLayout {
-                    width: parent.width
+                    width: inspector.availableWidth
                     spacing: 16
 
                     Text {
@@ -202,14 +198,7 @@ Rectangle {
                         onStateSelectedChanged: root.stateSelected = stateSelected
                         onStateSelectedEnabledChanged: root.stateSelectedEnabled = stateSelectedEnabled
                         onStateDisabledChanged: root.stateDisabled = stateDisabled
-                        buttonVariant: root.buttonVariant
-                        buttonSize: root.buttonSize
-                        buttonContentMode: root.buttonContentMode
-                        buttonEnabled: root.buttonEnabled
-                        onButtonVariantChanged: root.buttonVariant = buttonVariant
-                        onButtonSizeChanged: root.buttonSize = buttonSize
-                        onButtonContentModeChanged: root.buttonContentMode = buttonContentMode
-                        onButtonEnabledChanged: root.buttonEnabled = buttonEnabled
+                        button: componentPage.button
                         iconButtonVariant: root.iconButtonVariant
                         iconButtonShape: root.iconButtonShape
                         iconButtonSize: root.iconButtonSize

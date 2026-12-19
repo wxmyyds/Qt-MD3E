@@ -21,10 +21,16 @@ ScrollView {
     property bool previewSelectedEnabled: false
     property bool previewDisabled: false
 
-    property string buttonVariant: "filled"
-    property string buttonSize: "medium"
-    property string buttonContentMode: "text"
-    property bool buttonEnabled: true
+    readonly property QtObject button: QtObject {
+        property string variant: "filled"
+        property string size: "small"
+        property string shape: "round"
+        property bool withIcon: false
+        property bool enabled: true
+        property bool toggle: false
+        onVariantChanged: if (variant === "text") toggle = false
+        onToggleChanged: if (!toggle) currentButton.checked = false
+    }
     property string iconButtonVariant: "filled"
     property string iconButtonShape: "circle"
     property string iconButtonSize: "medium"
@@ -226,13 +232,10 @@ ScrollView {
             }
         }
 
-        // Button 预览：第一行当前组件，第二行所有变体，第三行所有尺寸。
         ColumnLayout {
             visible: root.pageId === "Button"
             width: parent.width
             spacing: 16
-
-            property int clickCount: 0
 
             Text {
                 text: "Button 按钮"
@@ -241,94 +244,79 @@ ScrollView {
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
-                text: "filled、tonal、outlined 与 text 四种变体，纯文本、图标 + 文字、仅图标三种内容模式，四种尺寸；text 为纯文本变体（不显示图标）；按下时药丸形向小圆角令牌过渡并产生涟漪。可直接点击预览。"
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-                wrapMode: Text.Wrap
+                text: "当前组件 · " + root.button.variant + " / " + root.button.size + " / " + root.button.shape
+                    + (root.button.toggle ? (currentButton.checked ? " / 已选中" : " / 未选中") : " / 普通")
+                    + (root.button.enabled ? "" : " / 禁用") + " · 已点击 " + currentButton.clickCount + " 次"
                 Layout.fillWidth: true
-            }
-
-            Text {
-                text: "当前组件 · " + root.buttonVariant + " / " + root.buttonSize
-                    + " / " + (root.buttonContentMode === "iconText" ? "图标+文字"
-                        : root.buttonContentMode === "iconOnly" ? "仅图标" : "纯文本")
-                    + (root.buttonEnabled ? "" : " / 禁用")
-                    + " · 已点击 " + parent.clickCount + " 次"
+                wrapMode: Text.Wrap
                 color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
             Rectangle {
-                id: buttonStage
                 Layout.fillWidth: true
-                Layout.preferredHeight: 160
+                Layout.preferredHeight: 168
                 radius: Appearance.rounding.large
                 color: Theme.colors.surfaceContainer
-
                 MD3EComponents.Button {
+                    id: currentButton
+                    objectName: "currentButton"
+                    property int clickCount: 0
                     anchors.centerIn: parent
-                    text: "按钮"
-                    iconName: "add"
-                    contentMode: root.buttonContentMode
-                    variant: root.buttonVariant
-                    size: root.buttonSize
-                    enabled: root.buttonEnabled
-                    onClicked: buttonStage.parent.clickCount += 1
+                    text: root.button.toggle ? (checked ? "已收藏" : "收藏") : "保存"
+                    iconName: root.button.withIcon ? (checkable ? "favorite" : "save") : ""
+                    variant: root.button.variant
+                    size: root.button.size
+                    shape: root.button.shape
+                    checkable: root.button.toggle
+                    enabled: root.button.enabled
+                    onClicked: ++clickCount
                 }
             }
 
             Text {
-                text: "所有变体（点击可切换）"
+                text: "配色样式（点击切换）"
                 color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
             Flow {
                 Layout.fillWidth: true
-                spacing: 16
+                spacing: 12
                 Repeater {
-                    model: ["filled", "tonal", "outlined", "text"]
+                    model: ["elevated", "filled", "tonal", "outlined", "text"]
                     delegate: MD3EComponents.Button {
+                        required property var modelData
+                        objectName: "variant-" + modelData
                         text: modelData
-                        iconName: "arrow_forward"
-                        contentMode: root.buttonContentMode
+                        iconName: root.button.withIcon ? "save" : ""
                         variant: modelData
-                        size: root.buttonSize
-                        enabled: root.buttonEnabled
-                        onClicked: root.buttonVariant = modelData
+                        shape: root.button.shape
+                        onClicked: root.button.variant = modelData
                     }
                 }
             }
-
             Text {
-                text: "所有尺寸（点击可切换）"
+                text: "尺寸（点击切换）"
                 color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
             Flow {
                 Layout.fillWidth: true
-                spacing: 16
+                spacing: 12
                 Repeater {
-                    model: ["small", "medium", "large", "extraLarge"]
-                    delegate: ColumnLayout {
-                        spacing: 6
-                        MD3EComponents.Button {
-                            text: modelData
-                            iconName: "add"
-                            contentMode: root.buttonContentMode
-                            variant: root.buttonVariant
-                            size: modelData
-                            enabled: root.buttonEnabled
-                            onClicked: root.buttonSize = modelData
-                        }
-                        Text {
-                            text: modelData
-                            color: Theme.colors.onSurfaceVariant
-                            font.family: Typography.labelSmall.family
-                            font.pixelSize: Typography.labelSmall.pixelSize
-                        }
+                    model: ["extraSmall", "small", "medium", "large", "extraLarge"]
+                    delegate: MD3EComponents.Button {
+                        required property var modelData
+                        required property int index
+                        objectName: "size-" + modelData
+                        text: ["XS", "S", "M", "L", "XL"][index]
+                        iconName: root.button.withIcon ? "save" : ""
+                        variant: root.button.variant
+                        size: modelData
+                        shape: root.button.shape
+                        onClicked: root.button.size = modelData
                     }
                 }
             }

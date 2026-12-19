@@ -4,7 +4,7 @@ project(QtMD3EGallery LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick)
 
 # Local preview tool built from tools/gallery. It is opt-in
 # (-DMD3E_BUILD_GALLERY=ON), depends on the real MD3E modules, and nothing in
