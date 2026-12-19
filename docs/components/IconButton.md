@@ -11,7 +11,7 @@
 - `standard`：透明容器、无描边 + `colOnSurfaceVariant` 内容；选中时内容转为 `colPrimary`。
 - 选中：`selected` 控制图标使用 `selectedIconName`（若提供）以及内容颜色；`filled` / `tonal` 的容器色不随选中变化，`outlined` / `standard` 选中时内容转为 `colPrimary`。
 - 悬停 / 聚焦 / 按下：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10、press 0.12），状态层颜色随变体与选中态取内容色（`filled` / `tonal` 使用对应 on 颜色）。
-- 按下：方形外形在非 `small` 尺寸下圆角向小圆角形变（`squareRadius - 4`），同时显示涟漪与 pressed 状态层。
+- 按下：圆形外形圆角形变为 `Appearance.rounding.small`（12）；方形外形在非 `small` 尺寸下圆角形变为 `squareRadius - 4`；同时显示涟漪与 pressed 状态层。
 - 禁用：容器色使用 `colOnSurface` @ 0.12，内容色使用 `colOnSurface` @ 0.38；描边、状态层与涟漪均不生效。
 
 ## 配色角色
@@ -37,13 +37,13 @@
 | `extraLarge` | 96 | 32 | `Typography.titleLarge` | 24 | `Appearance.rounding.extraLarge`（28） |
 
 - `implicitHeight` 固定为尺寸 token 的 `controlSize`；`implicitWidth` 在未设置 `text` 时为 `controlSize`（方形），设置 `text` 时取 `max(controlSize, 内容行宽 + textPadding)`。
-- 圆形外形圆角为 `height / 2`；方形外形在按下且尺寸非 `small` 时圆角形变为 `squareRadius - 4`。
+- 圆形外形圆角为 `height / 2`，按下时形变为 `Appearance.rounding.small`（12）；方形外形在按下且尺寸非 `small` 时圆角形变为 `squareRadius - 4`。
 - `fontSize`、`iconSize` 默认 `-1` 表示跟随尺寸 token；设为正数可独立覆盖文字像素大小和图标尺寸，不影响点击区域几何。
 - 图标与文字间距：仅当同时存在图标和文字时为 4。
 
 ## 动效
 
-- 圆角：方形外形按下 / 释放时使用 `Appearance.animation.expressiveFastSpatial` 过渡。
+- 圆角：按下 / 释放时（圆形与方形外形）使用 `Appearance.animation.expressiveFastSpatial` 过渡。
 - 容器色变化：`Appearance.animation.expressiveEffects`。
 - 状态层：沿用 `StateLayer` 的 150ms `expressiveFastEffects` 过渡。
 - 涟漪：`Appearance.interaction.rippleDuration`（700ms）、`rippleOpacity`（0.22）、`rippleEasing`（`OutCubic`），从 `pressX/pressY` 出发并受当前圆角裁剪；松手时 `finish()` 缩短剩余动画。

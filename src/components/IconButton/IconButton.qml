@@ -47,8 +47,9 @@ T.AbstractButton {
     readonly property real effectiveFontSize: root.fontSize > 0 ? root.fontSize : root.sizeToken.fontSize
     readonly property real effectiveIconSize: root.iconSize > 0 ? root.iconSize : root.sizeToken.iconSize
     readonly property real controlRadius: root.isSquare ? root.sizeToken.squareRadius : root.height / 2
-    readonly property real effectiveRadius: root.isSquare && root.down && root.size !== "small"
-        ? root.sizeToken.squareRadius - 4 : root.controlRadius
+    readonly property real effectiveRadius: root.isSquare
+        ? (root.down && root.size !== "small" ? root.sizeToken.squareRadius - 4 : root.controlRadius)
+        : (root.down ? Appearance.rounding.small : root.controlRadius)
 
     readonly property color defaultNormalContainerColor: root.isFilled ? Appearance.colors.colPrimary
         : root.isTonal ? Appearance.colors.colSecondaryContainer : "transparent"

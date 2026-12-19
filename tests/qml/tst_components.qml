@@ -253,6 +253,10 @@ TestCase {
         compare(b.effectiveIconSize, 18);
         compare(b.effectiveFontSize, Typography.labelLarge.pixelSize);
         compare(b.effectiveRadius, 20);
+        b.down = true;
+        compare(b.effectiveRadius, Appearance.rounding.small);
+        b.down = false;
+        compare(b.effectiveRadius, 20);
 
         b.shape = "square";
         compare(b.effectiveRadius, Appearance.rounding.normal);
