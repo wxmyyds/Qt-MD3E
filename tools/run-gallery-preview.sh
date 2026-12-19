@@ -10,4 +10,5 @@ fi
 "$root/tools/gallery/sync-preview-qml.sh"
 export LD_LIBRARY_PATH="$bundle/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export MD3E_QML_DIR="$bundle/qml"
+export QT_FORCE_STDERR_LOGGING=1
 exec "$app" "$@"

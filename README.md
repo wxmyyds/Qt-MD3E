@@ -101,9 +101,9 @@ in sync before submitting. Changes to C++ or other module registrations need
 a matching new artifact. Older bundles without `modules/` must be replaced.
 
 The extracted bundle is git-ignored and isolated inside the repository: the
-launcher only sets `LD_LIBRARY_PATH` and `MD3E_QML_DIR` for its child process,
-installs nothing into the system or the home directory, and the library's own
-build, install and tests do not include the Gallery.
+launcher sets `LD_LIBRARY_PATH`, `MD3E_QML_DIR` and `QT_FORCE_STDERR_LOGGING`
+only for its child process. It installs nothing into the system or the home
+directory. The library’s own build, install and tests do not include the Gallery.
 
 ## Colour roles
 

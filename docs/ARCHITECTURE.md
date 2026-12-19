@@ -14,8 +14,8 @@ tools/
 - `tools/gallery/` 是独立于库的预览工具：仅当显式设置 `-DMD3E_BUILD_GALLERY=ON`
   时才加入构建，链接真实的 MD3E 模块，库模块不依赖它，也不被安装规则导出。
 - 从 Actions 下载的解压产物放在本地 `gallery-preview/`（已加入 `.gitignore`）；
-  启动脚本 `tools/run-gallery-preview.sh` 仅在子进程内设置 `LD_LIBRARY_PATH`
-  与 `MD3E_QML_DIR`，不修改系统 Qt、用户目录或其它项目。
+  启动脚本 `tools/run-gallery-preview.sh` 仅在子进程内设置 `LD_LIBRARY_PATH`、`MD3E_QML_DIR` 和
+  `QT_FORCE_STDERR_LOGGING`，让 Qt 诊断信息输出到终端，不修改系统 Qt、用户目录或其它项目。
 
 ## 组件登记与磁盘预览
 
