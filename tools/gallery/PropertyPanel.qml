@@ -13,6 +13,7 @@ ColumnLayout {
     required property QtObject ripple
     required property QtObject button
     required property QtObject iconButton
+    required property QtObject buttonGroup
     required property QtObject badge
 
     spacing: 10
@@ -197,6 +198,88 @@ ColumnLayout {
                     variant: root.iconButton.actionIndex === index ? "tonal" : "text"
                     onClicked: root.iconButton.actionIndex = index
                 }
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "ButtonGroup"
+        Layout.fillWidth: true
+        spacing: 6
+
+        Text {
+            text: "按钮组"
+            color: Theme.colors.onSurface
+            font.family: Typography.titleSmall.family
+            font.pixelSize: Typography.titleSmall.pixelSize
+        }
+        Repeater {
+            model: [
+                { label: "标准布局", value: "standard" },
+                { label: "连续布局", value: "connected" }
+            ]
+            delegate: MD3EComponents.Button {
+                required property var modelData
+                objectName: "group-variant-" + modelData.value
+                Layout.fillWidth: true
+                text: modelData.label
+                variant: root.buttonGroup.variant === modelData.value ? "tonal" : "text"
+                onClicked: {
+                    if (modelData.value === "connected" && root.buttonGroup.selectionMode === "independent")
+                        root.buttonGroup.selectionMode = "single";
+                    root.buttonGroup.variant = modelData.value;
+                }
+            }
+        }
+        Repeater {
+            model: ["extraSmall", "small", "medium", "large", "extraLarge"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                objectName: "group-size-" + modelData
+                Layout.fillWidth: true
+                text: "尺寸 · " + modelData
+                variant: root.buttonGroup.size === modelData ? "tonal" : "text"
+                onClicked: root.buttonGroup.size = modelData
+            }
+        }
+        Repeater {
+            model: ["round", "square"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                objectName: "group-shape-" + modelData
+                Layout.fillWidth: true
+                text: "外形 · " + modelData
+                variant: root.buttonGroup.shape === modelData ? "tonal" : "text"
+                onClicked: root.buttonGroup.shape = modelData
+            }
+        }
+        Repeater {
+            model: ["independent", "single", "multiple"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                objectName: "group-selection-" + modelData
+                Layout.fillWidth: true
+                text: "选择 · " + modelData
+                enabled: modelData !== "independent" || root.buttonGroup.variant === "standard"
+                variant: root.buttonGroup.selectionMode === modelData ? "tonal" : "text"
+                onClicked: root.buttonGroup.selectionMode = modelData
+            }
+        }
+        Repeater {
+            model: [
+                { label: "必须保留选择", key: "selectionRequired" },
+                { label: "从右向左（RTL）", key: "mirrored" },
+                { label: "启用按钮组", key: "enabled" }
+            ]
+            delegate: MD3EComponents.Button {
+                required property var modelData
+                objectName: "group-" + modelData.key
+                Layout.fillWidth: true
+                text: modelData.label
+                checkable: true
+                enabled: modelData.key !== "selectionRequired" || root.buttonGroup.selectionMode !== "independent"
+                checked: root.buttonGroup[modelData.key]
+                onToggled: root.buttonGroup[modelData.key] = checked
             }
         }
     }

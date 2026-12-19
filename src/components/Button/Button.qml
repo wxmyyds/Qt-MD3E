@@ -73,11 +73,14 @@ T.Button {
     visible: valid
     implicitHeight: Math.max(Appearance.button.minimumTarget, containerHeight)
     implicitWidth: Math.max(Appearance.button.minimumTarget, contentItem.implicitWidth + leftPadding + rightPadding)
+    width: implicitWidth
     Layout.minimumWidth: implicitWidth
     Layout.minimumHeight: implicitHeight
     padding: 0
     leftPadding: contentPadding
     rightPadding: contentPadding
+    leftInset: surface.slot ? surface.slot.leftInset : 0
+    rightInset: surface.slot ? surface.slot.rightInset : 0
     topInset: Math.max(0, (height - containerHeight) / 2)
     bottomInset: topInset
     hoverEnabled: true
@@ -109,19 +112,28 @@ T.Button {
             anchors.fill: parent
             anchors.margins: -5
             z: -1
-            readonly property real corner: Math.min(surface.radius, surface.height / 2, surface.width / 2)
+            readonly property real leftCorner: surface.topLeftRadius
+            readonly property real rightCorner: surface.topRightRadius
             readonly property color tint: root.shadowColor
             onVisibleChanged: if (visible) requestPaint()
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
-            onCornerChanged: requestPaint()
+            onLeftCornerChanged: requestPaint()
+            onRightCornerChanged: requestPaint()
             onTintChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
                 ctx.clearRect(0, 0, width, height);
                 ctx.beginPath();
-                ctx.roundedRect(5, 5, surface.width, surface.height, corner, corner);
+                const w = surface.width + 5;
+                const h = surface.height + 5;
+                ctx.moveTo(5 + leftCorner, 5);
+                ctx.arcTo(w, 5, w, h, rightCorner);
+                ctx.arcTo(w, h, 5, h, rightCorner);
+                ctx.arcTo(5, h, 5, 5, leftCorner);
+                ctx.arcTo(5, 5, w, 5, leftCorner);
+                ctx.closePath();
                 ctx.shadowColor = tint;
                 ctx.shadowOffsetY = 1;
                 ctx.shadowBlur = 3;

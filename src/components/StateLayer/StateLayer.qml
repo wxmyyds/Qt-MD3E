@@ -20,6 +20,8 @@ Item {
     property real pressedOpacity: Appearance.interaction.pressedStateLayerOpacity
     property real draggedOpacity: Appearance.interaction.draggedStateLayerOpacity
     property real layerRadius: 0
+    property real leftRadius: layerRadius
+    property real rightRadius: layerRadius
 
     readonly property string activeState: !enabled ? "none" : dragged ? "dragged"
         : pressed ? "pressed" : focused ? "focused" : hovered ? "hovered" : "none"
@@ -60,6 +62,10 @@ Item {
         id: overlay
         anchors.fill: parent
         radius: root.layerRadius
+        topLeftRadius: root.leftRadius
+        bottomLeftRadius: root.leftRadius
+        topRightRadius: root.rightRadius
+        bottomRightRadius: root.rightRadius
         color: root.activeColor
         opacity: 0
     }

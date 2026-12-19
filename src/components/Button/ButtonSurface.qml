@@ -12,22 +12,48 @@ Rectangle {
     required property color stateLayerColor
     required property color rippleColor
 
+    readonly property var group: control.parent instanceof ButtonGroup ? control.parent : null
+    readonly property var slot: group ? group.slots[group.members.indexOf(control)] : null
+    property real preferredWidth: control.implicitWidth
+    property real minimumContentWidth: control.contentItem.implicitWidth
+    property real pressure: group && !group.connected && control.down && control.enabled && control.visible ? 1 : 0
+
+    Binding { target: surface.control; property: "size"; when: !!surface.group; value: surface.group?.size }
+    Binding { target: surface.control; property: "shape"; when: !!surface.group; value: surface.group?.shape }
+    Binding { target: surface.control; property: "checkable"; when: !!surface.group && surface.group.selectionMode !== "independent"; value: true }
+    Binding { target: surface.control; property: "width"; when: !!surface.slot; value: surface.slot?.width }
+    Binding { target: surface.control; property: "x"; when: !!surface.slot; value: surface.slot?.x }
+    Binding { target: surface.control; property: "y"; when: !!surface.slot; value: (surface.group?.height - surface.control.height) / 2 }
+    Binding { target: surface.control; property: "z"; when: !!surface.group && surface.control.visualFocus; value: 1 }
+
     Binding {
         target: surface.control
         property: "enabled"
-        when: !surface.valid
+        when: !surface.valid || (!!surface.group && !surface.group.valid)
         value: false
     }
 
+    onValidChanged: if (group) group.reconcile()
+
     Connections {
         target: surface.control
+        function onCheckedChanged() {
+            if (surface.group)
+                surface.group.reconcile(surface.control);
+        }
+        function onEnabledChanged() {
+            if (surface.group && surface.control.enabled)
+                surface.group.reconcile();
+        }
         function onVisibleChanged() {
-            if (!control.visible && control.focus)
-                control.focus = false;
+            if (surface.group && surface.control.visible)
+                surface.group.reconcile();
+            if (!surface.control.visible && surface.control.focus)
+                surface.control.focus = false;
         }
         function onActiveFocusChanged() {
-            if (control.activeFocus && !control.visible)
-                control.focus = false;
+            if (surface.control.activeFocus && !surface.control.visible)
+                surface.control.focus = false;
         }
         function onDownChanged() {
             if (!control.down) {
@@ -41,6 +67,11 @@ Rectangle {
     }
 
     Keys.onPressed: event => {
+        if (group && [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down].includes(event.key)) {
+            event.accepted = true;
+            group.navigate(control, event.key);
+            return;
+        }
         if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter)
             return;
         event.accepted = true;
@@ -52,13 +83,30 @@ Rectangle {
             event.accepted = true;
     }
 
-    Behavior on radius {
-        NumberAnimation {
-            duration: Appearance.animation.expressiveFastSpatial.duration
-            easing.type: Appearance.animation.expressiveFastSpatial.type
-            easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
-        }
+    function corner(outer) {
+        if (!slot || !group.connected)
+            return surface.radius;
+        if (outer && group.shape === "round")
+            return height / 2;
+        if (control.enabled && control.down)
+            return group.sizeToken.pressed;
+        return control.checked ? height / 2 : group.sizeToken.inner;
     }
+
+    component Spatial: NumberAnimation {
+        duration: Appearance.animation.expressiveFastSpatial.duration
+        easing.type: Appearance.animation.expressiveFastSpatial.type
+        easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
+    }
+    property real leftCorner: corner(slot?.left)
+    property real rightCorner: corner(slot?.right)
+    topLeftRadius: Math.max(0, Math.min(leftCorner, width / 2, height / 2))
+    bottomLeftRadius: topLeftRadius
+    topRightRadius: Math.max(0, Math.min(rightCorner, width / 2, height / 2))
+    bottomRightRadius: topRightRadius
+    Behavior on leftCorner { Spatial {} }
+    Behavior on rightCorner { Spatial {} }
+    Behavior on pressure { Spatial {} }
     Behavior on color {
         ColorAnimation {
             duration: Appearance.animation.expressiveEffects.duration
@@ -74,6 +122,10 @@ Rectangle {
         anchors.margins: -surface.tokens.focusOffset - border.width
         color: "transparent"
         radius: surface.radius - anchors.margins
+        topLeftRadius: surface.topLeftRadius - anchors.margins
+        bottomLeftRadius: topLeftRadius
+        topRightRadius: surface.topRightRadius - anchors.margins
+        bottomRightRadius: topRightRadius
         border.width: surface.tokens.focusThickness
         border.color: surface.focusIndicatorColor
     }
@@ -82,6 +134,8 @@ Rectangle {
         objectName: surface.objectName + "State"
         anchors.fill: parent
         layerRadius: surface.radius
+        leftRadius: surface.topLeftRadius
+        rightRadius: surface.topRightRadius
         visible: !ripple.active && control.enabled
         hovered: control.hovered
         focused: control.visualFocus
@@ -95,5 +149,7 @@ Rectangle {
         enabled: control.enabled && surface.valid && control.visible
         color: surface.rippleColor
         shapeRadius: surface.radius
+        leftRadius: surface.topLeftRadius
+        rightRadius: surface.topRightRadius
     }
 }

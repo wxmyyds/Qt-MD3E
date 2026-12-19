@@ -4,6 +4,7 @@ set(component_files
     Badge/Badge.qml
     Button/Button.qml
     Button/ButtonSurface.qml
+    ButtonGroup/ButtonGroup.qml
     IconButton/IconButton.qml
     RippleEffect/RippleEffect.qml
     StateLayer/StateLayer.qml

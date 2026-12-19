@@ -14,6 +14,7 @@ Rectangle {
         { id: "RippleEffect", label: "RippleEffect 涟漪", category: "组件" },
         { id: "Button", label: "Button 按钮", category: "组件" },
         { id: "IconButton", label: "IconButton 图标按钮", category: "组件" },
+        { id: "ButtonGroup", label: "ButtonGroup 按钮组", category: "组件" },
         { id: "Badge", label: "Badge 徽标", category: "组件" },
     ]
 
@@ -195,6 +196,7 @@ Rectangle {
                         ripple: componentPage.ripple
                         button: componentPage.button
                         iconButton: componentPage.iconButton
+                        buttonGroup: componentPage.buttonGroup
                         badge: componentPage.badge
                     }
                 }

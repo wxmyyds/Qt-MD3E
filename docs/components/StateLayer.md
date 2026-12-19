@@ -35,7 +35,7 @@ StateLayer {
 
 ## 尺寸与动效
 
-状态层没有固定宽高或内边距，由宿主指定覆盖范围。`layerRadius` 默认 0，通常绑定视觉容器的当前圆角。视觉容器和点击区域可以不同，例如 40 × 40 的圆形状态层位于 48 × 48 的交互区域内。状态层不扩大命中区域，也不裁剪其他内容。
+状态层没有固定宽高或内边距，由宿主指定覆盖范围。`layerRadius` 默认 0，通常绑定视觉容器的当前圆角。`leftRadius` 和 `rightRadius` 默认跟随 `layerRadius`；可分别覆盖左右两侧的圆角，例如 [连接按钮组](ButtonGroup.md) 的外端与内侧。视觉容器和点击区域可以不同，例如 40 × 40 的圆形状态层位于 48 × 48 的交互区域内。状态层不扩大命中区域，也不裁剪其他内容。
 
 透明度采用线性过渡。项目沿用悬停、按下、拖动进入和普通离场 15 ms，聚焦进入 45 ms；这是项目选取的时长，不是官网规定的精确值。对应 `Appearance.interaction` 的 `hoverStateLayerDuration`、`pressedStateLayerDuration`、`draggedStateLayerDuration`、`stateLayerFadeOutDuration` 和 `focusStateLayerDuration`。
 
