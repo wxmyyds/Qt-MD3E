@@ -1,51 +1,134 @@
 import QtQuick
 import MD3E.Theme
 
-// Radial press feedback clipped to its parent surface. Call startAt(x, y) on
-// press, finish() on release to shorten the remaining expansion, and clear()
-// to reset immediately.
+// Material 3 bounded ripple clipped to its parent surface. Press starts the
+// ripple at the pointer; release schedules the fade-out after the expansion
+// phase completes. clear() resets everything immediately.
 Item {
     id: root
 
     property color color: Appearance.colors.colOnSurface
     property real effectOpacity: Appearance.interaction.rippleOpacity
-    property int duration: Appearance.interaction.rippleDuration
-    property int easingType: Appearance.interaction.rippleEasing
+    property int fadeInDuration: Appearance.interaction.rippleFadeInDuration
+    property int expandDuration: Appearance.interaction.rippleExpandDuration
+    property int fadeOutDuration: Appearance.interaction.rippleFadeOutDuration
+    property real startRadiusFactor: Appearance.interaction.rippleStartRadiusFactor
     property real shapeRadius: 0
     property real targetDiameter: 0
 
-    readonly property bool active: progressAnimation.running || ripple.progress > 0
-    readonly property real centerX: ripple.centerX
-    readonly property real centerY: ripple.centerY
-    readonly property real progress: ripple.progress
+    property bool _active: false
+    property real _pressX: 0
+    property real _pressY: 0
+    property real _startRadius: 0
+    property real _endRadius: 0
+    property real _startTime: 0
+    property real _finishAt: -1
+    property real _elapsed: 0
+
+    readonly property bool active: root._active
+    readonly property real centerX: root._centerX
+    readonly property real centerY: root._centerY
+    readonly property real progress: root._progress
+    readonly property real radius: root._radius
+    readonly property real alpha: root._alpha
+
+    property real _centerX: 0
+    property real _centerY: 0
+    property real _progress: 0
+    property real _radius: 0
+    property real _alpha: 0
+
+    function easeFastOutSlowIn(fraction) {
+        if (fraction <= 0)
+            return 0;
+        if (fraction >= 1)
+            return 1;
+        let low = 0;
+        let high = 1;
+        let t = fraction;
+        for (let i = 0; i < 16; i++) {
+            t = (low + high) / 2;
+            const x = 3 * (1 - t) * (1 - t) * t * 0.4
+                + 3 * (1 - t) * t * t * 0.2 + t * t * t;
+            if (x < fraction)
+                low = t;
+            else
+                high = t;
+        }
+        return 3 * (1 - t) * t * t + t * t * t;
+    }
 
     function startAt(x, y) {
         if (!root.enabled)
             return;
         root.clear();
-        ripple.centerX = x;
-        ripple.centerY = y;
-        root.targetDiameter = Math.hypot(root.width, root.height) * 2.2;
-        progressAnimation.from = 0;
-        progressAnimation.to = 1;
-        progressAnimation.duration = root.duration;
-        progressAnimation.restart();
+        root._pressX = x;
+        root._pressY = y;
+        root._startRadius = Math.max(root.width, root.height) * root.startRadiusFactor;
+        root._endRadius = Math.hypot(root.width, root.height) / 2 + 10;
+        root.targetDiameter = root._endRadius * 2;
+        root._startTime = Date.now();
+        root._finishAt = -1;
+        root._elapsed = 0;
+        root._progress = 0;
+        root._radius = root._startRadius;
+        root._centerX = x;
+        root._centerY = y;
+        root._alpha = 0;
+        root._active = true;
+        frameTimer.start();
+        canvas.requestPaint();
     }
 
     function finish() {
-        if (!progressAnimation.running)
+        if (!root._active || root._finishAt >= 0)
             return;
-        progressAnimation.stop();
-        progressAnimation.from = ripple.progress;
-        progressAnimation.to = 1;
-        progressAnimation.duration = Math.max(80, root.duration * (1 - ripple.progress) * 0.3);
-        progressAnimation.restart();
+        root._finishAt = Math.max(0, Date.now() - root._startTime);
+        root.updateFrame();
     }
 
     function clear() {
-        progressAnimation.stop();
-        ripple.progress = 0;
+        frameTimer.stop();
+        root._active = false;
+        root._elapsed = 0;
+        root._finishAt = -1;
+        root._progress = 0;
+        root._radius = 0;
+        root._alpha = 0;
+        root._centerX = root.width / 2;
+        root._centerY = root.height / 2;
         root.targetDiameter = 0;
+        canvas.requestPaint();
+    }
+
+    function updateFrame() {
+        if (!root._active)
+            return;
+        const now = Math.max(0, Date.now() - root._startTime);
+        root._elapsed = now;
+        const expandFraction = root.expandDuration > 0
+            ? Math.min(now / root.expandDuration, 1) : 1;
+        root._progress = expandFraction;
+        const eased = root.easeFastOutSlowIn(expandFraction);
+        root._radius = root._startRadius + (root._endRadius - root._startRadius) * eased;
+        root._centerX = root._pressX + (root.width / 2 - root._pressX) * expandFraction;
+        root._centerY = root._pressY + (root.height / 2 - root._pressY) * expandFraction;
+
+        const fadeStart = root._finishAt < 0
+            ? Infinity : Math.max(root.expandDuration, root._finishAt);
+        const fadingOut = root._finishAt >= 0 && now >= fadeStart;
+        if (fadingOut) {
+            root._alpha = root.fadeOutDuration > 0
+                ? Math.max(0, 1 - (now - fadeStart) / root.fadeOutDuration) : 0;
+        } else {
+            root._alpha = root.fadeInDuration > 0
+                ? Math.min(now / root.fadeInDuration, 1) : 1;
+        }
+
+        if (root._finishAt >= 0 && now >= fadeStart + root.fadeOutDuration) {
+            root.clear();
+            return;
+        }
         canvas.requestPaint();
     }
 
@@ -59,16 +142,12 @@ Item {
             root.clear();
     }
 
-    QtObject {
-        id: ripple
+    Timer {
+        id: frameTimer
 
-        property real centerX: root.width / 2
-        property real centerY: root.height / 2
-        property real progress: 0
-
-        onProgressChanged: canvas.requestPaint()
-        onCenterXChanged: canvas.requestPaint()
-        onCenterYChanged: canvas.requestPaint()
+        interval: 16
+        repeat: true
+        onTriggered: root.updateFrame()
     }
 
     Canvas {
@@ -103,20 +182,11 @@ Item {
             ctx.closePath();
             ctx.clip();
 
-            ctx.globalAlpha = root.effectOpacity * (1 - ripple.progress);
+            ctx.globalAlpha = root.effectOpacity * root.alpha;
             ctx.fillStyle = String(root.color);
             ctx.beginPath();
-            ctx.arc(ripple.centerX, ripple.centerY, root.targetDiameter * ripple.progress / 2, 0, Math.PI * 2);
+            ctx.arc(root.centerX, root.centerY, root.radius, 0, Math.PI * 2);
             ctx.fill();
         }
-    }
-
-    NumberAnimation {
-        id: progressAnimation
-
-        target: ripple
-        property: "progress"
-        easing.type: root.easingType
-        onFinished: root.clear()
     }
 }

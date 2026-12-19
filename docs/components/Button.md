@@ -9,8 +9,8 @@
 - `tonal`：`colSecondaryContainer` 容器 + `colOnSecondaryContainer` 内容。
 - `outlined`：透明容器 + 1 像素 `colOutline` 描边 + `colPrimary` 内容与图标。
 - `text`：透明容器、无描边 + `colPrimary` 内容，纯文本变体，不显示图标（传入 `iconName` 也会被忽略）。
-- 按下：圆角从胶囊形形变到 `Appearance.rounding.small`（12），同时显示涟漪与 `StateLayer` 的 pressed 叠加。
-- 悬停 / 聚焦 / 按下：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10、press 0.12）；悬停直接读取按钮自身的 `hovered`。
+- 按下：圆角从胶囊形形变到 `Appearance.rounding.small`（12），由 `RippleEffect` 表现按下涟漪与 0.10 的按下不透明度（不再叠加深色 pressed 状态层）。
+- 悬停 / 聚焦：由内部 `StateLayer` 以当前内容色叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10）；悬停直接读取按钮自身的 `hovered`。
 - 禁用：容器色使用 `colOnSurface` @ 0.12（`outlined` 与 `text` 保持透明），`outlined` 描边使用 `colOnSurface` @ 0.12，内容色使用 `colOnSurface` @ 0.38；状态层与涟漪不生效。
 
 ## 配色角色
@@ -45,8 +45,8 @@
 
 - 圆角：`Appearance.animation.expressiveFastSpatial`（按下 / 释放时在胶囊与 12 之间过渡）。
 - 容器色变化：`Appearance.animation.expressiveEffects`。
-- 状态层：沿用 `StateLayer` 的 150ms `expressiveFastEffects` 过渡。
-- 涟漪：`Appearance.interaction.rippleDuration`（700ms）、`rippleOpacity`（0.22）、`rippleEasing`（`OutCubic`），从 `pressX/pressY`（按下点）向外扩散，受容器圆角裁剪；松手时 `finish()` 缩短剩余动画。
+- 状态层：hover 进入 / 离场 15ms 线性，focus 进入 45ms 线性（`Appearance.interaction`）。
+- 涟漪：从 `pressX/pressY` 起半径为 `max(w, h) * 0.3`，在 225ms 内以 FastOutSlowIn 扩散到 `sqrt(w² + h²) / 2 + 10` 并平滑移动到按钮中心；75ms 淡入到 `rippleOpacity`（0.10），松手后在扩散完成时开始 150ms 淡出。受容器圆角裁剪。
 
 ## 公开接口
 
@@ -71,5 +71,5 @@
 
 ## 已知限制
 
-- 涟漪由按下状态触发；键盘激活时 Qt 会把按下点设为中心，涟漪从按钮中心扩散。
+- 涟漪由按下状态触发；键盘激活时 Qt 会把按下点设为中心，涟漪从按钮中心扩散。悬停不增加阴影高度（不实现 hover elevation）。
 - 未实现 toggle/checked 视觉态，需由调用方组合；`highlighted`、`display` 等基类属性不改变视觉，仅保留基类语义。

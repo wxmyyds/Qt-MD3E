@@ -10,8 +10,8 @@
 - `outlined`：透明容器 + 1 像素 `colOutline` 描边 + `colOnSurfaceVariant` 内容；选中时内容转为 `colPrimary`。
 - `standard`：透明容器、无描边 + `colOnSurfaceVariant` 内容；选中时内容转为 `colPrimary`。
 - 选中：`selected` 控制图标使用 `selectedIconName`（若提供）以及内容颜色；`filled` / `tonal` 的容器色不随选中变化，`outlined` / `standard` 选中时内容转为 `colPrimary`。
-- 悬停 / 聚焦 / 按下：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10、press 0.12），状态层颜色随变体与选中态取内容色（`filled` / `tonal` 使用对应 on 颜色）。
-- 按下：圆形外形圆角形变为 `Appearance.rounding.small`（12）；方形外形在非 `small` 尺寸下圆角形变为 `squareRadius - 4`；同时显示涟漪与 pressed 状态层。
+- 悬停 / 聚焦：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10），状态层颜色随变体与选中态取内容色（`filled` / `tonal` 使用对应 on 颜色）。
+- 按下：圆形外形圆角形变为 `Appearance.rounding.small`（12）；方形外形在非 `small` 尺寸下圆角形变为 `squareRadius - 4`；按下由 `RippleEffect` 表现涟漪与 0.10 的按下不透明度。
 - 禁用：容器色使用 `colOnSurface` @ 0.12，内容色使用 `colOnSurface` @ 0.38；描边、状态层与涟漪均不生效。
 
 ## 配色角色
@@ -45,8 +45,8 @@
 
 - 圆角：按下 / 释放时（圆形与方形外形）使用 `Appearance.animation.expressiveFastSpatial` 过渡。
 - 容器色变化：`Appearance.animation.expressiveEffects`。
-- 状态层：沿用 `StateLayer` 的 150ms `expressiveFastEffects` 过渡。
-- 涟漪：`Appearance.interaction.rippleDuration`（700ms）、`rippleOpacity`（0.22）、`rippleEasing`（`OutCubic`），从 `pressX/pressY` 出发并受当前圆角裁剪；松手时 `finish()` 缩短剩余动画。
+- 状态层：hover 进入 / 离场 15ms 线性，focus 进入 45ms 线性（`Appearance.interaction`）。
+- 涟漪：从 `pressX/pressY` 起半径为 `max(w, h) * 0.3`，225ms 内以 FastOutSlowIn 扩散到 `sqrt(w² + h²) / 2 + 10` 并移动到中心；75ms 淡入到 `rippleOpacity`（0.10），松手后在扩散完成时开始 150ms 淡出；受当前圆角裁剪。
 
 ## 公开接口
 
@@ -67,5 +67,5 @@
 ## 已知限制
 
 - `text` 需要显式设置才会显示文字；本组件定位为图标按钮，文字与图标同时显示时按尺寸固定 40px 高度的单行布局排布。
-- 未内置悬停提示浮层；`accessibleName` / `text` 仅用于无障碍与自动化，提示浮层留给后续专门组件或应用层实现。
+- 未内置悬停提示浮层；`accessibleName` / `text` 仅用于无障碍与自动化，提示浮层留给后续专门组件或应用层实现。悬停不增加阴影高度（不实现 hover elevation）。
 - 图标字体依赖系统已安装的 Material Symbols Rounded 字体（与 `MD3E.Icons` 一致）。

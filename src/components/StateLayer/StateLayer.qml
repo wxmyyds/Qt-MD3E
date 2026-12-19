@@ -61,9 +61,12 @@ Item {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: Appearance.interaction.stateLayerTransitionDuration
-                easing.type: Appearance.animation.expressiveFastEffects.type
-                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+                duration: root.active
+                    ? (root.focused && !root.hovered && !root.pressed
+                        ? Appearance.interaction.focusStateLayerDuration
+                        : Appearance.interaction.hoverStateLayerDuration)
+                    : Appearance.interaction.stateLayerFadeOutDuration
+                easing.type: Easing.Linear
             }
         }
     }

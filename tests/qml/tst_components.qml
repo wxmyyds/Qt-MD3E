@@ -63,9 +63,13 @@ TestCase {
         compare(rect.radius, Appearance.rounding.small);
         compare(rect.opacity, 0);
         layer.hovered = true;
-        wait(40);
-        verify(rect.opacity > 0 && rect.opacity < Appearance.interaction.hoverStateLayerOpacity);
         tryCompare(rect, "opacity", Appearance.interaction.hoverStateLayerOpacity);
+        layer.hovered = false;
+        tryCompare(rect, "opacity", 0);
+        layer.focused = true;
+        tryCompare(rect, "opacity", Appearance.interaction.focusStateLayerOpacity);
+        layer.focused = false;
+        tryCompare(rect, "opacity", 0);
     }
 
     function test_stateLayerColorOverrides() {
@@ -274,24 +278,45 @@ TestCase {
         verify(ripple);
         compare(ripple.active, false);
         compare(ripple.effectOpacity, Appearance.interaction.rippleOpacity);
-        compare(ripple.duration, Appearance.interaction.rippleDuration);
+        compare(ripple.fadeInDuration, Appearance.interaction.rippleFadeInDuration);
+        compare(ripple.expandDuration, Appearance.interaction.rippleExpandDuration);
+        compare(ripple.fadeOutDuration, Appearance.interaction.rippleFadeOutDuration);
+        compare(ripple.startRadiusFactor, Appearance.interaction.rippleStartRadiusFactor);
         ripple.startAt(30, 20);
         verify(ripple.active);
-        verify(ripple.targetDiameter > 0);
         compare(ripple.centerX, 30);
         compare(ripple.centerY, 20);
-        wait(Appearance.interaction.rippleDuration + 150);
+        compare(ripple.radius, Math.max(ripple.width, ripple.height)
+            * Appearance.interaction.rippleStartRadiusFactor);
+        verify(ripple.targetDiameter > Math.hypot(ripple.width, ripple.height));
+        ripple.finish();
+        wait(ripple.expandDuration + ripple.fadeOutDuration + 150);
         compare(ripple.active, false);
     }
 
-    function test_rippleFinishShortensRemaining() {
+    function test_rippleExpandsMovesToCenterAndHoldsUntilRelease() {
         const ripple = createTemporaryObject(rippleComponent, testCase);
         ripple.startAt(10, 10);
-        tryVerify(function() { return ripple.progress > 0.2 && ripple.progress < 0.6; }, 2000);
+        tryVerify(function() { return ripple.progress >= 1; }, 500);
+        compare(ripple.alpha, 1);
+        compare(ripple.centerX, ripple.width / 2);
+        compare(ripple.centerY, ripple.height / 2);
+        verify(ripple.radius > ripple.width / 2);
+        wait(150);
+        verify(ripple.active);
         ripple.finish();
-        // Shortened remainder (~30% of the remaining 700ms) must end well
-        // before a full uninterrupted ripple would.
-        tryCompare(ripple, "active", false, 350);
+        wait(ripple.fadeOutDuration + 120);
+        compare(ripple.active, false);
+    }
+
+    function test_rippleFinishBeforeExpandFadesAfterExpand() {
+        const ripple = createTemporaryObject(rippleComponent, testCase);
+        ripple.startAt(10, 10);
+        ripple.finish();
+        wait(ripple.expandDuration + 40);
+        verify(ripple.active);
+        wait(ripple.fadeOutDuration + 120);
+        compare(ripple.active, false);
     }
 
     function test_rippleDisabled() {

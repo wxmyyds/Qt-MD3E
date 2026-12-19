@@ -9,7 +9,7 @@
 - 未激活（`active == false`）：覆盖层 `opacity: 0`，完全不可见。
 - hover：以 `hoverColor` 叠加 `hoverOpacity` 默认不透明度（`0.08`）。
 - focus：以 `focusColor` 叠加 `focusOpacity`（`0.10`）。
-- pressed：以 `pressedColor` 叠加 `pressedOpacity`（`0.12`）。
+- pressed：以 `pressedColor` 叠加 `pressedOpacity`（`0.10`）。
 - selected（需 `selectedEnabled: true` 且 `selected: true`）：以 `selectedColor` 叠加 `selectedOpacity`（`0.10`）。
 
 状态优先级：`pressed` > `hovered` > `focused` > `selected`。组件禁用（`enabled: false`）时 `active` 恒为 `false`。
@@ -33,12 +33,12 @@
 - 透明度与持续时间取 `Appearance.interaction`：
   - `hoverStateLayerOpacity = 0.08`
   - `focusStateLayerOpacity = 0.10`
-  - `pressedStateLayerOpacity = 0.12`
+  - `pressedStateLayerOpacity = 0.10`
   - `selectedStateLayerOpacity = 0.10`
 
 ## 动效
 
-覆盖层 `opacity` 变化使用 `Appearance.interaction.stateLayerTransitionDuration`（150ms）与 `Appearance.animation.expressiveFastEffects` 曲线（`Easing.BezierSpline`）。
+- 透明度过渡参考 Material Web 状态层：hover / pressed / selected 与离场为 15ms 线性（`Appearance.interaction.hoverStateLayerDuration` / `stateLayerFadeOutDuration`），聚焦进入为 45ms 线性（`Appearance.interaction.focusStateLayerDuration`）。
 
 ## 公开接口
 
@@ -62,5 +62,5 @@
 
 ## 已知限制
 
-- 仅实现状态层与过渡；涟漪由后续的 `RippleEffect` / 按钮类组件负责。
+- 仅实现状态层与过渡；按下涟漪由 `RippleEffect` 负责。`Button` / `IconButton` 仅将 hover / focus 传入状态层，按下由涟漪的 `pressed` 不透明度表现，避免状态层与涟漪叠加过深。
 - 状态层没有自己的鼠标/焦点事件处理，需由宿主控件维护状态标志。

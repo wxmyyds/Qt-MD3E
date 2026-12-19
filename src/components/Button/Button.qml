@@ -148,7 +148,6 @@ T.Button {
             enabled: root.enabled
             hovered: root.hovered
             focused: root.visualFocus
-            pressed: root.down
             color: root.stateLayerColor
         }
 
