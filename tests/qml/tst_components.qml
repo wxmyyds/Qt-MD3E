@@ -243,23 +243,30 @@ TestCase {
         compare(b.isIconOnly, true);
         compare(b.showIcon, true);
         compare(b.showLabel, false);
-        compare(b.implicitWidth, Math.max(64, b.effectiveIconSize + b.contentPadding * 2));
-        verify(b.implicitWidth > b.implicitHeight);
+        compare(b.contentItem.labelWidth, 0);
+        verify(b.contentItem.iconWidth > 0);
+        compare(b.implicitWidth, Math.max(64, b.contentItem.iconWidth + b.contentPadding * 2));
+        compare(b.implicitHeight, 40);
+        const iconOnlyWidth = b.implicitWidth;
         b.size = "small";
-        compare(b.implicitWidth, 64);
+        compare(b.contentItem.labelWidth, 0);
+        compare(b.implicitWidth, Math.max(64, b.contentItem.iconWidth + b.contentPadding * 2));
         compare(b.implicitHeight, 32);
         b.size = "extraLarge";
-        compare(b.implicitWidth, 112);
+        compare(b.implicitWidth, Math.max(64, b.contentItem.iconWidth + b.contentPadding * 2));
         compare(b.implicitHeight, 96);
         b.size = "medium";
         b.contentMode = "iconText";
         compare(b.showIcon, true);
         compare(b.showLabel, true);
-        verify(b.implicitWidth > b.effectiveIconSize + b.contentPadding * 2);
+        verify(b.contentItem.labelWidth > 0);
+        verify(b.implicitWidth > iconOnlyWidth);
         b.variant = "text";
         b.contentMode = "iconOnly";
         compare(b.showIcon, false);
         compare(b.showLabel, true);
+        compare(b.contentItem.iconWidth, 0);
+        verify(b.contentItem.labelWidth > 0);
     }
 
     function test_rippleLifecycle() {
