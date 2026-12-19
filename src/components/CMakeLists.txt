@@ -1,6 +1,7 @@
 qt_add_library(md3e_components SHARED)
 
 set(component_files
+    Badge/Badge.qml
     Button/Button.qml
     Button/ButtonSurface.qml
     IconButton/IconButton.qml
