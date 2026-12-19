@@ -19,9 +19,10 @@
 | StateLayer | 用内容色绘制单层交互反馈，禁用时立即隐藏 | `hovered`、`focused`、`pressed`、`dragged`；`activeState` 表示当前生效状态 | [StateLayer](components/StateLayer.md) |
 | Button | 普通或切换按钮，必含文字，可带前置图标；仅图标操作使用 IconButton | 配色：`elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；形状：`round`、`square`；尺寸：`extraSmall` 至 `extraLarge` 五档 | [Button](components/Button.md) |
 | RippleEffect | 从按下点扩散到当前表面中心，长按保持、释放后淡出，随尺寸更新 | 有界涟漪；可配置颜色、圆角、强度、初始半径系数和时长，`targetDiameter` 只读 | [RippleEffect](components/RippleEffect.md) |
-| IconButton | 仅图标的普通或切换按钮，可指定选中图标，文字仅用于无障碍说明 | 配色：`filled`、`tonal`、`outlined`、`standard`；形状：`round`、`square`；五档尺寸；宽度：`narrow`、`default`、`wide` | [IconButton](components/IconButton.md) |
+| IconButton | 仅图标的普通或切换按钮，可指定选中图标，`text` 提供无障碍名称和悬停、聚焦、长按提示 | 配色：`filled`、`tonal`、`outlined`、`standard`；形状：`round`、`square`；五档尺寸；宽度：`narrow`、`default`、`wide` | [IconButton](components/IconButton.md) |
 | ButtonGroup | 单行组合 Button 和 IconButton，支持按压联动、等宽连接、键盘导航与 RTL | `standard`（独立、单选或多选）、`connected`（单选或多选）；可要求保留选择 | [ButtonGroup](components/ButtonGroup.md) |
-| FloatingActionButton | 执行屏幕主操作的悬浮图标按钮 | 尺寸：`fab`、`medium`、`large`；配色：`primary`、`secondary`、`tertiary` 及三种对应的 `*Container` 样式 | [FloatingActionButton](components/FloatingActionButton.md) |
+| FloatingActionButton | 执行屏幕主操作的悬浮图标按钮，内置 Plain Tooltip | 尺寸：`fab`、`medium`、`large`；配色：`primary`、`secondary`、`tertiary` 及三种对应的 `*Container` 样式 | [FloatingActionButton](components/FloatingActionButton.md) |
+| Tooltip | 提供 Plain 操作标签与 Rich 补充说明，支持悬停、聚焦、长按与点击后常驻，最多两个文字操作 | `plain`、`rich` | [Tooltip](components/Tooltip.md) |
 | Badge | 在图标末端显示未读提示、数量或简短状态，支持 RTL 定位和显隐动效 | 小圆点、大徽标（数字计数、`999+`、短文本） | [Badge](components/Badge.md) |
 
 ## 说明

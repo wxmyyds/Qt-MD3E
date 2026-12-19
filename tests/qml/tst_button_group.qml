@@ -204,8 +204,12 @@ Item {
             b.enabled = false;
             keyClick(Qt.Key_Right);
             verify(c.visualFocus && !c.checked);
+            const tip = findChild(c, "iconButtonTooltip");
+            tryCompare(tip, "visible", true, 1200);
+            compare(tip.text, c.Accessible.name);
+            verify(c.Accessible.checkable && !c.Accessible.checked);
             keyClick(Qt.Key_Space);
-            verify(c.checked);
+            verify(c.checked && c.Accessible.checked);
             keyClick(Qt.Key_Down);
             verify(a.visualFocus);
             keyClick(Qt.Key_Return);

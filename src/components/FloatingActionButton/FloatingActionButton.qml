@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import MD3E.Color
@@ -67,11 +66,15 @@ T.AbstractButton {
     Accessible.name: text
     Accessible.role: Accessible.Button
     Accessible.checkable: false
-    ToolTip.visible: valid && (hovered || visualFocus)
-    ToolTip.delay: Appearance.fab.tooltipDelay
-    ToolTip.timeout: Appearance.fab.tooltipTimeout
-    ToolTip.text: text
     Keys.forwardTo: [surface]
+
+    Tooltip {
+        objectName: "fabTooltip"
+        target: root
+        text: root.text
+        placement: "below"
+        gap: Appearance.tooltip.gap + surface.focusOutset
+    }
 
     QtObject {
         id: elevationMotion

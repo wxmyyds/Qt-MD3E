@@ -54,7 +54,7 @@ FAB 是屏幕最重要、最常用的正向操作入口。每个可见屏幕最�
 
 浅色、深色主题自动更新语义角色；颜色覆盖保留调用方值。组件不提供已弃用的 `surface` 配色。悬停使用 8% 状态层，键盘焦点使用 10% 状态层，按下使用 10% 有界涟漪并隐藏状态层。标高默认、聚焦和按下为 6，悬停为 8（对应系统标高层级 3 / 4 / 3 / 3）；Qt Canvas 绘制的阴影受渲染后端影响。配置值位于 `Appearance.fab`，状态层、涟漪、颜色和标高使用 Expressive 动画令牌过渡。
 
-`text` 同时提供 `Accessible.name` 和 Qt Quick Controls Tooltip。指针悬停或键盘聚焦 500 ms 后显示提示，离开或失焦后关闭。空格、Return 和数字键盘 Enter 执行动作。FAB 是普通操作按钮，不切换 `checked` 状态。
+`text` 同时提供按钮的 `Accessible.name` 和 Plain Tooltip 文本。悬停或键盘聚焦 500 ms 后显示，也支持长按；指针离开或失焦后暂留 1.5 s。Tooltip 使用 `inverseSurface` / `inverseOnSurface` 配色、最小高度 24 dp、4 dp 圆角，优先显示在按钮下方，与按钮或焦点环相隔 4 dp；下方空间不足时移到上方。FAB 是普通操作按钮，不切换 `checked` 状态；空格、Return 和数字键盘 Enter 执行动作。Tooltip 的公开规格见 [Tooltip](Tooltip.md)。
 
 ## 限制与宿主职责
 

@@ -85,6 +85,26 @@ QtObject {
         property color contentColor: Theme.colors.onError
     }
 
+    readonly property QtObject tooltip: QtObject {
+        property QtObject typography: Typography.bodySmall
+        property int showDelay: 500
+        property int dismissDelay: 1500
+        property real minimumHeight: 24
+        property real maximumWidth: 320
+        property real horizontalPadding: 8
+        property real verticalPadding: 4
+        property real gap: 4
+        property real edgePadding: 8
+        property real cornerRadius: 4
+        property real richMinimumWidth: 200
+        property real richMinimumHeight: 60
+        property real richHorizontalPadding: 16
+        property real richTopPadding: 12
+        property real richBottomPadding: 8
+        property real richSpacing: 8
+        property real richCornerRadius: 12
+    }
+
     readonly property QtObject fab: QtObject {
         property real minimumTarget: 48
         property real focusThickness: 3
@@ -97,8 +117,6 @@ QtObject {
         property real pressedElevation: 6
         property real shadowBlur: 6
         property real shadowOffsetY: 3
-        property int tooltipDelay: 500
-        property int tooltipTimeout: -1
         property var sizes: ({
             fab: { height: 56, icon: 24, radius: 16 },
             medium: { height: 80, icon: 28, radius: 20 },

@@ -154,6 +154,48 @@ Item {
             compare(ripple.color, "#ff0022");
         }
 
+        function test_plainTooltipAndAccessibility() {
+            const b = createTemporaryObject(button, host);
+            const tooltip = findChild(b, "iconButtonTooltip");
+            verify(tooltip !== null);
+            compare(b.Accessible.name, "Favorite");
+            compare(b.Accessible.role, Accessible.Button);
+            compare(b.Accessible.checkable, false);
+            compare(findChild(b, "iconButtonState").Accessible.ignored, true);
+            compare(findChild(b, "iconButtonRipple").Accessible.ignored, true);
+            mouseMove(host, b.x + b.width / 2, b.y + b.height / 2);
+            tryCompare(b, "hovered", true);
+            tryCompare(tooltip, "visible", true, 1000);
+            compare(tooltip.text, "Favorite");
+            compare(tooltip.contentItem.Accessible.role, Accessible.ToolTip);
+            compare(tooltip.contentItem.Accessible.name, "Favorite");
+            compare(tooltip.background.color, Theme.colors.inverseSurface);
+            compare(findChild(tooltip.contentItem, "tooltipPlainText").color, Theme.colors.inverseOnSurface);
+            verify(tooltip.height >= 24);
+            mouseMove(host, host.width - 2, host.height - 2);
+            tryCompare(b, "hovered", false);
+            wait(250);
+            verify(tooltip.visible);
+            tryCompare(tooltip, "visible", false, 1800);
+            b.forceActiveFocus(Qt.TabFocusReason);
+            verify(b.visualFocus);
+            tryCompare(tooltip, "visible", true, 1000);
+            verify(findChild(b, "iconButtonFocus").visible);
+        }
+
+        function test_touchHoldShowsLabel() {
+            mouseMove(host, host.width - 2, host.height - 2);
+            const b = createTemporaryObject(button, host);
+            const tip = findChild(b, "iconButtonTooltip");
+            const touch = touchEvent(b);
+            touch.press(0, b, 20, 20).commit();
+            tryCompare(tip, "visible", true, 2000);
+            touch.release(0, b, 20, 20).commit();
+            compare(b.clicks, 0);
+            b.enabled = false;
+            verify(!tip.visible);
+        }
+
         function test_toggleAndKeys() {
             const b = createTemporaryObject(button, host, {selectedIconName: "check"});
             const next = createTemporaryObject(button, host, {x: 160});

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtTest
 import MD3E.Components
 import MD3E.Theme
@@ -121,17 +120,20 @@ Item {
             const fab = make({});
             mouseMove(scene, fab.x + fab.width / 2, fab.y + fab.height / 2);
             tryCompare(fab, "hovered", true);
-            wait(600);
-            verify(fab.ToolTip.visible);
-            compare(fab.ToolTip.text, "Create document");
+            const tip = findChild(fab, "fabTooltip");
+            tryCompare(tip, "visible", true, 1200);
+            compare(tip.text, fab.Accessible.name);
+            compare(tip.y, fab.height + 4);
             mouseMove(scene, scene.width - 2, scene.height - 2);
             tryCompare(fab, "hovered", false);
+            keyClick(Qt.Key_Escape);
+            verify(!tip.visible);
             fab.forceActiveFocus(Qt.TabFocusReason);
             verify(fab.visualFocus);
-            wait(600);
-            verify(fab.ToolTip.visible);
-            compare(fab.ToolTip.text, "Create document");
+            tryCompare(tip, "visible", true, 1200);
+            compare(tip.y, fab.height + Appearance.fab.focusOffset + Appearance.fab.focusThickness + 4);
             fab.text = "";
+            verify(!tip.visible);
             verify(!fab.valid && !fab.visible && !fab.enabled);
             fab.text = "Create document";
             verify(fab.valid && fab.visible && fab.enabled);

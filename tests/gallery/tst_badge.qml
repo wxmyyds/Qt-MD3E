@@ -35,6 +35,12 @@ Item {
             mouseClick(control("badge-1200"));
             compare(b.displayText, "999+");
             verify(host.Accessible.description.includes("1200"));
+            host.forceActiveFocus(Qt.TabFocusReason);
+            const tip = findChild(host, "iconButtonTooltip");
+            tryCompare(tip, "visible", true, 1200);
+            compare(tip.text, "通知");
+            compare(host.Accessible.name, tip.text);
+            verify(b.Accessible.ignored);
             mouseClick(control("badgeMirror"));
             compare(b.x + b.width, 12);
             mouseClick(control("badge-0"));
