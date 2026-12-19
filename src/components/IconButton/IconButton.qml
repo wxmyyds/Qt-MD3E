@@ -68,11 +68,12 @@ T.AbstractButton {
     visible: valid
     implicitWidth: Math.max(Appearance.iconButton.minimumTarget, containerWidth)
     implicitHeight: Math.max(Appearance.iconButton.minimumTarget, containerHeight)
+    width: implicitWidth
     Layout.minimumWidth: implicitWidth
     Layout.minimumHeight: implicitHeight
     padding: 0
-    leftInset: Math.max(0, (width - containerWidth) / 2)
-    rightInset: leftInset
+    leftInset: surface.slot ? surface.slot.leftInset : Math.max(0, (width - containerWidth) / 2)
+    rightInset: surface.slot ? surface.slot.rightInset : leftInset
     topInset: Math.max(0, (height - containerHeight) / 2)
     bottomInset: topInset
     hoverEnabled: true
@@ -90,6 +91,8 @@ T.AbstractButton {
         control: root
         valid: root.valid
         tokens: Appearance.iconButton
+        preferredWidth: root.containerWidth
+        minimumContentWidth: root.effectiveIconSize
         focusIndicatorColor: root.focusIndicatorColor
         stateLayerColor: root.stateLayerColor
         rippleColor: root.rippleColor

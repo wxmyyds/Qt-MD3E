@@ -56,5 +56,5 @@ IconButton {
 
 - 鼠标或触控从按下位置扩散，透明边缘映射到容器边界；拖出并在外部释放不激活。Tab / Shift+Tab 导航，空格使用 Qt 原生行为，Return / 数字键盘 Enter 调用 `click()` 并忽略按键自动重复，键盘涟漪从中心开始。控件或祖先隐藏时释放焦点，取消未完成的按压。无效配置即使显式显示也禁用输入，恢复有效后继续使用调用方的 `enabled` 绑定。辅助技术读取按钮名称、可切换性和选中状态，图标不单独朗读。
 - 项目使用 `Appearance.animation.expressiveFastSpatial` 的 350 ms 贝塞尔近似而非物理弹簧，容器颜色过渡 200 ms。涟漪淡入 / 扩散 / 淡出为 75 / 225 / 150 ms。焦点环宽度 / 外间距默认 3 / 2，可用 `Appearance.iconButton.focusThickness`、`focusOffset` 修改。
-- 本项目不实现悬停提示，未引入 Qt Quick Controls 的 ToolTip。图标依赖系统安装的 Material Symbols Rounded；请使用支持对应填充轴的字形，或通过 `selectedIconName` 提供可辨识的选中图标。此组件不实现按钮组的相邻联动。
+- 本项目不实现悬停提示，未引入 Qt Quick Controls 的 ToolTip。图标依赖系统安装的 Material Symbols Rounded；请使用支持对应填充轴的字形，或通过 `selectedIconName` 提供可辨识的选中图标。作为 [ButtonGroup](ButtonGroup.md) 的直接子项时，由组管理尺寸、形状与布局。标准组以 `widthMode` 对应的容器宽度为基准做相邻联动，连接组统一等宽。
 - Gallery 可分别点击配色、尺寸、宽度样例，右侧控制普通 / 切换、方形、预览启用和动作图标。禁用仅针对当前预览。切换动作或退出切换模式会清除选中状态，切换视觉样式不会更改选择。

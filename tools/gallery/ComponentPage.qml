@@ -57,6 +57,15 @@ ScrollView {
         onActionIndexChanged: currentIconButton.checked = false
     }
 
+    readonly property QtObject buttonGroup: QtObject {
+        property string size: "medium"
+        property string shape: "round"
+        property string selectionMode: "default"
+        property bool selectionRequired: false
+        property bool mirrored: false
+        property bool enabled: true
+    }
+
     readonly property QtObject badge: QtObject {
         property bool shown: true
         property bool rtl: false
@@ -418,6 +427,116 @@ ScrollView {
                         onClicked: root.button.size = modelData
                     }
                 }
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "ButtonGroup"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                text: "ButtonGroup 按钮组"
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Repeater {
+                model: ["standard", "connected"]
+                delegate: ColumnLayout {
+                    id: row
+                    required property string modelData
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Text {
+                        text: (currentButtonGroup.connected ? "连续布局" : "标准布局")
+                            + " · " + currentButtonGroup.selectionMode + " · 已选 " + currentButtonGroup.checkedButtons.length
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        color: Theme.colors.onSurface
+                        font.family: Typography.titleMedium.family
+                        font.pixelSize: Typography.titleMedium.pixelSize
+                    }
+                    Flickable {
+                        id: groupViewport
+                        objectName: row.modelData + "GroupViewport"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: currentButtonGroup.implicitHeight + 40
+                        contentWidth: Math.max(width, currentButtonGroup.implicitWidth + 36)
+                        contentHeight: height
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        ScrollBar.horizontal: ScrollBar { }
+
+                        function revealButton() {
+                            const button = currentButtonGroup.buttons.find(b => b.activeFocus);
+                            if (!button)
+                                return;
+                            const left = button.mapToItem(contentItem, 0, 0).x - 6;
+                            const right = left + button.width + 12;
+                            contentX = Math.max(0, Math.min(contentWidth - width, Math.max(right - width, Math.min(contentX, left))));
+                        }
+                        onContentWidthChanged: Qt.callLater(revealButton)
+                        Connections {
+                            target: root.Window.window
+                            function onActiveFocusItemChanged() {
+                                if (currentButtonGroup.visible)
+                                    Qt.callLater(groupViewport.revealButton);
+                            }
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Appearance.rounding.large
+                            color: Theme.colors.surfaceContainer
+                        }
+                        MD3EComponents.ButtonGroup {
+                            id: currentButtonGroup
+                            objectName: row.modelData + "ButtonGroup"
+                            variant: row.modelData
+                            size: root.buttonGroup.size
+                            shape: root.buttonGroup.shape
+                            selectionMode: root.buttonGroup.selectionMode === "default"
+                                ? (connected ? "single" : "independent") : root.buttonGroup.selectionMode
+                            selectionRequired: selectionMode !== "independent" && root.buttonGroup.selectionRequired
+                            mirrored: root.buttonGroup.mirrored
+                            LayoutMirroring.enabled: mirrored
+                            LayoutMirroring.childrenInherit: true
+                            onMirroredChanged: Qt.callLater(groupViewport.revealButton)
+                            enabled: root.buttonGroup.enabled
+                            x: (groupViewport.contentWidth - width) / 2
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            MD3EComponents.Button {
+                                text: "日间"
+                                variant: "tonal"
+                                iconName: "light_mode"
+                                checkable: true
+                            }
+                            MD3EComponents.Button {
+                                text: "专注"
+                                variant: "tonal"
+                                iconName: "center_focus_strong"
+                                checkable: true
+                            }
+                            MD3EComponents.IconButton {
+                                text: "收藏"
+                                iconName: "favorite"
+                                variant: "tonal"
+                                checkable: true
+                            }
+                        }
+                    }
+                }
+            }
+            Text {
+                text: "方向键移动焦点，空格或回车激活。空间不足时可横向滚动。"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodySmall.family
+                font.pixelSize: Typography.bodySmall.pixelSize
             }
         }
 

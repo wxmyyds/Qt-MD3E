@@ -40,6 +40,7 @@ RippleEffect {
 | `color: color` | `Theme.colors.onSurface` | 通常传入文字或图标的实际颜色，例如 `primary` 容器上的 `onPrimary`。 |
 | `effectOpacity: real` | 0.10 | 峰值不透明度，绘制时再乘 `alpha` 和颜色自身的透明度。 |
 | `shapeRadius: real` | 0 | 裁剪圆角，限制在 0 到短边的一半之间。 |
+| `leftRadius`、`rightRadius: real` | `shapeRadius` | 分别覆盖左右两侧的裁剪圆角，限制同上。用于匹配 [连接按钮组](ButtonGroup.md) 的非对称轮廓。 |
 | `startRadiusFactor: real` | 0.30 | 初始半径为当前长边乘该系数。 |
 | `fadeInDuration: int` | 75 ms | 线性淡入。 |
 | `expandDuration: int` | 225 ms | 半径使用 `Appearance.curves.fastOutSlowIn`，即 `cubic-bezier(0.4, 0, 0.2, 1)`。 |

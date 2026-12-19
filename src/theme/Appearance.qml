@@ -85,6 +85,18 @@ QtObject {
         property color contentColor: Theme.colors.onError
     }
 
+    readonly property QtObject buttonGroup: QtObject {
+        property real connectedSpacing: 2
+        property real expansion: 0.15
+        property var sizes: ({
+            extraSmall: { spacing: 18, inner: 4, pressed: 2 },
+            small: { spacing: 12, inner: 8, pressed: 4 },
+            medium: { spacing: 8, inner: 8, pressed: 4 },
+            large: { spacing: 8, inner: 16, pressed: 12 },
+            extraLarge: { spacing: 8, inner: 20, pressed: 16 }
+        })
+    }
+
     readonly property QtObject button: QtObject {
         property real minimumTarget: 48
         property real focusThickness: 3

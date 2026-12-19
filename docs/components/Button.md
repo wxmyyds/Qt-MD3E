@@ -22,6 +22,8 @@ Button {
 - `size` 默认 `small`。`fontSize`、`iconSize` 为正值时覆盖相应字号或图标尺寸。内容按实际宽度测量，加宽时整组居中。启用 Qt 布局镜像并向子项传递时，前置图标位于右侧。
 - `valid` 为只读校验结果。空白、多行标签、未知样式、形状或尺寸、可切换的 `text` 均为无效配置，默认不显示，不替换成别的样式。作为 Qt 视图委托时请显式声明所需的 `required property`（如 `modelData`）。
 
+作为 [ButtonGroup](ButtonGroup.md) 的直接子项时，组统一管理尺寸、形状与布局；连接组的左右圆角可不同。`text` 样式只适用于独立模式下的普通按钮。
+
 ## 尺寸与布局
 
 默认数值为 Qt 逻辑像素。`Appearance.button.sizes` 提供五档默认值；全局自定义时替换完整的尺寸表，保留各档位及字段。`font` 指向 `Typography` 样式，跟随 `Fonts.ui`。

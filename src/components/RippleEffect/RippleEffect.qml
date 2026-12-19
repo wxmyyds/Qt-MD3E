@@ -11,6 +11,8 @@ Item {
     property int fadeOutDuration: Appearance.interaction.rippleFadeOutDuration
     property real startRadiusFactor: Appearance.interaction.rippleStartRadiusFactor
     property real shapeRadius: 0
+    property real leftRadius: shapeRadius
+    property real rightRadius: shapeRadius
 
     readonly property bool active: canvas.started
     readonly property real progress: canvas.travel
@@ -46,7 +48,8 @@ Item {
 
     onEnabledChanged: if (!enabled) clear()
     onColorChanged: if (active) canvas.requestPaint()
-    onShapeRadiusChanged: if (active) canvas.requestPaint()
+    onLeftRadiusChanged: if (active) canvas.requestPaint()
+    onRightRadiusChanged: if (active) canvas.requestPaint()
     onRadiusChanged: if (active) canvas.requestPaint()
     onCenterXChanged: if (active) canvas.requestPaint()
     onCenterYChanged: if (active) canvas.requestPaint()
@@ -127,13 +130,15 @@ Item {
             if (!root.active || width <= 0 || height <= 0)
                 return;
 
-            const corner = Math.max(0, Math.min(root.shapeRadius, width / 2, height / 2));
+            const limit = Math.min(width, height) / 2;
+            const left = Math.max(0, Math.min(root.leftRadius, limit));
+            const right = Math.max(0, Math.min(root.rightRadius, limit));
             ctx.beginPath();
-            ctx.moveTo(corner, 0);
-            ctx.arcTo(width, 0, width, height, corner);
-            ctx.arcTo(width, height, 0, height, corner);
-            ctx.arcTo(0, height, 0, 0, corner);
-            ctx.arcTo(0, 0, width, 0, corner);
+            ctx.moveTo(left, 0);
+            ctx.arcTo(width, 0, width, height, right);
+            ctx.arcTo(width, height, 0, height, right);
+            ctx.arcTo(0, height, 0, 0, left);
+            ctx.arcTo(0, 0, width, 0, left);
             ctx.closePath();
             ctx.clip();
 
