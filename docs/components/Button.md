@@ -5,24 +5,24 @@
 ## 外观与视觉状态
 
 - 基础形态：完整胶囊形（radius = `height / 2`），所有尺寸默认一致。
-- `filled`：`colPrimary` 容器 + `colOnPrimary` 内容。
-- `tonal`：`colSecondaryContainer` 容器 + `colOnSecondaryContainer` 内容。
-- `outlined`：透明容器 + 1 像素 `colOutline` 描边 + `colOnSurfaceVariant` 内容与图标。
-- `text`：透明容器、无描边 + `colPrimary` 内容，纯文本变体，不显示图标（传入 `iconName` 也会被忽略）。
+- `filled`：`Theme.colors.primary` 容器 + `Theme.colors.onPrimary` 内容。
+- `tonal`：`Theme.colors.secondaryContainer` 容器 + `Theme.colors.onSecondaryContainer` 内容。
+- `outlined`：透明容器 + 1 像素 `Theme.colors.outline` 描边 + `Theme.colors.onSurfaceVariant` 内容与图标。
+- `text`：透明容器、无描边 + `Theme.colors.primary` 内容，纯文本变体，不显示图标（传入 `iconName` 也会被忽略）。
 - 按下：圆角从胶囊形形变到 `Appearance.rounding.small`（12），由 `RippleEffect` 表现按下涟漪与 0.10 的按下不透明度（不再叠加深色 pressed 状态层）。
 - 悬停 / 聚焦：由内部 `StateLayer` 以当前内容色叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10）；悬停直接读取按钮自身的 `hovered`。
-- 禁用：容器色使用 `colOnSurface` @ 0.12（`outlined` 与 `text` 保持透明），`outlined` 描边使用 `colOnSurface` @ 0.12，内容色使用 `colOnSurface` @ 0.38；状态层与涟漪不生效。
+- 禁用：容器色使用 `Theme.colors.onSurface` @ 0.12（`outlined` 与 `text` 保持透明），`outlined` 描边使用 `Theme.colors.onSurface` @ 0.12，内容色使用 `Theme.colors.onSurface` @ 0.38；状态层与涟漪不生效。
 
 ## 配色角色
 
 | 变体 | 容器色 `containerColor` | 内容色 `contentColor` | 状态层 `stateLayerColor` | 涟漪 `rippleColor` |
 | --- | --- | --- | --- | --- |
-| `filled` | `colPrimary` | `colOnPrimary` | `colOnPrimary` | `colOnPrimary` |
-| `tonal` | `colSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` |
-| `outlined` | 透明（1px `colOutline` 描边） | `colOnSurfaceVariant` | `colOnSurfaceVariant` | `colOnSurfaceVariant` |
-| `text` | 透明 | `colPrimary` | `colPrimary` | `colPrimary` |
+| `filled` | `Theme.colors.primary` | `Theme.colors.onPrimary` | `Theme.colors.onPrimary` | `Theme.colors.onPrimary` |
+| `tonal` | `Theme.colors.secondaryContainer` | `Theme.colors.onSecondaryContainer` | `Theme.colors.onSecondaryContainer` | `Theme.colors.onSecondaryContainer` |
+| `outlined` | 透明（1px `Theme.colors.outline` 描边） | `Theme.colors.onSurfaceVariant` | `Theme.colors.onSurfaceVariant` | `Theme.colors.onSurfaceVariant` |
+| `text` | 透明 | `Theme.colors.primary` | `Theme.colors.primary` | `Theme.colors.primary` |
 
-状态层与涟漪颜色默认都跟随当前内容色（`defaultContentColor`），即 `filled` / `tonal` 使用对应 on 颜色、`outlined` 使用灰色 `colOnSurfaceVariant`、`text` 使用 `colPrimary`。`containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` 均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器、描边与内容颜色由 `colOnSurface` 按透明度派生。
+状态层与涟漪颜色默认都跟随当前内容色（`defaultContentColor`），即 `filled` / `tonal` 使用对应 on 颜色、`outlined` 使用灰色 `Theme.colors.onSurfaceVariant`、`text` 使用 `Theme.colors.primary`。`containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` 均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器、描边与内容颜色由 `Theme.colors.onSurface` 按透明度派生。
 
 内容模式由 `contentMode` 控制：`filled` / `tonal` / `outlined` 在 `"text"`（默认）下为纯文本，在 `"iconText"` 下显示 `iconName` 指定的图标与文字，在 `"iconOnly"` 下只显示 `iconName` 指定的图标并隐藏文字（仍保持按钮的胶囊外形、尺寸高度和最小宽度，不是 1:1 的 IconButton）；`text` 变体固定为无图标纯文本，忽略 `contentMode`。
 
@@ -65,7 +65,7 @@
 ## 依赖
 
 - `MD3E.Color`：`ColorScheme.applyAlpha`（禁用态透明色）。
-- `MD3E.Theme`：`Appearance.colors`、`Appearance.rounding`、`Appearance.animation`、`Appearance.interaction`、`Typography`。
+- `MD3E.Theme`：`Theme.colors`、`Appearance.rounding`、`Appearance.animation`、`Appearance.interaction`、`Typography`。
 - `MD3E.Icons`：`MaterialSymbol`（图标渲染）。
 - 内部：`StateLayer`、`RippleEffect`（`RippleEffect` 同时作为公开组件独立文档化）。
 

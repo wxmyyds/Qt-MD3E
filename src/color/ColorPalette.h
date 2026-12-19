@@ -4,7 +4,6 @@
 #include <QHash>
 #include <QObject>
 #include <QPointer>
-#include <QString>
 #include <QStringList>
 #include <QVariantMap>
 #include <QVector>
@@ -15,152 +14,60 @@ class QJSEngine;
 
 namespace md3e {
 
-// Live Material 3 semantic palette exposed to QML as ColorScheme.
-// The 49 raw roles are replaced by any ColorEngine through MD3E.Theme;
-// the col* roles derive hover/active tints and layer aliases from them.
-// Raw and derived roles can both be overridden explicitly, and explicit
-// overrides always win over computed values.
 class ColorPalette : public QObject {
     Q_OBJECT
     QML_SINGLETON
     QML_NAMED_ELEMENT(ColorScheme)
 
     Q_PROPERTY(QStringList roleNames READ roleNames CONSTANT)
-    Q_PROPERTY(qreal hoverStateLayerOpacity READ hoverStateLayerOpacity CONSTANT)
-    Q_PROPERTY(qreal pressedStateLayerOpacity READ pressedStateLayerOpacity CONSTANT)
-    Q_PROPERTY(QColor sourceColor READ sourceColor WRITE setSourceColor NOTIFY sourceColorChanged)
+    Q_PROPERTY(QColor sourceColor READ sourceColor NOTIFY sourceColorChanged)
     Q_PROPERTY(bool dark READ dark NOTIFY darkChanged)
-    Q_PROPERTY(QObject *colors READ colors CONSTANT)
-    Q_PROPERTY(QObject *m3colors READ colors CONSTANT)
-    Q_PROPERTY(QColor m3background READ m3background WRITE set_m3background NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onBackground READ m3onBackground WRITE set_m3onBackground NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surface READ m3surface WRITE set_m3surface NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onSurface READ m3onSurface WRITE set_m3onSurface NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surfaceVariant READ m3surfaceVariant WRITE set_m3surfaceVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onSurfaceVariant READ m3onSurfaceVariant WRITE set_m3onSurfaceVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surfaceDim READ m3surfaceDim WRITE set_m3surfaceDim NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surfaceBright READ m3surfaceBright WRITE set_m3surfaceBright NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surfaceContainerLowest READ m3surfaceContainerLowest WRITE set_m3surfaceContainerLowest NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surfaceContainerLow READ m3surfaceContainerLow WRITE set_m3surfaceContainerLow NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surfaceContainer READ m3surfaceContainer WRITE set_m3surfaceContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surfaceContainerHigh READ m3surfaceContainerHigh WRITE set_m3surfaceContainerHigh NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surfaceContainerHighest READ m3surfaceContainerHighest WRITE set_m3surfaceContainerHighest NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3surfaceTint READ m3surfaceTint WRITE set_m3surfaceTint NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3inverseSurface READ m3inverseSurface WRITE set_m3inverseSurface NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3inverseOnSurface READ m3inverseOnSurface WRITE set_m3inverseOnSurface NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3inversePrimary READ m3inversePrimary WRITE set_m3inversePrimary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3outline READ m3outline WRITE set_m3outline NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3outlineVariant READ m3outlineVariant WRITE set_m3outlineVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3scrim READ m3scrim WRITE set_m3scrim NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3shadow READ m3shadow WRITE set_m3shadow NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3primary READ m3primary WRITE set_m3primary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onPrimary READ m3onPrimary WRITE set_m3onPrimary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3primaryContainer READ m3primaryContainer WRITE set_m3primaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onPrimaryContainer READ m3onPrimaryContainer WRITE set_m3onPrimaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3primaryFixed READ m3primaryFixed WRITE set_m3primaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3primaryFixedDim READ m3primaryFixedDim WRITE set_m3primaryFixedDim NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onPrimaryFixed READ m3onPrimaryFixed WRITE set_m3onPrimaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onPrimaryFixedVariant READ m3onPrimaryFixedVariant WRITE set_m3onPrimaryFixedVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3secondary READ m3secondary WRITE set_m3secondary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onSecondary READ m3onSecondary WRITE set_m3onSecondary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3secondaryContainer READ m3secondaryContainer WRITE set_m3secondaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onSecondaryContainer READ m3onSecondaryContainer WRITE set_m3onSecondaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3secondaryFixed READ m3secondaryFixed WRITE set_m3secondaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3secondaryFixedDim READ m3secondaryFixedDim WRITE set_m3secondaryFixedDim NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onSecondaryFixed READ m3onSecondaryFixed WRITE set_m3onSecondaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onSecondaryFixedVariant READ m3onSecondaryFixedVariant WRITE set_m3onSecondaryFixedVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3tertiary READ m3tertiary WRITE set_m3tertiary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onTertiary READ m3onTertiary WRITE set_m3onTertiary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3tertiaryContainer READ m3tertiaryContainer WRITE set_m3tertiaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onTertiaryContainer READ m3onTertiaryContainer WRITE set_m3onTertiaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3tertiaryFixed READ m3tertiaryFixed WRITE set_m3tertiaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3tertiaryFixedDim READ m3tertiaryFixedDim WRITE set_m3tertiaryFixedDim NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onTertiaryFixed READ m3onTertiaryFixed WRITE set_m3onTertiaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onTertiaryFixedVariant READ m3onTertiaryFixedVariant WRITE set_m3onTertiaryFixedVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3error READ m3error WRITE set_m3error NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onError READ m3onError WRITE set_m3onError NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3errorContainer READ m3errorContainer WRITE set_m3errorContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor m3onErrorContainer READ m3onErrorContainer WRITE set_m3onErrorContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSubtext READ colSubtext WRITE set_colSubtext NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer0 READ colLayer0 WRITE set_colLayer0 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer1 READ colLayer1 WRITE set_colLayer1 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer2 READ colLayer2 WRITE set_colLayer2 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer3 READ colLayer3 WRITE set_colLayer3 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer4 READ colLayer4 WRITE set_colLayer4 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer0 READ colOnLayer0 WRITE set_colOnLayer0 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer1 READ colOnLayer1 WRITE set_colOnLayer1 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer2 READ colOnLayer2 WRITE set_colOnLayer2 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer3 READ colOnLayer3 WRITE set_colOnLayer3 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnLayer4 READ colOnLayer4 WRITE set_colOnLayer4 NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer0Hover READ colLayer0Hover WRITE set_colLayer0Hover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer0Active READ colLayer0Active WRITE set_colLayer0Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer1Hover READ colLayer1Hover WRITE set_colLayer1Hover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer1Active READ colLayer1Active WRITE set_colLayer1Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer2Hover READ colLayer2Hover WRITE set_colLayer2Hover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer2Active READ colLayer2Active WRITE set_colLayer2Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer3Hover READ colLayer3Hover WRITE set_colLayer3Hover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer3Active READ colLayer3Active WRITE set_colLayer3Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer4Hover READ colLayer4Hover WRITE set_colLayer4Hover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colLayer4Active READ colLayer4Active WRITE set_colLayer4Active NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colPrimary READ colPrimary WRITE set_colPrimary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnPrimary READ colOnPrimary WRITE set_colOnPrimary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colPrimaryHover READ colPrimaryHover WRITE set_colPrimaryHover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colPrimaryActive READ colPrimaryActive WRITE set_colPrimaryActive NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colPrimaryContainer READ colPrimaryContainer WRITE set_colPrimaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnPrimaryContainer READ colOnPrimaryContainer WRITE set_colOnPrimaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colPrimaryContainerHover READ colPrimaryContainerHover WRITE set_colPrimaryContainerHover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colPrimaryContainerActive READ colPrimaryContainerActive WRITE set_colPrimaryContainerActive NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colPrimaryFixed READ colPrimaryFixed WRITE set_colPrimaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colPrimaryFixedDim READ colPrimaryFixedDim WRITE set_colPrimaryFixedDim NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnPrimaryFixed READ colOnPrimaryFixed WRITE set_colOnPrimaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnPrimaryFixedVariant READ colOnPrimaryFixedVariant WRITE set_colOnPrimaryFixedVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSecondary READ colSecondary WRITE set_colSecondary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnSecondary READ colOnSecondary WRITE set_colOnSecondary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSecondaryHover READ colSecondaryHover WRITE set_colSecondaryHover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSecondaryActive READ colSecondaryActive WRITE set_colSecondaryActive NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSecondaryContainer READ colSecondaryContainer WRITE set_colSecondaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnSecondaryContainer READ colOnSecondaryContainer WRITE set_colOnSecondaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSecondaryContainerHover READ colSecondaryContainerHover WRITE set_colSecondaryContainerHover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSecondaryContainerActive READ colSecondaryContainerActive WRITE set_colSecondaryContainerActive NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSecondaryFixed READ colSecondaryFixed WRITE set_colSecondaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSecondaryFixedDim READ colSecondaryFixedDim WRITE set_colSecondaryFixedDim NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnSecondaryFixed READ colOnSecondaryFixed WRITE set_colOnSecondaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnSecondaryFixedVariant READ colOnSecondaryFixedVariant WRITE set_colOnSecondaryFixedVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colTertiary READ colTertiary WRITE set_colTertiary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnTertiary READ colOnTertiary WRITE set_colOnTertiary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colTertiaryHover READ colTertiaryHover WRITE set_colTertiaryHover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colTertiaryActive READ colTertiaryActive WRITE set_colTertiaryActive NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colTertiaryContainer READ colTertiaryContainer WRITE set_colTertiaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnTertiaryContainer READ colOnTertiaryContainer WRITE set_colOnTertiaryContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colTertiaryContainerHover READ colTertiaryContainerHover WRITE set_colTertiaryContainerHover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colTertiaryContainerActive READ colTertiaryContainerActive WRITE set_colTertiaryContainerActive NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colTertiaryFixed READ colTertiaryFixed WRITE set_colTertiaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colTertiaryFixedDim READ colTertiaryFixedDim WRITE set_colTertiaryFixedDim NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnTertiaryFixed READ colOnTertiaryFixed WRITE set_colOnTertiaryFixed NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnTertiaryFixedVariant READ colOnTertiaryFixedVariant WRITE set_colOnTertiaryFixedVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSurfaceContainerLow READ colSurfaceContainerLow WRITE set_colSurfaceContainerLow NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSurfaceContainer READ colSurfaceContainer WRITE set_colSurfaceContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSurfaceContainerHigh READ colSurfaceContainerHigh WRITE set_colSurfaceContainerHigh NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSurfaceContainerHighest READ colSurfaceContainerHighest WRITE set_colSurfaceContainerHighest NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSurfaceContainerHighestHover READ colSurfaceContainerHighestHover WRITE set_colSurfaceContainerHighestHover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colSurfaceContainerHighestActive READ colSurfaceContainerHighestActive WRITE set_colSurfaceContainerHighestActive NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnSurface READ colOnSurface WRITE set_colOnSurface NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnSurfaceVariant READ colOnSurfaceVariant WRITE set_colOnSurfaceVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colInversePrimary READ colInversePrimary WRITE set_colInversePrimary NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colTooltip READ colTooltip WRITE set_colTooltip NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnTooltip READ colOnTooltip WRITE set_colOnTooltip NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colScrim READ colScrim WRITE set_colScrim NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colShadow READ colShadow WRITE set_colShadow NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOutline READ colOutline WRITE set_colOutline NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOutlineVariant READ colOutlineVariant WRITE set_colOutlineVariant NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colError READ colError WRITE set_colError NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnError READ colOnError WRITE set_colOnError NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colErrorHover READ colErrorHover WRITE set_colErrorHover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colErrorActive READ colErrorActive WRITE set_colErrorActive NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colErrorContainer READ colErrorContainer WRITE set_colErrorContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colOnErrorContainer READ colOnErrorContainer WRITE set_colOnErrorContainer NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colErrorContainerHover READ colErrorContainerHover WRITE set_colErrorContainerHover NOTIFY roleValueChanged)
-    Q_PROPERTY(QColor colErrorContainerActive READ colErrorContainerActive WRITE set_colErrorContainerActive NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor primary READ primary WRITE setPrimary NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onPrimary READ onPrimary WRITE setOnPrimary NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor primaryContainer READ primaryContainer WRITE setPrimaryContainer NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onPrimaryContainer READ onPrimaryContainer WRITE setOnPrimaryContainer NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor primaryFixed READ primaryFixed WRITE setPrimaryFixed NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor primaryFixedDim READ primaryFixedDim WRITE setPrimaryFixedDim NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onPrimaryFixed READ onPrimaryFixed WRITE setOnPrimaryFixed NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onPrimaryFixedVariant READ onPrimaryFixedVariant WRITE setOnPrimaryFixedVariant NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor secondary READ secondary WRITE setSecondary NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onSecondary READ onSecondary WRITE setOnSecondary NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor secondaryContainer READ secondaryContainer WRITE setSecondaryContainer NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onSecondaryContainer READ onSecondaryContainer WRITE setOnSecondaryContainer NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor secondaryFixed READ secondaryFixed WRITE setSecondaryFixed NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor secondaryFixedDim READ secondaryFixedDim WRITE setSecondaryFixedDim NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onSecondaryFixed READ onSecondaryFixed WRITE setOnSecondaryFixed NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onSecondaryFixedVariant READ onSecondaryFixedVariant WRITE setOnSecondaryFixedVariant NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor tertiary READ tertiary WRITE setTertiary NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onTertiary READ onTertiary WRITE setOnTertiary NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor tertiaryContainer READ tertiaryContainer WRITE setTertiaryContainer NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onTertiaryContainer READ onTertiaryContainer WRITE setOnTertiaryContainer NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor tertiaryFixed READ tertiaryFixed WRITE setTertiaryFixed NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor tertiaryFixedDim READ tertiaryFixedDim WRITE setTertiaryFixedDim NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onTertiaryFixed READ onTertiaryFixed WRITE setOnTertiaryFixed NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onTertiaryFixedVariant READ onTertiaryFixedVariant WRITE setOnTertiaryFixedVariant NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor error READ error WRITE setError NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onError READ onError WRITE setOnError NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor errorContainer READ errorContainer WRITE setErrorContainer NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onErrorContainer READ onErrorContainer WRITE setOnErrorContainer NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor surface READ surface WRITE setSurface NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onSurface READ onSurface WRITE setOnSurface NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor onSurfaceVariant READ onSurfaceVariant WRITE setOnSurfaceVariant NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor surfaceDim READ surfaceDim WRITE setSurfaceDim NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor surfaceBright READ surfaceBright WRITE setSurfaceBright NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor surfaceContainerLowest READ surfaceContainerLowest WRITE setSurfaceContainerLowest NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor surfaceContainerLow READ surfaceContainerLow WRITE setSurfaceContainerLow NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor surfaceContainer READ surfaceContainer WRITE setSurfaceContainer NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor surfaceContainerHigh READ surfaceContainerHigh WRITE setSurfaceContainerHigh NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor surfaceContainerHighest READ surfaceContainerHighest WRITE setSurfaceContainerHighest NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor outline READ outline WRITE setOutline NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor outlineVariant READ outlineVariant WRITE setOutlineVariant NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor inverseSurface READ inverseSurface WRITE setInverseSurface NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor inverseOnSurface READ inverseOnSurface WRITE setInverseOnSurface NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor inversePrimary READ inversePrimary WRITE setInversePrimary NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor shadow READ shadow WRITE setShadow NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor scrim READ scrim WRITE setScrim NOTIFY roleValueChanged)
+    Q_PROPERTY(QColor surfaceTint READ surfaceTint WRITE setSurfaceTint NOTIFY roleValueChanged)
 
   public:
     explicit ColorPalette(QObject *parent);
@@ -168,271 +75,100 @@ class ColorPalette : public QObject {
     static ColorPalette *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
     QStringList roleNames() const;
-    qreal hoverStateLayerOpacity() const { return 0.08; }
-    qreal pressedStateLayerOpacity() const { return 0.10; }
-    QColor sourceColor() const;
-    void setSourceColor(const QColor &color);
-    bool dark() const;
-    QObject *colors();
-
-    QColor m3background() const;
-    void set_m3background(const QColor &color);
-    QColor m3onBackground() const;
-    void set_m3onBackground(const QColor &color);
-    QColor m3surface() const;
-    void set_m3surface(const QColor &color);
-    QColor m3onSurface() const;
-    void set_m3onSurface(const QColor &color);
-    QColor m3surfaceVariant() const;
-    void set_m3surfaceVariant(const QColor &color);
-    QColor m3onSurfaceVariant() const;
-    void set_m3onSurfaceVariant(const QColor &color);
-    QColor m3surfaceDim() const;
-    void set_m3surfaceDim(const QColor &color);
-    QColor m3surfaceBright() const;
-    void set_m3surfaceBright(const QColor &color);
-    QColor m3surfaceContainerLowest() const;
-    void set_m3surfaceContainerLowest(const QColor &color);
-    QColor m3surfaceContainerLow() const;
-    void set_m3surfaceContainerLow(const QColor &color);
-    QColor m3surfaceContainer() const;
-    void set_m3surfaceContainer(const QColor &color);
-    QColor m3surfaceContainerHigh() const;
-    void set_m3surfaceContainerHigh(const QColor &color);
-    QColor m3surfaceContainerHighest() const;
-    void set_m3surfaceContainerHighest(const QColor &color);
-    QColor m3surfaceTint() const;
-    void set_m3surfaceTint(const QColor &color);
-    QColor m3inverseSurface() const;
-    void set_m3inverseSurface(const QColor &color);
-    QColor m3inverseOnSurface() const;
-    void set_m3inverseOnSurface(const QColor &color);
-    QColor m3inversePrimary() const;
-    void set_m3inversePrimary(const QColor &color);
-    QColor m3outline() const;
-    void set_m3outline(const QColor &color);
-    QColor m3outlineVariant() const;
-    void set_m3outlineVariant(const QColor &color);
-    QColor m3scrim() const;
-    void set_m3scrim(const QColor &color);
-    QColor m3shadow() const;
-    void set_m3shadow(const QColor &color);
-    QColor m3primary() const;
-    void set_m3primary(const QColor &color);
-    QColor m3onPrimary() const;
-    void set_m3onPrimary(const QColor &color);
-    QColor m3primaryContainer() const;
-    void set_m3primaryContainer(const QColor &color);
-    QColor m3onPrimaryContainer() const;
-    void set_m3onPrimaryContainer(const QColor &color);
-    QColor m3primaryFixed() const;
-    void set_m3primaryFixed(const QColor &color);
-    QColor m3primaryFixedDim() const;
-    void set_m3primaryFixedDim(const QColor &color);
-    QColor m3onPrimaryFixed() const;
-    void set_m3onPrimaryFixed(const QColor &color);
-    QColor m3onPrimaryFixedVariant() const;
-    void set_m3onPrimaryFixedVariant(const QColor &color);
-    QColor m3secondary() const;
-    void set_m3secondary(const QColor &color);
-    QColor m3onSecondary() const;
-    void set_m3onSecondary(const QColor &color);
-    QColor m3secondaryContainer() const;
-    void set_m3secondaryContainer(const QColor &color);
-    QColor m3onSecondaryContainer() const;
-    void set_m3onSecondaryContainer(const QColor &color);
-    QColor m3secondaryFixed() const;
-    void set_m3secondaryFixed(const QColor &color);
-    QColor m3secondaryFixedDim() const;
-    void set_m3secondaryFixedDim(const QColor &color);
-    QColor m3onSecondaryFixed() const;
-    void set_m3onSecondaryFixed(const QColor &color);
-    QColor m3onSecondaryFixedVariant() const;
-    void set_m3onSecondaryFixedVariant(const QColor &color);
-    QColor m3tertiary() const;
-    void set_m3tertiary(const QColor &color);
-    QColor m3onTertiary() const;
-    void set_m3onTertiary(const QColor &color);
-    QColor m3tertiaryContainer() const;
-    void set_m3tertiaryContainer(const QColor &color);
-    QColor m3onTertiaryContainer() const;
-    void set_m3onTertiaryContainer(const QColor &color);
-    QColor m3tertiaryFixed() const;
-    void set_m3tertiaryFixed(const QColor &color);
-    QColor m3tertiaryFixedDim() const;
-    void set_m3tertiaryFixedDim(const QColor &color);
-    QColor m3onTertiaryFixed() const;
-    void set_m3onTertiaryFixed(const QColor &color);
-    QColor m3onTertiaryFixedVariant() const;
-    void set_m3onTertiaryFixedVariant(const QColor &color);
-    QColor m3error() const;
-    void set_m3error(const QColor &color);
-    QColor m3onError() const;
-    void set_m3onError(const QColor &color);
-    QColor m3errorContainer() const;
-    void set_m3errorContainer(const QColor &color);
-    QColor m3onErrorContainer() const;
-    void set_m3onErrorContainer(const QColor &color);
-    QColor colSubtext() const;
-    void set_colSubtext(const QColor &color);
-    QColor colLayer0() const;
-    void set_colLayer0(const QColor &color);
-    QColor colLayer1() const;
-    void set_colLayer1(const QColor &color);
-    QColor colLayer2() const;
-    void set_colLayer2(const QColor &color);
-    QColor colLayer3() const;
-    void set_colLayer3(const QColor &color);
-    QColor colLayer4() const;
-    void set_colLayer4(const QColor &color);
-    QColor colOnLayer0() const;
-    void set_colOnLayer0(const QColor &color);
-    QColor colOnLayer1() const;
-    void set_colOnLayer1(const QColor &color);
-    QColor colOnLayer2() const;
-    void set_colOnLayer2(const QColor &color);
-    QColor colOnLayer3() const;
-    void set_colOnLayer3(const QColor &color);
-    QColor colOnLayer4() const;
-    void set_colOnLayer4(const QColor &color);
-    QColor colLayer0Hover() const;
-    void set_colLayer0Hover(const QColor &color);
-    QColor colLayer0Active() const;
-    void set_colLayer0Active(const QColor &color);
-    QColor colLayer1Hover() const;
-    void set_colLayer1Hover(const QColor &color);
-    QColor colLayer1Active() const;
-    void set_colLayer1Active(const QColor &color);
-    QColor colLayer2Hover() const;
-    void set_colLayer2Hover(const QColor &color);
-    QColor colLayer2Active() const;
-    void set_colLayer2Active(const QColor &color);
-    QColor colLayer3Hover() const;
-    void set_colLayer3Hover(const QColor &color);
-    QColor colLayer3Active() const;
-    void set_colLayer3Active(const QColor &color);
-    QColor colLayer4Hover() const;
-    void set_colLayer4Hover(const QColor &color);
-    QColor colLayer4Active() const;
-    void set_colLayer4Active(const QColor &color);
-    QColor colPrimary() const;
-    void set_colPrimary(const QColor &color);
-    QColor colOnPrimary() const;
-    void set_colOnPrimary(const QColor &color);
-    QColor colPrimaryHover() const;
-    void set_colPrimaryHover(const QColor &color);
-    QColor colPrimaryActive() const;
-    void set_colPrimaryActive(const QColor &color);
-    QColor colPrimaryContainer() const;
-    void set_colPrimaryContainer(const QColor &color);
-    QColor colOnPrimaryContainer() const;
-    void set_colOnPrimaryContainer(const QColor &color);
-    QColor colPrimaryContainerHover() const;
-    void set_colPrimaryContainerHover(const QColor &color);
-    QColor colPrimaryContainerActive() const;
-    void set_colPrimaryContainerActive(const QColor &color);
-    QColor colPrimaryFixed() const;
-    void set_colPrimaryFixed(const QColor &color);
-    QColor colPrimaryFixedDim() const;
-    void set_colPrimaryFixedDim(const QColor &color);
-    QColor colOnPrimaryFixed() const;
-    void set_colOnPrimaryFixed(const QColor &color);
-    QColor colOnPrimaryFixedVariant() const;
-    void set_colOnPrimaryFixedVariant(const QColor &color);
-    QColor colSecondary() const;
-    void set_colSecondary(const QColor &color);
-    QColor colOnSecondary() const;
-    void set_colOnSecondary(const QColor &color);
-    QColor colSecondaryHover() const;
-    void set_colSecondaryHover(const QColor &color);
-    QColor colSecondaryActive() const;
-    void set_colSecondaryActive(const QColor &color);
-    QColor colSecondaryContainer() const;
-    void set_colSecondaryContainer(const QColor &color);
-    QColor colOnSecondaryContainer() const;
-    void set_colOnSecondaryContainer(const QColor &color);
-    QColor colSecondaryContainerHover() const;
-    void set_colSecondaryContainerHover(const QColor &color);
-    QColor colSecondaryContainerActive() const;
-    void set_colSecondaryContainerActive(const QColor &color);
-    QColor colSecondaryFixed() const;
-    void set_colSecondaryFixed(const QColor &color);
-    QColor colSecondaryFixedDim() const;
-    void set_colSecondaryFixedDim(const QColor &color);
-    QColor colOnSecondaryFixed() const;
-    void set_colOnSecondaryFixed(const QColor &color);
-    QColor colOnSecondaryFixedVariant() const;
-    void set_colOnSecondaryFixedVariant(const QColor &color);
-    QColor colTertiary() const;
-    void set_colTertiary(const QColor &color);
-    QColor colOnTertiary() const;
-    void set_colOnTertiary(const QColor &color);
-    QColor colTertiaryHover() const;
-    void set_colTertiaryHover(const QColor &color);
-    QColor colTertiaryActive() const;
-    void set_colTertiaryActive(const QColor &color);
-    QColor colTertiaryContainer() const;
-    void set_colTertiaryContainer(const QColor &color);
-    QColor colOnTertiaryContainer() const;
-    void set_colOnTertiaryContainer(const QColor &color);
-    QColor colTertiaryContainerHover() const;
-    void set_colTertiaryContainerHover(const QColor &color);
-    QColor colTertiaryContainerActive() const;
-    void set_colTertiaryContainerActive(const QColor &color);
-    QColor colTertiaryFixed() const;
-    void set_colTertiaryFixed(const QColor &color);
-    QColor colTertiaryFixedDim() const;
-    void set_colTertiaryFixedDim(const QColor &color);
-    QColor colOnTertiaryFixed() const;
-    void set_colOnTertiaryFixed(const QColor &color);
-    QColor colOnTertiaryFixedVariant() const;
-    void set_colOnTertiaryFixedVariant(const QColor &color);
-    QColor colSurfaceContainerLow() const;
-    void set_colSurfaceContainerLow(const QColor &color);
-    QColor colSurfaceContainer() const;
-    void set_colSurfaceContainer(const QColor &color);
-    QColor colSurfaceContainerHigh() const;
-    void set_colSurfaceContainerHigh(const QColor &color);
-    QColor colSurfaceContainerHighest() const;
-    void set_colSurfaceContainerHighest(const QColor &color);
-    QColor colSurfaceContainerHighestHover() const;
-    void set_colSurfaceContainerHighestHover(const QColor &color);
-    QColor colSurfaceContainerHighestActive() const;
-    void set_colSurfaceContainerHighestActive(const QColor &color);
-    QColor colOnSurface() const;
-    void set_colOnSurface(const QColor &color);
-    QColor colOnSurfaceVariant() const;
-    void set_colOnSurfaceVariant(const QColor &color);
-    QColor colInversePrimary() const;
-    void set_colInversePrimary(const QColor &color);
-    QColor colTooltip() const;
-    void set_colTooltip(const QColor &color);
-    QColor colOnTooltip() const;
-    void set_colOnTooltip(const QColor &color);
-    QColor colScrim() const;
-    void set_colScrim(const QColor &color);
-    QColor colShadow() const;
-    void set_colShadow(const QColor &color);
-    QColor colOutline() const;
-    void set_colOutline(const QColor &color);
-    QColor colOutlineVariant() const;
-    void set_colOutlineVariant(const QColor &color);
-    QColor colError() const;
-    void set_colError(const QColor &color);
-    QColor colOnError() const;
-    void set_colOnError(const QColor &color);
-    QColor colErrorHover() const;
-    void set_colErrorHover(const QColor &color);
-    QColor colErrorActive() const;
-    void set_colErrorActive(const QColor &color);
-    QColor colErrorContainer() const;
-    void set_colErrorContainer(const QColor &color);
-    QColor colOnErrorContainer() const;
-    void set_colOnErrorContainer(const QColor &color);
-    QColor colErrorContainerHover() const;
-    void set_colErrorContainerHover(const QColor &color);
-    QColor colErrorContainerActive() const;
-    void set_colErrorContainerActive(const QColor &color);
+    QColor sourceColor() const { return m_sourceColor; }
+    bool dark() const { return m_dark; }
+    QColor primary() const { return valueAt(0); }
+    void setPrimary(const QColor &value) { setRole(QStringLiteral("primary"), value); }
+    QColor onPrimary() const { return valueAt(1); }
+    void setOnPrimary(const QColor &value) { setRole(QStringLiteral("onPrimary"), value); }
+    QColor primaryContainer() const { return valueAt(2); }
+    void setPrimaryContainer(const QColor &value) { setRole(QStringLiteral("primaryContainer"), value); }
+    QColor onPrimaryContainer() const { return valueAt(3); }
+    void setOnPrimaryContainer(const QColor &value) { setRole(QStringLiteral("onPrimaryContainer"), value); }
+    QColor primaryFixed() const { return valueAt(4); }
+    void setPrimaryFixed(const QColor &value) { setRole(QStringLiteral("primaryFixed"), value); }
+    QColor primaryFixedDim() const { return valueAt(5); }
+    void setPrimaryFixedDim(const QColor &value) { setRole(QStringLiteral("primaryFixedDim"), value); }
+    QColor onPrimaryFixed() const { return valueAt(6); }
+    void setOnPrimaryFixed(const QColor &value) { setRole(QStringLiteral("onPrimaryFixed"), value); }
+    QColor onPrimaryFixedVariant() const { return valueAt(7); }
+    void setOnPrimaryFixedVariant(const QColor &value) { setRole(QStringLiteral("onPrimaryFixedVariant"), value); }
+    QColor secondary() const { return valueAt(8); }
+    void setSecondary(const QColor &value) { setRole(QStringLiteral("secondary"), value); }
+    QColor onSecondary() const { return valueAt(9); }
+    void setOnSecondary(const QColor &value) { setRole(QStringLiteral("onSecondary"), value); }
+    QColor secondaryContainer() const { return valueAt(10); }
+    void setSecondaryContainer(const QColor &value) { setRole(QStringLiteral("secondaryContainer"), value); }
+    QColor onSecondaryContainer() const { return valueAt(11); }
+    void setOnSecondaryContainer(const QColor &value) { setRole(QStringLiteral("onSecondaryContainer"), value); }
+    QColor secondaryFixed() const { return valueAt(12); }
+    void setSecondaryFixed(const QColor &value) { setRole(QStringLiteral("secondaryFixed"), value); }
+    QColor secondaryFixedDim() const { return valueAt(13); }
+    void setSecondaryFixedDim(const QColor &value) { setRole(QStringLiteral("secondaryFixedDim"), value); }
+    QColor onSecondaryFixed() const { return valueAt(14); }
+    void setOnSecondaryFixed(const QColor &value) { setRole(QStringLiteral("onSecondaryFixed"), value); }
+    QColor onSecondaryFixedVariant() const { return valueAt(15); }
+    void setOnSecondaryFixedVariant(const QColor &value) { setRole(QStringLiteral("onSecondaryFixedVariant"), value); }
+    QColor tertiary() const { return valueAt(16); }
+    void setTertiary(const QColor &value) { setRole(QStringLiteral("tertiary"), value); }
+    QColor onTertiary() const { return valueAt(17); }
+    void setOnTertiary(const QColor &value) { setRole(QStringLiteral("onTertiary"), value); }
+    QColor tertiaryContainer() const { return valueAt(18); }
+    void setTertiaryContainer(const QColor &value) { setRole(QStringLiteral("tertiaryContainer"), value); }
+    QColor onTertiaryContainer() const { return valueAt(19); }
+    void setOnTertiaryContainer(const QColor &value) { setRole(QStringLiteral("onTertiaryContainer"), value); }
+    QColor tertiaryFixed() const { return valueAt(20); }
+    void setTertiaryFixed(const QColor &value) { setRole(QStringLiteral("tertiaryFixed"), value); }
+    QColor tertiaryFixedDim() const { return valueAt(21); }
+    void setTertiaryFixedDim(const QColor &value) { setRole(QStringLiteral("tertiaryFixedDim"), value); }
+    QColor onTertiaryFixed() const { return valueAt(22); }
+    void setOnTertiaryFixed(const QColor &value) { setRole(QStringLiteral("onTertiaryFixed"), value); }
+    QColor onTertiaryFixedVariant() const { return valueAt(23); }
+    void setOnTertiaryFixedVariant(const QColor &value) { setRole(QStringLiteral("onTertiaryFixedVariant"), value); }
+    QColor error() const { return valueAt(24); }
+    void setError(const QColor &value) { setRole(QStringLiteral("error"), value); }
+    QColor onError() const { return valueAt(25); }
+    void setOnError(const QColor &value) { setRole(QStringLiteral("onError"), value); }
+    QColor errorContainer() const { return valueAt(26); }
+    void setErrorContainer(const QColor &value) { setRole(QStringLiteral("errorContainer"), value); }
+    QColor onErrorContainer() const { return valueAt(27); }
+    void setOnErrorContainer(const QColor &value) { setRole(QStringLiteral("onErrorContainer"), value); }
+    QColor surface() const { return valueAt(28); }
+    void setSurface(const QColor &value) { setRole(QStringLiteral("surface"), value); }
+    QColor onSurface() const { return valueAt(29); }
+    void setOnSurface(const QColor &value) { setRole(QStringLiteral("onSurface"), value); }
+    QColor onSurfaceVariant() const { return valueAt(30); }
+    void setOnSurfaceVariant(const QColor &value) { setRole(QStringLiteral("onSurfaceVariant"), value); }
+    QColor surfaceDim() const { return valueAt(31); }
+    void setSurfaceDim(const QColor &value) { setRole(QStringLiteral("surfaceDim"), value); }
+    QColor surfaceBright() const { return valueAt(32); }
+    void setSurfaceBright(const QColor &value) { setRole(QStringLiteral("surfaceBright"), value); }
+    QColor surfaceContainerLowest() const { return valueAt(33); }
+    void setSurfaceContainerLowest(const QColor &value) { setRole(QStringLiteral("surfaceContainerLowest"), value); }
+    QColor surfaceContainerLow() const { return valueAt(34); }
+    void setSurfaceContainerLow(const QColor &value) { setRole(QStringLiteral("surfaceContainerLow"), value); }
+    QColor surfaceContainer() const { return valueAt(35); }
+    void setSurfaceContainer(const QColor &value) { setRole(QStringLiteral("surfaceContainer"), value); }
+    QColor surfaceContainerHigh() const { return valueAt(36); }
+    void setSurfaceContainerHigh(const QColor &value) { setRole(QStringLiteral("surfaceContainerHigh"), value); }
+    QColor surfaceContainerHighest() const { return valueAt(37); }
+    void setSurfaceContainerHighest(const QColor &value) { setRole(QStringLiteral("surfaceContainerHighest"), value); }
+    QColor outline() const { return valueAt(38); }
+    void setOutline(const QColor &value) { setRole(QStringLiteral("outline"), value); }
+    QColor outlineVariant() const { return valueAt(39); }
+    void setOutlineVariant(const QColor &value) { setRole(QStringLiteral("outlineVariant"), value); }
+    QColor inverseSurface() const { return valueAt(40); }
+    void setInverseSurface(const QColor &value) { setRole(QStringLiteral("inverseSurface"), value); }
+    QColor inverseOnSurface() const { return valueAt(41); }
+    void setInverseOnSurface(const QColor &value) { setRole(QStringLiteral("inverseOnSurface"), value); }
+    QColor inversePrimary() const { return valueAt(42); }
+    void setInversePrimary(const QColor &value) { setRole(QStringLiteral("inversePrimary"), value); }
+    QColor shadow() const { return valueAt(43); }
+    void setShadow(const QColor &value) { setRole(QStringLiteral("shadow"), value); }
+    QColor scrim() const { return valueAt(44); }
+    void setScrim(const QColor &value) { setRole(QStringLiteral("scrim"), value); }
+    QColor surfaceTint() const { return valueAt(45); }
+    void setSurfaceTint(const QColor &value) { setRole(QStringLiteral("surfaceTint"), value); }
 
     Q_INVOKABLE QColor color(const QString &role) const;
     Q_INVOKABLE bool hasRole(const QString &role) const;
@@ -442,20 +178,12 @@ class ColorPalette : public QObject {
     Q_INVOKABLE void clearOverrides();
     Q_INVOKABLE bool applyOverrides(const QVariantMap &roles, bool *ok = nullptr);
     Q_INVOKABLE QVariantMap roleOverrides() const;
+    Q_INVOKABLE QVariantMap roles() const;
+    Q_INVOKABLE bool resetToDefaults(bool dark);
     bool setBaseRoles(const QVariantMap &roles, bool dark, bool resetOverrides = false,
                       QObject *owner = nullptr);
     static QVariantMap defaultRoles(bool dark, const QColor &seed);
-    Q_INVOKABLE bool resetToDefaults(bool dark);
-    Q_INVOKABLE QVariantMap roles() const;
-
-    static QString roleToProperty(const QString &role);
-    static QString propertyToRole(const QString &property);
     static QStringList roleNamesList();
-    static QStringList propertyNamesList();
-    static QString snakeToM3(const QString &role);
-    static const QVector<QColor> &defaultDark();
-    static const QVector<QColor> &defaultLight();
-
     Q_INVOKABLE static QColor mix(const QColor &first, const QColor &second, qreal amount = 0.5);
     Q_INVOKABLE static QColor applyAlpha(const QColor &color, qreal alpha);
 
@@ -467,11 +195,7 @@ class ColorPalette : public QObject {
     void darkChanged();
 
   private:
-    static QString canonicalRole(const QString &role);
-    QColor raw(const char *role) const;
-    QColor derived(const char *name) const;
-    QColor overrideFor(const char *name) const;
-
+    QColor valueAt(int index) const;
     QPointer<QObject> m_baseOwner;
     QVector<QColor> m_values;
     QHash<QString, QColor> m_overrides;
@@ -479,4 +203,4 @@ class ColorPalette : public QObject {
     bool m_dark = true;
 };
 
-} // namespace md3e
+}

@@ -13,7 +13,7 @@ Item {
     property bool selected: false
     property bool selectedEnabled: false
 
-    property color color: Appearance.colors.colOnSurface
+    property color color: Theme.colors.onSurface
     property color hoverColor: root.color
     property color focusColor: root.color
     property color pressedColor: root.color

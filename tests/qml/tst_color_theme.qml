@@ -4,73 +4,86 @@ import MD3E.Color
 import MD3E.Theme
 
 TestCase {
-    id: testCase
     name: "ColorTheme"
 
     function cleanup() {
-        Theme.clearRoleOverrides();
-        Theme.setThemeMode("dark");
+        Theme.reset();
     }
 
-    function test_stateColors() {
+    function test_interactionTokens() {
         compare(Appearance.interaction.hoverStateLayerOpacity, 0.08);
         compare(Appearance.interaction.pressedStateLayerOpacity, 0.10);
         compare(Appearance.interaction.rippleOpacity, Appearance.interaction.pressedStateLayerOpacity);
-        compare(ColorScheme.colPrimaryHover.toString(), "#7dc4df");
-        Theme.setThemeMode("light");
-        compare(ColorScheme.colPrimaryHover.toString(), "#1d7389");
+    }
+
+    function test_publicRoles() {
+        const names = Theme.colors.roleNames;
+        compare(names.length, 46);
+        compare(Object.keys(Theme.colors.roles()).length, 46);
+        for (const name of names) {
+            verify(/^[a-z][a-zA-Z]*$/.test(name), name);
+            compare(Theme.colors[name].toString(), Theme.color(name).toString(), name);
+            compare(Theme.colors[name].toString(), ColorScheme[name].toString(), name);
+        }
+        compare(Theme.colors.primary.toString(), "#88d0ec");
+        compare(Theme.colors.surfaceContainer.toString(), "#1b2023");
+        compare(Theme.colors.onSurfaceVariant.toString(), "#bfc8cc");
+        compare(Theme.colors.scrim.toString(), "#000000");
+        compare(Theme.colors.shadow.toString(), "#000000");
     }
 
     function test_overrideRoundTrip() {
-        verify(Theme.setRole("m3primary", "#80112233"));
+        verify(Theme.setRoles({primary: "#80112233", onPrimary: "#121212"}));
         compare(Theme.roleOverrides.primary, "#80112233");
+        compare(Theme.roleOverrides.onPrimary, "#121212");
         Theme.refresh();
         Theme.setThemeMode("light");
-        compare(ColorScheme.colPrimary.toString(), "#80112233");
+        compare(Theme.colors.primary.toString(), "#80112233");
+        compare(Theme.color("onPrimary").toString(), "#121212");
         Theme.clearRole("primary");
-        compare(ColorScheme.colPrimary.toString(), "#09677f");
-        ColorScheme.colPrimary = "#012345";
-        compare(Theme.roleOverrides.colPrimary, "#012345");
+        compare(Theme.colors.primary.toString(), "#09677f");
+        Theme.colors.primary = "#012345";
+        compare(Theme.roleOverrides.primary, "#012345");
         Theme.clearRoleOverrides();
-        compare(ColorScheme.colPrimary.toString(), "#09677f");
+        compare(Theme.colors.primary.toString(), "#09677f");
     }
 
     function test_invalidBatchDoesNotMutatePalette() {
-        verify(!Theme.setRoles({primary: "#453633", unknown: "#ffffff"}));
-        compare(ColorScheme.colPrimary.toString(), "#88d0ec");
-        verify(!Theme.setRole("m3Primary", "#000000"));
+        for (const name of ["background", "onBackground", "surfaceVariant", "m3primary", "colPrimary",
+                            "colPrimaryHover", "on_primary", "sourceColor", "source_color", "unknown"]) {
+            const batch = { primary: "#453633" };
+            batch[name] = "#ffffff";
+            verify(!Theme.setRoles(batch), name);
+            verify(!Theme.setRole(name, "#000000"), name);
+        }
+        compare(Theme.colors.primary.toString(), "#88d0ec");
         compare(Object.keys(Theme.roleOverrides).length, 0);
         Theme.refresh();
-        compare(ColorScheme.colPrimary.toString(), "#88d0ec");
+        compare(Theme.colors.primary.toString(), "#88d0ec");
     }
 
-    function test_sourceOverride() {
-        verify(Theme.setRoles({sourceColor: "#80445566", on_primary: "#121212"}));
-        compare(ColorScheme.sourceColor.toString(), "#80445566");
-        Theme.refresh();
-        compare(Theme.color("source_color").toString(), "#80445566");
-        Theme.clearRole("source_color");
-        compare(ColorScheme.sourceColor.toString(), "#669cb1");
-        compare(Theme.color("on_primary").toString(), "#121212");
-    }
-
-    function test_defaultsFollowThemeMode() {
-        compare(ColorScheme.m3primary.toString(), "#88d0ec");
-        compare(ColorScheme.m3surfaceContainer.toString(), "#1b2023");
-        compare(ColorScheme.colPrimary.toString(), ColorScheme.m3primary.toString());
-        compare(ColorScheme.sourceColor.toString(), "#669cb1");
+    function test_sourceMetadata() {
+        let rejected = false;
+        try {
+            Theme.colors.sourceColor = "#123456";
+        } catch (error) {
+            rejected = true;
+        }
+        verify(rejected);
+        compare(Theme.colors.sourceColor.toString(), "#669cb1");
+        Theme.setSeedColor("#6750a4");
+        compare(Theme.colors.sourceColor.toString(), "#6750a4");
+        compare(Theme.seedColor.toString(), "#6750a4");
+        compare(Object.keys(Theme.roleOverrides).length, 0);
     }
 
     function test_manualRoleOverrides() {
-        ColorScheme.setRole("primary", "#123456");
-        compare(ColorScheme.m3primary.toString(), "#123456");
-        compare(ColorScheme.colPrimary.toString(), "#123456");
-        ColorScheme.setRole("colLayer3", "#abcdef");
-        compare(ColorScheme.colLayer3.toString(), "#abcdef");
-        verify(!ColorScheme.setRole("nope", "#000000"));
-
+        verify(ColorScheme.setRole("primary", "#123456"));
+        compare(Theme.colors.primary.toString(), "#123456");
+        ColorScheme.surfaceContainerHigh = "#abcdef";
+        compare(Theme.roleOverrides.surfaceContainerHigh, "#abcdef");
         Theme.clearRoleOverrides();
-        compare(ColorScheme.m3primary.toString(), "#88d0ec");
+        compare(ColorScheme.primary.toString(), "#88d0ec");
     }
 
     function test_staticEngine() {
@@ -78,14 +91,14 @@ TestCase {
         Theme.setDynamicColor(true);
         compare(Theme.dynamicColor, false);
         compare(Theme.engineName, "static");
-        Theme.reset();
     }
 
     function test_themeSwitchLightDark() {
         Theme.setThemeMode("light");
         compare(Theme.dark, false);
-        compare(ColorScheme.colPrimary.toString(), Theme.color("primary").toString());
+        compare(Theme.colors.primary.toString(), "#09677f");
         Theme.setThemeMode("dark");
         compare(Theme.dark, true);
+        compare(Theme.colors.primary.toString(), "#88d0ec");
     }
 }

@@ -1,17 +1,11 @@
 pragma Singleton
 import QtQuick
-import MD3E.Color
 
-// MD3E.Theme design tokens: semantic colour aliases, shape radii, motion and
-// interaction values. Colours resolve live through MD3E.Color's ColorScheme.
 QtObject {
     id: root
 
     readonly property string name: "MD3E.Theme"
     readonly property string version: "0.1.0"
-
-    readonly property QtObject m3colors: ColorScheme
-    readonly property QtObject colors: ColorScheme.colors
 
     readonly property QtObject spacing: QtObject {
         property int xSmall: 4
@@ -69,9 +63,9 @@ QtObject {
         readonly property int hoverStateLayerDuration: 15
         readonly property int focusStateLayerDuration: 45
         readonly property int stateLayerFadeOutDuration: 15
-        readonly property real hoverStateLayerOpacity: ColorScheme.hoverStateLayerOpacity
+        readonly property real hoverStateLayerOpacity: 0.08
         readonly property real focusStateLayerOpacity: 0.10
-        readonly property real pressedStateLayerOpacity: ColorScheme.pressedStateLayerOpacity
+        readonly property real pressedStateLayerOpacity: 0.10
         readonly property real selectedStateLayerOpacity: 0.10
     }
 

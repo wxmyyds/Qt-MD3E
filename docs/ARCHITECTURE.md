@@ -27,18 +27,17 @@ md3e_mcu        → MD3E.Color、cirrus_mcu
 MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 ```
 
-- `MD3E.Color` 是纯基座：提供 49 个 M3 语义角色、按状态层模型派生的 `col*`
-  颜色角色、`ColorEngine` C++ 抽象接口与 `ColorUtils` 颜色计算工具。它不依赖
+- `MD3E.Color` 提供 46 个语义颜色角色、`ColorEngine` C++ 抽象接口与 `ColorUtils` 颜色计算工具。它不依赖
   MCU 或任何其他 MD3E 模块。
 - `MD3E.Theme` 负责主题状态（`themeMode`、`themeScheme`、`seedColor`、`colorSpec`、
   `contrastLevel`）、角色覆盖与静态/动态配色调度。静态配色使用内置默认调色板
   （spec 2021，种子 `#669cb1`，Light/Dark 两套），数据位于
   `src/color/data/default-palette-{dark,light}.json`，由 `tools/generate_palette.py`
-  生成 `ColorPalette.{h,cpp}`；动态配色在启用 MCU 时同步生成，或通过
+  生成 `ColorPalette.h` 和私有表 `ColorRoles_p.h`；动态配色在启用 MCU 时同步生成，或通过
   `setColorEngine()` 接入自定义引擎。自定义引擎由调用方持有，销毁后
   `engineReady` 变为 `false`，需显式选择引擎或重置主题。
 - 静态引擎不支持开启动态配色，修改种子只更新 `source_color`，不重新生成静态色。
-  引擎须返回 49 个有效原始角色和 `source_color`。引擎报错或结果缺失、无效时，
+  引擎须恰好返回 46 个有效的下划线命名角色和 `source_color`。引擎报错或结果不符合契约时，
   保留上次成功的配置和调色板，设置 `Theme.errorString`，不切换引擎或填充缺失颜色。
 - `MD3E_WITH_MCU` 控制 `md3e_mcu` 的构建。启用时，`md3e_theme` 私有链接该库并定义 `MD3E_HAS_MCU`，
   `Theme` 自动加载 `McuColorEngine` 作为默认引擎；关闭时 `Theme` 的静态配色、
@@ -68,18 +67,31 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 
 ## 颜色角色
 
-所有组件颜色经由语义角色访问（`Theme.colors.colPrimary`、`ColorScheme.colOnSurface`、
-`Theme.m3colors.m3surface` 等）。每个角色都允许在任意层级手动指定：
+组件统一通过 `Theme.colors` 读取颜色，例如 `Theme.colors.onPrimary`。仅使用 Color 时，
+`ColorScheme` 提供同一调色板。属性、`roleNames`、`roles()`、按名称查询与覆盖均使用小驼峰。
 
-- `Theme.colors` 属性赋值、`ColorScheme.setRole()` 和 `Theme.setRole()` 共用
-  `ColorPalette` 中的一份覆盖表。切换主题和刷新引擎只更新底色，不重放覆盖值。
-- `primary` 与 `m3primary` 表示同一原始角色；`colPrimary` 是独立的派生角色。
-  `sourceColor` 与 `source_color` 也共享覆盖项，覆盖它不会改变引擎的种子参数。
-- `Theme.setRoles({...})` 先校验整批输入，未知角色、无效颜色或同一角色的冲突值
-  均返回 `false`，且不修改任何覆盖。导出时原始角色使用下划线名称，半透明色保留
-  `#AARRGGBB`。使用 `Theme.clearRole(name)` 或 `Theme.clearRoleOverrides()` 恢复底色。
-- Hover / Active 派生色使用内容色向容器色叠加 8% / 10%。透明度由 `ColorScheme`
-  提供，`Appearance.interaction` 读取相同数值。组件实例的显式颜色设置优先。
+本库依据 [MD3 颜色角色](https://m3.material.io/styles/color/roles) 选用以下 46 项，不将它们视为所有平台的固定数量：
+
+| 分组 | 角色 |
+| --- | --- |
+| 强调色（24） | `primary`、`onPrimary`、`primaryContainer`、`onPrimaryContainer`、`primaryFixed`、`primaryFixedDim`、`onPrimaryFixed`、`onPrimaryFixedVariant`；`secondary` 和 `tertiary` 各有同样八项 |
+| 错误（4） | `error`、`onError`、`errorContainer`、`onErrorContainer` |
+| 表面（10） | `surface`、`onSurface`、`onSurfaceVariant`、`surfaceDim`、`surfaceBright`、`surfaceContainerLowest`、`surfaceContainerLow`、`surfaceContainer`、`surfaceContainerHigh`、`surfaceContainerHighest` |
+| 轮廓（2） | `outline`、`outlineVariant` |
+| 反色（3） | `inverseSurface`、`inverseOnSurface`、`inversePrimary` |
+| 辅助（3） | `shadow`、`scrim`、`surfaceTint` |
+
+- 迁移：背景、背景内容、旧变体表面分别使用 `surface`、`onSurface`、`surfaceContainerHighest`。
+  保留 `onSurfaceVariant`。旧前缀和派生角色不是别名。不再通过 Appearance 或控制器的单独属性查颜色。
+- 引擎和静态 JSON 的角色键使用下划线。C++ 的 `ColorEngine::roleNames()` 列出 46 个引擎键，
+  `roleToProperty()` 和 `propertyToRole()` 负责名称转换。引擎另返回 `source_color`，
+  可通过只读 `Theme.colors.sourceColor` 查看；它不是角色。使用 `Theme.setSeedColor()` 改变生成参数。
+- `Theme.colors.primary = "#123456"`、`ColorScheme.setRole()` 和 `Theme.setRole()` 共用一份覆盖表。
+  `Theme.setRoles({primary: "#80112233", onPrimary: "#ffffff"})` 原子更新，未知角色或无效颜色
+  使整批返回 `false`，半透明色以 `#AARRGGBB` 导出。主题切换和刷新保留覆盖；使用
+  `Theme.clearRole(name)` 或 `Theme.clearRoleOverrides()` 恢复底色。
+- 不预计算交互色。`Appearance.interaction` 提供 hover 0.08、focus/pressed 0.10 等透明度；
+  按钮通过 `StateLayer` 和 `RippleEffect` 叠加。遮罩和阴影的透明度也由使用方指定。
 
 ## 构建裁剪
 

@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QStringList>
 
+#include "ColorPalette.h"
 #include "ThemeController.h"
 
 // Verifies the theme actually produces the expected colours in both build
@@ -64,12 +65,12 @@ class ThemeColorTest : public QObject {
         theme->setThemeMode(QStringLiteral("dark"));
         QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
                  QStringLiteral("#88d0ec"));
-        QCOMPARE(theme->color(QStringLiteral("surface_container")).name(QColor::HexRgb),
+        QCOMPARE(theme->color(QStringLiteral("surfaceContainer")).name(QColor::HexRgb),
                  QStringLiteral("#1b2023"));
         theme->setThemeMode(QStringLiteral("light"));
         QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
                  QStringLiteral("#09677f"));
-        QCOMPARE(theme->color(QStringLiteral("surface_container")).name(QColor::HexRgb),
+        QCOMPARE(theme->color(QStringLiteral("surfaceContainer")).name(QColor::HexRgb),
                  QStringLiteral("#eaeef2"));
     }
 
@@ -100,7 +101,7 @@ class ThemeColorTest : public QObject {
         // Reference values from tests/data/mcu_reference.json.
         QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
                  QStringLiteral("#cfbdfe"));
-        QCOMPARE(theme->color(QStringLiteral("surface_container")).name(QColor::HexRgb),
+        QCOMPARE(theme->color(QStringLiteral("surfaceContainer")).name(QColor::HexRgb),
                  QStringLiteral("#211f24"));
     }
 
@@ -113,7 +114,7 @@ class ThemeColorTest : public QObject {
         theme->setSeedColor(QColor(QStringLiteral("#6750a4")));
         QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
                  QStringLiteral("#88d0ec"));
-        QCOMPARE(theme->color(QStringLiteral("source_color")).name(QColor::HexRgb),
+        QCOMPARE(md3e::ColorPalette::instance()->sourceColor().name(QColor::HexRgb),
                  QStringLiteral("#6750a4"));
     }
 
@@ -128,7 +129,7 @@ class ThemeColorTest : public QObject {
         theme->setThemeScheme(QStringLiteral("scheme-expressive"));
         QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
                  QStringLiteral("#c7b4f5"));
-        QCOMPARE(theme->color(QStringLiteral("surface_container")).name(QColor::HexRgb),
+        QCOMPARE(theme->color(QStringLiteral("surfaceContainer")).name(QColor::HexRgb),
                  QStringLiteral("#1f152a"));
     }
 
@@ -171,8 +172,8 @@ class ThemeColorTest : public QObject {
         theme->setDynamicColor(true);
         QVERIFY(!theme->dynamicColor());
         theme->setSeedColor(QColor("#ff0000"));
-        QCOMPARE(theme->color("source_color").name(), QStringLiteral("#ff0000"));
-        QCOMPARE(theme->primary().name(), QStringLiteral("#88d0ec"));
+        QCOMPARE(md3e::ColorPalette::instance()->sourceColor().name(), QStringLiteral("#ff0000"));
+        QCOMPARE(theme->color("primary").name(), QStringLiteral("#88d0ec"));
     }
 
     void rejectInvalidEngineResults()
@@ -185,9 +186,10 @@ class ThemeColorTest : public QObject {
         QVERIFY(!theme->errorString().isEmpty());
         for (const auto &role : md3e::ColorEngine::roleNames())
             engine.palette.insert(role, "#112233");
+        engine.palette.insert("source_color", "#123456");
         QVERIFY(theme->setColorEngine(&engine));
         QVERIFY(theme->errorString().isEmpty());
-        QCOMPARE(theme->primary().name(), QStringLiteral("#112233"));
+        QCOMPARE(theme->color("primary").name(), QStringLiteral("#112233"));
         QSignalSpy changed(theme, &md3e::ThemeController::colorsChanged);
         engine.palette["primary"] = "#445566";
         engine.error = "generation failed";
@@ -202,11 +204,11 @@ class ThemeColorTest : public QObject {
         QVERIFY(theme->dark());
         QVERIFY(!theme->errorString().isEmpty());
         QCOMPARE(changed.count(), 0);
-        QCOMPARE(theme->primary().name(), QStringLiteral("#112233"));
+        QCOMPARE(theme->color("primary").name(), QStringLiteral("#112233"));
         engine.palette["outline"] = "#abcdef";
         theme->refresh();
         QVERIFY(theme->errorString().isEmpty());
-        QCOMPARE(theme->primary().name(), QStringLiteral("#445566"));
+        QCOMPARE(theme->color("primary").name(), QStringLiteral("#445566"));
         QCOMPARE(changed.count(), 1);
     }
 
@@ -217,13 +219,14 @@ class ThemeColorTest : public QObject {
             TestEngine engine;
             for (const auto &role : md3e::ColorEngine::roleNames())
                 engine.palette.insert(role, "#123456");
+            engine.palette.insert("source_color", "#123456");
             QVERIFY(theme->setColorEngine(&engine));
         }
         QVERIFY(!theme->engineReady());
         QVERIFY(!theme->dynamicColor());
         QVERIFY(!theme->errorString().isEmpty());
         theme->refresh();
-        QCOMPARE(theme->primary().name(), QStringLiteral("#123456"));
+        QCOMPARE(theme->color("primary").name(), QStringLiteral("#123456"));
         QVERIFY(theme->setColorEngineName("static"));
         QVERIFY(theme->engineReady());
         QVERIFY(theme->errorString().isEmpty());
@@ -241,7 +244,7 @@ class ThemeColorTest : public QObject {
         QCOMPARE(overrides.count(), 1);
         QVERIFY(theme->roleOverrides().isEmpty());
         QVERIFY(theme->dark());
-        QCOMPARE(theme->primary().name(), QStringLiteral("#88d0ec"));
+        QCOMPARE(theme->color("primary").name(), QStringLiteral("#88d0ec"));
     }
 
     void manualOverridesWinOverEngine()

@@ -1,5 +1,5 @@
 #include "ColorEngine.h"
-#include "ColorPalette.h"
+#include "ColorRoles_p.h"
 
 namespace md3e {
 namespace {
@@ -40,19 +40,28 @@ QString ColorEngine::errorString() const
 
 QStringList ColorEngine::roleNames()
 {
-    QStringList names = ColorPalette::roleNamesList();
-    names.append(QStringLiteral("source_color"));
+    QStringList names;
+    for (const auto &role : palette::roles)
+        names.append(QString::fromLatin1(role.key));
     return names;
 }
 
 QString ColorEngine::roleToProperty(const QString &role)
 {
-    return ColorPalette::roleToProperty(role);
+    for (const auto &entry : palette::roles) {
+        if (role == QLatin1String(entry.key))
+            return QString::fromLatin1(entry.name);
+    }
+    return {};
 }
 
 QString ColorEngine::propertyToRole(const QString &property)
 {
-    return ColorPalette::propertyToRole(property);
+    for (const auto &entry : palette::roles) {
+        if (property == QLatin1String(entry.name))
+            return QString::fromLatin1(entry.key);
+    }
+    return {};
 }
 
 QStringList ColorEngine::supportedSchemes()

@@ -10,6 +10,7 @@ qt_add_qml_module(md3e_color
         ColorEngine.cpp
         ColorPalette.h
         ColorPalette.cpp
+        ColorRoles_p.h
     QML_FILES
         ColorUtils.qml
 )

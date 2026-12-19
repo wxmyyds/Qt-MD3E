@@ -15,15 +15,24 @@ TestCase {
         verify(rejected);
         verify(ColorScheme.resetToDefaults(false));
         compare(ColorScheme.dark, false);
-        compare(ColorScheme.colPrimary.toString(), "#09677f");
+        compare(ColorScheme.primary.toString(), "#09677f");
         verify(ColorScheme.resetToDefaults(true));
-        compare(ColorScheme.colPrimary.toString(), "#88d0ec");
+        compare(ColorScheme.primary.toString(), "#88d0ec");
+    }
+
+    function test_standaloneRoles() {
+        const names = ColorUtils.roleNames();
+        compare(names.length, 46);
+        verify(names.indexOf("onSurfaceVariant") >= 0);
+        compare(names.indexOf("sourceColor"), -1);
+        for (const name of names)
+            compare(ColorScheme[name].toString(), ColorScheme.color(name).toString(), name);
     }
 
     function test_stringColors() {
         compare(ColorUtils.applyAlpha("#ff0000", 0.5).toString(), "#80ff0000");
         compare(ColorUtils.mix("red", "blue").toString(), "#800080");
         compare(ColorUtils.mix("red", "blue", 1).toString(), "#ff0000");
-        compare(ColorUtils.mix(ColorScheme.colPrimary, "blue", 0).toString(), "#0000ff");
+        compare(ColorUtils.mix(ColorScheme.primary, "blue", 0).toString(), "#0000ff");
     }
 }

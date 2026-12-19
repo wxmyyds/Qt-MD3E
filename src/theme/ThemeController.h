@@ -38,23 +38,6 @@ class ThemeController : public QObject {
     Q_PROPERTY(QString errorString READ errorString NOTIFY errorStringChanged)
     Q_PROPERTY(QStringList schemeNames READ schemeNames CONSTANT)
     Q_PROPERTY(QVariantMap roleOverrides READ roleOverrides NOTIFY roleOverridesChanged)
-    Q_PROPERTY(QColor primary READ primary NOTIFY colorsChanged)
-    Q_PROPERTY(QColor onPrimary READ onPrimary NOTIFY colorsChanged)
-    Q_PROPERTY(QColor primaryContainer READ primaryContainer NOTIFY colorsChanged)
-    Q_PROPERTY(QColor onPrimaryContainer READ onPrimaryContainer NOTIFY colorsChanged)
-    Q_PROPERTY(QColor secondary READ secondary NOTIFY colorsChanged)
-    Q_PROPERTY(QColor tertiary READ tertiary NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surface READ surface NOTIFY colorsChanged)
-    Q_PROPERTY(QColor onSurface READ onSurface NOTIFY colorsChanged)
-    Q_PROPERTY(QColor onSurfaceVariant READ onSurfaceVariant NOTIFY colorsChanged)
-    Q_PROPERTY(QColor outline READ outline NOTIFY colorsChanged)
-    Q_PROPERTY(QColor error READ error NOTIFY colorsChanged)
-    Q_PROPERTY(QColor background READ background NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainerLowest READ surfaceContainerLowest NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainerLow READ surfaceContainerLow NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainer READ surfaceContainer NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainerHigh READ surfaceContainerHigh NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainerHighest READ surfaceContainerHighest NOTIFY colorsChanged)
 
   public:
     explicit ThemeController(QObject *parent);
@@ -101,24 +84,6 @@ class ThemeController : public QObject {
     Q_INVOKABLE void reset();
 
     Q_INVOKABLE int effectiveColorSpec() const;
-
-    QColor primary() const;
-    QColor onPrimary() const;
-    QColor primaryContainer() const;
-    QColor onPrimaryContainer() const;
-    QColor secondary() const;
-    QColor tertiary() const;
-    QColor surface() const;
-    QColor onSurface() const;
-    QColor onSurfaceVariant() const;
-    QColor outline() const;
-    QColor error() const;
-    QColor background() const;
-    QColor surfaceContainerLowest() const;
-    QColor surfaceContainerLow() const;
-    QColor surfaceContainer() const;
-    QColor surfaceContainerHigh() const;
-    QColor surfaceContainerHighest() const;
 
   signals:
     void themeModeChanged();

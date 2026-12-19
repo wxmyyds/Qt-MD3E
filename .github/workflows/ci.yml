@@ -49,7 +49,7 @@ jobs:
         if: matrix.name == 'color-only'
         run: |
           python3 tools/generate_palette.py
-          git diff --exit-code -- src/color/ColorPalette.h src/color/ColorPalette.cpp
+          git diff --exit-code -- src/color/ColorPalette.h src/color/ColorRoles_p.h
 
       - name: Install build tools
         run: pip install --upgrade cmake ninja

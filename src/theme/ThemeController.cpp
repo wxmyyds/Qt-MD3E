@@ -303,31 +303,4 @@ void ThemeController::reset()
     applyPalette(defaults, true);
 }
 
-QColor ThemeController::primary() const { return color(QStringLiteral("primary")); }
-QColor ThemeController::onPrimary() const { return color(QStringLiteral("on_primary")); }
-QColor ThemeController::primaryContainer() const { return color(QStringLiteral("primary_container")); }
-QColor ThemeController::onPrimaryContainer() const { return color(QStringLiteral("on_primary_container")); }
-QColor ThemeController::secondary() const { return color(QStringLiteral("secondary")); }
-QColor ThemeController::tertiary() const { return color(QStringLiteral("tertiary")); }
-QColor ThemeController::surface() const { return color(QStringLiteral("surface")); }
-QColor ThemeController::onSurface() const { return color(QStringLiteral("on_surface")); }
-QColor ThemeController::onSurfaceVariant() const { return color(QStringLiteral("on_surface_variant")); }
-QColor ThemeController::outline() const { return color(QStringLiteral("outline")); }
-QColor ThemeController::error() const { return color(QStringLiteral("error")); }
-QColor ThemeController::background() const { return color(QStringLiteral("background")); }
-QColor ThemeController::surfaceContainerLowest() const
-{
-    return color(QStringLiteral("surface_container_lowest"));
-}
-QColor ThemeController::surfaceContainerLow() const { return color(QStringLiteral("surface_container_low")); }
-QColor ThemeController::surfaceContainer() const { return color(QStringLiteral("surface_container")); }
-QColor ThemeController::surfaceContainerHigh() const
-{
-    return color(QStringLiteral("surface_container_high"));
-}
-QColor ThemeController::surfaceContainerHighest() const
-{
-    return color(QStringLiteral("surface_container_highest"));
-}
-
 } // namespace md3e

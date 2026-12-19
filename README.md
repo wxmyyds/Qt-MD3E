@@ -94,10 +94,19 @@ launcher only sets `LD_LIBRARY_PATH` and `MD3E_QML_DIR` for its child process,
 installs nothing into the system or the home directory, and the library's own
 build, install and tests do not include the Gallery.
 
+## Colour roles
+
+Use `Theme.colors.primary`, `Theme.colors.onSurfaceVariant`, or any of the
+[46 semantic roles](docs/ARCHITECTURE.md#颜色角色). The standalone Color module
+exposes the same palette as `ColorScheme`. Pass lowerCamelCase names to
+`Theme.setRoles({primary: "#6750a4", onPrimary: "#ffffff"})`. Set the seed
+separately with `Theme.setSeedColor()`. Only engine results use snake_case
+keys and include the additional `source_color` metadata.
+
 ## Tools
 
-`tools/generate_palette.py` regenerates `src/color/ColorPalette.{h,cpp}` from
-the bundled default palette JSON in `src/color/data/`.
+`tools/generate_palette.py` generates `src/color/ColorPalette.h` and the private
+`src/color/ColorRoles_p.h` table from the bundled palettes in `src/color/data/`.
 
 ## Licensing
 

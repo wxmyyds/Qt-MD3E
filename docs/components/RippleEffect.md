@@ -14,9 +14,9 @@
 
 | 属性 | 默认值 | 说明 |
 | --- | --- | --- |
-| `color` | `Appearance.colors.colOnSurface` | 涟漪填充色，调用方通常传入当前内容色 |
+| `color` | `Theme.colors.onSurface` | 涟漪填充色，调用方通常传入当前内容色 |
 
-调用方通常传入与内容色一致的颜色（如 `colOnPrimary`）。可通过主题覆盖或直接赋值修改。
+调用方通常传入与内容色一致的颜色（如 `Theme.colors.onPrimary`）。可通过主题覆盖或直接赋值修改。
 
 ## 尺寸与圆角
 
@@ -65,7 +65,7 @@
 
 ## 依赖
 
-- `MD3E.Theme`：`Appearance.colors`、`Appearance.interaction`。
+- `MD3E.Theme`：`Theme.colors`、`Appearance.interaction`。
 - `QtQuick`：`Item`、`Canvas`、`Timer`。
 
 ## 已知限制

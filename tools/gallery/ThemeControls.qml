@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import MD3E.Color
 import MD3E.Theme
 import MD3E.Components as MD3EComponents
 
@@ -31,7 +30,7 @@ ColumnLayout {
 
     Text {
         text: "种子颜色"
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelMedium.family
         font.pixelSize: Typography.labelMedium.pixelSize
     }
@@ -57,7 +56,7 @@ ColumnLayout {
                 radius: 14
                 color: modelData
                 border.width: seedField.text.toLowerCase() === modelData ? 2 : 0
-                border.color: Appearance.colors.colOnSurface
+                border.color: Theme.colors.onSurface
                 MouseArea {
                     anchors.fill: parent
                     onClicked: Theme.setSeedColor(modelData)
@@ -68,7 +67,7 @@ ColumnLayout {
 
     Text {
         text: "配色方案"
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelMedium.family
         font.pixelSize: Typography.labelMedium.pixelSize
     }
@@ -81,7 +80,7 @@ ColumnLayout {
 
     Text {
         text: "色彩规范"
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelMedium.family
         font.pixelSize: Typography.labelMedium.pixelSize
     }
@@ -104,7 +103,7 @@ ColumnLayout {
 
     Text {
         text: "引擎：" + Theme.engineName
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelSmall.family
         font.pixelSize: Typography.labelSmall.pixelSize
         wrapMode: Text.Wrap

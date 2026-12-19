@@ -60,7 +60,13 @@ class McuColorTest : public QObject {
             QVERIFY(ok);
             const QVariantMap roles = engine.generateRoles(seedColor, c["scheme"].toString(), dark, spec, 0.0);
 
-            const QJsonObject expected = c["roles"].toObject();
+            QJsonObject expected = c["roles"].toObject();
+            expected.remove("background");
+            expected.remove("on_background");
+            expected.remove("surface_variant");
+            QCOMPARE(expected.size(), 46);
+            QCOMPARE(roles.size(), expected.size() + 1);
+            QCOMPARE(roles.value("source_color").toString(), seed);
             for (auto it = expected.begin(); it != expected.end(); ++it) {
                 QVERIFY2(roles.contains(it.key()), qPrintable("missing role " + it.key()));
                 const QString produced = roles.value(it.key()).toString();
@@ -77,7 +83,7 @@ class McuColorTest : public QObject {
                 ++checked;
             }
         }
-        QVERIFY(checked >= 49 * 12);
+        QCOMPARE(checked, 46 * cases.size());
     }
 
     void defaultPaletteMatchesMcuForDefaultSeed()

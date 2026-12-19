@@ -47,13 +47,13 @@ TestCase {
     }
 
     function test_managedPalette() {
-        Theme.colors.colPrimary = "#abcdef";
+        Theme.colors.primary = "#abcdef";
         compare(ColorScheme.resetToDefaults(false), false);
         compare(Theme.dark, true);
         compare(ColorScheme.dark, true);
-        compare(Theme.colors.colPrimary.toString(), "#abcdef");
+        compare(Theme.colors.primary.toString(), "#abcdef");
         Theme.reset();
-        compare(Theme.colors.colPrimary.toString(), "#88d0ec");
+        compare(Theme.colors.primary.toString(), "#88d0ec");
     }
 
     function test_spacingAndRounding() {

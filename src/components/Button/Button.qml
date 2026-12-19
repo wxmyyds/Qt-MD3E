@@ -43,22 +43,22 @@ T.Button {
     readonly property real contentSpacing: root.sizeToken.spacing
     readonly property real effectiveRadius: root.down ? Appearance.rounding.small : root.height / 2
 
-    readonly property color defaultContainerColor: root.isFilled ? Appearance.colors.colPrimary
-        : root.isTonal ? Appearance.colors.colSecondaryContainer : "transparent"
-    readonly property color defaultContentColor: root.isFilled ? Appearance.colors.colOnPrimary
-        : root.isTonal ? Appearance.colors.colOnSecondaryContainer
-        : root.isOutlined ? Appearance.colors.colOnSurfaceVariant : Appearance.colors.colPrimary
+    readonly property color defaultContainerColor: root.isFilled ? Theme.colors.primary
+        : root.isTonal ? Theme.colors.secondaryContainer : "transparent"
+    readonly property color defaultContentColor: root.isFilled ? Theme.colors.onPrimary
+        : root.isTonal ? Theme.colors.onSecondaryContainer
+        : root.isOutlined ? Theme.colors.onSurfaceVariant : Theme.colors.primary
     readonly property color defaultStateLayerColor: root.defaultContentColor
     readonly property color defaultRippleColor: root.defaultContentColor
-    readonly property color defaultOutlineColor: Appearance.colors.colOutline
+    readonly property color defaultOutlineColor: Theme.colors.outline
 
     readonly property color effectiveContainerColor: root.enabled ? root.containerColor
         : (root.isText || root.isOutlined ? "transparent"
-           : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12))
+           : ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12))
     readonly property color effectiveContentColor: root.enabled ? root.contentColor
-        : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.38)
+        : ColorScheme.applyAlpha(Theme.colors.onSurface, 0.38)
     readonly property color effectiveOutlineColor: root.enabled ? root.outlineColor
-        : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12)
+        : ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12)
 
     readonly property QtObject smallToken: QtObject {
         readonly property real height: 32

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import MD3E.Color
 import MD3E.Theme
 import MD3E.Components as MD3EComponents
 
@@ -32,38 +31,38 @@ ColumnLayout {
 
     Text {
         text: "属性"
-        color: Appearance.colors.colOnSurface
+        color: Theme.colors.onSurface
         font.family: Typography.titleMedium.family
         font.pixelSize: Typography.titleMedium.pixelSize
         font.weight: Font.DemiBold
     }
     Text {
         text: "页面：" + root.pageId
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
     Text {
         text: "主题模式：" + (Theme.dark ? "深色" : "浅色")
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
     Text {
         text: "配色方案：" + Theme.themeScheme
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
     Text {
         text: "种子颜色：" + Theme.seedColor.toString()
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
     Text {
         text: "色彩规范：" + Theme.colorSpec
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
@@ -75,7 +74,7 @@ ColumnLayout {
 
         Text {
             text: "状态开关"
-            color: Appearance.colors.colOnSurface
+            color: Theme.colors.onSurface
             font.family: Typography.titleSmall.family
             font.pixelSize: Typography.titleSmall.pixelSize
         }
@@ -104,7 +103,7 @@ ColumnLayout {
 
         Text {
             text: "内容模式"
-            color: Appearance.colors.colOnSurface
+            color: Theme.colors.onSurface
             font.family: Typography.titleSmall.family
             font.pixelSize: Typography.titleSmall.pixelSize
         }
@@ -137,7 +136,7 @@ ColumnLayout {
 
         Text {
             text: "外形"
-            color: Appearance.colors.colOnSurface
+            color: Theme.colors.onSurface
             font.family: Typography.titleSmall.family
             font.pixelSize: Typography.titleSmall.pixelSize
         }
@@ -152,7 +151,7 @@ ColumnLayout {
         }
         Text {
             text: "图标"
-            color: Appearance.colors.colOnSurface
+            color: Theme.colors.onSurface
             font.family: Typography.titleSmall.family
             font.pixelSize: Typography.titleSmall.pixelSize
             Layout.topMargin: 6
@@ -178,7 +177,7 @@ ColumnLayout {
     Text {
         visible: Theme.errorString.length > 0
         text: "错误：" + Theme.errorString
-        color: Appearance.colors.colError
+        color: Theme.colors.error
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
         wrapMode: Text.Wrap

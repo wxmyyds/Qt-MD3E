@@ -51,22 +51,22 @@ T.AbstractButton {
         ? (root.down && root.size !== "small" ? root.sizeToken.squareRadius - 4 : root.controlRadius)
         : (root.down ? Appearance.rounding.small : root.controlRadius)
 
-    readonly property color defaultNormalContainerColor: root.isFilled ? Appearance.colors.colPrimary
-        : root.isTonal ? Appearance.colors.colSecondaryContainer : "transparent"
-    readonly property color defaultNormalContentColor: root.isFilled ? Appearance.colors.colOnPrimary
-        : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurfaceVariant
-    readonly property color defaultSelectedContentColor: root.isFilled ? Appearance.colors.colOnPrimary
-        : root.isTonal ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
+    readonly property color defaultNormalContainerColor: root.isFilled ? Theme.colors.primary
+        : root.isTonal ? Theme.colors.secondaryContainer : "transparent"
+    readonly property color defaultNormalContentColor: root.isFilled ? Theme.colors.onPrimary
+        : root.isTonal ? Theme.colors.onSecondaryContainer : Theme.colors.onSurfaceVariant
+    readonly property color defaultSelectedContentColor: root.isFilled ? Theme.colors.onPrimary
+        : root.isTonal ? Theme.colors.onSecondaryContainer : Theme.colors.primary
     readonly property color defaultContainerColor: root.defaultNormalContainerColor
     readonly property color defaultContentColor: root.selected
         ? root.defaultSelectedContentColor : root.defaultNormalContentColor
     readonly property color defaultStateLayerColor: root.defaultContentColor
     readonly property color defaultRippleColor: root.enabled ? root.defaultContentColor : "transparent"
     readonly property color effectiveContainerColor: !root.enabled
-        ? ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12)
+        ? ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12)
         : root.containerColor
     readonly property color effectiveContentColor: root.enabled ? root.contentColor
-        : ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.38)
+        : ColorScheme.applyAlpha(Theme.colors.onSurface, 0.38)
     readonly property color effectiveStateLayerColor: root.enabled ? root.stateLayerColor
         : "transparent"
     readonly property color effectiveRippleColor: root.enabled ? root.rippleColor : "transparent"
@@ -132,7 +132,7 @@ T.AbstractButton {
         radius: root.effectiveRadius
         color: root.effectiveContainerColor
         border.width: root.isOutlined && root.enabled ? 1 : 0
-        border.color: Appearance.colors.colOutline
+        border.color: Theme.colors.outline
         clip: true
 
         Behavior on radius {

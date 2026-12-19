@@ -5,27 +5,27 @@
 ## 外观与视觉状态
 
 - 基础形态：正方形点击区域，默认圆形（`shape: "circle"`，radius = `height / 2`）；`shape: "square"` 时使用按尺寸递增的圆角。
-- `filled`：`colPrimary` 容器 + `colOnPrimary` 内容。
-- `tonal`：`colSecondaryContainer` 容器 + `colOnSecondaryContainer` 内容。
-- `outlined`：透明容器 + 1 像素 `colOutline` 描边 + `colOnSurfaceVariant` 内容；选中时内容转为 `colPrimary`。
-- `standard`：透明容器、无描边 + `colOnSurfaceVariant` 内容；选中时内容转为 `colPrimary`。
-- 选中：`selected` 控制图标使用 `selectedIconName`（若提供）以及内容颜色；`filled` / `tonal` 的容器色不随选中变化，`outlined` / `standard` 选中时内容转为 `colPrimary`。
+- `filled`：`Theme.colors.primary` 容器 + `Theme.colors.onPrimary` 内容。
+- `tonal`：`Theme.colors.secondaryContainer` 容器 + `Theme.colors.onSecondaryContainer` 内容。
+- `outlined`：透明容器 + 1 像素 `Theme.colors.outline` 描边 + `Theme.colors.onSurfaceVariant` 内容；选中时内容转为 `Theme.colors.primary`。
+- `standard`：透明容器、无描边 + `Theme.colors.onSurfaceVariant` 内容；选中时内容转为 `Theme.colors.primary`。
+- 选中：`selected` 控制图标使用 `selectedIconName`（若提供）以及内容颜色；`filled` / `tonal` 的容器色不随选中变化，`outlined` / `standard` 选中时内容转为 `Theme.colors.primary`。
 - 悬停 / 聚焦：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10），状态层颜色随变体与选中态取内容色（`filled` / `tonal` 使用对应 on 颜色）。
 - 按下：圆形外形圆角形变为 `Appearance.rounding.small`（12）；方形外形在非 `small` 尺寸下圆角形变为 `squareRadius - 4`；按下由 `RippleEffect` 表现涟漪与 0.10 的按下不透明度。
-- 禁用：容器色使用 `colOnSurface` @ 0.12，内容色使用 `colOnSurface` @ 0.38；描边、状态层与涟漪均不生效。
+- 禁用：容器色使用 `Theme.colors.onSurface` @ 0.12，内容色使用 `Theme.colors.onSurface` @ 0.38；描边、状态层与涟漪均不生效。
 
 ## 配色角色
 
 | 变体 | 容器色 `containerColor` | 未选中内容色 | 选中内容色 | 状态层 / 涟漪色 |
 | --- | --- | --- | --- | --- |
-| `filled` | `colPrimary` | `colOnPrimary` | `colOnPrimary` | 同当前内容色 |
-| `tonal` | `colSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` | 同当前内容色 |
-| `outlined` | 透明 | `colOnSurfaceVariant` | `colPrimary` | 同当前内容色 |
-| `standard` | 透明 | `colOnSurfaceVariant` | `colPrimary` | 同当前内容色 |
+| `filled` | `Theme.colors.primary` | `Theme.colors.onPrimary` | `Theme.colors.onPrimary` | 同当前内容色 |
+| `tonal` | `Theme.colors.secondaryContainer` | `Theme.colors.onSecondaryContainer` | `Theme.colors.onSecondaryContainer` | 同当前内容色 |
+| `outlined` | 透明 | `Theme.colors.onSurfaceVariant` | `Theme.colors.primary` | 同当前内容色 |
+| `standard` | 透明 | `Theme.colors.onSurfaceVariant` | `Theme.colors.primary` | 同当前内容色 |
 
-- 状态层颜色 `stateLayerColor` 与涟漪色 `rippleColor` 默认取当前生效的内容色（`contentColor`），未选中时 `outlined` / `standard` 为灰色 `colOnSurfaceVariant`，选中时为 `colPrimary`。
+- 状态层颜色 `stateLayerColor` 与涟漪色 `rippleColor` 默认取当前生效的内容色（`contentColor`），未选中时 `outlined` / `standard` 为灰色 `Theme.colors.onSurfaceVariant`，选中时为 `Theme.colors.primary`。
 - `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor` 均可直接覆盖；未覆盖时按 `variant` 与 `selected` 取默认角色。
-- 描边颜色固定使用 `colOutline`；禁用态的容器与内容颜色由 `colOnSurface` 按透明度派生。
+- 描边颜色固定使用 `Theme.colors.outline`；禁用态的容器与内容颜色由 `Theme.colors.onSurface` 按透明度派生。
 
 ## 尺寸与圆角
 

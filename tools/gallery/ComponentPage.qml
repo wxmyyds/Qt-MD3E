@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import MD3E.Color
 import MD3E.Theme
 import MD3E.Components
 import MD3E.Components as MD3EComponents
@@ -42,7 +41,7 @@ Item {
 
             Text {
                 text: "MD3E 设计令牌"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.headlineSmall.family
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
@@ -53,13 +52,7 @@ Item {
                 spacing: 8
 
                 Repeater {
-                    model: ["colPrimary", "colOnPrimary", "colPrimaryContainer",
-                            "colOnPrimaryContainer", "colSecondary", "colTertiary",
-                            "colSurfaceContainerLow", "colSurfaceContainer",
-                            "colSurfaceContainerHigh", "colSurfaceContainerHighest",
-                            "colOnSurface", "colOnSurfaceVariant", "colOutline",
-                            "colOutlineVariant", "colError", "colLayer0",
-                            "colLayer1", "colLayer2", "colLayer3", "colLayer4"]
+                    model: Theme.colors.roleNames
 
                     delegate: ColumnLayout {
                         spacing: 4
@@ -67,12 +60,12 @@ Item {
                             Layout.preferredWidth: 120
                             Layout.preferredHeight: 56
                             radius: Appearance.rounding.normal
-                            color: Appearance.colors[modelData]
+                            color: Theme.colors[modelData]
                             border.width: 0
                         }
                         Text {
                             text: modelData
-                            color: Appearance.colors.colOnSurfaceVariant
+                            color: Theme.colors.onSurfaceVariant
                             font.family: Typography.labelSmall.family
                             font.pixelSize: Typography.labelSmall.pixelSize
                         }
@@ -83,7 +76,7 @@ Item {
             // 圆角刻度。
             Text {
                 text: "形状"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
@@ -103,11 +96,11 @@ Item {
                             Layout.preferredWidth: 96
                             Layout.preferredHeight: 64
                             radius: modelData.radius
-                            color: Appearance.colors.colPrimaryContainer
+                            color: Theme.colors.primaryContainer
                         }
                         Text {
                             text: modelData.label + "（" + modelData.radius + "）"
-                            color: Appearance.colors.colOnSurfaceVariant
+                            color: Theme.colors.onSurfaceVariant
                             font.family: Typography.labelSmall.family
                             font.pixelSize: Typography.labelSmall.pixelSize
                         }
@@ -125,13 +118,13 @@ Item {
 
             Text {
                 text: "StateLayer 状态层"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.headlineSmall.family
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
                 text: "带悬停 / 聚焦 / 按下 / 选中标记的交互式状态叠加层。可直接在下方色块上交互，或使用右侧开关。"
-                color: Appearance.colors.colOnSurfaceVariant
+                color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
                 wrapMode: Text.Wrap
@@ -143,11 +136,11 @@ Item {
                 Repeater {
                     model: [
                         { label: "表面", radius: Appearance.rounding.large,
-                          base: Appearance.colors.colSurfaceContainerHigh },
+                          base: Theme.colors.surfaceContainerHigh },
                         { label: "主色", radius: Appearance.rounding.full,
-                          base: Appearance.colors.colPrimary },
+                          base: Theme.colors.primary },
                         { label: "直角", radius: 0,
-                          base: Appearance.colors.colSurfaceContainerHighest }
+                          base: Theme.colors.surfaceContainerHighest }
                     ]
                     delegate: ColumnLayout {
                         id: swatch
@@ -172,15 +165,15 @@ Item {
                                 selected: root.previewSelected || swatch.localSelected
                                 selectedEnabled: root.previewSelectedEnabled || swatch.localSelected
                                 color: modelData.label === "主色"
-                                    ? Appearance.colors.colOnPrimary
-                                    : Appearance.colors.colOnSurface
+                                    ? Theme.colors.onPrimary
+                                    : Theme.colors.onSurface
                             }
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.label
                                 color: modelData.label === "主色"
-                                    ? Appearance.colors.colOnPrimary
-                                    : Appearance.colors.colOnSurface
+                                    ? Theme.colors.onPrimary
+                                    : Theme.colors.onSurface
                                 font.family: Typography.labelLarge.family
                                 font.pixelSize: Typography.labelLarge.pixelSize
                             }
@@ -212,7 +205,7 @@ Item {
                         Text {
                             text: "悬停=" + swatch.localHovered + " 按下=" + swatch.localPressed
                                 + " 聚焦=" + swatch.localFocused + " 选中=" + swatch.localSelected
-                            color: Appearance.colors.colOnSurfaceVariant
+                            color: Theme.colors.onSurfaceVariant
                             font.family: Typography.labelSmall.family
                             font.pixelSize: Typography.labelSmall.pixelSize
                         }
@@ -224,7 +217,7 @@ Item {
                 text: "激活状态：" + (root.previewHovered || root.previewFocused || root.previewPressed
                     || root.previewSelected)
                     .toString()
-                color: Appearance.colors.colOnSurfaceVariant
+                color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodySmall.family
                 font.pixelSize: Typography.bodySmall.pixelSize
             }
@@ -240,13 +233,13 @@ Item {
 
             Text {
                 text: "Button 按钮"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.headlineSmall.family
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
                 text: "filled、tonal、outlined 与 text 四种变体，纯文本、图标 + 文字、仅图标三种内容模式，四种尺寸；text 为纯文本变体（不显示图标）；按下时药丸形向小圆角令牌过渡并产生涟漪。可直接点击预览。"
-                color: Appearance.colors.colOnSurfaceVariant
+                color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
                 wrapMode: Text.Wrap
@@ -259,7 +252,7 @@ Item {
                         : root.buttonContentMode === "iconOnly" ? "仅图标" : "纯文本")
                     + (root.buttonEnabled ? "" : " / 禁用")
                     + " · 已点击 " + parent.clickCount + " 次"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
@@ -268,7 +261,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 160
                 radius: Appearance.rounding.large
-                color: Appearance.colors.colSurfaceContainer
+                color: Theme.colors.surfaceContainer
 
                 MD3EComponents.Button {
                     anchors.centerIn: parent
@@ -284,7 +277,7 @@ Item {
 
             Text {
                 text: "所有变体（点击可切换）"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
@@ -307,7 +300,7 @@ Item {
 
             Text {
                 text: "所有尺寸（点击可切换）"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
@@ -329,7 +322,7 @@ Item {
                         }
                         Text {
                             text: modelData
-                            color: Appearance.colors.colOnSurfaceVariant
+                            color: Theme.colors.onSurfaceVariant
                             font.family: Typography.labelSmall.family
                             font.pixelSize: Typography.labelSmall.pixelSize
                         }
@@ -347,13 +340,13 @@ Item {
 
             Text {
                 text: "IconButton 图标按钮"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.headlineSmall.family
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
                 text: "filled、tonal、outlined、standard 四种变体，圆形与方形外形，四档尺寸；点击可切换选中状态。"
-                color: Appearance.colors.colOnSurfaceVariant
+                color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
                 wrapMode: Text.Wrap
@@ -364,7 +357,7 @@ Item {
                     + " / " + root.iconButtonSize
                     + (root.iconButtonSelected ? " / 选中" : " / 未选中")
                     + (root.iconButtonEnabled ? "" : " / 禁用")
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
@@ -372,7 +365,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 120
                 radius: Appearance.rounding.large
-                color: Appearance.colors.colSurfaceContainer
+                color: Theme.colors.surfaceContainer
 
                 MD3EComponents.IconButton {
                     anchors.centerIn: parent
@@ -388,7 +381,7 @@ Item {
             }
             Text {
                 text: "所有变体（点击可切换，选中状态同步）"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
@@ -414,7 +407,7 @@ Item {
                         }
                         Text {
                             text: modelData
-                            color: Appearance.colors.colOnSurfaceVariant
+                            color: Theme.colors.onSurfaceVariant
                             font.family: Typography.labelSmall.family
                             font.pixelSize: Typography.labelSmall.pixelSize
                         }
@@ -423,7 +416,7 @@ Item {
             }
             Text {
                 text: "所有尺寸（点击可切换）"
-                color: Appearance.colors.colOnSurface
+                color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
@@ -449,7 +442,7 @@ Item {
                         }
                         Text {
                             text: modelData
-                            color: Appearance.colors.colOnSurfaceVariant
+                            color: Theme.colors.onSurfaceVariant
                             font.family: Typography.labelSmall.family
                             font.pixelSize: Typography.labelSmall.pixelSize
                         }

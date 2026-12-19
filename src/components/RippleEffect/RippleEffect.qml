@@ -7,7 +7,7 @@ import MD3E.Theme
 Item {
     id: root
 
-    property color color: Appearance.colors.colOnSurface
+    property color color: Theme.colors.onSurface
     property real effectOpacity: Appearance.interaction.rippleOpacity
     property int fadeInDuration: Appearance.interaction.rippleFadeInDuration
     property int expandDuration: Appearance.interaction.rippleExpandDuration

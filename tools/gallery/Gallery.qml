@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import MD3E.Color
 import MD3E.Theme
 import MD3E.Components as MD3EComponents
 
@@ -36,7 +35,7 @@ Rectangle {
     property string iconButtonSelected: "false"
     property string iconButtonEnabled: "true"
 
-    color: Appearance.colors.colLayer0
+    color: Theme.colors.surface
 
     RowLayout {
         anchors.fill: parent
@@ -46,7 +45,7 @@ Rectangle {
         Rectangle {
             Layout.preferredWidth: 220
             Layout.fillHeight: true
-            color: Appearance.colors.colLayer1
+            color: Theme.colors.surfaceContainerLow
 
             ColumnLayout {
                 anchors.fill: parent
@@ -55,14 +54,14 @@ Rectangle {
 
                 Text {
                     text: "Qt-MD3E"
-                    color: Appearance.colors.colOnSurface
+                    color: Theme.colors.onSurface
                     font.family: Typography.titleLarge.family
                     font.pixelSize: Typography.titleLarge.pixelSize
                     font.weight: Font.DemiBold
                 }
                 Text {
                     text: "画廊 · 本地预览"
-                    color: Appearance.colors.colOnSurfaceVariant
+                    color: Theme.colors.onSurfaceVariant
                     font.family: Typography.labelSmall.family
                     font.pixelSize: Typography.labelSmall.pixelSize
                     Layout.fillWidth: true
@@ -85,7 +84,7 @@ Rectangle {
 
                 Text {
                     text: "每个组件验收通过后加入列表。"
-                    color: Appearance.colors.colOnSurfaceVariant
+                    color: Theme.colors.onSurfaceVariant
                     font.family: Typography.bodySmall.family
                     font.pixelSize: Typography.bodySmall.pixelSize
                     wrapMode: Text.Wrap
@@ -98,7 +97,7 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: Appearance.colors.colLayer0
+            color: Theme.colors.surface
 
             ColumnLayout {
                 anchors.fill: parent
@@ -152,7 +151,7 @@ Rectangle {
         Rectangle {
             Layout.preferredWidth: root.inspectorOpen ? 300 : 0
             Layout.fillHeight: true
-            color: Appearance.colors.colLayer1
+            color: Theme.colors.surfaceContainerLow
             clip: true
 
             Behavior on Layout.preferredWidth {
@@ -173,7 +172,7 @@ Rectangle {
 
                     Text {
                         text: "主题"
-                        color: Appearance.colors.colOnSurface
+                        color: Theme.colors.onSurface
                         font.family: Typography.titleMedium.family
                         font.pixelSize: Typography.titleMedium.pixelSize
                         font.weight: Font.DemiBold
@@ -185,7 +184,7 @@ Rectangle {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 1
-                        color: Appearance.colors.colOutlineVariant
+                        color: Theme.colors.outlineVariant
                     }
 
                     PropertyPanel {

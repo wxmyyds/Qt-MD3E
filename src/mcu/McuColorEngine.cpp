@@ -33,11 +33,8 @@ struct RoleEntry {
 };
 
 constexpr RoleEntry kRoles[] = {
-    {"background", &ts::ColorSpec2021::background},
-    {"on_background", &ts::ColorSpec2021::onBackground},
     {"surface", &ts::ColorSpec2021::surface},
     {"on_surface", &ts::ColorSpec2021::onSurface},
-    {"surface_variant", &ts::ColorSpec2021::surfaceVariant},
     {"on_surface_variant", &ts::ColorSpec2021::onSurfaceVariant},
     {"surface_dim", &ts::ColorSpec2021::surfaceDim},
     {"surface_bright", &ts::ColorSpec2021::surfaceBright},

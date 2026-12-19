@@ -2,8 +2,6 @@ pragma Singleton
 import QtQuick
 import MD3E.Color
 
-// MD3E.Theme public singleton. State lives in ThemeController; the live
-// semantic roles are exposed through `colors` and `m3colors`.
 QtObject {
     id: root
 
@@ -22,7 +20,6 @@ QtObject {
     readonly property var roleOverrides: ThemeController.roleOverrides
 
     readonly property QtObject colors: ColorScheme
-    readonly property QtObject m3colors: ColorScheme
 
     function setThemeMode(mode) { ThemeController.themeMode = mode; }
     function setDark(value) { ThemeController.dark = value; }

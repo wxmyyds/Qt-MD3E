@@ -29,12 +29,7 @@ class ColorEngine : public QObject {
 
     Q_INVOKABLE virtual QString errorString() const;
 
-    // The 49 M3 roles plus source_color, in their canonical snake_case form.
     static QStringList roleNames();
-
-    // Maps a role name (snake_case, m3Property or ColProperty form) to the
-    // m3<role> property name used by MD3E.Theme.m3colors. Returns an empty
-    // string when the role is unknown.
     static QString roleToProperty(const QString &role);
 
     static QString propertyToRole(const QString &property);

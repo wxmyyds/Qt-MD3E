@@ -18,13 +18,13 @@
 
 | 属性 | 默认值 | 说明 |
 | --- | --- | --- |
-| `color` | `Appearance.colors.colOnSurface` | 所有状态颜色与透明度的基准值 |
+| `color` | `Theme.colors.onSurface` | 所有状态颜色与透明度的基准值 |
 | `hoverColor` | `root.color` | 悬停覆盖色 |
 | `focusColor` | `root.color` | 聚焦覆盖色 |
 | `pressedColor` | `root.color` | 按下覆盖色 |
 | `selectedColor` | `root.color` | 选中覆盖色 |
 
-每个状态颜色都可独立覆盖，未覆盖时跟随 `color`。默认颜色角色为 `colOnSurface`，也可通过主题覆盖（`Theme.setRole`）或组件属性调整。
+每个状态颜色都可独立覆盖，未覆盖时跟随 `color`。默认颜色角色为 `Theme.colors.onSurface`，也可通过主题覆盖（`Theme.setRole`）或组件属性调整。
 
 ## 尺寸与圆角
 
@@ -57,7 +57,7 @@
 
 ## 依赖
 
-- `MD3E.Theme`：`Appearance.colors`、`Appearance.interaction`、`Appearance.animation`。
+- `MD3E.Theme`：`Theme.colors`、`Appearance.interaction`、`Appearance.animation`。
 - `QtQuick`：`Item`、`Rectangle`、`Behavior`、`NumberAnimation`。
 
 ## 已知限制

@@ -14,12 +14,12 @@ int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
 #ifdef HAS_Color
-    if (md3e::ColorPalette::roleNamesList().size() != 49)
+    if (md3e::ColorPalette::roleNamesList().size() != 46)
         return 1;
 #endif
 #ifdef HAS_Theme
     auto *theme = md3e::ThemeController::instance();
-    if (!theme->engineReady() || !theme->errorString().isEmpty() || !theme->primary().isValid())
+    if (!theme->engineReady() || !theme->errorString().isEmpty() || !theme->color("primary").isValid())
         return 2;
 #endif
 #ifdef HAS_MCU

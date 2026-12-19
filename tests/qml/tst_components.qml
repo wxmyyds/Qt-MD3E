@@ -11,7 +11,7 @@ TestCase {
     function test_stateLayerProperties() {
         const layer = createTemporaryObject(stateLayerComponent, testCase);
         verify(layer);
-        compare(layer.color, Appearance.colors.colOnSurface);
+        compare(layer.color, Theme.colors.onSurface);
         compare(layer.active, false);
         compare(layer.hovered, false);
         compare(layer.selected, false);
@@ -127,29 +127,29 @@ TestCase {
     function test_buttonVariantsAndOverrides() {
         const b = createTemporaryObject(buttonComponent, testCase);
         compare(b.variant, "filled");
-        compare(b.containerColor, Appearance.colors.colPrimary);
-        compare(b.contentColor, Appearance.colors.colOnPrimary);
-        compare(b.rippleColor, Appearance.colors.colOnPrimary);
+        compare(b.containerColor, Theme.colors.primary);
+        compare(b.contentColor, Theme.colors.onPrimary);
+        compare(b.rippleColor, Theme.colors.onPrimary);
 
         b.variant = "tonal";
-        compare(b.containerColor, Appearance.colors.colSecondaryContainer);
-        compare(b.contentColor, Appearance.colors.colOnSecondaryContainer);
-        compare(b.stateLayerColor, Appearance.colors.colOnSecondaryContainer);
+        compare(b.containerColor, Theme.colors.secondaryContainer);
+        compare(b.contentColor, Theme.colors.onSecondaryContainer);
+        compare(b.stateLayerColor, Theme.colors.onSecondaryContainer);
 
         b.variant = "outlined";
         compare(b.containerColor.a, 0);
-        compare(b.contentColor, Appearance.colors.colOnSurfaceVariant);
-        compare(b.stateLayerColor, Appearance.colors.colOnSurfaceVariant);
-        compare(b.rippleColor, Appearance.colors.colOnSurfaceVariant);
+        compare(b.contentColor, Theme.colors.onSurfaceVariant);
+        compare(b.stateLayerColor, Theme.colors.onSurfaceVariant);
+        compare(b.rippleColor, Theme.colors.onSurfaceVariant);
         compare(b.background.border.width, 1);
-        compare(b.background.border.color, Appearance.colors.colOutline);
+        compare(b.background.border.color, Theme.colors.outline);
         b.outlineColor = "#654321";
         compare(b.effectiveOutlineColor, "#654321");
 
         b.variant = "text";
         compare(b.containerColor.a, 0);
-        compare(b.contentColor, Appearance.colors.colPrimary);
-        compare(b.rippleColor, Appearance.colors.colPrimary);
+        compare(b.contentColor, Theme.colors.primary);
+        compare(b.rippleColor, Theme.colors.primary);
         compare(b.background.border.width, 0);
         b.contentMode = "iconText";
         b.iconName = "add";
@@ -159,7 +159,7 @@ TestCase {
         b.variant = "outlined";
         b.enabled = false;
         compare(b.effectiveContainerColor.a, 0);
-        compare(b.effectiveOutlineColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12));
+        compare(b.effectiveOutlineColor, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12));
         b.enabled = true;
         b.variant = "filled";
 
@@ -169,9 +169,9 @@ TestCase {
         compare(b.effectiveContentColor, "#abcdef");
 
         b.enabled = false;
-        compare(b.effectiveContentColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.38));
+        compare(b.effectiveContentColor, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.38));
         b.variant = "filled";
-        compare(b.effectiveContainerColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12));
+        compare(b.effectiveContainerColor, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12));
     }
 
     function test_buttonPressMorphAndRipple() {
@@ -385,34 +385,34 @@ TestCase {
     function test_iconButtonVariantsAndSelected() {
         const b = createTemporaryObject(iconButtonComponent, testCase);
         compare(b.containerColor.a, 0);
-        compare(b.contentColor, Appearance.colors.colOnSurfaceVariant);
+        compare(b.contentColor, Theme.colors.onSurfaceVariant);
         compare(b.effectiveContainerColor.a, 0);
 
         b.variant = "outlined";
         compare(b.effectiveContainerColor.a, 0);
         compare(b.background.border.width, 1);
-        compare(b.contentColor, Appearance.colors.colOnSurfaceVariant);
-        compare(b.rippleColor, Appearance.colors.colOnSurfaceVariant);
+        compare(b.contentColor, Theme.colors.onSurfaceVariant);
+        compare(b.rippleColor, Theme.colors.onSurfaceVariant);
 
         b.selected = true;
-        compare(b.contentColor, Appearance.colors.colPrimary);
-        compare(b.effectiveContentColor, Appearance.colors.colPrimary);
-        compare(b.rippleColor, Appearance.colors.colPrimary);
+        compare(b.contentColor, Theme.colors.primary);
+        compare(b.effectiveContentColor, Theme.colors.primary);
+        compare(b.rippleColor, Theme.colors.primary);
         compare(b.background.border.width, 1);
 
         b.variant = "filled";
-        compare(b.containerColor, Appearance.colors.colPrimary);
-        compare(b.contentColor, Appearance.colors.colOnPrimary);
-        compare(b.rippleColor, Appearance.colors.colOnPrimary);
+        compare(b.containerColor, Theme.colors.primary);
+        compare(b.contentColor, Theme.colors.onPrimary);
+        compare(b.rippleColor, Theme.colors.onPrimary);
         compare(b.background.border.width, 0);
 
         b.variant = "tonal";
-        compare(b.containerColor, Appearance.colors.colSecondaryContainer);
-        compare(b.contentColor, Appearance.colors.colOnSecondaryContainer);
-        compare(b.stateLayerColor, Appearance.colors.colOnSecondaryContainer);
+        compare(b.containerColor, Theme.colors.secondaryContainer);
+        compare(b.contentColor, Theme.colors.onSecondaryContainer);
+        compare(b.stateLayerColor, Theme.colors.onSecondaryContainer);
 
         b.selected = false;
-        compare(b.contentColor, Appearance.colors.colOnSecondaryContainer);
+        compare(b.contentColor, Theme.colors.onSecondaryContainer);
 
         b.containerColor = "#123456";
         b.contentColor = "#abcdef";
@@ -438,8 +438,8 @@ TestCase {
     function test_iconButtonDisabled() {
         const b = createTemporaryObject(iconButtonComponent, testCase);
         b.enabled = false;
-        compare(b.effectiveContainerColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.12));
-        compare(b.effectiveContentColor, ColorScheme.applyAlpha(Appearance.colors.colOnSurface, 0.38));
+        compare(b.effectiveContainerColor, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12));
+        compare(b.effectiveContentColor, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.38));
         compare(b.effectiveRippleColor.a, 0);
         compare(b.background.border.width, 0);
         b.variant = "outlined";
