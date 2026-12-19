@@ -17,8 +17,9 @@ target_include_directories(md3e_mcu PUBLIC
 target_link_libraries(md3e_mcu
     PUBLIC
         md3e_color
-        cirrus_mcu
         Qt6::Core
         Qt6::Gui
+    PRIVATE
+        cirrus_mcu
 )
 set_target_properties(md3e_mcu PROPERTIES POSITION_INDEPENDENT_CODE ON)

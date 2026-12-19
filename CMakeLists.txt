@@ -24,6 +24,9 @@ option(MD3E_BUILD_COMPONENTS "Build MD3E.Components" ${MD3E_BUILD_THEME})
 option(MD3E_WITH_MCU "Build the optional native Material Color Utilities engine" ${MD3E_BUILD_COLOR})
 option(MD3E_BUILD_GALLERY "Build the local Qt-MD3E-Gallery preview tool (tools/gallery)" OFF)
 
+if(NOT MD3E_BUILD_COLOR AND NOT MD3E_BUILD_ICONS)
+    message(FATAL_ERROR "Enable at least one standalone module: MD3E.Color or MD3E.Icons")
+endif()
 if(NOT MD3E_BUILD_COLOR)
     if(MD3E_BUILD_THEME OR MD3E_BUILD_COMPONENTS OR MD3E_WITH_MCU)
         message(FATAL_ERROR
@@ -56,7 +59,9 @@ set(QT_QML_OUTPUT_DIRECTORY "${MD3E_QML_IMPORT_PATH}")
 # pull in unrelated optional modules (module-level trimming).
 set(BUILD_SHARED_LIBS ON)
 
-add_subdirectory(src/color)
+if(MD3E_BUILD_COLOR)
+    add_subdirectory(src/color)
+endif()
 if(MD3E_WITH_MCU)
     add_subdirectory(src/mcu)
 endif()

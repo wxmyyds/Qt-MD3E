@@ -25,13 +25,11 @@ target_include_directories(md3e_theme PUBLIC
 
 set(MD3E_THEME_FONT_FILE
     "${CMAKE_CURRENT_SOURCE_DIR}/../../assets/fonts/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf")
-if(EXISTS "${MD3E_THEME_FONT_FILE}")
-    qt_add_resources(md3e_theme "md3e_theme_fonts"
-        PREFIX "/MD3E/Theme"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/../../assets/fonts"
-        FILES "${MD3E_THEME_FONT_FILE}"
-    )
-endif()
+qt_add_resources(md3e_theme "md3e_theme_fonts"
+    PREFIX "/MD3E/Theme"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/../../assets/fonts"
+    FILES "${MD3E_THEME_FONT_FILE}"
+)
 
 target_link_libraries(md3e_theme PUBLIC
     md3e_color

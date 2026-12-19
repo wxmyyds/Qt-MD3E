@@ -1,0 +1,6 @@
+@PACKAGE_INIT@
+
+set_and_check(MD3E_QML_IMPORT_PATH "@PACKAGE_MD3E_QML_INSTALL_DIR@")
+include(CMakeFindDependencyMacro)
+find_dependency(Qt6 6.5 COMPONENTS Core Gui Qml Quick)
+include("${CMAKE_CURRENT_LIST_DIR}/Qt-MD3ETargets.cmake")

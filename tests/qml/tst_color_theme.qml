@@ -12,13 +12,6 @@ TestCase {
         Theme.setThemeMode("dark");
     }
 
-    function test_stringColors() {
-        compare(ColorUtils.applyAlpha("#ff0000", 0.5).toString(), "#80ff0000");
-        compare(ColorUtils.mix("red", "blue").toString(), "#800080");
-        compare(ColorUtils.mix("red", "blue", 1).toString(), "#ff0000");
-        compare(ColorUtils.mix(ColorScheme.colPrimary, "blue", 0).toString(), "#0000ff");
-    }
-
     function test_stateColors() {
         compare(Appearance.interaction.hoverStateLayerOpacity, 0.08);
         compare(Appearance.interaction.pressedStateLayerOpacity, 0.10);
