@@ -24,7 +24,7 @@
 
 `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` 均可直接覆盖；未覆盖时按 `variant` 取默认角色。禁用态的容器、描边与内容颜色由 `colOnSurface` 按透明度派生。
 
-内容模式由 `contentMode` 控制：`filled` / `tonal` / `outlined` 在 `"text"`（默认）下为纯文本，在 `"iconText"` 下显示 `iconName` 指定的图标与文字；`text` 变体固定为无图标纯文本，忽略 `contentMode`。
+内容模式由 `contentMode` 控制：`filled` / `tonal` / `outlined` 在 `"text"`（默认）下为纯文本，在 `"iconText"` 下显示 `iconName` 指定的图标与文字，在 `"iconOnly"` 下只显示 `iconName` 指定的图标并隐藏文字（仍保持按钮的胶囊外形、尺寸高度和最小宽度，不是 1:1 的 IconButton）；`text` 变体固定为无图标纯文本，忽略 `contentMode`。
 
 ## 尺寸与圆角
 
@@ -38,7 +38,8 @@
 - `implicitWidth = max(64, 内容行宽 + contentPadding * 2)`，高度由 `size` 决定。
 - `fontSize`、`iconSize` 默认 `-1` 表示跟随尺寸 token；设为正数可独立覆盖字体像素大小和图标尺寸，不影响尺寸几何。
 - 圆角：默认 `height / 2`（胶囊形）；按下时形变为 `Appearance.rounding.small`。`StateLayer` 与 `RippleEffect` 的裁剪圆角绑定到表面实际的动画圆角，形变过程中保持一致。
-- 图标与文字间距：`small` / `medium` / `large` 为 8，`extraLarge` 为 12；仅当图标与文字同时存在时才应用间距。
+- `iconOnly` 模式仍按 `max(64, 图标尺寸 + contentPadding * 2)` 计算宽度（`small` 64×32、`medium` 66×40、`large` 88×56、`extraLarge` 112×96），保持按钮外形而非 1:1 图标按钮。
+- 图标与文字间距：`small` / `medium` / `large` 为 8，`extraLarge` 为 12；仅当图标与文字同时显示时才应用间距。
 
 ## 动效
 
@@ -53,11 +54,11 @@
 
 - `variant: string` — `"filled"`（默认）/ `"tonal"` / `"outlined"` / `"text"`。
 - `size: string` — `"small"` / `"medium"`（默认）/ `"large"` / `"extraLarge"`。
-- `contentMode: string` — `"text"`（默认，纯文本）/ `"iconText"`（图标 + 文字）；仅对 `filled` / `tonal` / `outlined` 生效，`text` 变体恒为纯文本。
-- `iconName: string` — Material Symbols 名称，仅在 `contentMode: "iconText"` 且非 `text` 变体时显示。
+- `contentMode: string` — `"text"`（默认，纯文本）/ `"iconText"`（图标 + 文字）/ `"iconOnly"`（仅图标，隐藏文字但保留按钮胶囊外形、尺寸高度与最小宽度）；仅对 `filled` / `tonal` / `outlined` 生效，`text` 变体恒为纯文本。
+- `iconName: string` — Material Symbols 名称，在 `contentMode: "iconText"` / `"iconOnly"` 且非 `text` 变体时显示。
 - `fontSize: real`、`iconSize: real` — `<= 0` 使用尺寸默认值。
 - `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor`、`outlineColor` — 颜色覆盖。
-- 只读：`contentPadding`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`effectiveContainerColor`、`effectiveContentColor`、`effectiveOutlineColor`、`showIcon` 及 `default*Color` 系列。
+- 只读：`contentPadding`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`effectiveContainerColor`、`effectiveContentColor`、`effectiveOutlineColor`、`isIconOnly`、`showIcon`、`showLabel` 及 `default*Color` 系列。
 
 注意：与 `QtQuick.Controls` 的 `Button` 同名；同时导入时使用别名（如 `import MD3E.Components as MD3E` 后写 `MD3E.Button`）。
 
@@ -70,6 +71,5 @@
 
 ## 已知限制
 
-- 不包含 `outlined` 变体（项目约定不使用描边按钮）。
 - 涟漪由按下状态触发；键盘激活时 Qt 会把按下点设为中心，涟漪从按钮中心扩散。
 - 未实现 toggle/checked 视觉态，需由调用方组合；`highlighted`、`display` 等基类属性不改变视觉，仅保留基类语义。

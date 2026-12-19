@@ -232,6 +232,36 @@ TestCase {
         compare(b.showIcon, false);
     }
 
+    function test_buttonIconOnlyMode() {
+        const b = createTemporaryObject(buttonComponent, testCase);
+        b.text = "执行";
+        b.iconName = "play_arrow";
+        compare(b.contentMode, "text");
+        compare(b.showIcon, false);
+        compare(b.showLabel, true);
+        b.contentMode = "iconOnly";
+        compare(b.isIconOnly, true);
+        compare(b.showIcon, true);
+        compare(b.showLabel, false);
+        compare(b.implicitWidth, Math.max(64, b.effectiveIconSize + b.contentPadding * 2));
+        verify(b.implicitWidth > b.implicitHeight);
+        b.size = "small";
+        compare(b.implicitWidth, 64);
+        compare(b.implicitHeight, 32);
+        b.size = "extraLarge";
+        compare(b.implicitWidth, 112);
+        compare(b.implicitHeight, 96);
+        b.size = "medium";
+        b.contentMode = "iconText";
+        compare(b.showIcon, true);
+        compare(b.showLabel, true);
+        verify(b.implicitWidth > b.effectiveIconSize + b.contentPadding * 2);
+        b.variant = "text";
+        b.contentMode = "iconOnly";
+        compare(b.showIcon, false);
+        compare(b.showLabel, true);
+    }
+
     function test_rippleLifecycle() {
         const ripple = createTemporaryObject(rippleComponent, testCase);
         verify(ripple);

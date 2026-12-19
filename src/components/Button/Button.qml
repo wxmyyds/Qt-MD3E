@@ -28,7 +28,9 @@ T.Button {
     readonly property bool isTonal: root.variant === "tonal"
     readonly property bool isOutlined: root.variant === "outlined"
     readonly property bool isText: root.variant === "text"
-    readonly property bool showIcon: !root.isText && root.contentMode === "iconText"
+    readonly property bool isIconOnly: root.contentMode === "iconOnly" && !root.isText
+    readonly property bool showIcon: !root.isText && (root.contentMode === "iconText" || root.contentMode === "iconOnly")
+    readonly property bool showLabel: !root.isIconOnly && root.text !== ""
 
     readonly property QtObject sizeToken: root.size === "small" ? root.smallToken
         : root.size === "large" ? root.largeToken
@@ -163,27 +165,37 @@ T.Button {
     contentItem: Item {
         id: contentHost
 
-        implicitWidth: contentRow.implicitWidth
-        implicitHeight: contentRow.implicitHeight
+        readonly property real iconWidth: root.showIcon ? iconSymbol.implicitWidth : 0
+        readonly property real labelWidth: root.showLabel ? labelText.implicitWidth : 0
+        readonly property real iconHeight: root.showIcon ? iconSymbol.implicitHeight : 0
+        readonly property real labelHeight: root.showLabel ? labelText.implicitHeight : 0
+        readonly property real gap: root.showIcon && root.showLabel ? root.contentSpacing : 0
+
+        implicitWidth: iconWidth + labelWidth + gap
+        implicitHeight: Math.max(iconHeight, labelHeight)
 
         RowLayout {
             id: contentRow
 
+            width: contentHost.implicitWidth
+            height: contentHost.implicitHeight
             anchors.centerIn: parent
-            spacing: root.showIcon && root.text !== "" ? root.contentSpacing : 0
+            spacing: contentHost.gap
 
             MaterialSymbol {
+                id: iconSymbol
                 visible: root.showIcon
                 Layout.alignment: Qt.AlignVCenter
-                text: root.iconName
+                text: root.showIcon ? root.iconName : ""
                 iconSize: root.effectiveIconSize
                 color: root.effectiveContentColor
             }
 
             Text {
-                visible: root.text !== ""
+                id: labelText
+                visible: root.showLabel
                 Layout.alignment: Qt.AlignVCenter
-                text: root.text
+                text: root.showLabel ? root.text : ""
                 color: root.effectiveContentColor
                 font.family: root.sizeToken.font.family
                 font.pixelSize: root.effectiveFontSize

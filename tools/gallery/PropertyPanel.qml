@@ -133,12 +133,25 @@ ColumnLayout {
                 onClicked: root.buttonSize = modelData
             }
         }
-        MD3EComponents.Button {
-            Layout.fillWidth: true
+        Text {
+            text: "内容模式"
+            color: Appearance.colors.colOnSurface
+            font.family: Typography.titleSmall.family
+            font.pixelSize: Typography.titleSmall.pixelSize
             Layout.topMargin: 6
-            text: "内容模式：" + (root.buttonContentMode === "iconText" ? "图标 + 文字" : "纯文本")
-            variant: root.buttonContentMode === "iconText" ? "filled" : "text"
-            onClicked: root.buttonContentMode = root.buttonContentMode === "iconText" ? "text" : "iconText"
+        }
+        Repeater {
+            model: [
+                { value: "text", label: "纯文本" },
+                { value: "iconText", label: "图标 + 文字" },
+                { value: "iconOnly", label: "仅图标" }
+            ]
+            delegate: MD3EComponents.Button {
+                Layout.fillWidth: true
+                text: (root.buttonContentMode === modelData.value ? "● " : "○ ") + modelData.label
+                variant: root.buttonContentMode === modelData.value ? "filled" : "text"
+                onClicked: root.buttonContentMode = modelData.value
+            }
         }
         MD3EComponents.Button {
             Layout.fillWidth: true

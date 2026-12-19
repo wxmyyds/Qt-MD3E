@@ -245,7 +245,7 @@ Item {
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
-                text: "filled、tonal、outlined 与 text 四种变体，四种尺寸；text 为纯文本变体（不显示图标）；按下时药丸形向小圆角令牌过渡并产生涟漪。可直接点击预览。"
+                text: "filled、tonal、outlined 与 text 四种变体，纯文本、图标 + 文字、仅图标三种内容模式，四种尺寸；text 为纯文本变体（不显示图标）；按下时药丸形向小圆角令牌过渡并产生涟漪。可直接点击预览。"
                 color: Appearance.colors.colOnSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
@@ -255,7 +255,8 @@ Item {
 
             Text {
                 text: "当前组件 · " + root.buttonVariant + " / " + root.buttonSize
-                    + " / " + (root.buttonContentMode === "iconText" ? "图标+文字" : "纯文本")
+                    + " / " + (root.buttonContentMode === "iconText" ? "图标+文字"
+                        : root.buttonContentMode === "iconOnly" ? "仅图标" : "纯文本")
                     + (root.buttonEnabled ? "" : " / 禁用")
                     + " · 已点击 " + parent.clickCount + " 次"
                 color: Appearance.colors.colOnSurface
@@ -295,7 +296,7 @@ Item {
                     delegate: MD3EComponents.Button {
                         text: modelData
                         iconName: "arrow_forward"
-                        contentMode: "iconText"
+                        contentMode: root.buttonContentMode
                         variant: modelData
                         size: root.buttonSize
                         enabled: root.buttonEnabled
