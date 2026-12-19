@@ -214,24 +214,6 @@ ColumnLayout {
             font.pixelSize: Typography.titleSmall.pixelSize
         }
         Repeater {
-            model: [
-                { label: "标准布局", value: "standard" },
-                { label: "连续布局", value: "connected" }
-            ]
-            delegate: MD3EComponents.Button {
-                required property var modelData
-                objectName: "group-variant-" + modelData.value
-                Layout.fillWidth: true
-                text: modelData.label
-                variant: root.buttonGroup.variant === modelData.value ? "tonal" : "text"
-                onClicked: {
-                    if (modelData.value === "connected" && root.buttonGroup.selectionMode === "independent")
-                        root.buttonGroup.selectionMode = "single";
-                    root.buttonGroup.variant = modelData.value;
-                }
-            }
-        }
-        Repeater {
             model: ["extraSmall", "small", "medium", "large", "extraLarge"]
             delegate: MD3EComponents.Button {
                 required property string modelData
@@ -254,13 +236,12 @@ ColumnLayout {
             }
         }
         Repeater {
-            model: ["independent", "single", "multiple"]
+            model: ["default", "single", "multiple"]
             delegate: MD3EComponents.Button {
                 required property string modelData
                 objectName: "group-selection-" + modelData
                 Layout.fillWidth: true
-                text: "选择 · " + modelData
-                enabled: modelData !== "independent" || root.buttonGroup.variant === "standard"
+                text: modelData === "default" ? "默认 · 标准独立 / 连续单选" : "选择 · " + modelData
                 variant: root.buttonGroup.selectionMode === modelData ? "tonal" : "text"
                 onClicked: root.buttonGroup.selectionMode = modelData
             }
@@ -277,7 +258,6 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: modelData.label
                 checkable: true
-                enabled: modelData.key !== "selectionRequired" || root.buttonGroup.selectionMode !== "independent"
                 checked: root.buttonGroup[modelData.key]
                 onToggled: root.buttonGroup[modelData.key] = checked
             }

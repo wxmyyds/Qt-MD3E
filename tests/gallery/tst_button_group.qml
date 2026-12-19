@@ -3,7 +3,8 @@ import QtTest
 import QtMD3E.Gallery
 
 Item {
-    width: 900
+    id: scene
+    width: 1400
     height: 560
 
     Gallery {
@@ -22,56 +23,68 @@ Item {
             return item;
         }
 
-        function test_realGroupAndProperties() {
-            const group = control("currentButtonGroup");
-            const day = control("groupDay");
-            const focus = control("groupFocus");
-            const favorite = control("groupFavorite");
-            verify(day.visible && focus.visible && favorite.visible);
-            compare(group.buttons.length, 3);
-            compare(group.variant, "standard");
-            compare(group.size, "medium");
-            compare(group.selectionMode, "independent");
-            verify(day.checkable);
-            mouseClick(day);
-            verify(day.checked);
-            mouseClick(focus);
-            verify(day.checked && focus.checked);
+        function test_bothLayouts() {
+            const standard = control("standardButtonGroup");
+            const connected = control("connectedButtonGroup");
+            const top = control("standardGroupViewport");
+            const bottom = control("connectedGroupViewport");
+            verify(standard.visible && connected.visible);
+            verify(top.mapToItem(gallery, 0, top.height).y < bottom.mapToItem(gallery, 0, 0).y);
+            compare(standard.selectionMode, "independent");
+            compare(connected.selectionMode, "single");
+            for (const group of [standard, connected]) {
+                compare(group.buttons.length, 3);
+                compare(group.size, "medium");
+                compare(group.width, group.implicitWidth);
+                verify(group.width < bottom.width);
+                fuzzyCompare(2 * group.x + group.width, bottom.width, 0.01);
+            }
 
-            control("group-selection-single").click();
-            compare(group.selectionMode, "single");
-            mouseClick(focus);
-            verify(focus.checked);
-            verify(!day.checked);
-
-            control("group-variant-connected").click();
-            compare(group.variant, "connected");
-            verify(!control("group-selection-independent").enabled);
-            control("group-selection-multiple").click();
-            compare(group.selectionMode, "multiple");
-            mouseClick(day);
-            verify(day.checked && focus.checked);
-
-            control("group-size-extraLarge").click();
-            compare(group.size, "extraLarge");
-            compare(day.size, "extraLarge");
-            control("group-shape-square").click();
-            compare(group.shape, "square");
-            compare(focus.shape, "square");
-
-            const area = control("buttonGroupViewport");
-            verify(area.contentWidth > area.width);
-            day.forceActiveFocus(Qt.TabFocusReason);
-            keyClick(Qt.Key_Right);
-            keyClick(Qt.Key_Right);
-            tryVerify(() => favorite.activeFocus && favorite.mapToItem(area, favorite.width, 0).x < area.width);
-            control("group-mirrored").click();
-            favorite.forceActiveFocus(Qt.TabFocusReason);
-            tryVerify(() => favorite.mapToItem(area, 0, 0).x > 0 && favorite.x < day.x);
-            control("group-enabled").click();
-            verify(!group.enabled && !day.enabled && !focus.enabled && !favorite.enabled);
+            mouseClick(standard.buttons[0]);
+            mouseClick(standard.buttons[1]);
+            compare(standard.checkedButtons.length, 2);
+            compare(connected.checkedButtons.length, 0);
+            mouseClick(connected.buttons[0]);
+            mouseClick(connected.buttons[1]);
+            compare(connected.checkedButtons.length, 1);
+            verify(connected.buttons[1].checked);
             control("group-selectionRequired").click();
-            verify(group.selectionRequired);
+            verify(!standard.selectionRequired && connected.selectionRequired);
+            control("group-selection-single").click();
+            compare(standard.checkedButtons.length, 1);
+            control("group-selection-multiple").click();
+            mouseClick(connected.buttons[0]);
+            compare(connected.checkedButtons.length, 2);
+            compare(standard.checkedButtons.length, 1);
+            control("group-selection-default").click();
+            compare(standard.selectionMode, "independent");
+            compare(connected.selectionMode, "single");
+
+            scene.width = 900;
+            control("group-size-extraLarge").click();
+            control("group-shape-square").click();
+            tryVerify(() => top.contentWidth > top.width && bottom.contentWidth > bottom.width);
+            for (const group of [standard, connected]) {
+                const area = group.connected ? bottom : top;
+                const [day, focus, favorite] = group.buttons;
+                compare(day.size, "extraLarge");
+                compare(focus.shape, "square");
+                day.forceActiveFocus(Qt.TabFocusReason);
+                keyClick(Qt.Key_Right);
+                keyClick(Qt.Key_Right);
+                tryVerify(() => favorite.activeFocus && favorite.mapToItem(area, favorite.width, 0).x < area.width);
+                if (group === standard)
+                    compare(bottom.contentX, 0);
+            }
+            control("group-mirrored").click();
+            for (const group of [standard, connected]) {
+                const area = group.connected ? bottom : top;
+                const favorite = group.buttons[2];
+                favorite.forceActiveFocus(Qt.TabFocusReason);
+                tryVerify(() => favorite.mapToItem(area, 0, 0).x > 0 && favorite.x < group.buttons[0].x);
+            }
+            control("group-enabled").click();
+            verify(!standard.enabled && !connected.enabled);
         }
     }
 }
