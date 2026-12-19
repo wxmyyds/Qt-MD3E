@@ -85,6 +85,27 @@ QtObject {
         property color contentColor: Theme.colors.onError
     }
 
+    readonly property QtObject fab: QtObject {
+        property real minimumTarget: 48
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledContainerOpacity: 0.10
+        property real disabledContentOpacity: 0.38
+        property real restingElevation: 6
+        property real hoveredElevation: 8
+        property real focusedElevation: 6
+        property real pressedElevation: 6
+        property real shadowBlur: 6
+        property real shadowOffsetY: 3
+        property int tooltipDelay: 500
+        property int tooltipTimeout: -1
+        property var sizes: ({
+            fab: { height: 56, icon: 24, radius: 16 },
+            medium: { height: 80, icon: 28, radius: 20 },
+            large: { height: 96, icon: 36, radius: 28 }
+        })
+    }
+
     readonly property QtObject buttonGroup: QtObject {
         property real connectedSpacing: 2
         property real expansion: 0.15

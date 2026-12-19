@@ -66,6 +66,12 @@ ScrollView {
         property bool enabled: true
     }
 
+    readonly property QtObject floatingActionButton: QtObject {
+        property string size: "medium"
+        property string variant: "primaryContainer"
+        property bool enabled: true
+    }
+
     readonly property QtObject badge: QtObject {
         property bool shown: true
         property bool rtl: false
@@ -532,6 +538,58 @@ ScrollView {
             }
             Text {
                 text: "方向键移动焦点，空格或回车激活。空间不足时可横向滚动。"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodySmall.family
+                font.pixelSize: Typography.bodySmall.pixelSize
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "FloatingActionButton"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                text: "FloatingActionButton 悬浮操作按钮"
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Text {
+                objectName: "fabStatus"
+                text: currentFab.size + " · " + currentFab.variant + " · 标高 " + currentFab.fabElevation
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+            Rectangle {
+                objectName: "fabPreviewSurface"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 240
+                radius: Appearance.rounding.large
+                color: Theme.colors.surfaceContainer
+                MD3EComponents.FloatingActionButton {
+                    id: currentFab
+                    objectName: "currentFloatingActionButton"
+                    anchors.centerIn: parent
+                    text: "创建内容"
+                    iconName: "add"
+                    size: root.floatingActionButton.size
+                    variant: root.floatingActionButton.variant
+                    enabled: root.floatingActionButton.enabled
+                }
+            }
+            Text {
+                objectName: "fabSizeReference"
+                text: "FAB 56 × 56　·　Medium 80 × 80　·　Large 96 × 96"
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+            Text {
+                text: "悬停或聚焦显示动作提示；空格或回车执行主要操作。"
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 color: Theme.colors.onSurfaceVariant

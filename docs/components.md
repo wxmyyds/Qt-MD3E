@@ -21,6 +21,7 @@
 | RippleEffect | 从按下点扩散到当前表面中心，长按保持、释放后淡出，随尺寸更新 | 有界涟漪；可配置颜色、圆角、强度、初始半径系数和时长，`targetDiameter` 只读 | [RippleEffect](components/RippleEffect.md) |
 | IconButton | 仅图标的普通或切换按钮，可指定选中图标，文字仅用于无障碍说明 | 配色：`filled`、`tonal`、`outlined`、`standard`；形状：`round`、`square`；五档尺寸；宽度：`narrow`、`default`、`wide` | [IconButton](components/IconButton.md) |
 | ButtonGroup | 单行组合 Button 和 IconButton，支持按压联动、等宽连接、键盘导航与 RTL | `standard`（独立、单选或多选）、`connected`（单选或多选）；可要求保留选择 | [ButtonGroup](components/ButtonGroup.md) |
+| FloatingActionButton | 执行屏幕主操作的悬浮图标按钮 | 尺寸：`fab`、`medium`、`large`；配色：`primary`、`secondary`、`tertiary` 及三种对应的 `*Container` 样式 | [FloatingActionButton](components/FloatingActionButton.md) |
 | Badge | 在图标末端显示未读提示、数量或简短状态，支持 RTL 定位和显隐动效 | 小圆点、大徽标（数字计数、`999+`、短文本） | [Badge](components/Badge.md) |
 
 ## 说明

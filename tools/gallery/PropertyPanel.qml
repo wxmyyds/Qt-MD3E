@@ -14,6 +14,7 @@ ColumnLayout {
     required property QtObject button
     required property QtObject iconButton
     required property QtObject buttonGroup
+    required property QtObject floatingActionButton
     required property QtObject badge
 
     spacing: 10
@@ -261,6 +262,43 @@ ColumnLayout {
                 checked: root.buttonGroup[modelData.key]
                 onToggled: root.buttonGroup[modelData.key] = checked
             }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "FloatingActionButton"
+        Layout.fillWidth: true
+        spacing: 6
+
+        Repeater {
+            model: ["fab", "medium", "large"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                Layout.fillWidth: true
+                objectName: "fab-size-" + modelData
+                text: "尺寸 · " + modelData
+                variant: root.floatingActionButton.size === modelData ? "tonal" : "text"
+                onClicked: root.floatingActionButton.size = modelData
+            }
+        }
+        Repeater {
+            model: ["primaryContainer", "secondaryContainer", "tertiaryContainer", "primary", "secondary", "tertiary"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                Layout.fillWidth: true
+                objectName: "fab-variant-" + modelData
+                text: "配色 · " + modelData
+                variant: root.floatingActionButton.variant === modelData ? "tonal" : "text"
+                onClicked: root.floatingActionButton.variant = modelData
+            }
+        }
+        MD3EComponents.Button {
+            objectName: "fab-enablePreview"
+            Layout.fillWidth: true
+            text: "启用 FAB"
+            checkable: true
+            checked: root.floatingActionButton.enabled
+            onToggled: root.floatingActionButton.enabled = checked
         }
     }
 
