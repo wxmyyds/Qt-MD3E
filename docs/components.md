@@ -4,6 +4,14 @@
 
 组件默认颜色统一从 [`Theme.colors` 的 46 个语义角色](ARCHITECTURE.md#颜色角色) 读取；状态层与涟漪使用交互透明度，不单独占用颜色角色。
 
+## 规范与验收依据
+
+所有组件的设计与交互以 [Material Design 3 官方组件目录](https://m3.material.io/components) 为首要依据。有 Expressive 更新时采用更新后的规范。请从组件页面核对概览、使用指南、规格图及令牌和无障碍要求，不以第三方组件的外观代替官方行为说明。
+
+例如，[Button](https://m3.material.io/components/buttons/specs) 和 [IconButton](https://m3.material.io/components/icon-buttons/specs) 各有独立规格；状态层与涟漪则结合 [状态层](https://m3.material.io/foundations/interaction/states/state-layers)、[状态应用](https://m3.material.io/foundations/interaction/states/applying-states) 和宿主组件规格核对。
+
+每次新增或修改组件时，在独立文档中链接对应官方页面，说明实际支持的组合、鼠标和触控、键盘与辅助技术行为，并列出项目选择和已知差异。下表描述当前实现，不代表全部官方能力均已支持。
+
 ## 组件索引
 
 | 组件 | 主要功能 | 可用变体 | 文档 |
