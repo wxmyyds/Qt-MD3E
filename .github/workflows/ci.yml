@@ -68,6 +68,10 @@ jobs:
           cmake --build build
           ctest --test-dir build --no-tests=error --output-on-failure
 
+      - name: Check public and internal component registration
+        if: matrix.name == 'with MCU'
+        run: tools/component-qmldir.sh build/qml/MD3E/Components/qmldir
+
       - name: Install and relocate
         run: |
           cmake --install build --prefix "$RUNNER_TEMP/stage"

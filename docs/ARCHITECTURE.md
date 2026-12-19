@@ -17,6 +17,22 @@ tools/
   启动脚本 `tools/run-gallery-preview.sh` 仅在子进程内设置 `LD_LIBRARY_PATH`
   与 `MD3E_QML_DIR`，不修改系统 Qt、用户目录或其它项目。
 
+## 组件登记与磁盘预览
+
+- 正式库只构建 `src/components/CMakeLists.txt` 的 `component_files` 显式清单。每个公开入口采用 `<Name>/<Name>.qml`，
+  同目录其他 QML 文件也要列入清单，作为 `QT_QML_INTERNAL_TYPE` 登记。类型名以大写字母开头，在模块内唯一。
+  不再导出早期占位类型 `MD3E.Components.README`。
+- CI 用 `tools/component-qmldir.sh` 对照源码和 Qt 生成的 `qmldir`，检查遗漏、多余条目、重复类型和公开范围。
+  预览也使用这份发现规则，允许开发阶段先在本地增删组件，再登记正式清单。
+- Linux 预览包仅含 `bin/`、`lib/` 和 `modules/`（Qt 生成的模块元数据和插件）。首次使用新格式时需重新下载并解压到空目录。
+  Actions 与本地启动共用仓库中的 `tools/gallery/sync-preview-qml.sh`。脚本从元数据移除资源重定向，保留插件、依赖和单例声明，
+  在 `gallery-preview/` 内创建临时导入树，链接源码，保留组件子目录并导入所属模块。校验成功后替换生成的 `qml/`；不要在其中手工编辑文件。
+- 修改 QML 或增删组件后，退出并重新运行 `./tools/run-gallery-preview.sh`。不会监视文件或自动生成示例页面。
+  删除组件时应同步清理调用它的页面。Gallery 导航、示例和属性面板由开发者显式维护。当前只发现一级组件目录下的 QML，
+  不自动收集嵌套目录、脚本或资源。修改 C++、插件或其它模块的登记信息后需从 Actions 获取匹配的新包。
+- 缺少必要目录、源码、插件或组件入口时，启动脚本报告路径并退出，不继续启动旧预览。应用显式指定 `MD3E_QML_DIR` 时只使用该目录作为 Gallery 入口；
+  普通构建未指定时使用可执行文件旁的 `../qml`。
+
 ## 依赖方向
 
 ```

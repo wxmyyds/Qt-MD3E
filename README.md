@@ -84,12 +84,21 @@ cmake --build build
 
 A prebuilt bundle that loads its QML from disk at runtime is produced only by
 manually triggering the `Gallery Preview` workflow in GitHub Actions. Extract
-the downloaded artifact to `gallery-preview/` inside the repository and start
-it with:
+the Linux archive into a clean `gallery-preview/` directory inside this
+checkout. It should contain `bin/`, `lib/` and `modules/`. Use the repository
+launcher (Bash and GNU coreutils are required):
 
 ```bash
 ./tools/run-gallery-preview.sh
 ```
+
+Restart the launcher after QML edits. It rebuilds the disk import tree in
+`gallery-preview/qml/` from Qt's module metadata and source links. It discovers
+`src/components/<Name>/<Name>.qml` and internal QML helpers in the same folder
+without recompiling. This registers types, not Gallery pages: add examples and
+controls explicitly. Keep the library's `src/components/CMakeLists.txt` list
+in sync before submitting. Changes to C++ or other module registrations need
+a matching new artifact. Older bundles without `modules/` must be replaced.
 
 The extracted bundle is git-ignored and isolated inside the repository: the
 launcher only sets `LD_LIBRARY_PATH` and `MD3E_QML_DIR` for its child process,

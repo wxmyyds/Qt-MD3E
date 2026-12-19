@@ -34,75 +34,24 @@ jobs:
       - name: Build
         run: cmake --build build
 
-      - name: Assemble preview bundle
+      - name: Assemble disk-loaded preview
         run: |
-          set -e
-          rm -rf preview
-          mkdir -p preview/bin preview/lib preview/qml
-          cp build/bin/Qt-MD3E-Gallery preview/bin/
-          cp -r build/qml/. preview/qml/
-          find build -name 'libmd3e_*.so*' -type f -exec cp -v {} preview/lib/ \;
-          # Disk-load mode: drop the resource redirect and flatten subdirectory
-          # QML files into their module directory so same-module implicit
-          # imports resolve from the filesystem.
-          for f in $(find preview/qml -name qmldir); do
-            d=$(dirname "$f")
-            if ! grep -q '^module ' "$f"; then
-              rm -f "$f"
-              continue
-            fi
-            sed -i '/^prefer /d' "$f"
-            for sub in "$d"/*/; do
-              [ -d "$sub" ] || continue
-              name=$(basename "$sub")
-              if [ -f "$sub/$name.qml" ]; then
-                cp "$sub/$name.qml" "$d/$name.qml"
-              fi
-              sed -i -E "s#^(singleton )?([A-Za-z0-9_]+) 1\.0 [A-Za-z0-9_]+/\2\.qml#\1\2 1.0 \2.qml#" "$f"
-              rm -rf "$sub"
-            done
-          done
-          # Point every shipped QML file at the workspace sources so edits in
-          # src/ and tools/gallery reach the disk-loaded preview immediately.
-          link_qml() {
-            [ -f "$1" ] || return 0
-            rm -f "$2"
-            ln -s "$3" "$2"
-          }
-          for dir in src/components/*/; do
-            name=$(basename "$dir")
-            [ -f "$dir/$name.qml" ] && link_qml "$dir/$name.qml" "preview/qml/MD3E/Components/$name.qml" "../../../../src/components/$name/$name.qml"
-          done
-          link_qml src/components/README.qml preview/qml/MD3E/Components/README.qml ../../../../src/components/README.qml
-          for file in Appearance.qml Fonts.qml Typography.qml Theme.qml; do
-            link_qml "src/theme/$file" "preview/qml/MD3E/Theme/$file" "../../../../src/theme/$file"
-          done
-          link_qml src/color/ColorUtils.qml preview/qml/MD3E/Color/ColorUtils.qml ../../../../src/color/ColorUtils.qml
-          link_qml src/animation/Motion.qml preview/qml/MD3E/Animation/Motion.qml ../../../../src/animation/Motion.qml
-          link_qml src/icons/MaterialSymbol.qml preview/qml/MD3E/Icons/MaterialSymbol.qml ../../../../src/icons/MaterialSymbol.qml
-          for file in Main.qml Gallery.qml ComponentPage.qml PropertyPanel.qml ThemeControls.qml; do
-            link_qml "tools/gallery/$file" "preview/qml/QtMD3E/Gallery/$file" "../../../../tools/gallery/$file"
-          done
-          cp tools/gallery/sync-preview-qml.sh preview/sync-preview-qml.sh
-          cat > preview/run.sh <<'RUN'
-          #!/bin/sh
-          here="$(dirname "$(readlink -f "$0")")"
-          "$here/sync-preview-qml.sh" "$here"
-          export LD_LIBRARY_PATH="$here/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          export MD3E_QML_DIR="$here/qml"
-          exec "$here/bin/Qt-MD3E-Gallery" "$@"
-          RUN
-          chmod +x preview/run.sh preview/sync-preview-qml.sh
-          find preview -type f | sort
-          tar -C preview -czf Qt-MD3E-Gallery-linux-x86_64.tar.gz .
+          tools/component-qmldir.sh build/qml/MD3E/Components/qmldir
+          mkdir -p gallery-preview/{bin,lib,modules}
+          cp build/bin/Qt-MD3E-Gallery gallery-preview/bin/
+          find build/src -name 'libmd3e_*.so*' -type f -exec cp {} gallery-preview/lib/ \;
+          (cd build/qml && cp --parents */*/qmldir */*/*.qmltypes */*/*.so ../../gallery-preview/modules/)
+          tools/gallery/sync-preview-qml.sh
 
-      - name: Check disk-loaded palette and scrolling
+      - name: Check disk loading, component discovery and Gallery interactions
         env:
           QT_QPA_PLATFORM: offscreen
           QT_QUICK_BACKEND: software
         run: |
-          LD_LIBRARY_PATH="$PWD/preview/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-            qmltestrunner -import "$PWD/preview/qml" -input tests/gallery
+          tests/gallery/check-preview-sync.sh
+          LD_LIBRARY_PATH="$PWD/gallery-preview/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+            qmltestrunner -import "$PWD/gallery-preview/qml" -input tests/gallery
+          tar -C gallery-preview -czf Qt-MD3E-Gallery-linux-x86_64.tar.gz bin lib modules
 
       - uses: actions/upload-artifact@v4
         with:
