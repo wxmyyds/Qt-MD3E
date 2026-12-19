@@ -2,6 +2,7 @@
 
 #include "ColorPalette.h"
 #include <QQmlEngine>
+#include <QScopedValueRollback>
 
 #ifdef MD3E_HAS_MCU
 #include "McuFactory.h"
@@ -16,15 +17,9 @@ class StaticColorEngine : public ColorEngine {
   public:
     explicit StaticColorEngine(QObject *parent = nullptr) : ColorEngine(parent) {}
 
-    QVariantMap generateRoles(const QColor &, const QString &, bool dark, int, double) const override
+    QVariantMap generateRoles(const QColor &seed, const QString &, bool dark, int, double) const override
     {
-        const QVector<QColor> &values = dark ? ColorPalette::defaultDark() : ColorPalette::defaultLight();
-        const QStringList &names = ColorPalette::roleNamesList();
-        QVariantMap roles;
-        for (int i = 0; i < names.size(); ++i)
-            roles.insert(names.at(i), values.at(i).name(QColor::HexRgb));
-        roles.insert(QStringLiteral("source_color"), QStringLiteral("#669cb1"));
-        return roles;
+        return ColorPalette::defaultRoles(dark, seed);
     }
 };
 
@@ -35,15 +30,16 @@ ThemeController::ThemeController(QObject *parent) : QObject(parent)
     auto *palette = ColorPalette::instance();
     connect(palette, &ColorPalette::overridesChanged, this, &ThemeController::roleOverridesChanged);
     connect(palette, &ColorPalette::roleValueChanged, this, &ThemeController::colorsChanged);
-    m_seedColor = QColor(QStringLiteral("#669cb1"));
-    installDefaultEngine();
-    applyPalette();
-}
-
-ThemeController::~ThemeController()
-{
-    if (m_ownsEngine)
-        delete m_engine;
+    m_staticEngine = new StaticColorEngine(this);
+#ifdef MD3E_HAS_MCU
+    m_defaultEngine = createMcuColorEngine(this);
+#else
+    m_defaultEngine = m_staticEngine;
+#endif
+    Settings initial;
+    initial.engine = m_defaultEngine;
+    initial.dynamicColor = m_defaultEngine != m_staticEngine;
+    applyPalette(initial);
 }
 
 ThemeController *ThemeController::instance()
@@ -58,52 +54,27 @@ ThemeController *ThemeController::create(QQmlEngine *, QJSEngine *)
     return instance();
 }
 
-void ThemeController::installDefaultEngine()
-{
-#ifdef MD3E_HAS_MCU
-    m_engine = createMcuColorEngine(this);
-    m_ownsEngine = true;
-    m_dynamicColor = true;
-#else
-    installStaticEngine();
-#endif
-}
-
-void ThemeController::installStaticEngine()
-{
-    if (m_engine != nullptr && m_ownsEngine)
-        delete m_engine;
-    m_engine = new StaticColorEngine(this);
-    m_ownsEngine = true;
-    m_dynamicColor = false;
-}
-
-bool ThemeController::isStaticEngine() const
-{
-    return m_engine != nullptr && engineName().contains(QStringLiteral("StaticColorEngine"));
-}
-
-QString ThemeController::themeMode() const { return m_themeMode; }
+QString ThemeController::themeMode() const { return m_settings.themeMode; }
 
 void ThemeController::setThemeMode(const QString &mode)
 {
     const QString normalized = mode.toLower() == QStringLiteral("light") ? QStringLiteral("light")
                                                                          : QStringLiteral("dark");
-    if (m_themeMode == normalized)
+    if (m_settings.themeMode == normalized)
         return;
-    m_themeMode = normalized;
-    emit themeModeChanged();
-    applyPalette();
+    auto next = m_settings;
+    next.themeMode = normalized;
+    applyPalette(next);
 }
 
-bool ThemeController::dark() const { return m_themeMode != QStringLiteral("light"); }
+bool ThemeController::dark() const { return m_settings.themeMode != QStringLiteral("light"); }
 
 void ThemeController::setDark(bool dark)
 {
     setThemeMode(dark ? QStringLiteral("dark") : QStringLiteral("light"));
 }
 
-QString ThemeController::themeScheme() const { return m_themeScheme; }
+QString ThemeController::themeScheme() const { return m_settings.themeScheme; }
 
 void ThemeController::setThemeScheme(const QString &scheme)
 {
@@ -111,25 +82,25 @@ void ThemeController::setThemeScheme(const QString &scheme)
         setError(QStringLiteral("unknown theme scheme: %1").arg(scheme));
         return;
     }
-    if (m_themeScheme == scheme)
+    if (m_settings.themeScheme == scheme)
         return;
-    m_themeScheme = scheme;
-    emit themeSchemeChanged();
-    applyPalette();
+    auto next = m_settings;
+    next.themeScheme = scheme;
+    applyPalette(next);
 }
 
-QColor ThemeController::seedColor() const { return m_seedColor; }
+QColor ThemeController::seedColor() const { return m_settings.seedColor; }
 
 void ThemeController::setSeedColor(const QColor &color)
 {
-    if (!color.isValid() || m_seedColor == color)
+    if (!color.isValid() || m_settings.seedColor == color)
         return;
-    m_seedColor = color;
-    emit seedColorChanged();
-    applyPalette();
+    auto next = m_settings;
+    next.seedColor = color;
+    applyPalette(next);
 }
 
-int ThemeController::colorSpec() const { return m_colorSpec; }
+int ThemeController::colorSpec() const { return m_settings.colorSpec; }
 
 void ThemeController::setColorSpec(int spec)
 {
@@ -137,41 +108,43 @@ void ThemeController::setColorSpec(int spec)
         setError(QStringLiteral("unsupported color spec: %1").arg(spec));
         return;
     }
-    if (m_colorSpec == spec)
+    if (m_settings.colorSpec == spec)
         return;
-    m_colorSpec = spec;
-    emit colorSpecChanged();
-    applyPalette();
+    auto next = m_settings;
+    next.colorSpec = spec;
+    applyPalette(next);
 }
 
-qreal ThemeController::contrastLevel() const { return m_contrastLevel; }
+qreal ThemeController::contrastLevel() const { return m_settings.contrastLevel; }
 
 void ThemeController::setContrastLevel(qreal level)
 {
     const qreal clamped = level < -1.0 ? -1.0 : (level > 1.0 ? 1.0 : level);
-    if (qFuzzyCompare(m_contrastLevel + 2.0, clamped + 2.0))
+    if (qFuzzyCompare(m_settings.contrastLevel + 2.0, clamped + 2.0))
         return;
-    m_contrastLevel = clamped;
-    emit contrastLevelChanged();
-    applyPalette();
+    auto next = m_settings;
+    next.contrastLevel = clamped;
+    applyPalette(next);
 }
 
-bool ThemeController::dynamicColor() const { return m_dynamicColor; }
+bool ThemeController::dynamicColor() const { return m_settings.dynamicColor; }
 
 void ThemeController::setDynamicColor(bool enabled)
 {
-    if (enabled == m_dynamicColor || isStaticEngine())
+    if (enabled == m_settings.dynamicColor || !engineReady() || m_settings.engine == m_staticEngine)
         return;
-    m_dynamicColor = enabled;
-    emit dynamicColorChanged();
-    applyPalette();
+    auto next = m_settings;
+    next.dynamicColor = enabled;
+    applyPalette(next);
 }
 
-bool ThemeController::engineReady() const { return m_engine != nullptr; }
+bool ThemeController::engineReady() const { return !m_settings.engine.isNull(); }
 
 QString ThemeController::engineName() const
 {
-    return m_engine == nullptr ? QString() : QString::fromLatin1(m_engine->metaObject()->className());
+    if (m_settings.engine == m_staticEngine)
+        return QStringLiteral("static");
+    return engineReady() ? QString::fromLatin1(m_settings.engine->metaObject()->className()) : QString();
 }
 
 QStringList ThemeController::availableEngines() const
@@ -220,50 +193,20 @@ void ThemeController::clearRoleOverrides()
 
 bool ThemeController::setColorEngine(ColorEngine *engine)
 {
-    if (engine == nullptr)
-        return false;
-    if (engine == m_engine)
-        return true;
-    if (m_ownsEngine)
-        delete m_engine;
-    m_engine = engine;
-    m_ownsEngine = false;
-    m_dynamicColor = !isStaticEngine();
-    setError(QString());
-    emit engineChanged();
-    emit dynamicColorChanged();
-    applyPalette();
-    return true;
+    auto next = m_settings;
+    next.engine = engine;
+    next.dynamicColor = engine != m_staticEngine;
+    return applyPalette(next);
 }
 
 bool ThemeController::setColorEngineName(const QString &name)
 {
     const QString key = name.trimmed().toLower();
-    if (key == QStringLiteral("static")) {
-        installStaticEngine();
-        setError(QString());
-        emit engineChanged();
-        emit dynamicColorChanged();
-        applyPalette();
-        return true;
-    }
+    if (key == QStringLiteral("static"))
+        return setColorEngine(m_staticEngine);
 #ifdef MD3E_HAS_MCU
-    if (key == QStringLiteral("mcu") || key == QStringLiteral("material-color-utilities")) {
-        if (!isStaticEngine() && engineName().contains(QStringLiteral("McuColorEngine"))) {
-            setDynamicColor(true);
-            return true;
-        }
-        if (m_ownsEngine)
-            delete m_engine;
-        m_engine = createMcuColorEngine(this);
-        m_ownsEngine = true;
-        m_dynamicColor = true;
-        setError(QString());
-        emit engineChanged();
-        emit dynamicColorChanged();
-        applyPalette();
-        return true;
-    }
+    if (key == QStringLiteral("mcu") || key == QStringLiteral("material-color-utilities"))
+        return setColorEngine(m_defaultEngine);
 #endif
     setError(QStringLiteral("unknown color engine: %1").arg(name));
     return false;
@@ -271,7 +214,7 @@ bool ThemeController::setColorEngineName(const QString &name)
 
 int ThemeController::effectiveColorSpec() const
 {
-    return ColorEngine::effectiveSpec(m_themeScheme, m_colorSpec);
+    return ColorEngine::effectiveSpec(themeScheme(), colorSpec());
 }
 
 void ThemeController::setError(const QString &message)
@@ -282,63 +225,75 @@ void ThemeController::setError(const QString &message)
     emit errorStringChanged();
 }
 
-void ThemeController::applyPalette()
+bool ThemeController::applyPalette(Settings next, bool resetOverrides)
 {
     if (m_applying)
-        return;
-    if (m_engine == nullptr) {
+        return false;
+    QScopedValueRollback<bool> applying(m_applying, true);
+    if (!next.engine) {
         setError(QStringLiteral("no color engine is installed"));
-        return;
+        return false;
     }
-    m_applying = true;
-
-    static StaticColorEngine staticEngine;
-    ColorPalette *palette = ColorPalette::instance();
-    QVariantMap roles;
-    if (m_dynamicColor && !isStaticEngine()) {
-        roles = m_engine->generateRoles(m_seedColor, m_themeScheme, dark(), effectiveColorSpec(),
-                                        m_contrastLevel);
-        const QString engineError = m_engine->errorString();
-        if (!engineError.isEmpty())
-            setError(engineError);
-        else
-            setError(QString());
-    }
-    if (roles.isEmpty()) {
-        if (m_dynamicColor && !isStaticEngine())
-            setError(QStringLiteral("the color engine produced no roles; using the static palette"));
-        roles = staticEngine.generateRoles(m_seedColor, m_themeScheme, dark(), 2021, 0.0);
+    ColorEngine *generator = next.dynamicColor ? next.engine.data() : m_staticEngine;
+    const bool darkMode = next.themeMode == QStringLiteral("dark");
+    const int spec = ColorEngine::effectiveSpec(next.themeScheme, next.colorSpec);
+    const auto roles = generator->generateRoles(next.seedColor, next.themeScheme, darkMode, spec,
+                                                next.contrastLevel);
+    const QString error = generator->errorString();
+    if (!error.isEmpty()) {
+        setError(error);
+        return false;
     }
 
-    if (!m_dynamicColor || !roles.contains(QStringLiteral("source_color")))
-        roles.insert(QStringLiteral("source_color"), m_seedColor);
-    palette->setBaseRoles(roles, dark());
-    m_applying = false;
+    const Settings previous = m_settings;
+    m_settings = next;
+    auto *palette = ColorPalette::instance();
+    if (!palette->setBaseRoles(roles, darkMode, resetOverrides)) {
+        m_settings = previous;
+        setError(QStringLiteral("color engine returned an incomplete or invalid palette"));
+        return false;
+    }
+    setError(QString());
+    if (previous.engine != next.engine) {
+        disconnect(m_engineDestroyed);
+        if (next.engine != m_staticEngine && next.engine != m_defaultEngine) {
+            m_engineDestroyed = connect(next.engine.data(), &QObject::destroyed, this, [this] {
+                const bool wasDynamic = m_settings.dynamicColor;
+                m_settings.dynamicColor = false;
+                setError(QStringLiteral("the installed color engine was destroyed"));
+                emit engineChanged();
+                if (wasDynamic)
+                    emit dynamicColorChanged();
+            });
+        }
+        emit engineChanged();
+    }
+    if (previous.dynamicColor != next.dynamicColor)
+        emit dynamicColorChanged();
+    if (previous.themeMode != next.themeMode)
+        emit themeModeChanged();
+    if (previous.themeScheme != next.themeScheme)
+        emit themeSchemeChanged();
+    if (previous.seedColor != next.seedColor)
+        emit seedColorChanged();
+    if (previous.colorSpec != next.colorSpec)
+        emit colorSpecChanged();
+    if (previous.contrastLevel != next.contrastLevel)
+        emit contrastLevelChanged();
+    return true;
 }
 
 void ThemeController::refresh()
 {
-    applyPalette();
+    applyPalette(m_settings);
 }
 
 void ThemeController::reset()
 {
-    m_themeMode = QStringLiteral("dark");
-    m_themeScheme = QStringLiteral("scheme-tonal-spot");
-    m_seedColor = QColor(QStringLiteral("#669cb1"));
-    m_colorSpec = 2021;
-    m_contrastLevel = 0.0;
-    ColorPalette::instance()->clearOverrides();
-    installDefaultEngine();
-    setError(QString());
-    emit themeModeChanged();
-    emit themeSchemeChanged();
-    emit seedColorChanged();
-    emit colorSpecChanged();
-    emit contrastLevelChanged();
-    emit engineChanged();
-    emit dynamicColorChanged();
-    applyPalette();
+    Settings defaults;
+    defaults.engine = m_defaultEngine;
+    defaults.dynamicColor = m_defaultEngine != m_staticEngine;
+    applyPalette(defaults, true);
 }
 
 QColor ThemeController::primary() const { return color(QStringLiteral("primary")); }

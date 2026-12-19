@@ -35,7 +35,11 @@ MD3E.Components 必选依赖：MD3E.Color、MD3E.Theme、MD3E.Icons
   （spec 2021，种子 `#669cb1`，Light/Dark 两套），数据位于
   `src/color/data/default-palette-{dark,light}.json`，由 `tools/generate_palette.py`
   生成 `ColorPalette.{h,cpp}`；动态配色在启用 MCU 时同步生成，或通过
-  `setColorEngine()` 接入自定义引擎。
+  `setColorEngine()` 接入自定义引擎。自定义引擎由调用方持有，销毁后
+  `engineReady` 变为 `false`，需显式选择引擎或重置主题。
+- 静态引擎不支持开启动态配色，修改种子只更新 `source_color`，不重新生成静态色。
+  引擎须返回 49 个有效原始角色和 `source_color`。引擎报错或结果缺失、无效时，
+  保留上次成功的配置和调色板，设置 `Theme.errorString`，不切换引擎或填充缺失颜色。
 - `MD3E.WithMcu`（编译期宏 `MD3E_HAS_MCU`）由 `md3e_mcu` 目标导出：启用时
   `Theme` 自动加载 `McuColorEngine` 作为默认引擎；关闭时 `Theme` 的静态配色、
   手动角色覆盖和主题切换全部保持可用。

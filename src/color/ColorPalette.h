@@ -442,7 +442,8 @@ class ColorPalette : public QObject {
     Q_INVOKABLE void clearOverrides();
     Q_INVOKABLE bool applyOverrides(const QVariantMap &roles, bool *ok = nullptr);
     Q_INVOKABLE QVariantMap roleOverrides() const;
-    void setBaseRoles(const QVariantMap &roles, bool dark);
+    bool setBaseRoles(const QVariantMap &roles, bool dark, bool resetOverrides = false);
+    static QVariantMap defaultRoles(bool dark, const QColor &seed);
     Q_INVOKABLE void resetToDefaults(bool dark);
     Q_INVOKABLE QVariantMap roles() const;
 

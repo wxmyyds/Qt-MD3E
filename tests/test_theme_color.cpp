@@ -11,6 +11,18 @@
 
 namespace {
 
+class TestEngine final : public md3e::ColorEngine {
+  public:
+    QVariantMap palette;
+    QString error;
+
+    QVariantMap generateRoles(const QColor &, const QString &, bool, int, double) const override
+    {
+        return palette;
+    }
+    QString errorString() const override { return error; }
+};
+
 bool engineIsMcu(const QString &name)
 {
     return name.contains(QStringLiteral("McuColorEngine"));
@@ -149,6 +161,87 @@ class ThemeColorTest : public QObject {
         QVERIFY(!theme->dynamicColor());
         QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
                  QStringLiteral("#88d0ec"));
+    }
+
+    void staticEngineCannotEnableDynamicColor()
+    {
+        auto *theme = md3e::ThemeController::instance();
+        QVERIFY(theme->setColorEngineName("static"));
+        QCOMPARE(theme->engineName(), QStringLiteral("static"));
+        theme->setDynamicColor(true);
+        QVERIFY(!theme->dynamicColor());
+        theme->setSeedColor(QColor("#ff0000"));
+        QCOMPARE(theme->color("source_color").name(), QStringLiteral("#ff0000"));
+        QCOMPARE(theme->primary().name(), QStringLiteral("#88d0ec"));
+    }
+
+    void rejectInvalidEngineResults()
+    {
+        auto *theme = md3e::ThemeController::instance();
+        const QString original = theme->engineName();
+        TestEngine engine;
+        QVERIFY(!theme->setColorEngine(&engine));
+        QCOMPARE(theme->engineName(), original);
+        QVERIFY(!theme->errorString().isEmpty());
+        for (const auto &role : md3e::ColorEngine::roleNames())
+            engine.palette.insert(role, "#112233");
+        QVERIFY(theme->setColorEngine(&engine));
+        QVERIFY(theme->errorString().isEmpty());
+        QCOMPARE(theme->primary().name(), QStringLiteral("#112233"));
+        QSignalSpy changed(theme, &md3e::ThemeController::colorsChanged);
+        engine.palette["primary"] = "#445566";
+        engine.error = "generation failed";
+        theme->refresh();
+        QCOMPARE(theme->errorString(), engine.error);
+        engine.error.clear();
+        engine.palette.remove("outline");
+        theme->refresh();
+        QVERIFY(!theme->errorString().isEmpty());
+        engine.palette["outline"] = "invalid-color";
+        theme->setDark(false);
+        QVERIFY(theme->dark());
+        QVERIFY(!theme->errorString().isEmpty());
+        QCOMPARE(changed.count(), 0);
+        QCOMPARE(theme->primary().name(), QStringLiteral("#112233"));
+        engine.palette["outline"] = "#abcdef";
+        theme->refresh();
+        QVERIFY(theme->errorString().isEmpty());
+        QCOMPARE(theme->primary().name(), QStringLiteral("#445566"));
+        QCOMPARE(changed.count(), 1);
+    }
+
+    void externalEngineLifetime()
+    {
+        auto *theme = md3e::ThemeController::instance();
+        {
+            TestEngine engine;
+            for (const auto &role : md3e::ColorEngine::roleNames())
+                engine.palette.insert(role, "#123456");
+            QVERIFY(theme->setColorEngine(&engine));
+        }
+        QVERIFY(!theme->engineReady());
+        QVERIFY(!theme->dynamicColor());
+        QVERIFY(!theme->errorString().isEmpty());
+        theme->refresh();
+        QCOMPARE(theme->primary().name(), QStringLiteral("#123456"));
+        QVERIFY(theme->setColorEngineName("static"));
+        QVERIFY(theme->engineReady());
+        QVERIFY(theme->errorString().isEmpty());
+    }
+
+    void resetPublishesOneCompletePalette()
+    {
+        auto *theme = md3e::ThemeController::instance();
+        theme->setDark(false);
+        QVERIFY(theme->setRole("primary", QColor("#123456")));
+        QSignalSpy colors(theme, &md3e::ThemeController::colorsChanged);
+        QSignalSpy overrides(theme, &md3e::ThemeController::roleOverridesChanged);
+        theme->reset();
+        QCOMPARE(colors.count(), 1);
+        QCOMPARE(overrides.count(), 1);
+        QVERIFY(theme->roleOverrides().isEmpty());
+        QVERIFY(theme->dark());
+        QCOMPARE(theme->primary().name(), QStringLiteral("#88d0ec"));
     }
 
     void manualOverridesWinOverEngine()

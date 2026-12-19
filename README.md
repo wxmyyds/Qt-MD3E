@@ -41,8 +41,9 @@ CMake options:
 | `MD3E_BUILD_COMPONENTS` | `ON` | Build `MD3E.Components` |
 | `MD3E_BUILD_GALLERY` | `OFF` | Optionally build the `Qt-MD3E-Gallery` preview tool in `tools/gallery/` |
 
-When `MD3E_WITH_MCU=OFF` the asynchronous engine is not compiled and the theme
-uses the built-in static palette; the rest of the library is unchanged.
+Theme generates palettes synchronously. With `MD3E_WITH_MCU=OFF` the default
+engine is static. Failed generation leaves the current theme unchanged and
+reports an error through `Theme.errorString`.
 
 ## Gallery
 

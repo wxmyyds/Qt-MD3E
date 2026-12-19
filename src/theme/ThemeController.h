@@ -2,6 +2,7 @@
 
 #include <QColor>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
@@ -56,7 +57,6 @@ class ThemeController : public QObject {
 
   public:
     explicit ThemeController(QObject *parent);
-    ~ThemeController() override;
     static ThemeController *instance();
     static ThemeController *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
@@ -131,20 +131,23 @@ class ThemeController : public QObject {
     void colorsChanged();
 
   private:
-    void installDefaultEngine();
-    void installStaticEngine();
-    void applyPalette();
-    void setError(const QString &message);
-    bool isStaticEngine() const;
+    struct Settings {
+        QPointer<ColorEngine> engine;
+        QString themeMode = QStringLiteral("dark");
+        QString themeScheme = QStringLiteral("scheme-tonal-spot");
+        QColor seedColor = QColor(QStringLiteral("#669cb1"));
+        int colorSpec = 2021;
+        qreal contrastLevel = 0.0;
+        bool dynamicColor = false;
+    };
 
-    ColorEngine *m_engine = nullptr;
-    bool m_ownsEngine = false;
-    QString m_themeMode = QStringLiteral("dark");
-    QString m_themeScheme = QStringLiteral("scheme-tonal-spot");
-    QColor m_seedColor;
-    int m_colorSpec = 2021;
-    qreal m_contrastLevel = 0.0;
-    bool m_dynamicColor = false;
+    bool applyPalette(Settings next, bool resetOverrides = false);
+    void setError(const QString &message);
+
+    ColorEngine *m_staticEngine;
+    ColorEngine *m_defaultEngine;
+    QMetaObject::Connection m_engineDestroyed;
+    Settings m_settings;
     QString m_error;
     bool m_applying = false;
 };

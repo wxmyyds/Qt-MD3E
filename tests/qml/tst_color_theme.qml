@@ -80,6 +80,14 @@ TestCase {
         compare(ColorScheme.m3primary.toString(), "#88d0ec");
     }
 
+    function test_staticEngine() {
+        verify(Theme.setColorEngineName("static"));
+        Theme.setDynamicColor(true);
+        compare(Theme.dynamicColor, false);
+        compare(Theme.engineName, "static");
+        Theme.reset();
+    }
+
     function test_themeSwitchLightDark() {
         Theme.setThemeMode("light");
         compare(Theme.dark, false);

@@ -2226,36 +2226,45 @@ bool ColorPalette::applyOverrides(const QVariantMap &input, bool *ok)
     return true;
 }
 
-void ColorPalette::setBaseRoles(const QVariantMap &input, bool dark)
+QVariantMap ColorPalette::defaultRoles(bool dark, const QColor &seed)
 {
-    const QVector<QColor> &fallback = dark ? defaultDark() : defaultLight();
-    QVector<QColor> next = fallback;
-    for (auto it = input.constBegin(); it != input.constEnd(); ++it) {
-        if (it.key() == QStringLiteral("source_color"))
-            continue;
-        const QString property = roleToProperty(it.key());
-        const int index = property.isEmpty() ? -1 : propertyNamesList().indexOf(property);
-        if (index < 0)
-            continue;
-        const QColor value = it.value().canConvert<QColor>() ? it.value().value<QColor>()
-                                                             : QColor(it.value().toString());
-        if (value.isValid())
-            next[index] = value;
+    const auto &values = dark ? defaultDark() : defaultLight();
+    QVariantMap roles;
+    for (int i = 0; i < kRoleCount; ++i)
+        roles.insert(QString::fromLatin1(kRoleNames[i]), colorString(values.at(i)));
+    roles.insert(QStringLiteral("source_color"), colorString(seed));
+    return roles;
+}
+
+bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetOverrides)
+{
+    const QColor source = input.value(QStringLiteral("source_color")).value<QColor>();
+    if (!source.isValid())
+        return false;
+    QVector<QColor> next;
+    next.reserve(kRoleCount);
+    for (const char *role : kRoleNames) {
+        const QColor value = input.value(QString::fromLatin1(role)).value<QColor>();
+        if (!value.isValid())
+            return false;
+        next.append(value);
     }
-    if (m_dark != dark) {
-        m_dark = dark;
+    const bool modeChanged = m_dark != dark;
+    const bool clear = resetOverrides && !m_overrides.isEmpty();
+    const QColor previousSource = sourceColor();
+    if (clear)
+        m_overrides.clear();
+    m_values.swap(next);
+    m_dark = dark;
+    m_sourceColor = source;
+    if (modeChanged)
         emit darkChanged();
-    }
-    m_values = next;
-    if (input.contains(QStringLiteral("source_color"))) {
-        const QColor source = input.value(QStringLiteral("source_color")).value<QColor>();
-        if (source.isValid() && source != m_sourceColor) {
-            m_sourceColor = source;
-            if (!m_overrides.contains(QStringLiteral("source_color")))
-                emit sourceColorChanged();
-        }
-    }
+    if (previousSource != sourceColor())
+        emit sourceColorChanged();
+    if (clear)
+        emit overridesChanged();
     emit roleValueChanged();
+    return true;
 }
 
 QVariantMap ColorPalette::roles() const
@@ -2272,8 +2281,7 @@ QVariantMap ColorPalette::roles() const
 
 void ColorPalette::resetToDefaults(bool dark)
 {
-    clearOverrides();
-    setBaseRoles({{QStringLiteral("source_color"), QStringLiteral("#669cb1")}}, dark);
+    setBaseRoles(defaultRoles(dark, QColor(QStringLiteral("#669cb1"))), dark, true);
 }
 
 } // namespace md3e

@@ -202,7 +202,8 @@ def main():
         "    Q_INVOKABLE void clearOverrides();\n"
         "    Q_INVOKABLE bool applyOverrides(const QVariantMap &roles, bool *ok = nullptr);\n"
         "    Q_INVOKABLE QVariantMap roleOverrides() const;\n"
-        "    void setBaseRoles(const QVariantMap &roles, bool dark);\n"
+        "    bool setBaseRoles(const QVariantMap &roles, bool dark, bool resetOverrides = false);\n"
+        "    static QVariantMap defaultRoles(bool dark, const QColor &seed);\n"
         "    Q_INVOKABLE void resetToDefaults(bool dark);\n"
         "    Q_INVOKABLE QVariantMap roles() const;\n\n"
         "    static QString roleToProperty(const QString &role);\n"
@@ -475,26 +476,48 @@ bool ColorPalette::applyOverrides(const QVariantMap &input, bool *ok)
 }
 
 """
-        "void ColorPalette::setBaseRoles(const QVariantMap &input, bool dark)\n{\n"
-        "    const QVector<QColor> &fallback = dark ? defaultDark() : defaultLight();\n"
-        "    QVector<QColor> next = fallback;\n"
-        "    for (auto it = input.constBegin(); it != input.constEnd(); ++it) {\n"
-        "        if (it.key() == QStringLiteral(\"source_color\"))\n            continue;\n"
-        "        const QString property = roleToProperty(it.key());\n"
-        "        const int index = property.isEmpty() ? -1 : propertyNamesList().indexOf(property);\n"
-        "        if (index < 0)\n            continue;\n"
-        "        const QColor value = it.value().canConvert<QColor>() ? it.value().value<QColor>()\n"
-        "                                                             : QColor(it.value().toString());\n"
-        "        if (value.isValid())\n            next[index] = value;\n    }\n"
-        "    if (m_dark != dark) {\n        m_dark = dark;\n        emit darkChanged();\n    }\n"
-        "    m_values = next;\n"
-        "    if (input.contains(QStringLiteral(\"source_color\"))) {\n"
-        "        const QColor source = input.value(QStringLiteral(\"source_color\")).value<QColor>();\n"
-        "        if (source.isValid() && source != m_sourceColor) {\n"
-        "            m_sourceColor = source;\n"
-        "            if (!m_overrides.contains(QStringLiteral(\"source_color\")))\n"
-        "                emit sourceColorChanged();\n        }\n    }\n"
-        "    emit roleValueChanged();\n}\n\n"
+        """QVariantMap ColorPalette::defaultRoles(bool dark, const QColor &seed)
+{
+    const auto &values = dark ? defaultDark() : defaultLight();
+    QVariantMap roles;
+    for (int i = 0; i < kRoleCount; ++i)
+        roles.insert(QString::fromLatin1(kRoleNames[i]), colorString(values.at(i)));
+    roles.insert(QStringLiteral("source_color"), colorString(seed));
+    return roles;
+}
+
+bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetOverrides)
+{
+    const QColor source = input.value(QStringLiteral("source_color")).value<QColor>();
+    if (!source.isValid())
+        return false;
+    QVector<QColor> next;
+    next.reserve(kRoleCount);
+    for (const char *role : kRoleNames) {
+        const QColor value = input.value(QString::fromLatin1(role)).value<QColor>();
+        if (!value.isValid())
+            return false;
+        next.append(value);
+    }
+    const bool modeChanged = m_dark != dark;
+    const bool clear = resetOverrides && !m_overrides.isEmpty();
+    const QColor previousSource = sourceColor();
+    if (clear)
+        m_overrides.clear();
+    m_values.swap(next);
+    m_dark = dark;
+    m_sourceColor = source;
+    if (modeChanged)
+        emit darkChanged();
+    if (previousSource != sourceColor())
+        emit sourceColorChanged();
+    if (clear)
+        emit overridesChanged();
+    emit roleValueChanged();
+    return true;
+}
+
+"""
         "QVariantMap ColorPalette::roles() const\n{\n"
         "    QVariantMap result;\n    const QStringList &names = roleNamesList();\n"
         "    for (int i = 0; i < names.size(); ++i) {\n"
@@ -503,8 +526,7 @@ bool ColorPalette::applyOverrides(const QVariantMap &input, bool *ok)
         "    result.insert(QStringLiteral(\"source_color\"), colorString(sourceColor()));\n"
         "    return result;\n}\n\n"
         "void ColorPalette::resetToDefaults(bool dark)\n{\n"
-        "    clearOverrides();\n"
-        f'    setBaseRoles({{{{QStringLiteral("source_color"), QStringLiteral("{seed}")}}}}, dark);\n}}\n\n'
+        f'    setBaseRoles(defaultRoles(dark, QColor(QStringLiteral("{seed}"))), dark, true);\n}}\n\n'
         "} // namespace md3e\n"
     )
     with open(os.path.join(ROOT, "src", "color", "ColorPalette.cpp"), "w") as handle:

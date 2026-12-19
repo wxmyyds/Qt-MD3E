@@ -151,7 +151,16 @@ class ColorPaletteTest : public QObject {
         for (const QString &role : md3e::ColorPalette::roleNamesList())
             generated.insert(role, QStringLiteral("#112233"));
         generated.insert(QStringLiteral("source_color"), QStringLiteral("#445566"));
-        palette.setBaseRoles(generated, false);
+        const auto original = palette.roles();
+        QVariantMap partial = generated;
+        partial.remove("source_color");
+        QVERIFY(!palette.setBaseRoles(partial, false));
+        partial = generated;
+        partial.remove("primary");
+        QVERIFY(!palette.setBaseRoles(partial, false));
+        QCOMPARE(palette.roles(), original);
+        QVERIFY(palette.dark());
+        QVERIFY(palette.setBaseRoles(generated, false));
         QCOMPARE(palette.m3primary().name(QColor::HexRgb), QStringLiteral("#112233"));
         QCOMPARE(palette.sourceColor().name(QColor::HexRgb), QStringLiteral("#445566"));
         QVERIFY(!palette.dark());
