@@ -18,7 +18,7 @@
 | --- | --- | --- | --- |
 | StateLayer | 用内容色绘制单层交互反馈，禁用时立即隐藏 | `hovered`、`focused`、`pressed`、`dragged`；`activeState` 表示当前生效状态 | [StateLayer](components/StateLayer.md) |
 | Button | 普通或切换按钮，必含文字，可带前置图标；仅图标操作使用 IconButton | 配色：`elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；形状：`round`、`square`；尺寸：`extraSmall` 至 `extraLarge` 五档 | [Button](components/Button.md) |
-| RippleEffect | 可复用的涟漪反馈，从指定点扩散并随释放快速收尾 | 无变体；通过 `color`、`shapeRadius`、`fadeInDuration`、`expandDuration`、`fadeOutDuration` 等属性配置 | [RippleEffect](components/RippleEffect.md) |
+| RippleEffect | 从按下点扩散到当前表面中心，长按保持、释放后淡出，随尺寸更新 | 有界涟漪；可配置颜色、圆角、强度、初始半径系数和时长，`targetDiameter` 只读 | [RippleEffect](components/RippleEffect.md) |
 | IconButton | 仅图标的普通或切换按钮，可指定选中图标，文字仅用于无障碍说明 | 配色：`filled`、`tonal`、`outlined`、`standard`；形状：`round`、`square`；五档尺寸；宽度：`narrow`、`default`、`wide` | [IconButton](components/IconButton.md) |
 
 ## 说明

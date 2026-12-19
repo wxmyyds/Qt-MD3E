@@ -10,6 +10,7 @@ ColumnLayout {
 
     property string pageId: "tokens"
     required property QtObject stateLayer
+    required property QtObject ripple
     required property QtObject button
     required property QtObject iconButton
 
@@ -84,6 +85,29 @@ ColumnLayout {
                 checkable: true
                 checked: root.stateLayer[modelData.key]
                 onToggled: root.stateLayer[modelData.key] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "RippleEffect"
+        Layout.fillWidth: true
+        spacing: 6
+
+        Repeater {
+            model: [
+                { label: "四倍慢放", key: "slow" },
+                { label: "胶囊圆角", key: "round" },
+                { label: "启用预览", key: "enabled" }
+            ]
+            delegate: MD3EComponents.Button {
+                required property var modelData
+                objectName: "ripple-" + modelData.key
+                Layout.fillWidth: true
+                text: modelData.label
+                checkable: true
+                checked: root.ripple[modelData.key]
+                onToggled: root.ripple[modelData.key] = checked
             }
         }
     }

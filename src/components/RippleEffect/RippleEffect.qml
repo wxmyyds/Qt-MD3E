@@ -1,9 +1,6 @@
 import QtQuick
 import MD3E.Theme
 
-// Material 3 bounded ripple clipped to its parent surface. Press starts the
-// ripple at the pointer; release schedules the fade-out after the expansion
-// phase completes. clear() resets everything immediately.
 Item {
     id: root
 
@@ -14,157 +11,115 @@ Item {
     property int fadeOutDuration: Appearance.interaction.rippleFadeOutDuration
     property real startRadiusFactor: Appearance.interaction.rippleStartRadiusFactor
     property real shapeRadius: 0
-    property real targetDiameter: 0
 
-    property bool _active: false
-    property real _pressX: 0
-    property real _pressY: 0
-    property real _startRadius: 0
-    property real _endRadius: 0
-    property real _startTime: 0
-    property real _finishAt: -1
-    property real _elapsed: 0
-
-    readonly property bool active: root._active
-    readonly property real centerX: root._centerX
-    readonly property real centerY: root._centerY
-    readonly property real progress: root._progress
-    readonly property real radius: root._radius
-    readonly property real alpha: root._alpha
-
-    property real _centerX: 0
-    property real _centerY: 0
-    property real _progress: 0
-    property real _radius: 0
-    property real _alpha: 0
-
-    function easeFastOutSlowIn(fraction) {
-        if (fraction <= 0)
-            return 0;
-        if (fraction >= 1)
-            return 1;
-        let low = 0;
-        let high = 1;
-        let t = fraction;
-        for (let i = 0; i < 16; i++) {
-            t = (low + high) / 2;
-            const x = 3 * (1 - t) * (1 - t) * t * 0.4
-                + 3 * (1 - t) * t * t * 0.2 + t * t * t;
-            if (x < fraction)
-                low = t;
-            else
-                high = t;
-        }
-        return 3 * (1 - t) * t * t + t * t * t;
-    }
+    readonly property bool active: canvas.started
+    readonly property real progress: canvas.travel
+    readonly property real alpha: canvas.strength
+    readonly property real centerX: active ? canvas.origin.x + (width / 2 - canvas.origin.x) * progress : width / 2
+    readonly property real centerY: active ? canvas.origin.y + (height / 2 - canvas.origin.y) * progress : height / 2
+    readonly property real targetDiameter: active ? Math.hypot(width, height) + 2 * Appearance.interaction.rippleRadiusPadding : 0
+    readonly property real radius: active ? (1 - canvas.growth) * Math.max(width, height) * startRadiusFactor
+        + canvas.growth * targetDiameter / 2 : 0
 
     function startAt(x, y) {
-        if (!root.enabled)
+        if (!enabled)
             return;
-        root.clear();
-        root._pressX = x;
-        root._pressY = y;
-        root._startRadius = Math.max(root.width, root.height) * root.startRadiusFactor;
-        root._endRadius = Math.hypot(root.width, root.height) / 2 + 10;
-        root.targetDiameter = root._endRadius * 2;
-        root._startTime = Date.now();
-        root._finishAt = -1;
-        root._elapsed = 0;
-        root._progress = 0;
-        root._radius = root._startRadius;
-        root._centerX = x;
-        root._centerY = y;
-        root._alpha = 0;
-        root._active = true;
-        frameTimer.start();
-        canvas.requestPaint();
+        canvas.resetMotion();
+        canvas.origin = Qt.point(x, y);
+        canvas.started = true;
+        fadeIn.start();
+        expansion.start();
     }
 
     function finish() {
-        if (!root._active || root._finishAt >= 0)
+        if (!active || canvas.released)
             return;
-        root._finishAt = Math.max(0, Date.now() - root._startTime);
-        root.updateFrame();
+        canvas.released = true;
+        if (!expansion.running)
+            canvas.beginFadeOut();
     }
 
     function clear() {
-        frameTimer.stop();
-        root._active = false;
-        root._elapsed = 0;
-        root._finishAt = -1;
-        root._progress = 0;
-        root._radius = 0;
-        root._alpha = 0;
-        root._centerX = root.width / 2;
-        root._centerY = root.height / 2;
-        root.targetDiameter = 0;
-        canvas.requestPaint();
+        canvas.started = false;
+        canvas.resetMotion();
     }
 
-    function updateFrame() {
-        if (!root._active)
-            return;
-        const now = Math.max(0, Date.now() - root._startTime);
-        root._elapsed = now;
-        const expandFraction = root.expandDuration > 0
-            ? Math.min(now / root.expandDuration, 1) : 1;
-        root._progress = expandFraction;
-        const eased = root.easeFastOutSlowIn(expandFraction);
-        root._radius = root._startRadius + (root._endRadius - root._startRadius) * eased;
-        root._centerX = root._pressX + (root.width / 2 - root._pressX) * expandFraction;
-        root._centerY = root._pressY + (root.height / 2 - root._pressY) * expandFraction;
+    onEnabledChanged: if (!enabled) clear()
+    onColorChanged: if (active) canvas.requestPaint()
+    onShapeRadiusChanged: if (active) canvas.requestPaint()
+    onRadiusChanged: if (active) canvas.requestPaint()
+    onCenterXChanged: if (active) canvas.requestPaint()
+    onCenterYChanged: if (active) canvas.requestPaint()
 
-        const fadeStart = root._finishAt < 0
-            ? Infinity : Math.max(root.expandDuration, root._finishAt);
-        const fadingOut = root._finishAt >= 0 && now >= fadeStart;
-        if (fadingOut) {
-            root._alpha = root.fadeOutDuration > 0
-                ? Math.max(0, 1 - (now - fadeStart) / root.fadeOutDuration) : 0;
-        } else {
-            root._alpha = root.fadeInDuration > 0
-                ? Math.min(now / root.fadeInDuration, 1) : 1;
+    ParallelAnimation {
+        id: expansion
+        NumberAnimation {
+            target: canvas
+            property: "travel"
+            to: 1
+            duration: Math.max(0, root.expandDuration)
         }
-
-        if (root._finishAt >= 0 && now >= fadeStart + root.fadeOutDuration) {
-            root.clear();
-            return;
+        NumberAnimation {
+            target: canvas
+            property: "growth"
+            to: 1
+            duration: Math.max(0, root.expandDuration)
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.curves.fastOutSlowIn
         }
-        canvas.requestPaint();
+        onFinished: if (canvas.released) canvas.beginFadeOut()
     }
 
-    clip: true
-
-    onColorChanged: canvas.requestPaint()
-    onEffectOpacityChanged: canvas.requestPaint()
-    onShapeRadiusChanged: canvas.requestPaint()
-    onEnabledChanged: {
-        if (!root.enabled)
-            root.clear();
+    NumberAnimation {
+        id: fadeIn
+        target: canvas
+        property: "strength"
+        to: 1
+        duration: Math.max(0, root.fadeInDuration)
     }
 
-    Timer {
-        id: frameTimer
-
-        interval: 16
-        repeat: true
-        onTriggered: root.updateFrame()
+    NumberAnimation {
+        id: fadeOut
+        target: canvas
+        property: "strength"
+        to: 0
+        duration: Math.max(0, root.fadeOutDuration)
+        onFinished: root.clear()
     }
 
     Canvas {
         id: canvas
-
         anchors.fill: parent
         visible: root.active
+        opacity: root.effectOpacity * root.alpha
         antialiasing: true
         renderStrategy: Canvas.Cooperative
 
-        onVisibleChanged: {
-            if (visible)
-                requestPaint();
-        }
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
+        property bool started: false
+        property bool released: false
+        property point origin
+        property real travel: 0
+        property real growth: 0
+        property real strength: 0
 
+        function resetMotion() {
+            expansion.stop();
+            fadeIn.stop();
+            fadeOut.stop();
+            released = false;
+            travel = 0;
+            growth = 0;
+            strength = 0;
+        }
+
+        function beginFadeOut() {
+            fadeIn.stop();
+            fadeOut.start();
+        }
+
+        onVisibleChanged: if (visible) requestPaint()
+        onWidthChanged: if (visible) requestPaint()
+        onHeightChanged: if (visible) requestPaint()
         onPaint: {
             const ctx = getContext("2d");
             ctx.reset();
@@ -172,20 +127,19 @@ Item {
             if (!root.active || width <= 0 || height <= 0)
                 return;
 
-            const radius = Math.min(root.shapeRadius, width / 2, height / 2);
+            const corner = Math.max(0, Math.min(root.shapeRadius, width / 2, height / 2));
             ctx.beginPath();
-            ctx.moveTo(radius, 0);
-            ctx.arcTo(width, 0, width, height, radius);
-            ctx.arcTo(width, height, 0, height, radius);
-            ctx.arcTo(0, height, 0, 0, radius);
-            ctx.arcTo(0, 0, width, 0, radius);
+            ctx.moveTo(corner, 0);
+            ctx.arcTo(width, 0, width, height, corner);
+            ctx.arcTo(width, height, 0, height, corner);
+            ctx.arcTo(0, height, 0, 0, corner);
+            ctx.arcTo(0, 0, width, 0, corner);
             ctx.closePath();
             ctx.clip();
 
-            ctx.globalAlpha = root.effectOpacity * root.alpha;
-            ctx.fillStyle = String(root.color);
+            ctx.fillStyle = root.color;
             ctx.beginPath();
-            ctx.arc(root.centerX, root.centerY, root.radius, 0, Math.PI * 2);
+            ctx.arc(root.centerX, root.centerY, Math.max(0, root.radius), 0, Math.PI * 2);
             ctx.fill();
         }
     }

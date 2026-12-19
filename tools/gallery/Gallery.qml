@@ -11,6 +11,7 @@ Rectangle {
     property var pages: [
         { id: "tokens", label: "设计令牌", category: "主题" },
         { id: "StateLayer", label: "StateLayer 状态层", category: "组件" },
+        { id: "RippleEffect", label: "RippleEffect 涟漪", category: "组件" },
         { id: "Button", label: "Button 按钮", category: "组件" },
         { id: "IconButton", label: "IconButton 图标按钮", category: "组件" },
     ]
@@ -162,6 +163,7 @@ Rectangle {
                         Layout.fillWidth: true
                         pageId: root.currentId
                         stateLayer: componentPage.stateLayer
+                        ripple: componentPage.ripple
                         button: componentPage.button
                         iconButton: componentPage.iconButton
                     }

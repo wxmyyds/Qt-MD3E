@@ -27,6 +27,7 @@ QtObject {
     }
 
     readonly property QtObject curves: QtObject {
+        readonly property var fastOutSlowIn: [0.4, 0, 0.2, 1, 1, 1]
         readonly property var standard: [0.2, 0, 0, 1, 1, 1]
         readonly property var standardAccel: [0.3, 0, 1, 1, 1, 1]
         readonly property var standardDecel: [0, 0, 0, 1, 1, 1]
@@ -60,6 +61,7 @@ QtObject {
         readonly property int rippleFadeOutDuration: 150
         readonly property real rippleOpacity: pressedStateLayerOpacity
         readonly property real rippleStartRadiusFactor: 0.30
+        readonly property real rippleRadiusPadding: 10
         readonly property int hoverStateLayerDuration: 15
         readonly property int focusStateLayerDuration: 45
         readonly property int pressedStateLayerDuration: 15

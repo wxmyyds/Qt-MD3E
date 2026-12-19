@@ -22,6 +22,13 @@ ScrollView {
         property bool disabled: false
     }
 
+    readonly property QtObject ripple: QtObject {
+        property bool enabled: true
+        property bool round: false
+        property bool slow: false
+        readonly property int speedFactor: slow ? 4 : 1
+    }
+
     readonly property QtObject button: QtObject {
         property string variant: "filled"
         property string size: "small"
@@ -226,6 +233,95 @@ ScrollView {
                 color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodySmall.family
                 font.pixelSize: Typography.bodySmall.pixelSize
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "RippleEffect"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                text: "RippleEffect 涟漪"
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Text {
+                text: "在不同位置点按或长按，观察涟漪向中心扩散。用 Tab 聚焦后，按空格从中心触发。"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+            T.AbstractButton {
+                id: rippleHost
+                objectName: "rippleHost"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 152
+                enabled: root.ripple.enabled
+                focusPolicy: Qt.StrongFocus
+                text: "试按此处"
+                Accessible.name: text
+                opacity: enabled ? 1 : 0.38
+                onDownChanged: {
+                    if (down)
+                        rippleDemo.startAt(pressX, pressY);
+                    else
+                        rippleDemo.finish();
+                }
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        event.accepted = true;
+                        if (!event.isAutoRepeat)
+                            rippleHost.click();
+                    }
+                }
+                background: Rectangle {
+                    color: Theme.colors.primaryContainer
+                    radius: root.ripple.round ? height / 2 : Appearance.rounding.small
+                    border.width: rippleHost.visualFocus ? Appearance.button.focusThickness : 0
+                    border.color: Theme.colors.secondary
+                    MD3EComponents.RippleEffect {
+                        id: rippleDemo
+                        objectName: "rippleDemo"
+                        anchors.fill: parent
+                        color: Theme.colors.onPrimaryContainer
+                        shapeRadius: parent.radius
+                        fadeInDuration: Appearance.interaction.rippleFadeInDuration * root.ripple.speedFactor
+                        expandDuration: Appearance.interaction.rippleExpandDuration * root.ripple.speedFactor
+                        fadeOutDuration: Appearance.interaction.rippleFadeOutDuration * root.ripple.speedFactor
+                    }
+                }
+                contentItem: Text {
+                    text: rippleHost.text
+                    color: Theme.colors.onPrimaryContainer
+                    font.family: Typography.titleMedium.family
+                    font.pixelSize: Typography.titleMedium.pixelSize
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+            Text {
+                objectName: "rippleStatus"
+                text: !rippleHost.enabled ? "已禁用" : !rippleDemo.active ? "等待按下"
+                    : "扩散 " + Math.round(rippleDemo.progress * 100) + "% · 半径 " + Math.round(rippleDemo.radius)
+                        + " · 不透明度 " + (rippleDemo.alpha * rippleDemo.effectOpacity * 100).toFixed(1) + "%"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurface
+                font.family: Typography.labelLarge.family
+                font.pixelSize: Typography.labelLarge.pixelSize
+            }
+            Text {
+                text: "淡入 " + rippleDemo.fadeInDuration + " ms · 扩散 " + rippleDemo.expandDuration
+                    + " ms · 淡出 " + rippleDemo.fadeOutDuration + " ms"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
             }
         }
 

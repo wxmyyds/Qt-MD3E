@@ -1,75 +1,62 @@
-# RippleEffect
+# RippleEffect 有界涟漪
 
-`MD3E.Components` — 可复用的 Material 3 有界涟漪反馈组件，在裁剪后的表面上从按下点扩散圆形水波，用于按钮等可按下表面。
+`MD3E.Components.RippleEffect` 在容器底色与内容之间绘制一次按下反馈。它不接收输入，不绘制文字、图标、焦点环或阴影，没有独立的排版、尺寸或触控目标。
 
-## 外观与视觉状态
+设计依据：[状态概览](https://m3.material.io/foundations/interaction/states/overview)、[状态应用](https://m3.material.io/foundations/interaction/states/applying-states)、[状态层](https://m3.material.io/foundations/interaction/states/state-layers)，以及 [Button 规格](https://m3.material.io/components/buttons/specs)、[IconButton 规格](https://m3.material.io/components/icon-buttons/specs) 与两者的无障碍指南（[Button](https://m3.material.io/components/buttons/accessibility)、[IconButton](https://m3.material.io/components/icon-buttons/accessibility)）。
 
-- 未激活（`active == false`）：画布不可见，不绘制任何内容。
-- 按下：以 `color` 绘制圆形涟漪，从按下点 `startAt(x, y)` 的坐标出发，初始半径为 `max(width, height) * 0.3`。
-- 扩散：在 `expandDuration`（225ms）内以 FastOutSlowIn（cubic-bezier `0.4, 0, 0.2, 1`）扩散到 `sqrt(width² + height²) / 2 + 10`，同时圆心从按下点线性移动到表面中心。
-- 不透明度：75ms 线性淡入到 `effectOpacity`（默认 0.10，即按下状态不透明度）；松手调用 `finish()` 后，在扩散阶段完成（`max(225ms, 松手时刻)`）时开始 150ms 线性淡出。
-- 绘制区域被 `shapeRadius` 指定的圆角矩形裁剪，保证涟漪不溢出宿主表面。
+## 接入宿主
 
-## 配色角色
+```qml
+RippleEffect {
+    id: ripple
+    anchors.fill: parent
+    color: host.contentColor
+    shapeRadius: parent.radius
+    enabled: host.enabled
+}
+```
+
+- 用 `anchors.fill` 贴合视觉容器，不要扩大到容器之外的透明命中区。宿主负责至少 48 × 48 的按钮交互区域、可访问名称、角色、Tab 导航和焦点环。涟漪自身不参与键盘导航。
+- 鼠标或触控按下时，宿主将坐标映射到视觉容器，调用 `ripple.startAt(x, y)`；空格或 Enter 激活时从容器中心开始。释放或取消时调用 `ripple.finish()`。若要立即移除反馈则调用 `ripple.clear()`。
+- [Button](Button.md) 和 [IconButton](IconButton.md) 将涟漪颜色默认绑定到实际内容色，允许单独覆盖 `rippleColor`。当 `ripple.active` 为真时隐藏 [StateLayer](StateLayer.md)，避免与悬停、聚焦或按下层叠加。选中配色、圆角形变和键盘焦点环仍由宿主控制。
+
+## 生命周期和动效
+
+| 阶段 | 行为 |
+| --- | --- |
+| 空闲 | 不绘制，`active` 为 `false`。 |
+| `startAt(x, y)` | 使用组件局部坐标。替换上一次反馈，淡入与扩散同时开始。 |
+| 扩散 | 圆心从按下点线性移向当前表面中心，半径按 FastOutSlowIn 曲线扩展。 |
+| 长按 | 淡入和扩散完成后保持当前画面，不再逐帧请求重绘。尺寸、圆角、颜色变化时仍更新。 |
+| `finish()` | 扩散完成后开始淡出；若已完成则立即淡出。即使淡入未结束，也从当前 `alpha` 开始，不跳到 1。重复调用无效。 |
+| `clear()` 或禁用 | 立即停止动画并复位。禁用期间不接受 `startAt()`，重新启用不会恢复旧反馈。 |
+
+按下层使用内容色，峰值不透明度默认 10%。下表中的动画时长、曲线和半径计算是项目选择，并非 Material 官网规定的精确数值。
+
+## 可写属性
 
 | 属性 | 默认值 | 说明 |
 | --- | --- | --- |
-| `color` | `Theme.colors.onSurface` | 涟漪填充色，调用方通常传入当前内容色 |
+| `color: color` | `Theme.colors.onSurface` | 通常传入文字或图标的实际颜色，例如 `primary` 容器上的 `onPrimary`。 |
+| `effectOpacity: real` | 0.10 | 峰值不透明度，绘制时再乘 `alpha` 和颜色自身的透明度。 |
+| `shapeRadius: real` | 0 | 裁剪圆角，限制在 0 到短边的一半之间。 |
+| `startRadiusFactor: real` | 0.30 | 初始半径为当前长边乘该系数。 |
+| `fadeInDuration: int` | 75 ms | 线性淡入。 |
+| `expandDuration: int` | 225 ms | 半径使用 `Appearance.curves.fastOutSlowIn`，即 `cubic-bezier(0.4, 0, 0.2, 1)`。 |
+| `fadeOutDuration: int` | 150 ms | 线性淡出。 |
+| `enabled: bool` | 继承 `Item` | 宿主禁用时同时禁用反馈。 |
 
-调用方通常传入与内容色一致的颜色（如 `Theme.colors.onPrimary`）。可通过主题覆盖或直接赋值修改。
+默认时长、强度、初始半径系数和额外覆盖半径来自 `Appearance.interaction`。时长为 0 表示立即完成对应阶段。建议在触发前配置时长。
 
-## 尺寸与圆角
+## 只读属性与迁移
 
-- 组件本身使用 `anchors.fill` 铺满宿主表面，无固定尺寸。
-- `shapeRadius` 默认 `0`（直角裁剪）；实际裁剪半径取 `min(shapeRadius, width / 2, height / 2)`。
-- `targetDiameter` 在 `startAt()` 时按 `sqrt(width² + height²) + 20` 计算，保证覆盖整个表面。
+- `active: bool`：从开始到淡出结束（包括长按保持期间）为真。
+- `progress: real`：线性扩散进度，范围 0–1；`alpha: real`：当前淡入或淡出系数，范围 0–1。
+- `centerX`、`centerY`、`radius`（`real`）：当前圆心和半径。调整尺寸不会重启动画；计算保留原始按下点和当前进度，并使用新的表面中心、长边与对角线。
+- **`targetDiameter: real` 改为只读**。活动时为 `hypot(width, height) + 2 × rippleRadiusPadding`，其中 `Appearance.interaction.rippleRadiusPadding` 默认 10 个逻辑像素。空闲时为 0。旧版赋值不影响实际绘制，调用方应删除对该属性的赋值。
 
-## 动效
+## Gallery 和限制
 
-| 属性 | 默认值 | 说明 |
-| --- | --- | --- |
-| `fadeInDuration` | `Appearance.interaction.rippleFadeInDuration`（75ms） | 淡入时长 |
-| `expandDuration` | `Appearance.interaction.rippleExpandDuration`（225ms） | 从初始半径扩散到目标半径的时长 |
-| `fadeOutDuration` | `Appearance.interaction.rippleFadeOutDuration`（150ms） | 松手后的淡出时长 |
-| `startRadiusFactor` | `Appearance.interaction.rippleStartRadiusFactor`（0.30） | 初始半径 = `max(width, height) * factor` |
-| `effectOpacity` | `Appearance.interaction.rippleOpacity`（0.10） | 涟漪峰值不透明度 |
+Gallery 的「RippleEffect 涟漪」页支持点按、长按、键盘触发、四倍慢放、胶囊圆角和禁用。可在扩散时调整窗口宽度，观察半径和透明度。
 
-- `startAt(x, y)`：在 `(x, y)` 开始涟漪；若已有涟漪会先清除。
-- `finish()`：标记松手时刻；淡出在扩散阶段结束后开始，若松手时已扩散完成则立即开始淡出。重复调用无效。
-- `clear()`：立即停止并复位。
-- 禁用（`enabled: false`）时 `startAt()` 不生效，且会清除正在进行的涟漪。
-
-## 公开接口
-
-只读属性：
-
-- `active: bool` — 是否正在显示。
-- `centerX: real`、`centerY: real` — 当前圆心；扩散过程中从按下点移动到中心。
-- `progress: real` — 扩散进度（0–1）。
-- `radius: real` — 当前涟漪半径。
-- `alpha: real` — 当前淡入 / 淡出系数（0–1）。
-
-可写属性：
-
-- `color: color`
-- `fadeInDuration: int`、`expandDuration: int`、`fadeOutDuration: int`
-- `startRadiusFactor: real`、`effectOpacity: real`
-- `shapeRadius: real`、`targetDiameter: real`
-- `enabled: bool`（继承自 `Item`）
-
-方法：
-
-- `startAt(x, y)`
-- `finish()`
-- `clear()`
-
-## 依赖
-
-- `MD3E.Theme`：`Theme.colors`、`Appearance.interaction`。
-- `QtQuick`：`Item`、`Canvas`、`Timer`。
-
-## 已知限制
-
-- 涟漪基于 `Canvas` 立即模式绘制，极高频连续触发时会重复绘制，但每次 `startAt()` 会先清除上一个涟漪，不叠加。
-- 只负责视觉反馈，不处理鼠标事件；按压状态由宿主控件（如 `Button`）维护并调用 `startAt()` / `finish()`。
-- 仅实现有界涟漪，不实现无界涟漪、拖动（drag）或跨组件贯通的按压组。
+只支持单个圆角矩形内的一圈涟漪，不提供无界涟漪、并发波纹或拖动反馈。使用 Qt Quick 原生动画和 Canvas 裁剪，几何变化仍需绘制画布；仅透明度变化时由画布项合成。无需可选的 `MD3E.Animation` 模块。
