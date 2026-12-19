@@ -46,9 +46,10 @@ Item {
         }
     }
     Behavior on scale {
+        id: scaleBehavior
         NumberAnimation {
-            readonly property QtObject motion: root.active ? Appearance.animation.expressiveFastSpatial
-                                                           : Appearance.animation.expressiveFastEffects
+            readonly property QtObject motion: scaleBehavior.targetValue === 1
+                ? Appearance.animation.expressiveFastSpatial : Appearance.animation.expressiveFastEffects
             duration: motion.duration
             easing.type: motion.type
             easing.bezierCurve: motion.bezierCurve

@@ -108,6 +108,20 @@ Item {
             verify(b.active && b.visible);
             tryCompare(b, "scale", 1);
             compare(b.opacity, 1);
+            // Repeated exits must not reuse the overshooting entry curve.
+            let minimum = b.scale;
+            const sample = () => { minimum = Math.min(minimum, b.scale); };
+            b.scaleChanged.connect(sample);
+            try {
+                b.shown = false;
+                tryCompare(b, "visible", false);
+                tryCompare(b, "scale", 0);
+                verify(minimum >= 0);
+            } finally {
+                b.scaleChanged.disconnect(sample);
+            }
+            b.shown = true;
+            wait(35);
             b.shown = false;
             wait(35);
             b.shown = true;
