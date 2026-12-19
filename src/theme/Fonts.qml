@@ -13,7 +13,7 @@ QtObject {
 
     readonly property string bundledFamilyName: root.bundledFont.name
     readonly property string defaultUi: root.bundledFamilyName
-    readonly property string defaultMono: ThemeController.systemFixedFontFamily
+    readonly property string defaultMono: Theme.systemFixedFontFamily
 
     property string ui: root.defaultUi
     property string mono: root.defaultMono

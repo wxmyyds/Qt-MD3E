@@ -2,12 +2,12 @@ qt_add_library(md3e_theme SHARED)
 
 set_source_files_properties(Appearance.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(Typography.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(Fonts.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(md3e_theme
     URI MD3E.Theme
     VERSION 1.0
+    DEPENDENCIES MD3E.Color
     SOURCES
         ThemeController.h
         ThemeController.cpp
@@ -15,7 +15,6 @@ qt_add_qml_module(md3e_theme
         Appearance.qml
         Fonts.qml
         Typography.qml
-        Theme.qml
 )
 
 target_include_directories(md3e_theme PUBLIC

@@ -10,6 +10,62 @@ TestCase {
         Theme.reset();
     }
 
+    function test_publicationAndNestedWrites() {
+        const snapshots = [];
+        const observe = () => snapshots.push([Theme.dark, ColorScheme.dark, Theme.seedColor.toString(),
+                                               Theme.colors.sourceColor.toString(), Theme.errorString]);
+        const changeSeed = () => Theme.setSeedColor("#80112233");
+        Theme.setThemeMode("invalid");
+        ColorScheme.roleValueChanged.connect(observe);
+        Theme.darkChanged.connect(changeSeed);
+        try {
+            Theme.setDark(false);
+            compare(Theme.seedColor.toString(), "#80112233");
+            compare(snapshots, [[false, false, "#669cb1", "#669cb1", ""],
+                                [false, false, "#80112233", "#80112233", ""]]);
+        } finally {
+            Theme.darkChanged.disconnect(changeSeed);
+            ColorScheme.roleValueChanged.disconnect(observe);
+        }
+        verify(Theme.setColorEngineName("static"));
+        compare(Theme.colors.sourceColor.toString(), "#80112233");
+    }
+
+    function test_invalidSettings() {
+        Theme.setDark(false);
+        const before = Theme.colors.roles();
+        Theme.setThemeMode("ligth");
+        verify(Theme.errorString.length > 0);
+        compare(Theme.dark, false);
+        for (const level of [NaN, Infinity, -Infinity]) {
+            Theme.refresh();
+            compare(Theme.errorString, "");
+            Theme.setContrastLevel(level);
+            verify(Theme.errorString.length > 0);
+            compare(Theme.contrastLevel, 0);
+            compare(Theme.colors.roles(), before);
+        }
+    }
+
+    function test_colorBindings() {
+        const bound = Qt.createQmlObject('import QtQuick; import MD3E.Theme; import MD3E.Color; QtObject {'
+                + 'property string role: "primary"; property color themeColor: Theme.color(role);'
+                + 'property color schemeColor: ColorScheme.color(role) }', this);
+        try {
+            Theme.setDark(false);
+            compare(bound.themeColor.toString(), "#09677f");
+            compare(bound.schemeColor.toString(), "#09677f");
+            Theme.colors.primary = "#80123456";
+            compare(bound.themeColor.toString(), "#80123456");
+            compare(bound.schemeColor.toString(), "#80123456");
+            bound.role = "secondary";
+            compare(bound.schemeColor, Theme.colors.secondary);
+            compare(bound.themeColor, Theme.colors.secondary);
+        } finally {
+            bound.destroy();
+        }
+    }
+
     function test_interactionTokens() {
         compare(Appearance.interaction.hoverStateLayerOpacity, 0.08);
         compare(Appearance.interaction.focusStateLayerOpacity, 0.10);

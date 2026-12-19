@@ -5,6 +5,8 @@ import MD3E.Color
 TestCase {
     name: "Color"
 
+    readonly property color queried: ColorScheme.color("primary")
+
     function test_standalonePalette() {
         let rejected = false;
         try {
@@ -15,9 +17,11 @@ TestCase {
         verify(rejected);
         verify(ColorScheme.resetToDefaults(false));
         compare(ColorScheme.dark, false);
+        compare(queried.toString(), "#09677f");
         compare(ColorScheme.primary.toString(), "#09677f");
         verify(ColorScheme.resetToDefaults(true));
         compare(ColorScheme.primary.toString(), "#88d0ec");
+        compare(queried.toString(), "#88d0ec");
     }
 
     function test_standaloneRoles() {

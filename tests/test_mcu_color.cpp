@@ -11,6 +11,8 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QString>
+#include <QTemporaryDir>
+#include <limits>
 
 #include "McuColorEngine.h"
 
@@ -126,6 +128,37 @@ class McuColorTest : public QObject {
         QVERIFY(gradient.isValid());
         QVERIFY2(channelDiff(gradient.name(QColor::HexRgb), QStringLiteral("#8b65a4")) <= 1,
                  qPrintable(gradient.name(QColor::HexRgb)));
+    }
+
+    void seedMetadataAndValidation()
+    {
+        md3e::McuColorEngine engine;
+        const auto seed = engine.seedFromColorString("#80112233");
+        QCOMPARE(seed, QColor("#80112233"));
+        const auto scheme = QStringLiteral("scheme-tonal-spot");
+        const auto roles = engine.generateRoles(seed, scheme, false, 2021, 0);
+        QCOMPARE(roles.value("source_color").toString(), QStringLiteral("#80112233"));
+        QCOMPARE(roles.value("primary"), engine.generateRoles(QColor("#112233"), scheme, false, 2021, 0).value("primary"));
+        QVERIFY(engine.generateRoles(seed, scheme, false, 2021, std::numeric_limits<double>::quiet_NaN()).isEmpty());
+        QVERIFY(engine.generateRoles(seed, "invalid", false, 2021, 0).isEmpty());
+        QVERIFY(engine.generateRoles(seed, scheme, false, 2024, 0).isEmpty());
+    }
+
+    void imageSeedUsesOnlyOpaquePixels()
+    {
+        md3e::McuColorEngine engine;
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto path = directory.filePath("seed.png");
+        QImage image(32, 32, QImage::Format_ARGB32);
+        for (int alpha : {0, 128, 254}) {
+            image.fill(qRgba(255, 0, 0, alpha));
+            QVERIFY(image.save(path));
+            QVERIFY(!engine.seedFromImage(path).isValid());
+            image.setPixel(2, 3, qRgb(0, 255, 0));
+            QVERIFY(image.save(path));
+            QCOMPARE(engine.seedFromImage(path), QColor(Qt::green));
+        }
     }
 
     void imageSeedRejectsMissingFile()

@@ -28,6 +28,9 @@ jobs:
               -DMD3E_BUILD_ICONS=OFF -DMD3E_WITH_MCU=OFF
               -DMD3E_QML_INSTALL_DIR=share/md3e/qml
             modules: Color;Theme
+          - name: color with MCU
+            cmake_args: -DMD3E_BUILD_THEME=OFF -DMD3E_BUILD_ICONS=OFF -DMD3E_WITH_MCU=ON
+            modules: Color;MCU
           - name: color-only
             cmake_args: -DMD3E_BUILD_THEME=OFF -DMD3E_BUILD_ICONS=OFF -DMD3E_WITH_MCU=OFF
             modules: Color
@@ -81,6 +84,7 @@ jobs:
           cmp LICENSE "$licenses/LICENSE"
           if [[ ";$EXPECTED_MODULES;" == *';Theme;'* ]]; then
             cmp assets/fonts/LICENSE "$licenses/GoogleSansFlex-OFL.txt"
+            grep -Fx 'Copyright 2015 Google LLC. All Rights Reserved.' "$licenses/GoogleSansFlex-OFL.txt"
           fi
           if [[ ";$EXPECTED_MODULES;" == *';MCU;'* ]]; then
             cmp licenses/MaterialColorUtilities-Apache-2.0.txt "$licenses/MaterialColorUtilities-Apache-2.0.txt"

@@ -133,7 +133,10 @@ McuColorEngine *createMcuColorEngine(QObject *parent)
 QVariantMap McuColorEngine::generateRoles(const QColor &seed, const QString &scheme, bool dark, int spec,
                                           double contrast) const
 {
-    const uint32_t argb = static_cast<uint32_t>(seed.rgb()) | 0xff000000u;
+    if (!seed.isValid() || !std::isfinite(contrast) || ColorEngine::normalizeScheme(scheme).isEmpty()
+        || (spec != 2021 && spec != 2025))
+        return {};
+    const uint32_t argb = seed.rgb();
     const ts::SpecVersion specVersion =
         ColorEngine::effectiveSpec(scheme, spec) == 2025 ? ts::SpecVersion::k2025 : ts::SpecVersion::k2021;
     ts::DynamicScheme dynamic(mcu::Hct(argb), variantForScheme(scheme), dark,
@@ -145,7 +148,7 @@ QVariantMap McuColorEngine::generateRoles(const QColor &seed, const QString &sch
         const auto &color = (specRef.*role.accessor)();
         roles.insert(QString::fromLatin1(role.key), hex6(color.GetArgb(dynamic)));
     }
-    roles.insert(QStringLiteral("source_color"), hex6(argb));
+    roles.insert(QStringLiteral("source_color"), seed.name(seed.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb));
     return roles;
 }
 
@@ -154,7 +157,7 @@ QColor McuColorEngine::seedFromImage(const QString &path) const
     QImageReader reader(path);
     reader.setAutoTransform(true);
     const QSize size = reader.size();
-    if (size.isValid())
+    if (size.width() > kDecodeEdge || size.height() > kDecodeEdge)
         reader.setScaledSize(size.scaled(kDecodeEdge, kDecodeEdge, Qt::KeepAspectRatio));
     QImage image = reader.read();
     if (image.isNull())
@@ -168,7 +171,8 @@ QColor McuColorEngine::seedFromImage(const QString &path) const
     for (int y = 0; y < image.height(); ++y) {
         const auto *line = reinterpret_cast<const QRgb *>(image.constScanLine(y));
         for (int x = 0; x < image.width(); ++x)
-            pixels.push_back(static_cast<mcu::Argb>(line[x]) | 0xff000000u);
+            if (qAlpha(line[x]) == 255)
+                pixels.push_back(line[x]);
     }
 
     const mcu::QuantizerResult quantized = mcu::QuantizeCelebi(pixels, kQuantizeColors);
@@ -177,8 +181,7 @@ QColor McuColorEngine::seedFromImage(const QString &path) const
 
     // Official MCU score: the same ranking Android's wallpaper picker uses.
     const std::vector<mcu::Argb> ranked = mcu::RankedSuggestions(quantized.color_to_count, {});
-    const uint32_t argb = ranked.empty() ? 0xff4285f4u : ranked.front();
-    return QColor(hex6(argb));
+    return ranked.empty() ? QColor() : QColor::fromRgba(ranked.front());
 }
 
 QColor McuColorEngine::seedFromColorString(const QString &hex, bool *ok) const
@@ -206,7 +209,7 @@ QColor McuColorEngine::seedFromColorString(const QString &hex, bool *ok) const
     if (ok != nullptr) {
         *ok = true;
     }
-    return QColor(hex6(parsed));
+    return value.size() == 8 ? QColor::fromRgba(parsed) : QColor::fromRgb(parsed);
 }
 
 } // namespace md3e

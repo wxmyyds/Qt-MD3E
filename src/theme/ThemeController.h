@@ -9,6 +9,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include "ColorEngine.h"
+#include "ColorPalette.h"
 
 class QQmlEngine;
 class QJSEngine;
@@ -22,16 +23,18 @@ namespace md3e {
 class ThemeController : public QObject {
     Q_OBJECT
     QML_SINGLETON
-    QML_NAMED_ELEMENT(ThemeController)
+    QML_NAMED_ELEMENT(Theme)
 
+    Q_PROPERTY(ColorPalette *colors READ colors CONSTANT)
+    Q_PROPERTY(int effectiveColorSpec READ effectiveColorSpec NOTIFY effectiveColorSpecChanged)
     Q_PROPERTY(QString systemFixedFontFamily READ systemFixedFontFamily CONSTANT)
-    Q_PROPERTY(QString themeMode READ themeMode WRITE setThemeMode NOTIFY themeModeChanged)
-    Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY themeModeChanged)
-    Q_PROPERTY(QString themeScheme READ themeScheme WRITE setThemeScheme NOTIFY themeSchemeChanged)
-    Q_PROPERTY(QColor seedColor READ seedColor WRITE setSeedColor NOTIFY seedColorChanged)
-    Q_PROPERTY(int colorSpec READ colorSpec WRITE setColorSpec NOTIFY colorSpecChanged)
-    Q_PROPERTY(qreal contrastLevel READ contrastLevel WRITE setContrastLevel NOTIFY contrastLevelChanged)
-    Q_PROPERTY(bool dynamicColor READ dynamicColor WRITE setDynamicColor NOTIFY dynamicColorChanged)
+    Q_PROPERTY(QString themeMode READ themeMode NOTIFY themeModeChanged)
+    Q_PROPERTY(bool dark READ dark NOTIFY darkChanged)
+    Q_PROPERTY(QString themeScheme READ themeScheme NOTIFY themeSchemeChanged)
+    Q_PROPERTY(QColor seedColor READ seedColor NOTIFY seedColorChanged)
+    Q_PROPERTY(int colorSpec READ colorSpec NOTIFY colorSpecChanged)
+    Q_PROPERTY(qreal contrastLevel READ contrastLevel NOTIFY contrastLevelChanged)
+    Q_PROPERTY(bool dynamicColor READ dynamicColor NOTIFY dynamicColorChanged)
     Q_PROPERTY(bool engineReady READ engineReady NOTIFY engineChanged)
     Q_PROPERTY(QString engineName READ engineName NOTIFY engineChanged)
     Q_PROPERTY(QStringList availableEngines READ availableEngines CONSTANT)
@@ -44,26 +47,27 @@ class ThemeController : public QObject {
     static ThemeController *instance();
     static ThemeController *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
+    ColorPalette *colors() const;
     QString systemFixedFontFamily() const;
     QString themeMode() const;
-    void setThemeMode(const QString &mode);
+    Q_INVOKABLE void setThemeMode(const QString &mode);
     bool dark() const;
-    void setDark(bool dark);
+    Q_INVOKABLE void setDark(bool dark);
 
     QString themeScheme() const;
-    void setThemeScheme(const QString &scheme);
+    Q_INVOKABLE void setThemeScheme(const QString &scheme);
 
     QColor seedColor() const;
-    void setSeedColor(const QColor &color);
+    Q_INVOKABLE void setSeedColor(const QColor &color);
 
     int colorSpec() const;
-    void setColorSpec(int spec);
+    Q_INVOKABLE void setColorSpec(int spec);
 
     qreal contrastLevel() const;
-    void setContrastLevel(qreal level);
+    Q_INVOKABLE void setContrastLevel(qreal level);
 
     bool dynamicColor() const;
-    void setDynamicColor(bool enabled);
+    Q_INVOKABLE void setDynamicColor(bool enabled);
 
     bool engineReady() const;
     QString engineName() const;
@@ -83,9 +87,11 @@ class ThemeController : public QObject {
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void reset();
 
-    Q_INVOKABLE int effectiveColorSpec() const;
+    int effectiveColorSpec() const;
 
   signals:
+    void darkChanged();
+    void effectiveColorSpecChanged();
     void themeModeChanged();
     void themeSchemeChanged();
     void seedColorChanged();
@@ -116,7 +122,8 @@ class ThemeController : public QObject {
     QMetaObject::Connection m_engineDestroyed;
     Settings m_settings;
     QString m_error;
-    bool m_applying = false;
+    bool m_initialized = false;
+    bool m_generating = false;
 };
 
 } // namespace md3e

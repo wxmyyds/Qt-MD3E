@@ -6,6 +6,8 @@
 #include <QQmlEngine>
 #include <QScopedValueRollback>
 
+#include <cmath>
+
 #ifdef MD3E_HAS_MCU
 #include "McuFactory.h"
 #endif
@@ -38,23 +40,30 @@ ThemeController::ThemeController(QObject *parent) : QObject(parent)
 #else
     m_defaultEngine = m_staticEngine;
 #endif
-    Settings initial;
-    initial.engine = m_defaultEngine;
-    initial.dynamicColor = m_defaultEngine != m_staticEngine;
-    applyPalette(initial);
 }
 
 ThemeController *ThemeController::instance()
 {
     static ThemeController theme(nullptr);
+    if (!theme.m_initialized) {
+        theme.m_initialized = true;
+        Settings initial;
+        initial.engine = theme.m_defaultEngine;
+        initial.dynamicColor = initial.engine != theme.m_staticEngine;
+        theme.applyPalette(initial);
+    }
     return &theme;
 }
 
-ThemeController *ThemeController::create(QQmlEngine *, QJSEngine *)
+ThemeController *ThemeController::create(QQmlEngine *engine, QJSEngine *)
 {
-    QQmlEngine::setObjectOwnership(instance(), QQmlEngine::CppOwnership);
-    return instance();
+    engine->singletonInstance<ColorPalette *>("MD3E.Color", "ColorScheme");
+    auto *theme = instance();
+    QQmlEngine::setObjectOwnership(theme, QQmlEngine::CppOwnership);
+    return theme;
 }
+
+ColorPalette *ThemeController::colors() const { return ColorPalette::instance(); }
 
 QString ThemeController::systemFixedFontFamily() const
 {
@@ -65,8 +74,11 @@ QString ThemeController::themeMode() const { return m_settings.themeMode; }
 
 void ThemeController::setThemeMode(const QString &mode)
 {
-    const QString normalized = mode.toLower() == QStringLiteral("light") ? QStringLiteral("light")
-                                                                         : QStringLiteral("dark");
+    const QString normalized = mode.toLower();
+    if (normalized != QStringLiteral("light") && normalized != QStringLiteral("dark")) {
+        setError(QStringLiteral("unknown theme mode: %1").arg(mode));
+        return;
+    }
     if (m_settings.themeMode == normalized)
         return;
     auto next = m_settings;
@@ -100,7 +112,11 @@ QColor ThemeController::seedColor() const { return m_settings.seedColor; }
 
 void ThemeController::setSeedColor(const QColor &color)
 {
-    if (!color.isValid() || m_settings.seedColor == color)
+    if (!color.isValid()) {
+        setError(QStringLiteral("invalid seed color"));
+        return;
+    }
+    if (m_settings.seedColor == color)
         return;
     auto next = m_settings;
     next.seedColor = color;
@@ -126,6 +142,10 @@ qreal ThemeController::contrastLevel() const { return m_settings.contrastLevel; 
 
 void ThemeController::setContrastLevel(qreal level)
 {
+    if (!std::isfinite(level)) {
+        setError(QStringLiteral("contrast level must be finite"));
+        return;
+    }
     const qreal clamped = level < -1.0 ? -1.0 : (level > 1.0 ? 1.0 : level);
     if (qFuzzyCompare(m_settings.contrastLevel + 2.0, clamped + 2.0))
         return;
@@ -234,34 +254,44 @@ void ThemeController::setError(const QString &message)
 
 bool ThemeController::applyPalette(Settings next, bool resetOverrides)
 {
-    if (m_applying)
+    if (m_generating) {
+        setError(QStringLiteral("cannot change theme during palette generation"));
         return false;
-    QScopedValueRollback<bool> applying(m_applying, true);
+    }
     if (!next.engine) {
         setError(QStringLiteral("no color engine is installed"));
         return false;
     }
-    ColorEngine *generator = next.dynamicColor ? next.engine.data() : m_staticEngine;
     const bool darkMode = next.themeMode == QStringLiteral("dark");
     const int spec = ColorEngine::effectiveSpec(next.themeScheme, next.colorSpec);
-    const auto roles = generator->generateRoles(next.seedColor, next.themeScheme, darkMode, spec,
-                                                next.contrastLevel);
-    const QString error = generator->errorString();
-    if (!error.isEmpty()) {
-        setError(error);
+    QVariantMap roles;
+    QString error;
+    {
+        QScopedValueRollback<bool> generating(m_generating, true);
+        ColorEngine *generator = next.dynamicColor ? next.engine.data() : m_staticEngine;
+        roles = generator->generateRoles(next.seedColor, next.themeScheme, darkMode, spec,
+                                         next.contrastLevel);
+        if (next.engine)
+            error = generator->errorString();
+    }
+    if (!next.engine || !error.isEmpty()) {
+        setError(next.engine ? error : QStringLiteral("color engine destroyed during generation"));
         return false;
     }
 
-    const Settings previous = m_settings;
-    m_settings = next;
-    auto *palette = ColorPalette::instance();
-    if (!palette->setBaseRoles(roles, darkMode, resetOverrides, this)) {
-        m_settings = previous;
+    auto *palette = colors();
+    ColorPalette::BaseChanges changes;
+    if (!palette->commitBase(roles, darkMode, resetOverrides, this, changes)) {
         setError(QStringLiteral("color engine returned an incomplete or invalid palette"));
         return false;
     }
-    setError(QString());
-    if (previous.engine != next.engine) {
+    const Settings previous = m_settings;
+    const int previousSpec = effectiveColorSpec();
+    const bool engineSwitched = previous.engine != next.engine;
+    const bool clearedError = !m_error.isEmpty();
+    m_settings = next;
+    m_error.clear();
+    if (engineSwitched) {
         disconnect(m_engineDestroyed);
         if (next.engine != m_staticEngine && next.engine != m_defaultEngine) {
             m_engineDestroyed = connect(next.engine.data(), &QObject::destroyed, this, [this] {
@@ -273,12 +303,21 @@ bool ThemeController::applyPalette(Settings next, bool resetOverrides)
                     emit dynamicColorChanged();
             });
         }
-        emit engineChanged();
     }
+
+    palette->publishBase(changes);
+    if (clearedError)
+        emit errorStringChanged();
+    if (engineSwitched)
+        emit engineChanged();
     if (previous.dynamicColor != next.dynamicColor)
         emit dynamicColorChanged();
-    if (previous.themeMode != next.themeMode)
+    if (previous.themeMode != next.themeMode) {
         emit themeModeChanged();
+        emit darkChanged();
+    }
+    if (previousSpec != spec)
+        emit effectiveColorSpecChanged();
     if (previous.themeScheme != next.themeScheme)
         emit themeSchemeChanged();
     if (previous.seedColor != next.seedColor)

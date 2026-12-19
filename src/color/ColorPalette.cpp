@@ -1,6 +1,7 @@
 #include "ColorPalette.h"
 #include "ColorRoles_p.h"
 
+#include <QMetaProperty>
 #include <QQmlEngine>
 
 #include <algorithm>
@@ -64,7 +65,13 @@ bool ColorPalette::hasRole(const QString &role) const
 QColor ColorPalette::color(const QString &role) const
 {
     const auto index = roleNamesList().indexOf(role);
-    return index < 0 ? QColor() : valueAt(index);
+    if (index < 0)
+        return {};
+    if (auto *engine = qmlEngine(this)) {
+        const int property = staticMetaObject.indexOfProperty(role.toLatin1().constData());
+        engine->captureProperty(const_cast<ColorPalette *>(this), staticMetaObject.property(property));
+    }
+    return valueAt(index);
 }
 
 QColor ColorPalette::defaultColor(const QString &role, bool dark) const
@@ -142,6 +149,16 @@ QVariantMap ColorPalette::defaultRoles(bool dark, const QColor &seed)
 
 bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetOverrides, QObject *owner)
 {
+    BaseChanges changes;
+    if (!commitBase(input, dark, resetOverrides, owner, changes))
+        return false;
+    publishBase(changes);
+    return true;
+}
+
+bool ColorPalette::commitBase(const QVariantMap &input, bool dark, bool resetOverrides, QObject *owner,
+                              BaseChanges &changes)
+{
     if ((m_baseOwner && m_baseOwner != owner) || input.size() != qsizetype(std::size(palette::roles)) + 1)
         return false;
     const QColor source = input.value(QStringLiteral("source_color")).value<QColor>();
@@ -155,23 +172,25 @@ bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetO
             return false;
         next.append(value);
     }
-    const bool modeChanged = m_dark != dark;
-    const bool clear = resetOverrides && !m_overrides.isEmpty();
-    const bool sourceChanged = m_sourceColor != source;
-    if (clear)
+    changes = {m_dark != dark, m_sourceColor != source, resetOverrides && !m_overrides.isEmpty()};
+    if (changes.overrides)
         m_overrides.clear();
     m_baseOwner = owner;
     m_values.swap(next);
     m_dark = dark;
     m_sourceColor = source;
-    if (modeChanged)
+    return true;
+}
+
+void ColorPalette::publishBase(const BaseChanges &changes)
+{
+    if (changes.mode)
         emit darkChanged();
-    if (sourceChanged)
+    if (changes.source)
         emit sourceColorChanged();
-    if (clear)
+    if (changes.overrides)
         emit overridesChanged();
     emit roleValueChanged();
-    return true;
 }
 
 QVariantMap ColorPalette::roles() const
