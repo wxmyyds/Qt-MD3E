@@ -31,12 +31,23 @@ ScrollView {
         onVariantChanged: if (variant === "text") toggle = false
         onToggleChanged: if (!toggle) currentButton.checked = false
     }
-    property string iconButtonVariant: "filled"
-    property string iconButtonShape: "circle"
-    property string iconButtonSize: "medium"
-    property string iconButtonIcon: "add"
-    property bool iconButtonSelected: false
-    property bool iconButtonEnabled: true
+    readonly property QtObject iconButton: QtObject {
+        property string variant: "filled"
+        property string size: "small"
+        property string shape: "round"
+        property string widthMode: "default"
+        property bool enabled: true
+        property bool toggle: false
+        readonly property var actions: [
+            { icon: "favorite", label: "收藏" },
+            { icon: "bookmark", label: "书签" },
+            { icon: "notifications", label: "通知" }
+        ]
+        property int actionIndex: 0
+        readonly property var action: actions[actionIndex]
+        onToggleChanged: if (!toggle) currentIconButton.checked = false
+        onActionIndexChanged: currentIconButton.checked = false
+    }
 
     Column {
         width: root.availableWidth
@@ -322,12 +333,10 @@ ScrollView {
             }
         }
 
-        // IconButton 预览：真实的 MD3E.Components IconButton，支持四种变体、
-        // 圆形/方形外形与四档尺寸，点击直接切换选中状态。
         ColumnLayout {
             visible: root.pageId === "IconButton"
             width: parent.width
-            spacing: 20
+            spacing: 16
 
             Text {
                 text: "IconButton 图标按钮"
@@ -336,106 +345,85 @@ ScrollView {
                 font.pixelSize: Typography.headlineSmall.pixelSize
             }
             Text {
-                text: "filled、tonal、outlined、standard 四种变体，圆形与方形外形，四档尺寸；点击可切换选中状态。"
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-                wrapMode: Text.Wrap
+                text: "当前组件 · " + root.iconButton.variant + " / " + root.iconButton.size
+                    + " / " + root.iconButton.shape + " / " + root.iconButton.widthMode
+                    + (root.iconButton.toggle ? (currentIconButton.checked ? " / 已选中" : " / 未选中") : " / 普通")
+                    + (root.iconButton.enabled ? "" : " / 禁用") + " · 已点击 " + currentIconButton.clickCount + " 次"
                 Layout.fillWidth: true
-            }
-            Text {
-                text: "当前组件 · " + root.iconButtonVariant + " / " + root.iconButtonShape
-                    + " / " + root.iconButtonSize
-                    + (root.iconButtonSelected ? " / 选中" : " / 未选中")
-                    + (root.iconButtonEnabled ? "" : " / 禁用")
+                wrapMode: Text.Wrap
                 color: Theme.colors.onSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 120
+                Layout.preferredHeight: 168
                 radius: Appearance.rounding.large
-                color: Theme.colors.surfaceContainer
+                color: Theme.colors.surfaceContainerLow
 
                 MD3EComponents.IconButton {
+                    id: currentIconButton
+                    objectName: "currentIconButton"
+                    property int clickCount: 0
                     anchors.centerIn: parent
-                    iconName: root.iconButtonIcon
-                    selectedIconName: "check"
-                    variant: root.iconButtonVariant
-                    shape: root.iconButtonShape
-                    size: root.iconButtonSize
-                    selected: root.iconButtonSelected
-                    enabled: root.iconButtonEnabled
-                    onSelectedChanged: root.iconButtonSelected = selected
+                    text: root.iconButton.action.label
+                    iconName: root.iconButton.action.icon
+                    variant: root.iconButton.variant
+                    size: root.iconButton.size
+                    widthMode: root.iconButton.widthMode
+                    shape: root.iconButton.shape
+                    checkable: root.iconButton.toggle
+                    enabled: root.iconButton.enabled
+                    onClicked: ++clickCount
                 }
             }
-            Text {
-                text: "所有变体（点击可切换，选中状态同步）"
-                color: Theme.colors.onSurface
-                font.family: Typography.titleMedium.family
-                font.pixelSize: Typography.titleMedium.pixelSize
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 16
-                Repeater {
-                    model: ["filled", "tonal", "outlined", "standard"]
-                    delegate: ColumnLayout {
-                        spacing: 6
-                        MD3EComponents.IconButton {
-                            iconName: root.iconButtonIcon
-                            selectedIconName: "check"
-                            variant: modelData
-                            shape: root.iconButtonShape
-                            size: root.iconButtonSize
-                            selected: root.iconButtonSelected
-                            enabled: root.iconButtonEnabled
-                            onSelectedChanged: {
-                                root.iconButtonSelected = selected;
-                                root.iconButtonVariant = modelData;
-                            }
-                        }
-                        Text {
-                            text: modelData
-                            color: Theme.colors.onSurfaceVariant
-                            font.family: Typography.labelSmall.family
-                            font.pixelSize: Typography.labelSmall.pixelSize
-                        }
+            Repeater {
+                model: [
+                    { key: "variant", title: "配色样式", options: ["filled", "tonal", "outlined", "standard"] },
+                    { key: "size", title: "尺寸", options: ["extraSmall", "small", "medium", "large", "extraLarge"] },
+                    { key: "widthMode", title: "宽度", options: ["narrow", "default", "wide"] }
+                ]
+                delegate: ColumnLayout {
+                    id: section
+                    required property var modelData
+                    Layout.fillWidth: true
+                    spacing: 12
+
+                    Text {
+                        text: section.modelData.title + "（点击切换）"
+                        color: Theme.colors.onSurface
+                        font.family: Typography.titleMedium.family
+                        font.pixelSize: Typography.titleMedium.pixelSize
                     }
-                }
-            }
-            Text {
-                text: "所有尺寸（点击可切换）"
-                color: Theme.colors.onSurface
-                font.family: Typography.titleMedium.family
-                font.pixelSize: Typography.titleMedium.pixelSize
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 16
-                Repeater {
-                    model: ["small", "medium", "large", "extraLarge"]
-                    delegate: ColumnLayout {
-                        spacing: 6
-                        MD3EComponents.IconButton {
-                            iconName: root.iconButtonIcon
-                            selectedIconName: "check"
-                            variant: root.iconButtonVariant
-                            shape: root.iconButtonShape
-                            size: modelData
-                            selected: root.iconButtonSelected
-                            enabled: root.iconButtonEnabled
-                            onSelectedChanged: {
-                                root.iconButtonSelected = selected;
-                                root.iconButtonSize = modelData;
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 16
+                        Repeater {
+                            model: section.modelData.options
+                            delegate: ColumnLayout {
+                                id: sample
+                                required property string modelData
+                                readonly property string key: section.modelData.key
+                                spacing: 4
+                                MD3EComponents.IconButton {
+                                    objectName: "icon-" + sample.key + "-" + sample.modelData
+                                    Layout.alignment: Qt.AlignHCenter
+                                    text: "切换" + section.modelData.title + "为 " + sample.modelData
+                                    iconName: root.iconButton.action.icon
+                                    variant: sample.key === "variant" ? sample.modelData : root.iconButton.variant
+                                    shape: root.iconButton.shape
+                                    size: sample.key === "size" ? sample.modelData : root.iconButton.size
+                                    widthMode: sample.key === "widthMode" ? sample.modelData : root.iconButton.widthMode
+                                    onClicked: root.iconButton[sample.key] = sample.modelData
+                                }
+                                Text {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    text: sample.modelData
+                                    color: Theme.colors.onSurfaceVariant
+                                    font.family: Typography.labelSmall.family
+                                    font.pixelSize: Typography.labelSmall.pixelSize
+                                }
                             }
-                        }
-                        Text {
-                            text: modelData
-                            color: Theme.colors.onSurfaceVariant
-                            font.family: Typography.labelSmall.family
-                            font.pixelSize: Typography.labelSmall.pixelSize
                         }
                     }
                 }

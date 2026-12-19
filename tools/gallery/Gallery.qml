@@ -24,13 +24,6 @@ Rectangle {
     property string stateSelectedEnabled: "false"
     property string stateDisabled: "false"
 
-    property string iconButtonVariant: "filled"
-    property string iconButtonShape: "circle"
-    property string iconButtonSize: "medium"
-    property string iconButtonIcon: "add"
-    property string iconButtonSelected: "false"
-    property string iconButtonEnabled: "true"
-
     color: Theme.colors.surface
 
     RowLayout {
@@ -119,6 +112,7 @@ Rectangle {
 
                 ComponentPage {
                     id: componentPage
+                    objectName: "componentPage"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.leftMargin: 24
@@ -131,12 +125,6 @@ Rectangle {
                     previewSelected: root.stateSelected === "true"
                     previewSelectedEnabled: root.stateSelectedEnabled === "true"
                     previewDisabled: root.stateDisabled === "true"
-                    iconButtonVariant: root.iconButtonVariant
-                    iconButtonShape: root.iconButtonShape
-                    iconButtonSize: root.iconButtonSize
-                    iconButtonIcon: root.iconButtonIcon
-                    iconButtonSelected: root.iconButtonSelected === "true"
-                    iconButtonEnabled: root.iconButtonEnabled === "true"
                 }
             }
         }
@@ -199,18 +187,7 @@ Rectangle {
                         onStateSelectedEnabledChanged: root.stateSelectedEnabled = stateSelectedEnabled
                         onStateDisabledChanged: root.stateDisabled = stateDisabled
                         button: componentPage.button
-                        iconButtonVariant: root.iconButtonVariant
-                        iconButtonShape: root.iconButtonShape
-                        iconButtonSize: root.iconButtonSize
-                        iconButtonIcon: root.iconButtonIcon
-                        iconButtonSelected: root.iconButtonSelected
-                        iconButtonEnabled: root.iconButtonEnabled
-                        onIconButtonVariantChanged: root.iconButtonVariant = iconButtonVariant
-                        onIconButtonShapeChanged: root.iconButtonShape = iconButtonShape
-                        onIconButtonSizeChanged: root.iconButtonSize = iconButtonSize
-                        onIconButtonIconChanged: root.iconButtonIcon = iconButtonIcon
-                        onIconButtonSelectedChanged: root.iconButtonSelected = iconButtonSelected
-                        onIconButtonEnabledChanged: root.iconButtonEnabled = iconButtonEnabled
+                        iconButton: componentPage.iconButton
                     }
                 }
             }

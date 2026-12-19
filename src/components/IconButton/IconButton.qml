@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Templates as T
 import MD3E.Color
 import MD3E.Theme
@@ -7,133 +8,107 @@ import MD3E.Icons
 T.AbstractButton {
     id: root
 
-    property string variant: "standard"
-    property string shape: "circle"
-    property string size: "medium"
-    property string iconName: ""
+    required text
+    required property string iconName
     property string selectedIconName: ""
-    property alias selected: root.checked
-    property real fontSize: -1
+    property string variant: "filled"
+    property string shape: "round"
+    property string size: "small"
+    property string widthMode: "default"
     property real iconSize: -1
-    property real iconFill: 1
+    property real iconFill: checkable && !checked ? 0 : 1
     property real iconRotation: 0
-    property string accessibleName: ""
-    readonly property string effectiveAccessibleName: root.accessibleName.length > 0
-        ? root.accessibleName : root.text
-    readonly property string effectiveIconName: root.selected && root.selectedIconName.length > 0
-        ? root.selectedIconName : root.iconName
+    property color containerColor: defaultContainerColor
+    property color contentColor: defaultContentColor
+    property color stateLayerColor: contentColor
+    property color rippleColor: contentColor
+    property color outlineColor: Theme.colors.outlineVariant
+    property color focusIndicatorColor: Theme.colors.secondary
 
-    property color containerColor: root.defaultContainerColor
-    property color contentColor: root.defaultContentColor
-    property color stateLayerColor: root.defaultStateLayerColor
-    property color rippleColor: root.defaultRippleColor
+    readonly property bool selected: checkable && checked
+    readonly property string effectiveIconName: selected && selectedIconName.length > 0 ? selectedIconName : iconName
+    readonly property bool isFilled: variant === "filled"
+    readonly property bool isTonal: variant === "tonal"
+    readonly property bool isOutlined: variant === "outlined"
+    readonly property bool isStandard: variant === "standard"
+    readonly property bool hasOutline: isOutlined && !selected
+    readonly property var sizeToken: Object.prototype.hasOwnProperty.call(Appearance.iconButton.sizes, size)
+        ? Appearance.iconButton.sizes[size] : null
+    readonly property real containerWidth: sizeToken && Object.prototype.hasOwnProperty.call(sizeToken.widths, widthMode)
+        ? sizeToken.widths[widthMode] : 0
+    readonly property real containerHeight: sizeToken ? sizeToken.height : 0
+    readonly property bool valid: text.trim().length > 0 && iconName.trim().length > 0 && effectiveIconName.trim().length > 0
+        && (isFilled || isTonal || isOutlined || isStandard) && (shape === "round" || shape === "square")
+        && containerWidth > 0 && containerHeight > 0
+    readonly property real effectiveIconSize: !sizeToken ? 0 : iconSize > 0 ? iconSize : sizeToken.icon
+    readonly property real effectiveRadius: !sizeToken ? 0 : enabled && down ? sizeToken.pressed
+        : (shape === "square") !== selected ? sizeToken.square : Math.min(surface.width, surface.height) / 2
+    readonly property color defaultContainerColor: {
+        if (isFilled)
+            return checkable && !selected ? Theme.colors.surfaceContainer : Theme.colors.primary;
+        if (isTonal)
+            return selected ? Theme.colors.secondary : Theme.colors.secondaryContainer;
+        return isOutlined && selected ? Theme.colors.inverseSurface : "transparent";
+    }
+    readonly property color defaultContentColor: {
+        if (isFilled && (!checkable || selected))
+            return Theme.colors.onPrimary;
+        if (isTonal)
+            return selected ? Theme.colors.onSecondary : Theme.colors.onSecondaryContainer;
+        if (isOutlined && selected)
+            return Theme.colors.inverseOnSurface;
+        return isStandard && selected ? Theme.colors.primary : Theme.colors.onSurfaceVariant;
+    }
+    readonly property color effectiveContainerColor: enabled ? containerColor
+        : isStandard || hasOutline ? "transparent"
+        : ColorScheme.applyAlpha(Theme.colors.onSurface, Appearance.iconButton.disabledContainerOpacity)
+    readonly property color effectiveContentColor: enabled ? contentColor
+        : ColorScheme.applyAlpha(Theme.colors.onSurface, Appearance.iconButton.disabledContentOpacity)
 
-    readonly property bool isFilled: root.variant === "filled"
-    readonly property bool isTonal: root.variant === "tonal"
-    readonly property bool isOutlined: root.variant === "outlined"
-    readonly property bool isSquare: root.shape === "square"
-    readonly property QtObject sizeToken: {
-        switch (root.size) {
-        case "small":
-            return root.smallToken;
-        case "large":
-            return root.largeToken;
-        case "extraLarge":
-            return root.extraLargeToken;
-        default:
-            return root.mediumToken;
-        }
-    }
-    readonly property real effectiveFontSize: root.fontSize > 0 ? root.fontSize : root.sizeToken.fontSize
-    readonly property real effectiveIconSize: root.iconSize > 0 ? root.iconSize : root.sizeToken.iconSize
-    readonly property real controlRadius: root.isSquare ? root.sizeToken.squareRadius : root.height / 2
-    readonly property real effectiveRadius: root.isSquare
-        ? (root.down && root.size !== "small" ? root.sizeToken.squareRadius - 4 : root.controlRadius)
-        : (root.down ? Appearance.rounding.small : root.controlRadius)
-
-    readonly property color defaultNormalContainerColor: root.isFilled ? Theme.colors.primary
-        : root.isTonal ? Theme.colors.secondaryContainer : "transparent"
-    readonly property color defaultNormalContentColor: root.isFilled ? Theme.colors.onPrimary
-        : root.isTonal ? Theme.colors.onSecondaryContainer : Theme.colors.onSurfaceVariant
-    readonly property color defaultSelectedContentColor: root.isFilled ? Theme.colors.onPrimary
-        : root.isTonal ? Theme.colors.onSecondaryContainer : Theme.colors.primary
-    readonly property color defaultContainerColor: root.defaultNormalContainerColor
-    readonly property color defaultContentColor: root.selected
-        ? root.defaultSelectedContentColor : root.defaultNormalContentColor
-    readonly property color defaultStateLayerColor: root.defaultContentColor
-    readonly property color defaultRippleColor: root.enabled ? root.defaultContentColor : "transparent"
-    readonly property color effectiveContainerColor: !root.enabled
-        ? ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12)
-        : root.containerColor
-    readonly property color effectiveContentColor: root.enabled ? root.contentColor
-        : ColorScheme.applyAlpha(Theme.colors.onSurface, 0.38)
-    readonly property color effectiveStateLayerColor: root.enabled ? root.stateLayerColor
-        : "transparent"
-    readonly property color effectiveRippleColor: root.enabled ? root.rippleColor : "transparent"
-
-    readonly property QtObject smallToken: QtObject {
-        readonly property real controlSize: 32
-        readonly property real iconSize: 16
-        readonly property real fontSize: Typography.labelMedium.pixelSize
-        readonly property real textPadding: 12
-        readonly property real squareRadius: Appearance.rounding.small
-    }
-    readonly property QtObject mediumToken: QtObject {
-        readonly property real controlSize: 40
-        readonly property real iconSize: 18
-        readonly property real fontSize: Typography.labelLarge.pixelSize
-        readonly property real textPadding: 12
-        readonly property real squareRadius: Appearance.rounding.normal
-    }
-    readonly property QtObject largeToken: QtObject {
-        readonly property real controlSize: 56
-        readonly property real iconSize: 24
-        readonly property real fontSize: Typography.titleSmall.pixelSize
-        readonly property real textPadding: 16
-        readonly property real squareRadius: Appearance.rounding.large
-    }
-    readonly property QtObject extraLargeToken: QtObject {
-        readonly property real controlSize: 96
-        readonly property real iconSize: 32
-        readonly property real fontSize: Typography.titleLarge.pixelSize
-        readonly property real textPadding: 24
-        readonly property real squareRadius: Appearance.rounding.extraLarge
-    }
-
-    implicitWidth: root.text !== ""
-        ? Math.max(root.sizeToken.controlSize, contentHost.implicitWidth + root.sizeToken.textPadding) : root.sizeToken.controlSize
-    implicitHeight: root.sizeToken.controlSize
+    visible: valid
+    implicitWidth: Math.max(Appearance.iconButton.minimumTarget, containerWidth)
+    implicitHeight: Math.max(Appearance.iconButton.minimumTarget, containerHeight)
+    Layout.minimumWidth: implicitWidth
+    Layout.minimumHeight: implicitHeight
     padding: 0
+    leftInset: Math.max(0, (width - containerWidth) / 2)
+    rightInset: leftInset
+    topInset: Math.max(0, (height - containerHeight) / 2)
+    bottomInset: topInset
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    checkable: true
-    Accessible.name: root.effectiveAccessibleName
+    Accessible.name: text
     Accessible.role: Accessible.Button
-    Accessible.checkable: true
-    Accessible.checked: root.selected
+    Accessible.checkable: checkable
+    Accessible.checked: selected
 
-
-    function beginRipple() {
-        if (!root.enabled)
+    Keys.onPressed: event => {
+        if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter)
             return;
-        rippleEffect.startAt(root.pressX, root.pressY);
+        event.accepted = true;
+        if (!event.isAutoRepeat && root.enabled && root.valid)
+            root.click();
     }
-
+    Keys.onReleased: event => {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+            event.accepted = true;
+    }
     onDownChanged: {
-        if (root.down)
-            root.beginRipple();
-        else
-            rippleEffect.finish();
+        if (down && enabled && valid) {
+            const x = Math.max(0, Math.min(pressX - surface.x, surface.width));
+            const y = Math.max(0, Math.min(pressY - surface.y, surface.height));
+            ripple.startAt(x, y);
+        } else {
+            ripple.finish();
+        }
     }
 
     background: Rectangle {
         id: surface
-
         radius: root.effectiveRadius
         color: root.effectiveContainerColor
-        border.width: root.isOutlined && root.enabled ? 1 : 0
-        border.color: Theme.colors.outline
-        clip: true
+        border.width: root.hasOutline && root.sizeToken ? root.sizeToken.outline : 0
+        border.color: root.enabled ? root.outlineColor : Theme.colors.outlineVariant
 
         Behavior on radius {
             NumberAnimation {
@@ -150,61 +125,44 @@ T.AbstractButton {
             }
         }
 
+        Rectangle {
+            objectName: "iconButtonFocus"
+            visible: root.enabled && root.visualFocus
+            anchors.fill: parent
+            anchors.margins: -Appearance.iconButton.focusOffset - border.width
+            color: "transparent"
+            radius: surface.radius - anchors.margins
+            border.width: Appearance.iconButton.focusThickness
+            border.color: root.focusIndicatorColor
+        }
+
         StateLayer {
+            objectName: "iconButtonState"
             anchors.fill: parent
             layerRadius: surface.radius
-            enabled: root.enabled
-            hovered: root.hovered
+            visible: !ripple.active && root.enabled
+            hovered: root.hovered && !root.visualFocus
             focused: root.visualFocus
-            color: root.effectiveStateLayerColor
+            color: root.stateLayerColor
         }
 
         RippleEffect {
-            id: rippleEffect
-
+            id: ripple
+            objectName: "iconButtonRipple"
             anchors.fill: parent
-            enabled: root.enabled
-            color: root.effectiveRippleColor
+            enabled: root.enabled && root.valid
+            color: root.rippleColor
             shapeRadius: surface.radius
         }
     }
 
-    contentItem: Item {
-        id: contentHost
-
-        implicitWidth: (root.effectiveIconName !== "" ? iconGlyph.implicitWidth : 0)
-            + (root.effectiveIconName !== "" && root.text !== "" ? contentRow.spacing : 0)
-            + (root.text !== "" ? contentLabel.implicitWidth : 0)
-        implicitHeight: Math.max(root.effectiveIconName !== "" ? iconGlyph.implicitHeight : 0,
-            root.text !== "" ? contentLabel.implicitHeight : 0)
-
-        Row {
-            id: contentRow
-
-            anchors.centerIn: parent
-            spacing: iconGlyph.visible && contentLabel.visible ? 4 : 0
-
-            MaterialSymbol {
-                id: iconGlyph
-                visible: root.effectiveIconName !== ""
-                text: root.effectiveIconName
-                iconSize: root.effectiveIconSize
-                fill: root.iconFill
-                color: root.effectiveContentColor
-                rotation: root.iconRotation
-            }
-
-            Text {
-                id: contentLabel
-                visible: root.text !== ""
-                text: root.text
-                color: root.effectiveContentColor
-                font.family: Typography.labelLarge.family
-                font.pixelSize: root.effectiveFontSize
-                font.weight: Typography.labelLarge.weight
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-        }
+    contentItem: MaterialSymbol {
+        text: root.effectiveIconName
+        textFormat: Text.PlainText
+        iconSize: root.effectiveIconSize
+        fill: root.iconFill
+        rotation: root.iconRotation
+        color: root.effectiveContentColor
+        Accessible.ignored: true
     }
 }

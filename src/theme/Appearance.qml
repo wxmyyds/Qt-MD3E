@@ -84,6 +84,21 @@ QtObject {
         })
     }
 
+    readonly property QtObject iconButton: QtObject {
+        property real minimumTarget: 48
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledContainerOpacity: 0.10
+        property real disabledContentOpacity: 0.38
+        property var sizes: ({
+            extraSmall: { height: 32, widths: { narrow: 28, default: 32, wide: 40 }, icon: 20, square: 12, pressed: 8, outline: 1 },
+            small: { height: 40, widths: { narrow: 32, default: 40, wide: 52 }, icon: 24, square: 12, pressed: 8, outline: 1 },
+            medium: { height: 56, widths: { narrow: 48, default: 56, wide: 72 }, icon: 24, square: 16, pressed: 12, outline: 1 },
+            large: { height: 96, widths: { narrow: 64, default: 96, wide: 128 }, icon: 32, square: 28, pressed: 16, outline: 2 },
+            extraLarge: { height: 136, widths: { narrow: 104, default: 136, wide: 184 }, icon: 40, square: 28, pressed: 16, outline: 3 }
+        })
+    }
+
     readonly property QtObject animation: QtObject {
         readonly property QtObject standard: QtObject {
             readonly property int duration: root.durations.normal
