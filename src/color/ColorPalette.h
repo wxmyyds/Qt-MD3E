@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QHash>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
@@ -28,7 +29,7 @@ class ColorPalette : public QObject {
     Q_PROPERTY(qreal hoverStateLayerOpacity READ hoverStateLayerOpacity CONSTANT)
     Q_PROPERTY(qreal pressedStateLayerOpacity READ pressedStateLayerOpacity CONSTANT)
     Q_PROPERTY(QColor sourceColor READ sourceColor WRITE setSourceColor NOTIFY sourceColorChanged)
-    Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY darkChanged)
+    Q_PROPERTY(bool dark READ dark NOTIFY darkChanged)
     Q_PROPERTY(QObject *colors READ colors CONSTANT)
     Q_PROPERTY(QObject *m3colors READ colors CONSTANT)
     Q_PROPERTY(QColor m3background READ m3background WRITE set_m3background NOTIFY roleValueChanged)
@@ -172,7 +173,6 @@ class ColorPalette : public QObject {
     QColor sourceColor() const;
     void setSourceColor(const QColor &color);
     bool dark() const;
-    void setDark(bool dark);
     QObject *colors();
 
     QColor m3background() const;
@@ -442,9 +442,10 @@ class ColorPalette : public QObject {
     Q_INVOKABLE void clearOverrides();
     Q_INVOKABLE bool applyOverrides(const QVariantMap &roles, bool *ok = nullptr);
     Q_INVOKABLE QVariantMap roleOverrides() const;
-    bool setBaseRoles(const QVariantMap &roles, bool dark, bool resetOverrides = false);
+    bool setBaseRoles(const QVariantMap &roles, bool dark, bool resetOverrides = false,
+                      QObject *owner = nullptr);
     static QVariantMap defaultRoles(bool dark, const QColor &seed);
-    Q_INVOKABLE void resetToDefaults(bool dark);
+    Q_INVOKABLE bool resetToDefaults(bool dark);
     Q_INVOKABLE QVariantMap roles() const;
 
     static QString roleToProperty(const QString &role);
@@ -471,6 +472,7 @@ class ColorPalette : public QObject {
     QColor derived(const char *name) const;
     QColor overrideFor(const char *name) const;
 
+    QPointer<QObject> m_baseOwner;
     QVector<QColor> m_values;
     QHash<QString, QColor> m_overrides;
     QColor m_sourceColor;

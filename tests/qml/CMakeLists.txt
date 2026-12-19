@@ -10,6 +10,7 @@ endfunction()
 
 md3e_add_qml_test(color color)
 md3e_add_qml_test(theme color_theme)
+md3e_add_qml_test(theme theme_tokens)
 md3e_add_qml_test(animation animation)
 md3e_add_qml_test(icons icons)
 md3e_add_qml_test(components components)

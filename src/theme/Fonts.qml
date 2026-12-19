@@ -11,12 +11,12 @@ QtObject {
         source: "qrc:/MD3E/Theme/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf"
     }
 
-    readonly property string bundledFamilyName: root.bundledFont.name || root.defaultUi
-    readonly property string defaultUi: "Google Sans Flex"
-    readonly property string defaultMono: "monospace"
+    readonly property string bundledFamilyName: root.bundledFont.name
+    readonly property string defaultUi: root.bundledFamilyName
+    readonly property string defaultMono: ThemeController.systemFixedFontFamily
 
-    readonly property string ui: root.familyAvailable(root.defaultUi) ? root.defaultUi : root.bundledFamilyName
-    readonly property string mono: root.familyAvailable(root.defaultMono) ? root.defaultMono : root.bundledFamilyName
+    property string ui: root.defaultUi
+    property string mono: root.defaultMono
     readonly property string numeric: root.mono
     readonly property string expressive: root.bundledFamilyName
     readonly property string materialSymbolsRounded: "Material Symbols Rounded"

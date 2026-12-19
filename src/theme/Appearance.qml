@@ -13,23 +13,30 @@ QtObject {
     readonly property QtObject m3colors: ColorScheme
     readonly property QtObject colors: ColorScheme.colors
 
+    readonly property QtObject spacing: QtObject {
+        property int xSmall: 4
+        property int small: 8
+        property int medium: 16
+        property int large: 24
+    }
+
     readonly property QtObject rounding: QtObject {
-        readonly property int extraSmall: 4
-        readonly property int small: 12
-        readonly property int normal: 17
-        readonly property int large: 23
-        readonly property int extraLarge: 28
-        readonly property int veryLarge: 30
-        readonly property int group: 16
-        readonly property int seam: 4
-        readonly property int full: 9999
+        property int extraSmall: 4
+        property int small: 12
+        property int normal: 17
+        property int large: 23
+        property int extraLarge: 28
+        property int veryLarge: 30
+        property int group: 16
+        property int seam: 4
+        property int full: 9999
     }
 
     readonly property QtObject curves: QtObject {
         readonly property var standard: [0.2, 0, 0, 1, 1, 1]
         readonly property var standardAccel: [0.3, 0, 1, 1, 1, 1]
         readonly property var standardDecel: [0, 0, 0, 1, 1, 1]
-        readonly property var emphasized: [0.2, 0, 0, 1, 1, 1]
+        readonly property var emphasized: [0.05, 0, 0.1333, 0.06, 0.1667, 0.4, 0.2083, 0.82, 0.25, 1, 1, 1]
         readonly property var emphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
         readonly property var emphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
         readonly property var expressiveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]

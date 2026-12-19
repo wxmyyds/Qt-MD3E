@@ -80,6 +80,33 @@ class ColorPaletteTest : public QObject {
         }
     }
 
+    void managedBaseRejectsExternalWrites()
+    {
+        md3e::ColorPalette palette(nullptr);
+        const auto dark = md3e::ColorPalette::defaultRoles(true, QColor("#123456"));
+        const auto light = md3e::ColorPalette::defaultRoles(false, QColor("#abcdef"));
+        {
+            QObject owner;
+            QObject other;
+            QVERIFY(palette.setBaseRoles(dark, true, false, &owner));
+            QVERIFY(palette.setRole("primary", QColor("#445566")));
+            QSignalSpy changes(&palette, &md3e::ColorPalette::roleValueChanged);
+            QVERIFY(!palette.resetToDefaults(false));
+            QVERIFY(!palette.setBaseRoles(light, false));
+            QVERIFY(!palette.setBaseRoles(light, false, true, &other));
+            QCOMPARE(changes.count(), 0);
+            QVERIFY(palette.dark());
+            QCOMPARE(palette.m3primary().name(), QStringLiteral("#445566"));
+            QVERIFY(palette.setBaseRoles(light, false, false, &owner));
+            QCOMPARE(changes.count(), 1);
+            QVERIFY(!palette.dark());
+            QCOMPARE(palette.m3primary().name(), QStringLiteral("#445566"));
+        }
+        QVERIFY(palette.resetToDefaults(true));
+        QVERIFY(palette.dark());
+        QVERIFY(palette.roleOverrides().isEmpty());
+    }
+
     void invalidBatchIsAtomic()
     {
         md3e::ColorPalette palette(nullptr);

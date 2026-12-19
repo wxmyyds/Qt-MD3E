@@ -1,0 +1,107 @@
+import QtQuick
+import QtTest
+import MD3E.Color
+import MD3E.Theme
+
+TestCase {
+    name: "ThemeTokens"
+
+    TextMetrics {
+        id: metrics
+        font.family: Fonts.numeric
+        font.pixelSize: 24
+    }
+
+    function init() {
+        Theme.reset();
+    }
+
+    function test_readOnlySettings() {
+        const changes = { themeMode: "light", dark: false, themeScheme: "scheme-neutral",
+            seedColor: "#abcdef", colorSpec: 2025, contrastLevel: 0.5, dynamicColor: !Theme.dynamicColor };
+        for (const key in changes) {
+            let rejected = false;
+            try {
+                Theme[key] = changes[key];
+            } catch (error) {
+                rejected = true;
+            }
+            verify(rejected, key + " must be read-only");
+        }
+        Theme.setDark(false);
+        compare(Theme.themeMode, "light");
+        compare(ColorScheme.dark, false);
+        Theme.setThemeScheme(changes.themeScheme);
+        Theme.setSeedColor(changes.seedColor);
+        Theme.setColorSpec(2025);
+        Theme.setContrastLevel(0.5);
+        Theme.setDynamicColor(false);
+        for (const key in changes) {
+            if (key !== "dynamicColor")
+                compare(Theme[key].toString(), changes[key].toString(), key);
+        }
+        compare(Theme.dynamicColor, false);
+        Theme.reset();
+        compare(Theme.dark, true);
+        compare(Theme.seedColor.toString(), "#669cb1");
+    }
+
+    function test_managedPalette() {
+        Theme.colors.colPrimary = "#abcdef";
+        compare(ColorScheme.resetToDefaults(false), false);
+        compare(Theme.dark, true);
+        compare(ColorScheme.dark, true);
+        compare(Theme.colors.colPrimary.toString(), "#abcdef");
+        Theme.reset();
+        compare(Theme.colors.colPrimary.toString(), "#88d0ec");
+    }
+
+    function test_spacingAndRounding() {
+        const spacing = Appearance.spacing;
+        compare([spacing.xSmall, spacing.small, spacing.medium, spacing.large], [4, 8, 16, 24]);
+        compare(Appearance.rounding.small, 12);
+        try {
+            spacing.medium = 18;
+            Appearance.rounding.small = 7;
+            compare(Appearance.spacing.medium, 18);
+            compare(Appearance.rounding.small, 7);
+        } finally {
+            spacing.medium = 16;
+            Appearance.rounding.small = 12;
+        }
+    }
+
+    function test_emphasizedCurve() {
+        compare(Appearance.curves.emphasized, [0.05, 0, 0.1333, 0.06, 0.1667, 0.4, 0.2083, 0.82, 0.25, 1, 1, 1]);
+        compare(Appearance.curves.standard, [0.2, 0, 0, 1, 1, 1]);
+    }
+
+    function test_fontFamilies() {
+        compare(Fonts.bundledFont.status, FontLoader.Ready);
+        compare(Fonts.ui, "Google Sans Flex");
+        compare(Fonts.mono, Fonts.defaultMono);
+        compare(Fonts.numeric, Fonts.mono);
+        verify(Fonts.mono.length > 0);
+        metrics.text = "iiii";
+        const narrow = metrics.advanceWidth;
+        verify(narrow > 0);
+        metrics.text = "WWWW";
+        fuzzyCompare(metrics.advanceWidth, narrow, 0.1);
+        const ui = Fonts.ui;
+        const mono = Fonts.mono;
+        try {
+            Fonts.ui = mono;
+            Fonts.mono = ui;
+            compare(Fonts.numeric, ui);
+            for (const group of ["display", "headline", "title", "body", "label"]) {
+                for (const size of ["Large", "Medium", "Small"])
+                    compare(Typography[group + size].family, mono);
+            }
+        } finally {
+            Fonts.ui = ui;
+            Fonts.mono = mono;
+        }
+        compare(Typography.labelLarge.family, ui);
+        compare(Fonts.numeric, mono);
+    }
+}

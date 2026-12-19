@@ -7,13 +7,13 @@ import MD3E.Color
 QtObject {
     id: root
 
-    property string themeMode: ThemeController.themeMode
-    property bool dark: ThemeController.dark
-    property string themeScheme: ThemeController.themeScheme
-    property color seedColor: ThemeController.seedColor
-    property int colorSpec: ThemeController.colorSpec
-    property real contrastLevel: ThemeController.contrastLevel
-    property bool dynamicColor: ThemeController.dynamicColor
+    readonly property string themeMode: ThemeController.themeMode
+    readonly property bool dark: ThemeController.dark
+    readonly property string themeScheme: ThemeController.themeScheme
+    readonly property color seedColor: ThemeController.seedColor
+    readonly property int colorSpec: ThemeController.colorSpec
+    readonly property real contrastLevel: ThemeController.contrastLevel
+    readonly property bool dynamicColor: ThemeController.dynamicColor
     readonly property bool engineReady: ThemeController.engineReady
     readonly property string engineName: ThemeController.engineName
     readonly property var availableEngines: ThemeController.availableEngines

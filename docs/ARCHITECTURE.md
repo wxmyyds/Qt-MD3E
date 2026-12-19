@@ -50,6 +50,22 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 - `MD3E.Components` 依赖 Color、Theme、Icons；组件目录 `src/components/<Component>/`
   预留组件级裁剪。
 
+## 主题配置和设计令牌
+
+- `Theme.themeMode`、`dark`、`themeScheme`、`seedColor`、`colorSpec`、`contrastLevel` 和
+  `dynamicColor` 是只读视图。用对应的 `Theme.set*()` 写入，例如将 `Theme.dark = false`
+  迁移为 `Theme.setDark(false)`。不要给这些属性直接赋值。
+- `ColorScheme.dark` 只读。单独使用 Color 时，`ColorScheme.resetToDefaults(dark)`
+  切换静态调色板并清除覆盖，成功返回 `true`。Theme 控制器接管底色后，此调用返回
+  `false` 且不改动状态；使用 `Theme.reset()` 重置配色。角色覆盖仍可直接写入。
+- `Appearance.spacing` 的 `xSmall/small/medium/large` 默认分别为 4/8/16/24，
+  与 `Appearance.rounding` 的各项数值一样可全局改写。强调曲线 `curves.emphasized`
+  使用两段三次贝塞尔曲线；`Motion` 直接引用同一组令牌。
+- `Fonts.ui` 默认为内置 Google Sans Flex，`Fonts.mono` 默认为 Qt 解析的系统等宽字体。
+  两者均可赋值，15 个 `Typography` 样式跟随前者，`Fonts.numeric` 跟随后者。
+  可分别赋值为 `Fonts.defaultUi`、`Fonts.defaultMono` 恢复默认字体。
+  `Theme.reset()` 不重置字体、圆角或间距。
+
 ## 颜色角色
 
 所有组件颜色经由语义角色访问（`Theme.colors.colPrimary`、`ColorScheme.colOnSurface`、

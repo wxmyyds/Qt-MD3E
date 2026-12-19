@@ -150,7 +150,7 @@ def main():
 
     header = []
     header.append("#pragma once\n\n")
-    header.append("#include <QColor>\n#include <QHash>\n#include <QObject>\n")
+    header.append("#include <QColor>\n#include <QHash>\n#include <QObject>\n#include <QPointer>\n")
     header.append("#include <QString>\n#include <QStringList>\n#include <QVariantMap>\n#include <QVector>\n")
     header.append("#include <QtQml/qqmlregistration.h>\n\n")
     header.append("class QQmlEngine;\nclass QJSEngine;\n\nnamespace md3e {\n\n")
@@ -167,7 +167,7 @@ def main():
     header.append("    Q_PROPERTY(qreal hoverStateLayerOpacity READ hoverStateLayerOpacity CONSTANT)\n")
     header.append("    Q_PROPERTY(qreal pressedStateLayerOpacity READ pressedStateLayerOpacity CONSTANT)\n")
     header.append("    Q_PROPERTY(QColor sourceColor READ sourceColor WRITE setSourceColor NOTIFY sourceColorChanged)\n")
-    header.append("    Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY darkChanged)\n")
+    header.append("    Q_PROPERTY(bool dark READ dark NOTIFY darkChanged)\n")
     header.append("    Q_PROPERTY(QObject *colors READ colors CONSTANT)\n")
     header.append("    Q_PROPERTY(QObject *m3colors READ colors CONSTANT)\n")
     for prop in properties:
@@ -186,7 +186,7 @@ def main():
     header.append("    qreal hoverStateLayerOpacity() const { return 0.08; }\n")
     header.append("    qreal pressedStateLayerOpacity() const { return 0.10; }\n")
     header.append("    QColor sourceColor() const;\n    void setSourceColor(const QColor &color);\n")
-    header.append("    bool dark() const;\n    void setDark(bool dark);\n")
+    header.append("    bool dark() const;\n")
     header.append("    QObject *colors();\n\n")
     for prop in properties:
         header.append(f"    QColor {prop}() const;\n    void set_{prop}(const QColor &color);\n")
@@ -202,9 +202,10 @@ def main():
         "    Q_INVOKABLE void clearOverrides();\n"
         "    Q_INVOKABLE bool applyOverrides(const QVariantMap &roles, bool *ok = nullptr);\n"
         "    Q_INVOKABLE QVariantMap roleOverrides() const;\n"
-        "    bool setBaseRoles(const QVariantMap &roles, bool dark, bool resetOverrides = false);\n"
+        "    bool setBaseRoles(const QVariantMap &roles, bool dark, bool resetOverrides = false,\n"
+        "                      QObject *owner = nullptr);\n"
         "    static QVariantMap defaultRoles(bool dark, const QColor &seed);\n"
-        "    Q_INVOKABLE void resetToDefaults(bool dark);\n"
+        "    Q_INVOKABLE bool resetToDefaults(bool dark);\n"
         "    Q_INVOKABLE QVariantMap roles() const;\n\n"
         "    static QString roleToProperty(const QString &role);\n"
         "    static QString propertyToRole(const QString &property);\n"
@@ -226,6 +227,7 @@ def main():
         "    QColor raw(const char *role) const;\n"
         "    QColor derived(const char *name) const;\n"
         "    QColor overrideFor(const char *name) const;\n\n"
+        "    QPointer<QObject> m_baseOwner;\n"
         "    QVector<QColor> m_values;\n"
         "    QHash<QString, QColor> m_overrides;\n"
         "    QColor m_sourceColor;\n"
@@ -278,9 +280,6 @@ def main():
         "void ColorPalette::setSourceColor(const QColor &color)\n{\n"
         "    setRole(QStringLiteral(\"source_color\"), color);\n}\n\n"
         "bool ColorPalette::dark() const { return m_dark; }\n\n"
-        "void ColorPalette::setDark(bool dark)\n{\n"
-        "    if (m_dark == dark)\n        return;\n"
-        "    m_dark = dark;\n    emit darkChanged();\n}\n\n"
         "QObject *ColorPalette::colors() { return this; }\n\n"
         "QColor ColorPalette::raw(const char *role) const\n{\n"
         "    const QColor ov = overrideFor(role);\n    if (ov.isValid())\n        return ov;\n"
@@ -486,8 +485,10 @@ bool ColorPalette::applyOverrides(const QVariantMap &input, bool *ok)
     return roles;
 }
 
-bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetOverrides)
+bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetOverrides, QObject *owner)
 {
+    if (m_baseOwner && m_baseOwner != owner)
+        return false;
     const QColor source = input.value(QStringLiteral("source_color")).value<QColor>();
     if (!source.isValid())
         return false;
@@ -504,6 +505,7 @@ bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetO
     const QColor previousSource = sourceColor();
     if (clear)
         m_overrides.clear();
+    m_baseOwner = owner;
     m_values.swap(next);
     m_dark = dark;
     m_sourceColor = source;
@@ -525,8 +527,8 @@ bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetO
         "        result.insert(name, colorString(m_overrides.value(name, m_values.at(i))));\n    }\n"
         "    result.insert(QStringLiteral(\"source_color\"), colorString(sourceColor()));\n"
         "    return result;\n}\n\n"
-        "void ColorPalette::resetToDefaults(bool dark)\n{\n"
-        f'    setBaseRoles(defaultRoles(dark, QColor(QStringLiteral("{seed}"))), dark, true);\n}}\n\n'
+        "bool ColorPalette::resetToDefaults(bool dark)\n{\n"
+        f'    return setBaseRoles(defaultRoles(dark, QColor(QStringLiteral("{seed}"))), dark, true);\n}}\n\n'
         "} // namespace md3e\n"
     )
     with open(os.path.join(ROOT, "src", "color", "ColorPalette.cpp"), "w") as handle:

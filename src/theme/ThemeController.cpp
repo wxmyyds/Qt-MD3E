@@ -1,6 +1,8 @@
 #include "ThemeController.h"
 
 #include "ColorPalette.h"
+#include <QFontDatabase>
+#include <QFontInfo>
 #include <QQmlEngine>
 #include <QScopedValueRollback>
 
@@ -52,6 +54,11 @@ ThemeController *ThemeController::create(QQmlEngine *, QJSEngine *)
 {
     QQmlEngine::setObjectOwnership(instance(), QQmlEngine::CppOwnership);
     return instance();
+}
+
+QString ThemeController::systemFixedFontFamily() const
+{
+    return QFontInfo(QFontDatabase::systemFont(QFontDatabase::FixedFont)).family();
 }
 
 QString ThemeController::themeMode() const { return m_settings.themeMode; }
@@ -248,7 +255,7 @@ bool ThemeController::applyPalette(Settings next, bool resetOverrides)
     const Settings previous = m_settings;
     m_settings = next;
     auto *palette = ColorPalette::instance();
-    if (!palette->setBaseRoles(roles, darkMode, resetOverrides)) {
+    if (!palette->setBaseRoles(roles, darkMode, resetOverrides, this)) {
         m_settings = previous;
         setError(QStringLiteral("color engine returned an incomplete or invalid palette"));
         return false;

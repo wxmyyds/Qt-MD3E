@@ -24,6 +24,7 @@ class ThemeController : public QObject {
     QML_SINGLETON
     QML_NAMED_ELEMENT(ThemeController)
 
+    Q_PROPERTY(QString systemFixedFontFamily READ systemFixedFontFamily CONSTANT)
     Q_PROPERTY(QString themeMode READ themeMode WRITE setThemeMode NOTIFY themeModeChanged)
     Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY themeModeChanged)
     Q_PROPERTY(QString themeScheme READ themeScheme WRITE setThemeScheme NOTIFY themeSchemeChanged)
@@ -60,6 +61,7 @@ class ThemeController : public QObject {
     static ThemeController *instance();
     static ThemeController *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
+    QString systemFixedFontFamily() const;
     QString themeMode() const;
     void setThemeMode(const QString &mode);
     bool dark() const;

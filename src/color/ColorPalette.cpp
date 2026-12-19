@@ -244,14 +244,6 @@ void ColorPalette::setSourceColor(const QColor &color)
 
 bool ColorPalette::dark() const { return m_dark; }
 
-void ColorPalette::setDark(bool dark)
-{
-    if (m_dark == dark)
-        return;
-    m_dark = dark;
-    emit darkChanged();
-}
-
 QObject *ColorPalette::colors() { return this; }
 
 QColor ColorPalette::raw(const char *role) const
@@ -2236,8 +2228,10 @@ QVariantMap ColorPalette::defaultRoles(bool dark, const QColor &seed)
     return roles;
 }
 
-bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetOverrides)
+bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetOverrides, QObject *owner)
 {
+    if (m_baseOwner && m_baseOwner != owner)
+        return false;
     const QColor source = input.value(QStringLiteral("source_color")).value<QColor>();
     if (!source.isValid())
         return false;
@@ -2254,6 +2248,7 @@ bool ColorPalette::setBaseRoles(const QVariantMap &input, bool dark, bool resetO
     const QColor previousSource = sourceColor();
     if (clear)
         m_overrides.clear();
+    m_baseOwner = owner;
     m_values.swap(next);
     m_dark = dark;
     m_sourceColor = source;
@@ -2279,9 +2274,9 @@ QVariantMap ColorPalette::roles() const
     return result;
 }
 
-void ColorPalette::resetToDefaults(bool dark)
+bool ColorPalette::resetToDefaults(bool dark)
 {
-    setBaseRoles(defaultRoles(dark, QColor(QStringLiteral("#669cb1"))), dark, true);
+    return setBaseRoles(defaultRoles(dark, QColor(QStringLiteral("#669cb1"))), dark, true);
 }
 
 } // namespace md3e
