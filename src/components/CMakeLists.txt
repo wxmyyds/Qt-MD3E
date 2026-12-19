@@ -1,15 +1,26 @@
 qt_add_library(md3e_components SHARED)
 
+set(component_files
+    Button/Button.qml
+    Button/ButtonSurface.qml
+    IconButton/IconButton.qml
+    RippleEffect/RippleEffect.qml
+    StateLayer/StateLayer.qml
+)
+foreach(file IN LISTS component_files)
+    get_filename_component(component "${file}" DIRECTORY)
+    get_filename_component(filename "${file}" NAME)
+    set_source_files_properties("${file}" PROPERTIES QT_RESOURCE_ALIAS "${filename}")
+    if(NOT file STREQUAL "${component}/${component}.qml")
+        set_source_files_properties("${file}" PROPERTIES QT_QML_INTERNAL_TYPE TRUE)
+    endif()
+endforeach()
+
 qt_add_qml_module(md3e_components
     URI MD3E.Components
     VERSION 1.0
     DEPENDENCIES MD3E.Color MD3E.Theme MD3E.Icons
-    QML_FILES
-        README.qml
-        Button/Button.qml
-        IconButton/IconButton.qml
-        RippleEffect/RippleEffect.qml
-        StateLayer/StateLayer.qml
+    QML_FILES ${component_files}
 )
 
 target_link_libraries(md3e_components PUBLIC
@@ -21,6 +32,3 @@ target_link_libraries(md3e_components PUBLIC
     Qt6::Qml
     Qt6::Quick
 )
-
-# Each accepted component lives in its own directory under src/components/
-# and its QML files are listed in this module's QML_FILES.

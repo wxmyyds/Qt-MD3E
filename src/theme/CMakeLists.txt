@@ -2,12 +2,12 @@ qt_add_library(md3e_theme SHARED)
 
 set_source_files_properties(Appearance.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(Typography.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(Fonts.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(md3e_theme
     URI MD3E.Theme
     VERSION 1.0
+    DEPENDENCIES MD3E.Color
     SOURCES
         ThemeController.h
         ThemeController.cpp
@@ -15,7 +15,6 @@ qt_add_qml_module(md3e_theme
         Appearance.qml
         Fonts.qml
         Typography.qml
-        Theme.qml
 )
 
 target_include_directories(md3e_theme PUBLIC
@@ -25,13 +24,11 @@ target_include_directories(md3e_theme PUBLIC
 
 set(MD3E_THEME_FONT_FILE
     "${CMAKE_CURRENT_SOURCE_DIR}/../../assets/fonts/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf")
-if(EXISTS "${MD3E_THEME_FONT_FILE}")
-    qt_add_resources(md3e_theme "md3e_theme_fonts"
-        PREFIX "/MD3E/Theme"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/../../assets/fonts"
-        FILES "${MD3E_THEME_FONT_FILE}"
-    )
-endif()
+qt_add_resources(md3e_theme "md3e_theme_fonts"
+    PREFIX "/MD3E/Theme"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/../../assets/fonts"
+    FILES "${MD3E_THEME_FONT_FILE}"
+)
 
 target_link_libraries(md3e_theme PUBLIC
     md3e_color

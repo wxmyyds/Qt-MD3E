@@ -41,5 +41,5 @@ if(MSVC)
     target_compile_definitions(cirrus_mcu PRIVATE _USE_MATH_DEFINES)
 endif()
 # Upstream includes are rooted at this directory ("cpp/...").
-target_include_directories(cirrus_mcu SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(cirrus_mcu SYSTEM PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>")
 set_target_properties(cirrus_mcu PROPERTIES POSITION_INDEPENDENT_CODE ON)

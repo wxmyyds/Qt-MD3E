@@ -1,73 +1,60 @@
-# IconButton
+# IconButton 图标按钮
 
-`MD3E.Components` — MD3E 图标按钮，组合 `StateLayer` 状态层与 `RippleEffect` 涟漪，支持 `filled` / `tonal` / `outlined` / `standard` 四种变体、圆形与方形两种外形和四档尺寸，并可切换 `selected` 选中状态。
+依据 Material Design 3 Expressive 的 [概览](https://m3.material.io/components/icon-buttons/overview)、[使用指南](https://m3.material.io/components/icon-buttons/guidelines)、[规格图与设计令牌](https://m3.material.io/components/icon-buttons/specs) 和 [无障碍说明](https://m3.material.io/components/icon-buttons/accessibility)。实现位于 `src/components/IconButton/IconButton.qml`，基于 Qt 6.8+ 的 `QtQuick.Templates.AbstractButton`。
 
-来源：参考 quickshell `Widgets/common/IconButton.qml` 与 Material 3 Expressive 规范重新实现，复用本项目的 `StateLayer`、`Appearance` token、`RippleEffect` 与 `MaterialSymbol`。
+## 用法和公开接口
 
-## 外观与视觉状态
+```qml
+import MD3E.Components
 
-- 基础形态：正方形点击区域，默认圆形（`shape: "circle"`，radius = `height / 2`）；`shape: "square"` 时使用按尺寸递增的圆角。
-- `filled`：`colPrimary` 容器 + `colOnPrimary` 内容。
-- `tonal`：`colSecondaryContainer` 容器 + `colOnSecondaryContainer` 内容。
-- `outlined`：透明容器 + 1 像素 `colOutline` 描边 + `colOnSurfaceVariant` 内容；选中时内容转为 `colPrimary`。
-- `standard`：透明容器、无描边 + `colOnSurfaceVariant` 内容；选中时内容转为 `colPrimary`。
-- 选中：`selected` 控制图标使用 `selectedIconName`（若提供）以及内容颜色；`filled` / `tonal` 的容器色不随选中变化，`outlined` / `standard` 选中时内容转为 `colPrimary`。
-- 悬停 / 聚焦 / 按下：由内部 `StateLayer` 叠加，透明度沿用 `Appearance.interaction`（hover 0.08、focus 0.10、press 0.12），状态层颜色随变体与选中态取内容色（`filled` / `tonal` 使用对应 on 颜色）。
-- 按下：方形外形在非 `small` 尺寸下圆角向小圆角形变（`squareRadius - 4`），同时显示涟漪与 pressed 状态层。
-- 禁用：容器色使用 `colOnSurface` @ 0.12，内容色使用 `colOnSurface` @ 0.38；描边、状态层与涟漪均不生效。
+IconButton {
+    text: "收藏"
+    iconName: "favorite"
+    variant: "tonal"
+    checkable: true
+    widthMode: "wide"
+}
+```
 
-## 配色角色
+- `iconName` 和 `text` 均必填。仅显示居中的 Material Symbols 图标；`text` 描述动作，提供给辅助技术，不参与布局。要同时显示图标和文字，请用 [Button](Button.md)。作为视图委托时显式声明需要的 `required property`（例如 `modelData`）。
+- `checkable` 默认 `false`。普通按钮通过 `clicked` 执行动作，不改变选择。切换按钮用 Qt 的 `checked` 读写选择，用户切换发出 `toggled`；`selected` 只读，等于 `checkable && checked`。不要在 `onClicked` 中重复取反。
+- `selectedIconName` 可指定选中时的不同图标，省略时使用同一图标。普通按钮使用填充图标；切换按钮未选中用线框，选中用填充。`iconFill` 可覆盖默认填充逻辑，`iconRotation` 设置旋转角度，正数 `iconSize` 覆盖图标大小而不改变容器。
+- `variant` 默认 `filled`，`shape` 默认 `round`，`size` 默认 `small`，`widthMode` 默认 `default`。`valid` 反映名称及配置是否合法，空白名称或无效配置默认不显示，不自动替换为其他样式。
+- 迁移旧代码时，将 `shape: "circle"` 改为 `"round"`，将可写 `selected` 改为 `checkable: true` 配合 `checked`。不再提供 `accessibleName`、`fontSize` 或可见文字布局，动作说明统一传入 `text`。
 
-| 变体 | 容器色 `containerColor` | 未选中内容色 | 选中内容色 | 涟漪色 `rippleColor` |
-| --- | --- | --- | --- | --- |
-| `filled` | `colPrimary` | `colOnPrimary` | `colOnPrimary` | `colOnPrimary` |
-| `tonal` | `colSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` | `colOnSecondaryContainer` |
-| `outlined` | 透明 | `colOnSurfaceVariant` | `colPrimary` | `colPrimary` |
-| `standard` | 透明 | `colOnSurfaceVariant` | `colPrimary` | `colPrimary` |
+## 尺寸和形状
 
-- 状态层颜色 `stateLayerColor` 默认取当前生效的内容色（`contentColor`）。
-- `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor` 均可直接覆盖；未覆盖时按 `variant` 与 `selected` 取默认角色。
-- 描边颜色固定使用 `colOutline`；禁用态的容器与内容颜色由 `colOnSurface` 按透明度派生。
+下表为视觉容器和图标的默认尺寸，单位为 Qt 逻辑像素。`Appearance.iconButton.sizes` 支持整体替换尺寸表，保留五档及其字段。`containerWidth`、`containerHeight` 表示设计尺寸，`effectiveIconSize` 和 `effectiveRadius` 表示当前图标尺寸和目标圆角。
 
-## 尺寸与圆角
+| `size` | 高 | `narrow` 宽 | `default` 宽 | `wide` 宽 | 图标 | 方形 / 按下圆角 | 描边 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `extraSmall` | 32 | 28 | 32 | 40 | 20 | 12 / 8 | 1 |
+| `small` | 40 | 32 | 40 | 52 | 24 | 12 / 8 | 1 |
+| `medium` | 56 | 48 | 56 | 72 | 24 | 16 / 12 | 1 |
+| `large` | 96 | 64 | 96 | 128 | 32 | 28 / 16 | 2 |
+| `extraLarge` | 136 | 104 | 136 | 184 | 40 | 28 / 16 | 3 |
 
-| `size` | 控件边长 | 图标尺寸 | 文字像素 | 文字附加内边距 `textPadding` | 方形圆角 `squareRadius` |
-| --- | --- | --- | --- | --- |
-| `small` | 32 | 16 | `Typography.labelMedium` | 12 | `Appearance.rounding.small`（12） |
-| `medium`（默认） | 40 | 18 | `Typography.labelLarge` | 12 | `Appearance.rounding.normal`（17） |
-| `large` | 56 | 24 | `Typography.titleSmall` | 16 | `Appearance.rounding.large`（23） |
-| `extraLarge` | 96 | 32 | `Typography.titleLarge` | 24 | `Appearance.rounding.extraLarge`（28） |
+- `round` 的圆角为容器短边的一半，`square` 采用表中方形圆角。切换选中后两者互换。按下时统一使用当前档位的按下圆角；释放或取消后恢复对应轮廓。
+- 隐式尺寸和布局最小尺寸按每个方向至少 48 计算（`Appearance.iconButton.minimumTarget`）。视觉容器居中，透明边缘也响应输入。例如 S 窄版显示 32 × 40，目标为 48 × 48；S 宽版显示 52 × 40，目标为 52 × 48。不要强制缩小布局或裁切外焦点环。
 
-- `implicitHeight` 固定为尺寸 token 的 `controlSize`；`implicitWidth` 在未设置 `text` 时为 `controlSize`（方形），设置 `text` 时取 `max(controlSize, 内容行宽 + textPadding)`。
-- 圆形外形圆角为 `height / 2`；方形外形在按下且尺寸非 `small` 时圆角形变为 `squareRadius - 4`。
-- `fontSize`、`iconSize` 默认 `-1` 表示跟随尺寸 token；设为正数可独立覆盖文字像素大小和图标尺寸，不影响点击区域几何。
-- 图标与文字间距：仅当同时存在图标和文字时为 4。
+## 颜色和状态
 
-## 动效
+每格为 `Theme.colors` 的容器 / 图标角色。`outlined` 透明底时使用 `outlineVariant` 描边，选中后取消描边。`standard` 始终无底色和描边。
 
-- 圆角：方形外形按下 / 释放时使用 `Appearance.animation.expressiveFastSpatial` 过渡。
-- 容器色变化：`Appearance.animation.expressiveEffects`。
-- 状态层：沿用 `StateLayer` 的 150ms `expressiveFastEffects` 过渡。
-- 涟漪：`Appearance.interaction.rippleDuration`（700ms）、`rippleOpacity`（0.22）、`rippleEasing`（`OutCubic`），从 `pressX/pressY` 出发并受当前圆角裁剪；松手时 `finish()` 缩短剩余动画。
+| `variant` | 普通 | 切换未选中 | 切换选中 |
+| --- | --- | --- | --- |
+| `filled` | `primary` / `onPrimary` | `surfaceContainer` / `onSurfaceVariant` | `primary` / `onPrimary` |
+| `tonal` | `secondaryContainer` / `onSecondaryContainer` | 同普通 | `secondary` / `onSecondary` |
+| `outlined` | 透明 / `onSurfaceVariant` | 同普通 | `inverseSurface` / `inverseOnSurface` |
+| `standard` | 透明 / `onSurfaceVariant` | 同普通 | 透明 / `primary` |
 
-## 公开接口
+- `containerColor`、`contentColor`、`outlineColor` 可覆盖启用态。`stateLayerColor`、`rippleColor` 默认跟随实际 `contentColor`，可独立覆盖。自定义时保持图标相对背景至少 3:1 的对比度。
+- 悬停状态层 8%，键盘焦点状态层 10%，`focusIndicatorColor` 默认 `secondary`。按下仅显示 10% 的有界涟漪，不与悬停或焦点状态层叠加，无额外阴影。
+- 禁用时图标为 `onSurface` 38%，有填充的容器为 `onSurface` 10%，透明底保持透明，原有描边为 `outlineVariant`。透明度分别由 `Appearance.iconButton.disabledContentOpacity` 和 `disabledContainerOpacity` 控制。禁用后无输入反馈。
 
-基于 `QtQuick.Templates.AbstractButton`（因此具备 `text`、`enabled`、`down`、`hovered`、`pressed`、`clicked()`、`visualFocus` 等能力），另增加：
+## 输入、动效和限制
 
-- `variant: string` — `"filled"` / `"tonal"` / `"outlined"` / `"standard"`（默认）。
-- `shape: string` — `"circle"`（默认）/ `"square"`。
-- `size: string` — `"small"` / `"medium"`（默认）/ `"large"` / `"extraLarge"`。
-- `iconName: string` — Material Symbols 名称，图标只用图标名配置；空字符串表示不显示图标。
-- `selectedIconName: string` — `selected` 为真时替换显示的图标名，空字符串表示沿用 `iconName`。
-- `selected: bool` — 选中状态；与继承自 `AbstractButton` 的 `checked` 双向同步，`toggle()` / `click()` 也会更新 `selected`。
-- `iconFill: real`（默认 1）、`iconRotation: real`（默认 0）— Material Symbols 变体参数。
-- `fontSize: real`、`iconSize: real` — `<= 0` 使用尺寸默认值。
-- `accessibleName: string` — 无障碍名称；为空时回退到 `text`。
-- `containerColor`、`contentColor`、`stateLayerColor`、`rippleColor` — 颜色覆盖。
-- 只读：`effectiveIconName`、`effectiveIconSize`、`effectiveFontSize`、`effectiveRadius`、`effectiveContainerColor`、`effectiveContentColor`、`effectiveStateLayerColor`、`effectiveRippleColor`、`effectiveAccessibleName` 及 `default*Color` 系列。
-
-## 已知限制
-
-- `text` 需要显式设置才会显示文字；本组件定位为图标按钮，文字与图标同时显示时按尺寸固定 40px 高度的单行布局排布。
-- 未内置悬停提示浮层；`accessibleName` / `text` 仅用于无障碍与自动化，提示浮层留给后续专门组件或应用层实现。
-- 图标字体依赖系统已安装的 Material Symbols Rounded 字体（与 `MD3E.Icons` 一致）。
+- 鼠标或触控从按下位置扩散，透明边缘映射到容器边界；拖出并在外部释放不激活。Tab / Shift+Tab 导航，空格使用 Qt 原生行为，Return / 数字键盘 Enter 调用 `click()` 并忽略按键自动重复，键盘涟漪从中心开始。控件或祖先隐藏时释放焦点，取消未完成的按压。无效配置即使显式显示也禁用输入，恢复有效后继续使用调用方的 `enabled` 绑定。辅助技术读取按钮名称、可切换性和选中状态，图标不单独朗读。
+- 项目使用 `Appearance.animation.expressiveFastSpatial` 的 350 ms 贝塞尔近似而非物理弹簧，容器颜色过渡 200 ms。涟漪淡入 / 扩散 / 淡出为 75 / 225 / 150 ms。焦点环宽度 / 外间距默认 3 / 2，可用 `Appearance.iconButton.focusThickness`、`focusOffset` 修改。
+- 本项目不实现悬停提示，未引入 Qt Quick Controls 的 ToolTip。图标依赖系统安装的 Material Symbols Rounded；请使用支持对应填充轴的字形，或通过 `selectedIconName` 提供可辨识的选中图标。此组件不实现按钮组的相邻联动。
+- Gallery 可分别点击配色、尺寸、宽度样例，右侧控制普通 / 切换、方形、预览启用和动作图标。禁用仅针对当前预览。切换动作或退出切换模式会清除选中状态，切换视觉样式不会更改选择。

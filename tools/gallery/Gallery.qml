@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import MD3E.Color
 import MD3E.Theme
+import MD3E.Components as MD3EComponents
 
 Rectangle {
     id: root
@@ -11,31 +11,38 @@ Rectangle {
     property var pages: [
         { id: "tokens", label: "设计令牌", category: "主题" },
         { id: "StateLayer", label: "StateLayer 状态层", category: "组件" },
+        { id: "RippleEffect", label: "RippleEffect 涟漪", category: "组件" },
         { id: "Button", label: "Button 按钮", category: "组件" },
         { id: "IconButton", label: "IconButton 图标按钮", category: "组件" },
     ]
 
     property bool inspectorOpen: true
 
-    property string stateHovered: "false"
-    property string stateFocused: "false"
-    property string statePressed: "false"
-    property string stateSelected: "false"
-    property string stateSelectedEnabled: "false"
-    property string stateDisabled: "false"
+    function containsItem(item, ancestor) {
+        for (let current = item; current; current = current.parent) {
+            if (current === ancestor)
+                return true;
+        }
+        return false;
+    }
 
-    property string buttonVariant: "filled"
-    property string buttonSize: "medium"
-    property string buttonIcon: "add"
-    property string buttonEnabled: "true"
-    property string iconButtonVariant: "filled"
-    property string iconButtonShape: "circle"
-    property string iconButtonSize: "medium"
-    property string iconButtonIcon: "add"
-    property string iconButtonSelected: "false"
-    property string iconButtonEnabled: "true"
+    function revealFocus() {
+        const focused = root.Window.window?.activeFocusItem;
+        if (!focused || !focused.visible || !focused.enabled)
+            return;
+        for (const view of [componentPage, inspector]) {
+            if (!containsItem(focused, view.contentItem))
+                continue;
+            const y = focused.mapToItem(view, 0, 0).y;
+            const margin = 6;
+            const delta = y < margin ? y - margin : Math.max(0, y + focused.height + margin - view.availableHeight);
+            const flickable = view.contentItem;
+            flickable.contentY = Math.max(0, Math.min(flickable.contentY + delta, view.contentHeight - view.availableHeight));
+            return;
+        }
+    }
 
-    color: Appearance.colors.colLayer0
+    color: Theme.colors.surface
 
     RowLayout {
         anchors.fill: parent
@@ -45,7 +52,7 @@ Rectangle {
         Rectangle {
             Layout.preferredWidth: 220
             Layout.fillHeight: true
-            color: Appearance.colors.colLayer1
+            color: Theme.colors.surfaceContainerLow
 
             ColumnLayout {
                 anchors.fill: parent
@@ -54,14 +61,14 @@ Rectangle {
 
                 Text {
                     text: "Qt-MD3E"
-                    color: Appearance.colors.colOnSurface
+                    color: Theme.colors.onSurface
                     font.family: Typography.titleLarge.family
                     font.pixelSize: Typography.titleLarge.pixelSize
                     font.weight: Font.DemiBold
                 }
                 Text {
                     text: "画廊 · 本地预览"
-                    color: Appearance.colors.colOnSurfaceVariant
+                    color: Theme.colors.onSurfaceVariant
                     font.family: Typography.labelSmall.family
                     font.pixelSize: Typography.labelSmall.pixelSize
                     Layout.fillWidth: true
@@ -74,18 +81,18 @@ Rectangle {
                     clip: true
                     spacing: 2
                     model: root.pages
-                    delegate: Button {
+                    delegate: MD3EComponents.Button {
+                        required property var modelData
                         width: ListView.view.width
                         text: modelData.label
-                        highlighted: root.currentId === modelData.id
-                        flat: !highlighted
+                        variant: root.currentId === modelData.id ? "filled" : "text"
                         onClicked: root.currentId = modelData.id
                     }
                 }
 
                 Text {
                     text: "每个组件验收通过后加入列表。"
-                    color: Appearance.colors.colOnSurfaceVariant
+                    color: Theme.colors.onSurfaceVariant
                     font.family: Typography.bodySmall.family
                     font.pixelSize: Typography.bodySmall.pixelSize
                     wrapMode: Text.Wrap
@@ -98,7 +105,7 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: Appearance.colors.colLayer0
+            color: Theme.colors.surface
 
             ColumnLayout {
                 anchors.fill: parent
@@ -114,36 +121,24 @@ Rectangle {
 
                     Item { Layout.fillWidth: true }
 
-                    Button {
+                    MD3EComponents.Button {
+                        id: inspectorToggle
+                        objectName: "inspectorToggle"
                         text: root.inspectorOpen ? "收起属性面板" : "展开属性面板"
-                        highlighted: root.inspectorOpen
+                        variant: root.inspectorOpen ? "tonal" : "text"
                         onClicked: root.inspectorOpen = !root.inspectorOpen
                     }
                 }
 
                 ComponentPage {
+                    id: componentPage
+                    objectName: "componentPage"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.leftMargin: 24
                     Layout.rightMargin: 24
                     Layout.bottomMargin: 24
                     pageId: root.currentId
-                    previewHovered: root.stateHovered === "true"
-                    previewFocused: root.stateFocused === "true"
-                    previewPressed: root.statePressed === "true"
-                    previewSelected: root.stateSelected === "true"
-                    previewSelectedEnabled: root.stateSelectedEnabled === "true"
-                    previewDisabled: root.stateDisabled === "true"
-                    buttonVariant: root.buttonVariant
-                    buttonSize: root.buttonSize
-                    buttonIcon: root.buttonIcon
-                    buttonEnabled: root.buttonEnabled === "true"
-                    iconButtonVariant: root.iconButtonVariant
-                    iconButtonShape: root.iconButtonShape
-                    iconButtonSize: root.iconButtonSize
-                    iconButtonIcon: root.iconButtonIcon
-                    iconButtonSelected: root.iconButtonSelected === "true"
-                    iconButtonEnabled: root.iconButtonEnabled === "true"
                 }
             }
         }
@@ -152,7 +147,7 @@ Rectangle {
         Rectangle {
             Layout.preferredWidth: root.inspectorOpen ? 300 : 0
             Layout.fillHeight: true
-            color: Appearance.colors.colLayer1
+            color: Theme.colors.surfaceContainerLow
             clip: true
 
             Behavior on Layout.preferredWidth {
@@ -160,20 +155,24 @@ Rectangle {
             }
 
             ScrollView {
-                width: 300
+                id: inspector
+                objectName: "inspectorPanel"
+                width: 300 - 2 * anchors.margins
+                anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.margins: 16
                 clip: true
+                enabled: root.inspectorOpen
                 contentWidth: availableWidth
 
                 ColumnLayout {
-                    width: parent.width
+                    width: inspector.availableWidth
                     spacing: 16
 
                     Text {
                         text: "主题"
-                        color: Appearance.colors.colOnSurface
+                        color: Theme.colors.onSurface
                         font.family: Typography.titleMedium.family
                         font.pixelSize: Typography.titleMedium.pixelSize
                         font.weight: Font.DemiBold
@@ -185,47 +184,31 @@ Rectangle {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 1
-                        color: Appearance.colors.colOutlineVariant
+                        color: Theme.colors.outlineVariant
                     }
 
                     PropertyPanel {
                         Layout.fillWidth: true
                         pageId: root.currentId
-                        stateHovered: root.stateHovered
-                        stateFocused: root.stateFocused
-                        statePressed: root.statePressed
-                        stateSelected: root.stateSelected
-                        stateSelectedEnabled: root.stateSelectedEnabled
-                        stateDisabled: root.stateDisabled
-                        onStateHoveredChanged: root.stateHovered = stateHovered
-                        onStateFocusedChanged: root.stateFocused = stateFocused
-                        onStatePressedChanged: root.statePressed = statePressed
-                        onStateSelectedChanged: root.stateSelected = stateSelected
-                        onStateSelectedEnabledChanged: root.stateSelectedEnabled = stateSelectedEnabled
-                        onStateDisabledChanged: root.stateDisabled = stateDisabled
-                        buttonVariant: root.buttonVariant
-                        buttonSize: root.buttonSize
-                        buttonIcon: root.buttonIcon
-                        buttonEnabled: root.buttonEnabled
-                        onButtonVariantChanged: root.buttonVariant = buttonVariant
-                        onButtonSizeChanged: root.buttonSize = buttonSize
-                        onButtonIconChanged: root.buttonIcon = buttonIcon
-                        onButtonEnabledChanged: root.buttonEnabled = buttonEnabled
-                        iconButtonVariant: root.iconButtonVariant
-                        iconButtonShape: root.iconButtonShape
-                        iconButtonSize: root.iconButtonSize
-                        iconButtonIcon: root.iconButtonIcon
-                        iconButtonSelected: root.iconButtonSelected
-                        iconButtonEnabled: root.iconButtonEnabled
-                        onIconButtonVariantChanged: root.iconButtonVariant = iconButtonVariant
-                        onIconButtonShapeChanged: root.iconButtonShape = iconButtonShape
-                        onIconButtonSizeChanged: root.iconButtonSize = iconButtonSize
-                        onIconButtonIconChanged: root.iconButtonIcon = iconButtonIcon
-                        onIconButtonSelectedChanged: root.iconButtonSelected = iconButtonSelected
-                        onIconButtonEnabledChanged: root.iconButtonEnabled = iconButtonEnabled
+                        stateLayer: componentPage.stateLayer
+                        ripple: componentPage.ripple
+                        button: componentPage.button
+                        iconButton: componentPage.iconButton
                     }
                 }
             }
         }
+    }
+
+    Connections {
+        target: root.Window.window
+        function onActiveFocusItemChanged() {
+            Qt.callLater(root.revealFocus);
+        }
+    }
+
+    onInspectorOpenChanged: {
+        if (!inspectorOpen)
+            inspectorToggle.forceActiveFocus(Qt.OtherFocusReason);
     }
 }

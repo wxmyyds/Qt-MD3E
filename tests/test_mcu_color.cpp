@@ -11,6 +11,8 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QString>
+#include <QTemporaryDir>
+#include <limits>
 
 #include "McuColorEngine.h"
 
@@ -60,7 +62,13 @@ class McuColorTest : public QObject {
             QVERIFY(ok);
             const QVariantMap roles = engine.generateRoles(seedColor, c["scheme"].toString(), dark, spec, 0.0);
 
-            const QJsonObject expected = c["roles"].toObject();
+            QJsonObject expected = c["roles"].toObject();
+            expected.remove("background");
+            expected.remove("on_background");
+            expected.remove("surface_variant");
+            QCOMPARE(expected.size(), 46);
+            QCOMPARE(roles.size(), expected.size() + 1);
+            QCOMPARE(roles.value("source_color").toString(), seed);
             for (auto it = expected.begin(); it != expected.end(); ++it) {
                 QVERIFY2(roles.contains(it.key()), qPrintable("missing role " + it.key()));
                 const QString produced = roles.value(it.key()).toString();
@@ -77,10 +85,10 @@ class McuColorTest : public QObject {
                 ++checked;
             }
         }
-        QVERIFY(checked >= 49 * 12);
+        QCOMPARE(checked, 46 * cases.size());
     }
 
-    void staticPaletteMatchesMcuForClavisSeed()
+    void defaultPaletteMatchesMcuForDefaultSeed()
     {
         md3e::McuColorEngine engine;
         const QVariantMap dark =
@@ -120,6 +128,37 @@ class McuColorTest : public QObject {
         QVERIFY(gradient.isValid());
         QVERIFY2(channelDiff(gradient.name(QColor::HexRgb), QStringLiteral("#8b65a4")) <= 1,
                  qPrintable(gradient.name(QColor::HexRgb)));
+    }
+
+    void seedMetadataAndValidation()
+    {
+        md3e::McuColorEngine engine;
+        const auto seed = engine.seedFromColorString("#80112233");
+        QCOMPARE(seed, QColor("#80112233"));
+        const auto scheme = QStringLiteral("scheme-tonal-spot");
+        const auto roles = engine.generateRoles(seed, scheme, false, 2021, 0);
+        QCOMPARE(roles.value("source_color").toString(), QStringLiteral("#80112233"));
+        QCOMPARE(roles.value("primary"), engine.generateRoles(QColor("#112233"), scheme, false, 2021, 0).value("primary"));
+        QVERIFY(engine.generateRoles(seed, scheme, false, 2021, std::numeric_limits<double>::quiet_NaN()).isEmpty());
+        QVERIFY(engine.generateRoles(seed, "invalid", false, 2021, 0).isEmpty());
+        QVERIFY(engine.generateRoles(seed, scheme, false, 2024, 0).isEmpty());
+    }
+
+    void imageSeedUsesOnlyOpaquePixels()
+    {
+        md3e::McuColorEngine engine;
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto path = directory.filePath("seed.png");
+        QImage image(32, 32, QImage::Format_ARGB32);
+        for (int alpha : {0, 128, 254}) {
+            image.fill(qRgba(255, 0, 0, alpha));
+            QVERIFY(image.save(path));
+            QVERIFY(!engine.seedFromImage(path).isValid());
+            image.setPixel(2, 3, qRgb(0, 255, 0));
+            QVERIFY(image.save(path));
+            QCOMPARE(engine.seedFromImage(path), QColor(Qt::green));
+        }
     }
 
     void imageSeedRejectsMissingFile()

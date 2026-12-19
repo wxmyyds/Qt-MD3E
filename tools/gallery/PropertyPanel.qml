@@ -1,97 +1,114 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import MD3E.Color
 import MD3E.Theme
+import MD3E.Components as MD3EComponents
 
 // 属性调试面板：展示当前页面与主题状态，并提供交互状态开关。
 ColumnLayout {
     id: root
 
     property string pageId: "tokens"
-    property string stateHovered: "false"
-    property string stateFocused: "false"
-    property string statePressed: "false"
-    property string stateSelected: "false"
-    property string stateSelectedEnabled: "false"
-    property string stateDisabled: "false"
-
-    property string buttonVariant: "filled"
-    property string buttonSize: "medium"
-    property string buttonIcon: "add"
-    property string buttonEnabled: "true"
-    property string iconButtonVariant: "filled"
-    property string iconButtonShape: "circle"
-    property string iconButtonSize: "medium"
-    property string iconButtonIcon: "add"
-    property string iconButtonSelected: "false"
-    property string iconButtonEnabled: "true"
+    required property QtObject stateLayer
+    required property QtObject ripple
+    required property QtObject button
+    required property QtObject iconButton
 
     spacing: 10
 
     Text {
         text: "属性"
-        color: Appearance.colors.colOnSurface
+        color: Theme.colors.onSurface
         font.family: Typography.titleMedium.family
         font.pixelSize: Typography.titleMedium.pixelSize
         font.weight: Font.DemiBold
     }
     Text {
         text: "页面：" + root.pageId
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
     Text {
         text: "主题模式：" + (Theme.dark ? "深色" : "浅色")
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
     Text {
         text: "配色方案：" + Theme.themeScheme
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
     Text {
         text: "种子颜色：" + Theme.seedColor.toString()
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
     Text {
-        text: "色彩规范：" + Theme.colorSpec
-        color: Appearance.colors.colOnSurfaceVariant
+        objectName: "effectiveColorSpec"
+        text: "色彩规范：请求 " + Theme.colorSpec + " · 生效 " + Theme.effectiveColorSpec
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
     }
 
-    ColumnLayout {
+    GridLayout {
         visible: root.pageId === "StateLayer"
         Layout.fillWidth: true
-        spacing: 6
+        columns: 2
+        columnSpacing: 8
+        rowSpacing: 6
 
         Text {
+            Layout.columnSpan: 2
             text: "状态开关"
-            color: Appearance.colors.colOnSurface
+            color: Theme.colors.onSurface
             font.family: Typography.titleSmall.family
             font.pixelSize: Typography.titleSmall.pixelSize
         }
         Repeater {
             model: [
-                { label: "悬停", key: "stateHovered" },
-                { label: "聚焦", key: "stateFocused" },
-                { label: "按下", key: "statePressed" },
-                { label: "选中", key: "stateSelected" },
-                { label: "可选中", key: "stateSelectedEnabled" },
-                { label: "禁用", key: "stateDisabled" }
+                { label: "悬停", key: "hovered" },
+                { label: "聚焦", key: "focused" },
+                { label: "按下", key: "pressed" },
+                { label: "拖动", key: "dragged" },
+                { label: "禁用", key: "disabled" }
             ]
-            delegate: Button {
+            delegate: MD3EComponents.Button {
+                required property var modelData
+                objectName: "state-" + modelData.key
+                Layout.columnSpan: modelData.key === "disabled" ? 2 : 1
                 Layout.fillWidth: true
-                text: (root[modelData.key] === "true" ? "开 · " : "关 · ") + modelData.label
-                highlighted: root[modelData.key] === "true"
-                onClicked: root[modelData.key] = root[modelData.key] === "true" ? "false" : "true"
+                text: modelData.label
+                checkable: true
+                checked: root.stateLayer[modelData.key]
+                onToggled: root.stateLayer[modelData.key] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "RippleEffect"
+        Layout.fillWidth: true
+        spacing: 6
+
+        Repeater {
+            model: [
+                { label: "四倍慢放", key: "slow" },
+                { label: "胶囊圆角", key: "round" },
+                { label: "启用预览", key: "enabled" }
+            ]
+            delegate: MD3EComponents.Button {
+                required property var modelData
+                objectName: "ripple-" + modelData.key
+                Layout.fillWidth: true
+                text: modelData.label
+                checkable: true
+                checked: root.ripple[modelData.key]
+                onToggled: root.ripple[modelData.key] = checked
             }
         }
     }
@@ -101,49 +118,38 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 6
 
-        Text {
-            text: "变体"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-        }
-        Repeater {
-            model: ["filled", "tonal", "text"]
-            delegate: Button {
-                Layout.fillWidth: true
-                text: (root.buttonVariant === modelData ? "● " : "○ ") + modelData
-                highlighted: root.buttonVariant === modelData
-                onClicked: root.buttonVariant = modelData
-            }
-        }
-        Text {
-            text: "尺寸"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-            Layout.topMargin: 6
-        }
-        Repeater {
-            model: ["small", "medium", "large", "extraLarge"]
-            delegate: Button {
-                Layout.fillWidth: true
-                text: (root.buttonSize === modelData ? "● " : "○ ") + modelData
-                highlighted: root.buttonSize === modelData
-                onClicked: root.buttonSize = modelData
-            }
-        }
-        Button {
+        MD3EComponents.Button {
+            objectName: "toggleMode"
             Layout.fillWidth: true
-            Layout.topMargin: 6
-            text: (root.buttonIcon !== "" ? "开" : "关") + " · 图标"
-            highlighted: root.buttonIcon !== ""
-            onClicked: root.buttonIcon = root.buttonIcon !== "" ? "" : (root.buttonSize === "large" || root.buttonSize === "extraLarge" ? "shopping_cart" : "add")
+            text: root.button.variant === "text" ? "文字样式不支持切换" : "切换按钮"
+            enabled: root.button.variant !== "text"
+            checkable: true
+            checked: root.button.toggle
+            onToggled: root.button.toggle = checked
         }
-        Button {
+        MD3EComponents.Button {
+            objectName: "squareMode"
             Layout.fillWidth: true
-            text: (root.buttonEnabled === "true" ? "开" : "关") + " · 启用"
-            highlighted: root.buttonEnabled === "true"
-            onClicked: root.buttonEnabled = root.buttonEnabled === "true" ? "false" : "true"
+            text: "方形外观"
+            checkable: true
+            checked: root.button.shape === "square"
+            onToggled: root.button.shape = checked ? "square" : "round"
+        }
+        MD3EComponents.Button {
+            objectName: "leadingIcon"
+            Layout.fillWidth: true
+            text: "前置图标"
+            checkable: true
+            checked: root.button.withIcon
+            onToggled: root.button.withIcon = checked
+        }
+        MD3EComponents.Button {
+            objectName: "enablePreview"
+            Layout.fillWidth: true
+            text: "启用预览"
+            checkable: true
+            checked: root.button.enabled
+            onToggled: root.button.enabled = checked
         }
     }
 
@@ -152,88 +158,52 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 6
 
-        Text {
-            text: "变体"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-        }
-        Repeater {
-            model: ["filled", "tonal", "outlined", "standard"]
-            delegate: Button {
-                Layout.fillWidth: true
-                text: (root.iconButtonVariant === modelData ? "● " : "○ ") + modelData
-                highlighted: root.iconButtonVariant === modelData
-                onClicked: root.iconButtonVariant = modelData
-            }
-        }
-        Text {
-            text: "外形"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-            Layout.topMargin: 6
-        }
-        Repeater {
-            model: ["circle", "square"]
-            delegate: Button {
-                Layout.fillWidth: true
-                text: (root.iconButtonShape === modelData ? "● " : "○ ") + modelData
-                highlighted: root.iconButtonShape === modelData
-                onClicked: root.iconButtonShape = modelData
-            }
-        }
-        Text {
-            text: "尺寸"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-            Layout.topMargin: 6
-        }
-        Repeater {
-            model: ["small", "medium", "large", "extraLarge"]
-            delegate: Button {
-                Layout.fillWidth: true
-                text: (root.iconButtonSize === modelData ? "● " : "○ ") + modelData
-                highlighted: root.iconButtonSize === modelData
-                onClicked: root.iconButtonSize = modelData
-            }
-        }
-        Text {
-            text: "图标"
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-            Layout.topMargin: 6
-        }
-        Repeater {
-            model: ["add", "favorite_border", "settings", "close"]
-            delegate: Button {
-                Layout.fillWidth: true
-                text: (root.iconButtonIcon === modelData ? "● " : "○ ") + modelData
-                highlighted: root.iconButtonIcon === modelData
-                onClicked: root.iconButtonIcon = modelData
-            }
-        }
-        Button {
+        MD3EComponents.Button {
+            objectName: "iconToggleMode"
             Layout.fillWidth: true
-            Layout.topMargin: 6
-            text: (root.iconButtonSelected === "true" ? "开" : "关") + " · 选中"
-            highlighted: root.iconButtonSelected === "true"
-            onClicked: root.iconButtonSelected = root.iconButtonSelected === "true" ? "false" : "true"
+            text: "切换按钮"
+            checkable: true
+            checked: root.iconButton.toggle
+            onToggled: root.iconButton.toggle = checked
         }
-        Button {
+        MD3EComponents.Button {
+            objectName: "iconSquareMode"
             Layout.fillWidth: true
-            text: (root.iconButtonEnabled === "true" ? "开" : "关") + " · 启用"
-            highlighted: root.iconButtonEnabled === "true"
-            onClicked: root.iconButtonEnabled = root.iconButtonEnabled === "true" ? "false" : "true"
+            text: "方形外观"
+            checkable: true
+            checked: root.iconButton.shape === "square"
+            onToggled: root.iconButton.shape = checked ? "square" : "round"
+        }
+        MD3EComponents.Button {
+            objectName: "iconEnablePreview"
+            Layout.fillWidth: true
+            text: "启用预览"
+            checkable: true
+            checked: root.iconButton.enabled
+            onToggled: root.iconButton.enabled = checked
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: root.iconButton.actions
+                delegate: MD3EComponents.Button {
+                    required property var modelData
+                    required property int index
+                    objectName: "action-" + modelData.icon
+                    Layout.fillWidth: true
+                    text: modelData.label
+                    size: "extraSmall"
+                    variant: root.iconButton.actionIndex === index ? "tonal" : "text"
+                    onClicked: root.iconButton.actionIndex = index
+                }
+            }
         }
     }
 
     Text {
         visible: Theme.errorString.length > 0
         text: "错误：" + Theme.errorString
-        color: Appearance.colors.colError
+        color: Theme.colors.error
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
         wrapMode: Text.Wrap

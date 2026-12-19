@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import MD3E.Color
 import MD3E.Theme
+import MD3E.Components as MD3EComponents
 
 // 主题模式、种子颜色、配色方案与引擎控制，直接写入真实的 MD3E.Theme 单例。
 ColumnLayout {
@@ -10,40 +10,69 @@ ColumnLayout {
 
     spacing: 10
 
+    property string seedError: ""
+
+    function syncSeed() {
+        seedField.text = Theme.seedColor.toString();
+        seedError = "";
+    }
+
     RowLayout {
         Layout.fillWidth: true
         spacing: 8
 
-        Button {
+        MD3EComponents.Button {
             Layout.fillWidth: true
             text: "浅色"
+            variant: !Theme.dark ? "filled" : "text"
             onClicked: Theme.setThemeMode("light")
-            highlighted: !Theme.dark
         }
-        Button {
+        MD3EComponents.Button {
             Layout.fillWidth: true
             text: "深色"
+            variant: Theme.dark ? "filled" : "text"
             onClicked: Theme.setThemeMode("dark")
-            highlighted: Theme.dark
         }
     }
 
     Text {
         text: "种子颜色"
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelMedium.family
         font.pixelSize: Typography.labelMedium.pixelSize
     }
     TextField {
         id: seedField
         Layout.fillWidth: true
-        text: Theme.seedColor.toString()
+        objectName: "seedColorField"
+        Component.onCompleted: root.syncSeed()
         selectByMouse: true
         onEditingFinished: {
-            const c = Qt.color(text);
-            if (c.valid)
-                Theme.setSeedColor(c);
+            let color;
+            try {
+                color = Qt.color(text.trim());
+            } catch (error) {
+                root.seedError = "请输入有效的颜色值。";
+                return;
+            }
+            Theme.setSeedColor(color);
+            root.syncSeed();
         }
+    }
+    Text {
+        objectName: "seedColorError"
+        visible: root.seedError.length > 0
+        text: root.seedError
+        color: Theme.colors.error
+        font.family: Typography.bodySmall.family
+        font.pixelSize: Typography.bodySmall.pixelSize
+        wrapMode: Text.Wrap
+        Layout.fillWidth: true
+    }
+    Connections {
+        target: Theme
+        function onSeedColorChanged() { root.syncSeed(); }
+        function onThemeReset() { root.syncSeed(); }
     }
     RowLayout {
         Layout.fillWidth: true
@@ -56,10 +85,13 @@ ColumnLayout {
                 radius: 14
                 color: modelData
                 border.width: seedField.text.toLowerCase() === modelData ? 2 : 0
-                border.color: Appearance.colors.colOnSurface
+                border.color: Theme.colors.onSurface
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: Theme.setSeedColor(modelData)
+                    onClicked: {
+                        Theme.setSeedColor(modelData);
+                        root.syncSeed();
+                    }
                 }
             }
         }
@@ -67,43 +99,44 @@ ColumnLayout {
 
     Text {
         text: "配色方案"
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelMedium.family
         font.pixelSize: Typography.labelMedium.pixelSize
     }
     ComboBox {
         Layout.fillWidth: true
         model: Theme.schemeNames
-        currentIndex: Math.max(0, Theme.schemeNames.indexOf(Theme.themeScheme))
+        currentIndex: Theme.schemeNames.indexOf(Theme.themeScheme)
         onActivated: Theme.setThemeScheme(currentText)
     }
 
     Text {
-        text: "色彩规范"
-        color: Appearance.colors.colOnSurfaceVariant
+        objectName: "requestedColorSpecLabel"
+        text: "色彩规范：请求 " + Theme.colorSpec + " · 生效 " + Theme.effectiveColorSpec
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelMedium.family
         font.pixelSize: Typography.labelMedium.pixelSize
     }
     RowLayout {
         Layout.fillWidth: true
         spacing: 8
-        Button {
+        MD3EComponents.Button {
             Layout.fillWidth: true
             text: "2021"
-            highlighted: Theme.colorSpec === 2021
+            variant: Theme.colorSpec === 2021 ? "filled" : "text"
             onClicked: Theme.setColorSpec(2021)
         }
-        Button {
+        MD3EComponents.Button {
             Layout.fillWidth: true
             text: "2025"
-            highlighted: Theme.colorSpec === 2025
+            variant: Theme.colorSpec === 2025 ? "filled" : "text"
             onClicked: Theme.setColorSpec(2025)
         }
     }
 
     Text {
         text: "引擎：" + Theme.engineName
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelSmall.family
         font.pixelSize: Typography.labelSmall.pixelSize
         wrapMode: Text.Wrap
@@ -114,17 +147,20 @@ ColumnLayout {
         spacing: 8
         Repeater {
             model: Theme.availableEngines
-            delegate: Button {
+            delegate: MD3EComponents.Button {
+                required property var modelData
                 Layout.fillWidth: true
                 text: modelData
-                highlighted: Theme.engineName.toLowerCase().indexOf(modelData.toLowerCase()) !== -1
+                variant: Theme.engineName.toLowerCase().indexOf(modelData.toLowerCase()) !== -1 ? "filled" : "text"
                 onClicked: Theme.setColorEngineName(modelData)
             }
         }
     }
-    Button {
+    MD3EComponents.Button {
+        objectName: "resetTheme"
         Layout.fillWidth: true
         text: "重置主题"
+        variant: "tonal"
         onClicked: Theme.reset()
     }
 }

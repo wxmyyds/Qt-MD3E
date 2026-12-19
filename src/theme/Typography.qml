@@ -1,15 +1,32 @@
 pragma Singleton
 import QtQuick
 
-// Material 3 type scale, ported from the source project Common/Typography.qml.
-// The family is bound to Fonts.ui so changing the UI family updates every
-// standard style.
+// Material 3 type scale. Every style uses the UI family from Fonts so changing
+// that family updates the whole scale.
 QtObject {
     id: root
 
+    readonly property QtObject displayLarge: QtObject {
+        readonly property string family: Fonts.ui
+        readonly property int pixelSize: 57
+        readonly property int weight: Font.Normal
+        readonly property real letterSpacing: 0
+    }
+    readonly property QtObject displayMedium: QtObject {
+        readonly property string family: Fonts.ui
+        readonly property int pixelSize: 45
+        readonly property int weight: Font.Normal
+        readonly property real letterSpacing: 0
+    }
     readonly property QtObject displaySmall: QtObject {
         readonly property string family: Fonts.ui
         readonly property int pixelSize: 36
+        readonly property int weight: Font.Normal
+        readonly property real letterSpacing: 0
+    }
+    readonly property QtObject headlineLarge: QtObject {
+        readonly property string family: Fonts.ui
+        readonly property int pixelSize: 32
         readonly property int weight: Font.Normal
         readonly property real letterSpacing: 0
     }
@@ -35,48 +52,48 @@ QtObject {
         readonly property string family: Fonts.ui
         readonly property int pixelSize: 16
         readonly property int weight: Font.Medium
-        readonly property real letterSpacing: 0
+        readonly property real letterSpacing: 0.15
     }
     readonly property QtObject titleSmall: QtObject {
         readonly property string family: Fonts.ui
         readonly property int pixelSize: 14
         readonly property int weight: Font.Medium
-        readonly property real letterSpacing: 0
+        readonly property real letterSpacing: 0.1
     }
     readonly property QtObject bodyLarge: QtObject {
         readonly property string family: Fonts.ui
         readonly property int pixelSize: 16
         readonly property int weight: Font.Normal
-        readonly property real letterSpacing: 0
+        readonly property real letterSpacing: 0.5
     }
     readonly property QtObject bodyMedium: QtObject {
         readonly property string family: Fonts.ui
         readonly property int pixelSize: 14
         readonly property int weight: Font.Normal
-        readonly property real letterSpacing: 0
+        readonly property real letterSpacing: 0.25
     }
     readonly property QtObject bodySmall: QtObject {
         readonly property string family: Fonts.ui
         readonly property int pixelSize: 12
         readonly property int weight: Font.Normal
-        readonly property real letterSpacing: 0
+        readonly property real letterSpacing: 0.4
     }
     readonly property QtObject labelLarge: QtObject {
         readonly property string family: Fonts.ui
         readonly property int pixelSize: 14
         readonly property int weight: Font.Medium
-        readonly property real letterSpacing: 0
+        readonly property real letterSpacing: 0.1
     }
     readonly property QtObject labelMedium: QtObject {
         readonly property string family: Fonts.ui
         readonly property int pixelSize: 12
         readonly property int weight: Font.Medium
-        readonly property real letterSpacing: 0
+        readonly property real letterSpacing: 0.5
     }
     readonly property QtObject labelSmall: QtObject {
         readonly property string family: Fonts.ui
         readonly property int pixelSize: 11
         readonly property int weight: Font.Medium
-        readonly property real letterSpacing: 0
+        readonly property real letterSpacing: 0.5
     }
 }

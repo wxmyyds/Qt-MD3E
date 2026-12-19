@@ -2,12 +2,15 @@
 
 #include <QColor>
 #include <QObject>
+#include <QPointer>
+#include <QQueue>
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
 #include "ColorEngine.h"
+#include "ColorPalette.h"
 
 class QQmlEngine;
 class QJSEngine;
@@ -21,64 +24,50 @@ namespace md3e {
 class ThemeController : public QObject {
     Q_OBJECT
     QML_SINGLETON
-    QML_NAMED_ELEMENT(ThemeController)
+    QML_NAMED_ELEMENT(Theme)
 
-    Q_PROPERTY(QString themeMode READ themeMode WRITE setThemeMode NOTIFY themeModeChanged)
-    Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY themeModeChanged)
-    Q_PROPERTY(QString themeScheme READ themeScheme WRITE setThemeScheme NOTIFY themeSchemeChanged)
-    Q_PROPERTY(QColor seedColor READ seedColor WRITE setSeedColor NOTIFY seedColorChanged)
-    Q_PROPERTY(int colorSpec READ colorSpec WRITE setColorSpec NOTIFY colorSpecChanged)
-    Q_PROPERTY(qreal contrastLevel READ contrastLevel WRITE setContrastLevel NOTIFY contrastLevelChanged)
-    Q_PROPERTY(bool dynamicColor READ dynamicColor WRITE setDynamicColor NOTIFY dynamicColorChanged)
+    Q_PROPERTY(ColorPalette *colors READ colors CONSTANT)
+    Q_PROPERTY(int effectiveColorSpec READ effectiveColorSpec NOTIFY effectiveColorSpecChanged)
+    Q_PROPERTY(QString systemFixedFontFamily READ systemFixedFontFamily CONSTANT)
+    Q_PROPERTY(QString themeMode READ themeMode NOTIFY themeModeChanged)
+    Q_PROPERTY(bool dark READ dark NOTIFY darkChanged)
+    Q_PROPERTY(QString themeScheme READ themeScheme NOTIFY themeSchemeChanged)
+    Q_PROPERTY(QColor seedColor READ seedColor NOTIFY seedColorChanged)
+    Q_PROPERTY(int colorSpec READ colorSpec NOTIFY colorSpecChanged)
+    Q_PROPERTY(qreal contrastLevel READ contrastLevel NOTIFY contrastLevelChanged)
+    Q_PROPERTY(bool dynamicColor READ dynamicColor NOTIFY dynamicColorChanged)
     Q_PROPERTY(bool engineReady READ engineReady NOTIFY engineChanged)
     Q_PROPERTY(QString engineName READ engineName NOTIFY engineChanged)
     Q_PROPERTY(QStringList availableEngines READ availableEngines CONSTANT)
     Q_PROPERTY(QString errorString READ errorString NOTIFY errorStringChanged)
     Q_PROPERTY(QStringList schemeNames READ schemeNames CONSTANT)
     Q_PROPERTY(QVariantMap roleOverrides READ roleOverrides NOTIFY roleOverridesChanged)
-    Q_PROPERTY(QColor primary READ primary NOTIFY colorsChanged)
-    Q_PROPERTY(QColor onPrimary READ onPrimary NOTIFY colorsChanged)
-    Q_PROPERTY(QColor primaryContainer READ primaryContainer NOTIFY colorsChanged)
-    Q_PROPERTY(QColor onPrimaryContainer READ onPrimaryContainer NOTIFY colorsChanged)
-    Q_PROPERTY(QColor secondary READ secondary NOTIFY colorsChanged)
-    Q_PROPERTY(QColor tertiary READ tertiary NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surface READ surface NOTIFY colorsChanged)
-    Q_PROPERTY(QColor onSurface READ onSurface NOTIFY colorsChanged)
-    Q_PROPERTY(QColor onSurfaceVariant READ onSurfaceVariant NOTIFY colorsChanged)
-    Q_PROPERTY(QColor outline READ outline NOTIFY colorsChanged)
-    Q_PROPERTY(QColor error READ error NOTIFY colorsChanged)
-    Q_PROPERTY(QColor background READ background NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainerLowest READ surfaceContainerLowest NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainerLow READ surfaceContainerLow NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainer READ surfaceContainer NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainerHigh READ surfaceContainerHigh NOTIFY colorsChanged)
-    Q_PROPERTY(QColor surfaceContainerHighest READ surfaceContainerHighest NOTIFY colorsChanged)
 
   public:
-    explicit ThemeController(QObject *parent);
-    ~ThemeController() override;
     static ThemeController *instance();
     static ThemeController *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
+    ColorPalette *colors() const;
+    QString systemFixedFontFamily() const;
     QString themeMode() const;
-    void setThemeMode(const QString &mode);
+    Q_INVOKABLE void setThemeMode(const QString &mode);
     bool dark() const;
-    void setDark(bool dark);
+    Q_INVOKABLE void setDark(bool dark);
 
     QString themeScheme() const;
-    void setThemeScheme(const QString &scheme);
+    Q_INVOKABLE void setThemeScheme(const QString &scheme);
 
     QColor seedColor() const;
-    void setSeedColor(const QColor &color);
+    Q_INVOKABLE void setSeedColor(const QColor &color);
 
     int colorSpec() const;
-    void setColorSpec(int spec);
+    Q_INVOKABLE void setColorSpec(int spec);
 
     qreal contrastLevel() const;
-    void setContrastLevel(qreal level);
+    Q_INVOKABLE void setContrastLevel(qreal level);
 
     bool dynamicColor() const;
-    void setDynamicColor(bool enabled);
+    Q_INVOKABLE void setDynamicColor(bool enabled);
 
     bool engineReady() const;
     QString engineName() const;
@@ -98,27 +87,11 @@ class ThemeController : public QObject {
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void reset();
 
-    Q_INVOKABLE int effectiveColorSpec() const;
-
-    QColor primary() const;
-    QColor onPrimary() const;
-    QColor primaryContainer() const;
-    QColor onPrimaryContainer() const;
-    QColor secondary() const;
-    QColor tertiary() const;
-    QColor surface() const;
-    QColor onSurface() const;
-    QColor onSurfaceVariant() const;
-    QColor outline() const;
-    QColor error() const;
-    QColor background() const;
-    QColor surfaceContainerLowest() const;
-    QColor surfaceContainerLow() const;
-    QColor surfaceContainer() const;
-    QColor surfaceContainerHigh() const;
-    QColor surfaceContainerHighest() const;
+    int effectiveColorSpec() const;
 
   signals:
+    void darkChanged();
+    void effectiveColorSpecChanged();
     void themeModeChanged();
     void themeSchemeChanged();
     void seedColorChanged();
@@ -129,25 +102,42 @@ class ThemeController : public QObject {
     void errorStringChanged();
     void roleOverridesChanged();
     void colorsChanged();
+    void themeReset();
 
   private:
-    void installDefaultEngine();
-    void installStaticEngine();
-    void applyPalette();
-    void setError(const QString &message);
-    bool isStaticEngine() const;
+    ThemeController();
 
-    ColorEngine *m_engine = nullptr;
-    bool m_ownsEngine = false;
-    QString m_themeMode = QStringLiteral("dark");
-    QString m_themeScheme = QStringLiteral("scheme-tonal-spot");
-    QColor m_seedColor;
-    int m_colorSpec = 2021;
-    qreal m_contrastLevel = 0.0;
-    bool m_dynamicColor = false;
+    struct Settings {
+        QPointer<ColorEngine> engine;
+        QString themeMode = QStringLiteral("dark");
+        QString themeScheme = QStringLiteral("scheme-tonal-spot");
+        QColor seedColor = QColor(QStringLiteral("#669cb1"));
+        int colorSpec = 2021;
+        int effectiveSpec = 2021;
+        qreal contrastLevel = 0.0;
+        bool dynamicColor = false;
+    };
+
+    struct Publication {
+        Settings settings;
+        ColorPalette::Base base;
+        bool resetOverrides;
+    };
+
+    Settings requestedSettings() const;
+    bool applyPalette(Settings next, bool resetOverrides = false);
+    void publish(Publication update);
+    void setError(const QString &message);
+
+    ColorEngine *m_staticEngine;
+    ColorEngine *m_defaultEngine;
+    QMetaObject::Connection m_engineDestroyed;
+    Settings m_settings;
+    QQueue<Publication> m_pending;
+    bool m_publishing = false;
     QString m_error;
-    QVariantMap m_roleOverrides;
-    bool m_applying = false;
+    bool m_initialized = false;
+    bool m_generating = false;
 };
 
 } // namespace md3e

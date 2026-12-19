@@ -1,29 +1,24 @@
 import QtQuick
 
-// Material Symbols Rounded renderer, ported from the source project
-// Components/MaterialSymbol.qml. The font is expected from the system
-// (`ttf-material-symbols-variable`); the family name can be overridden.
+// Renders a Material Symbols glyph from the system font. `fill` drives the
+// FILL variation axis and the optical size tracks the rendered pixel size in
+// coarse buckets so Qt keeps a small set of variable-font instances alive.
 Text {
     id: root
 
     property string fontFamily: "Material Symbols Rounded"
     property real iconSize: 22
     property real fill: 1
+
     readonly property real roundedFill: Number(fill).toFixed(1)
-    // Keep the rendered font on a small stable set of sizes; Qt creates a new
-    // variable-font face for every distinct pixel/opsz combination.
     readonly property int renderedIconSize: Math.max(1, Math.round(root.iconSize))
-    readonly property int opticalSize: {
-        if (root.renderedIconSize <= 20)
-            return 20;
-        if (root.renderedIconSize <= 28)
-            return 24;
-        if (root.renderedIconSize <= 44)
-            return 40;
-        return 48;
-    }
+    readonly property int opticalSize: root.renderedIconSize <= 20 ? 20
+        : root.renderedIconSize <= 28 ? 24
+        : root.renderedIconSize <= 44 ? 40 : 48
 
     renderType: Text.NativeRendering
+    horizontalAlignment: Text.AlignHCenter
+    verticalAlignment: Text.AlignVCenter
     font {
         family: root.fontFamily
         pixelSize: root.renderedIconSize
@@ -33,6 +28,4 @@ Text {
             "opsz": root.opticalSize
         }
     }
-    horizontalAlignment: Text.AlignHCenter
-    verticalAlignment: Text.AlignVCenter
 }

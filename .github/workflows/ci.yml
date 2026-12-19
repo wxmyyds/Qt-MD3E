@@ -7,6 +7,7 @@ on:
 
 jobs:
   build-and-test:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -14,15 +15,44 @@ jobs:
         include:
           - name: with MCU
             cmake_args: -DMD3E_WITH_MCU=ON
+            modules: Color;Theme;Animation;Icons;Components;MCU
           - name: without MCU
             cmake_args: -DMD3E_WITH_MCU=OFF
+            modules: Color;Theme;Animation;Icons;Components
+          - name: without Animation
+            cmake_args: -DMD3E_BUILD_ANIMATION=OFF -DMD3E_WITH_MCU=OFF
+            modules: Color;Theme;Icons;Components
+          - name: theme-only
+            cmake_args: >-
+              -DMD3E_BUILD_ANIMATION=OFF -DMD3E_BUILD_COMPONENTS=OFF
+              -DMD3E_BUILD_ICONS=OFF -DMD3E_WITH_MCU=OFF
+              -DMD3E_QML_INSTALL_DIR=share/md3e/qml
+            modules: Color;Theme
+          - name: color with MCU
+            cmake_args: -DMD3E_BUILD_THEME=OFF -DMD3E_BUILD_ICONS=OFF -DMD3E_WITH_MCU=ON
+            modules: Color;MCU
+          - name: color-only
+            cmake_args: -DMD3E_BUILD_THEME=OFF -DMD3E_BUILD_ICONS=OFF -DMD3E_WITH_MCU=OFF
+            modules: Color
+          - name: icons-only
+            cmake_args: -DMD3E_BUILD_COLOR=OFF
+            modules: Icons
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+      EXPECTED_MODULES: ${{ matrix.modules }}
 
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Check generated palette
+        if: matrix.name == 'color-only'
+        run: |
+          python3 tools/generate_palette.py
+          git diff --exit-code -- src/color/ColorPalette.h src/color/ColorRoles_p.h
 
       - name: Install build tools
         run: pip install --upgrade cmake ninja
@@ -36,43 +66,34 @@ jobs:
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_args }}
 
-      - name: Build
-        run: cmake --build build
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
-        env:
-          QT_QPA_PLATFORM: offscreen
-          QT_QUICK_BACKEND: software
-
-  color-only:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install build tools
-        run: pip install --upgrade cmake ninja
-
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: "6.8.3"
-          cache: true
-
-      - name: Configure
+      - name: Build and test
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DMD3E_BUILD_THEME=OFF \
-            -DMD3E_BUILD_ANIMATION=OFF \
-            -DMD3E_BUILD_ICONS=OFF \
-            -DMD3E_BUILD_COMPONENTS=OFF \
-            -DMD3E_BUILD_GALLERY=OFF \
-            -DMD3E_WITH_MCU=OFF \
-            -DBUILD_TESTING=OFF
+          cmake --build build
+          ctest --test-dir build --no-tests=error --output-on-failure
 
-      - name: Build
-        run: cmake --build build
+      - name: Check public and internal component registration
+        if: matrix.name == 'with MCU'
+        run: tools/component-qmldir.sh build/qml/MD3E/Components/qmldir
+
+      - name: Install and relocate
+        run: |
+          cmake --install build --prefix "$RUNNER_TEMP/stage"
+          mv "$RUNNER_TEMP/stage" "$RUNNER_TEMP/installed"
+          mv build "$RUNNER_TEMP/original-build"
+          licenses="$RUNNER_TEMP/installed/share/licenses/Qt-MD3E"
+          cmp LICENSE "$licenses/LICENSE"
+          if [[ ";$EXPECTED_MODULES;" == *';Theme;'* ]]; then
+            cmp assets/fonts/LICENSE "$licenses/GoogleSansFlex-OFL.txt"
+            grep -Fx 'Copyright 2015 Google LLC. All Rights Reserved.' "$licenses/GoogleSansFlex-OFL.txt"
+          fi
+          if [[ ";$EXPECTED_MODULES;" == *';MCU;'* ]]; then
+            cmp licenses/MaterialColorUtilities-Apache-2.0.txt "$licenses/MaterialColorUtilities-Apache-2.0.txt"
+          fi
+
+      - name: Test installed package from a separate project
+        run: |
+          cmake -S tests/consumer -B "$RUNNER_TEMP/consumer" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/installed" \
+            -DEXPECTED_MODULES="$EXPECTED_MODULES"
+          cmake --build "$RUNNER_TEMP/consumer"
+          ctest --test-dir "$RUNNER_TEMP/consumer" --no-tests=error --output-on-failure

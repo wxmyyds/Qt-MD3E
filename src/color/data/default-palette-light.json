@@ -1,11 +1,13 @@
 {
-    "background": "#f5fafd",
+  "source": "material-color-utilities 2021 spec, scheme-tonal-spot",
+  "seed": "#669cb1",
+  "dark": false,
+  "roles": {
     "error": "#ba1a1a",
     "error_container": "#ffdad6",
     "inverse_on_surface": "#edf1f4",
     "inverse_primary": "#88d0ec",
     "inverse_surface": "#2c3134",
-    "on_background": "#171c1f",
     "on_error": "#ffffff",
     "on_error_container": "#93000a",
     "on_primary": "#ffffff",
@@ -34,7 +36,6 @@
     "secondary_fixed": "#cfe6f1",
     "secondary_fixed_dim": "#b3cad5",
     "shadow": "#000000",
-    "source_color": "#669cb1",
     "surface": "#f5fafd",
     "surface_bright": "#f5fafd",
     "surface_container": "#eaeef2",
@@ -44,10 +45,9 @@
     "surface_container_lowest": "#ffffff",
     "surface_dim": "#d6dbde",
     "surface_tint": "#09677f",
-    "surface_variant": "#dce4e8",
     "tertiary": "#5b5b7e",
     "tertiary_container": "#e1e0ff",
     "tertiary_fixed": "#e1e0ff",
     "tertiary_fixed_dim": "#c3c3eb"
+  }
 }
-

@@ -1,122 +1,146 @@
 import QtQuick
 import MD3E.Theme
 
-// MD3E ripple: radial press feedback clipped to the owning surface.
-// Public reusable component: startAt(x, y) expands a ripple from the press
-// point, finish() shortens it to completion on release, and clear() resets it.
 Item {
     id: root
 
-    property color color: Appearance.colors.colOnSurface
+    property color color: Theme.colors.onSurface
     property real effectOpacity: Appearance.interaction.rippleOpacity
-    property int duration: Appearance.interaction.rippleDuration
-    property int easingType: Appearance.interaction.rippleEasing
+    property int fadeInDuration: Appearance.interaction.rippleFadeInDuration
+    property int expandDuration: Appearance.interaction.rippleExpandDuration
+    property int fadeOutDuration: Appearance.interaction.rippleFadeOutDuration
+    property real startRadiusFactor: Appearance.interaction.rippleStartRadiusFactor
     property real shapeRadius: 0
-    property real targetDiameter: 0
 
-    readonly property bool active: rippleAnimation.running || ripple.progress > 0
-    readonly property real centerX: ripple.centerX
-    readonly property real centerY: ripple.centerY
-    readonly property real progress: ripple.progress
-
-    function clear() {
-        rippleAnimation.stop();
-        ripple.progress = 0;
-        root.targetDiameter = 0;
-    }
+    readonly property bool active: canvas.started
+    readonly property real progress: canvas.travel
+    readonly property real alpha: canvas.strength
+    readonly property real centerX: active ? canvas.origin.x + (width / 2 - canvas.origin.x) * progress : width / 2
+    readonly property real centerY: active ? canvas.origin.y + (height / 2 - canvas.origin.y) * progress : height / 2
+    readonly property real targetDiameter: active ? Math.hypot(width, height) + 2 * Appearance.interaction.rippleRadiusPadding : 0
+    readonly property real radius: active ? (1 - canvas.growth) * Math.max(width, height) * startRadiusFactor
+        + canvas.growth * targetDiameter / 2 : 0
 
     function startAt(x, y) {
-        if (!root.enabled)
+        if (!enabled)
             return;
-        root.clear();
-        ripple.centerX = x;
-        ripple.centerY = y;
-        root.targetDiameter = Math.sqrt(root.width * root.width + root.height * root.height) * 2.2;
-        rippleAnimation.from = 0;
-        rippleAnimation.duration = root.duration;
-        rippleAnimation.restart();
+        canvas.resetMotion();
+        canvas.origin = Qt.point(x, y);
+        canvas.started = true;
+        fadeIn.start();
+        expansion.start();
     }
 
     function finish() {
-        if (!rippleAnimation.running)
+        if (!active || canvas.released)
             return;
-        rippleAnimation.stop();
-        rippleAnimation.from = ripple.progress;
-        rippleAnimation.duration = Math.max(80, root.duration * (1 - ripple.progress) * 0.3);
-        rippleAnimation.restart();
+        canvas.released = true;
+        if (!expansion.running)
+            canvas.beginFadeOut();
     }
 
-    onColorChanged: rippleCanvas.requestPaint()
-    onEffectOpacityChanged: rippleCanvas.requestPaint()
-    onShapeRadiusChanged: rippleCanvas.requestPaint()
-    onTargetDiameterChanged: rippleCanvas.requestPaint()
-    onEnabledChanged: {
-        if (!root.enabled)
-            root.clear();
-    }
-    clip: true
-
-    Item {
-        id: ripple
-
-        property real centerX: root.width / 2
-        property real centerY: root.height / 2
-        property real progress: 0
-        readonly property real diameter: root.targetDiameter * progress
-        readonly property real rippleOpacity: root.effectOpacity * (1 - progress)
-
-        visible: false
-        onCenterXChanged: rippleCanvas.requestPaint()
-        onCenterYChanged: rippleCanvas.requestPaint()
-        onProgressChanged: rippleCanvas.requestPaint()
+    function clear() {
+        canvas.started = false;
+        canvas.resetMotion();
     }
 
-    Canvas {
-        id: rippleCanvas
+    onEnabledChanged: if (!enabled) clear()
+    onColorChanged: if (active) canvas.requestPaint()
+    onShapeRadiusChanged: if (active) canvas.requestPaint()
+    onRadiusChanged: if (active) canvas.requestPaint()
+    onCenterXChanged: if (active) canvas.requestPaint()
+    onCenterYChanged: if (active) canvas.requestPaint()
 
-        anchors.fill: parent
-        visible: root.active
-        renderStrategy: Canvas.Immediate
-        antialiasing: true
-        onVisibleChanged: {
-            if (visible)
-                requestPaint();
+    ParallelAnimation {
+        id: expansion
+        NumberAnimation {
+            target: canvas
+            property: "travel"
+            to: 1
+            duration: Math.max(0, root.expandDuration)
         }
-        onPaint: {
-            const context = getContext("2d");
-            context.reset();
-            context.clearRect(0, 0, width, height);
-            if (!root.active || width <= 0 || height <= 0)
-                return;
-
-            const cornerRadius = Math.min(root.shapeRadius, width / 2, height / 2);
-            context.beginPath();
-            context.moveTo(cornerRadius, 0);
-            context.lineTo(width - cornerRadius, 0);
-            context.quadraticCurveTo(width, 0, width, cornerRadius);
-            context.lineTo(width, height - cornerRadius);
-            context.quadraticCurveTo(width, height, width - cornerRadius, height);
-            context.lineTo(cornerRadius, height);
-            context.quadraticCurveTo(0, height, 0, height - cornerRadius);
-            context.lineTo(0, cornerRadius);
-            context.quadraticCurveTo(0, 0, cornerRadius, 0);
-            context.closePath();
-            context.clip();
-            context.globalAlpha = ripple.rippleOpacity;
-            context.fillStyle = String(root.color);
-            context.beginPath();
-            context.arc(ripple.centerX, ripple.centerY, ripple.diameter / 2, 0, Math.PI * 2);
-            context.fill();
+        NumberAnimation {
+            target: canvas
+            property: "growth"
+            to: 1
+            duration: Math.max(0, root.expandDuration)
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.curves.fastOutSlowIn
         }
+        onFinished: if (canvas.released) canvas.beginFadeOut()
     }
 
     NumberAnimation {
-        id: rippleAnimation
-
-        target: ripple
-        property: "progress"
+        id: fadeIn
+        target: canvas
+        property: "strength"
         to: 1
-        easing.type: root.easingType
+        duration: Math.max(0, root.fadeInDuration)
+    }
+
+    NumberAnimation {
+        id: fadeOut
+        target: canvas
+        property: "strength"
+        to: 0
+        duration: Math.max(0, root.fadeOutDuration)
         onFinished: root.clear()
+    }
+
+    Canvas {
+        id: canvas
+        anchors.fill: parent
+        visible: root.active
+        opacity: root.effectOpacity * root.alpha
+        antialiasing: true
+        renderStrategy: Canvas.Cooperative
+
+        property bool started: false
+        property bool released: false
+        property point origin
+        property real travel: 0
+        property real growth: 0
+        property real strength: 0
+
+        function resetMotion() {
+            expansion.stop();
+            fadeIn.stop();
+            fadeOut.stop();
+            released = false;
+            travel = 0;
+            growth = 0;
+            strength = 0;
+        }
+
+        function beginFadeOut() {
+            fadeIn.stop();
+            fadeOut.start();
+        }
+
+        onVisibleChanged: if (visible) requestPaint()
+        onWidthChanged: if (visible) requestPaint()
+        onHeightChanged: if (visible) requestPaint()
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.reset();
+            ctx.clearRect(0, 0, width, height);
+            if (!root.active || width <= 0 || height <= 0)
+                return;
+
+            const corner = Math.max(0, Math.min(root.shapeRadius, width / 2, height / 2));
+            ctx.beginPath();
+            ctx.moveTo(corner, 0);
+            ctx.arcTo(width, 0, width, height, corner);
+            ctx.arcTo(width, height, 0, height, corner);
+            ctx.arcTo(0, height, 0, 0, corner);
+            ctx.arcTo(0, 0, width, 0, corner);
+            ctx.closePath();
+            ctx.clip();
+
+            ctx.fillStyle = root.color;
+            ctx.beginPath();
+            ctx.arc(root.centerX, root.centerY, Math.max(0, root.radius), 0, Math.PI * 2);
+            ctx.fill();
+        }
     }
 }

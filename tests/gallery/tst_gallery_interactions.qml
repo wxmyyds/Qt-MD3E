@@ -1,0 +1,131 @@
+import QtQuick
+import QtTest
+import MD3E.Theme
+import QtMD3E.Gallery
+
+Item {
+    width: 900
+    height: 560
+
+    Gallery {
+        id: gallery
+        anchors.fill: parent
+        currentId: "Button"
+    }
+
+    TestCase {
+        name: "GalleryInteractions"
+        when: windowShown
+
+        function control(name) {
+            const item = findChild(gallery, name);
+            verify(item !== null, name);
+            return item;
+        }
+
+        function isDescendant(item, ancestor) {
+            for (let current = item; current; current = current.parent) {
+                if (current === ancestor)
+                    return true;
+            }
+            return false;
+        }
+
+        function test_collapsedInspectorLeavesTabOrder() {
+            const toggle = control("inspectorToggle");
+            control("seedColorField").forceActiveFocus(Qt.TabFocusReason);
+            toggle.click();
+            tryVerify(() => !gallery.inspectorOpen);
+            tryVerify(() => toggle.activeFocus);
+            const field = control("seedColorField");
+            verify(!field.enabled);
+            control("currentButton").forceActiveFocus(Qt.TabFocusReason);
+            for (let i = 0; i < 30; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(15);
+                verify(!isDescendant(gallery.Window.window.activeFocusItem, control("inspectorPanel")));
+            }
+        }
+
+        function test_tabFocusScrollsIntoBothViewports() {
+            function inView(item, view) {
+                const y = item.mapToItem(view, 0, 0).y;
+                return y >= -1 && y + item.height <= view.availableHeight + 1;
+            }
+            const middle = control("size-extraLarge");
+            const page = control("componentPage");
+            const panel = control("inspectorPanel");
+            const right = control("enablePreview");
+            page.contentItem.contentY = 0;
+            panel.contentItem.contentY = 0;
+            verify(!inView(middle, page));
+            verify(!inView(right, panel));
+            control("size-large").forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Tab);
+            tryVerify(() => middle.activeFocus && inView(middle, page));
+            control("leadingIcon").forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Tab);
+            tryVerify(() => right.activeFocus && inView(right, panel));
+        }
+
+        function test_pageSwitchCancelsPress() {
+            for (const name of ["Button", "IconButton"]) {
+                gallery.currentId = name;
+                const b = control("current" + name);
+                const before = b.clickCount;
+                b.forceActiveFocus(Qt.TabFocusReason);
+                keyPress(Qt.Key_Space);
+                verify(b.pressed);
+                gallery.currentId = "tokens";
+                keyRelease(Qt.Key_Space);
+                verify(!b.activeFocus && !b.pressed);
+                compare(b.clickCount, before);
+            }
+        }
+
+        function test_invalidSeedAndReset() {
+            const field = control("seedColorField");
+            field.forceActiveFocus();
+            field.selectAll();
+            keyClick(Qt.Key_Z);
+            keyClick(Qt.Key_Z);
+            keyClick(Qt.Key_Return);
+            tryVerify(() => control("seedColorError").visible);
+            compare(field.text, "zz");
+            const originalSeed = Theme.seedColor.toString();
+            control("resetTheme").click();
+            tryVerify(() => field.text === Theme.seedColor.toString());
+            compare(field.text, originalSeed);
+            verify(!control("seedColorError").visible);
+            field.forceActiveFocus();
+            field.clear();
+            field.insert(0, "#80112233");
+            keyClick(Qt.Key_Return);
+            compare(Theme.seedColor.toString(), "#80112233");
+            compare(field.text, Theme.seedColor.toString());
+        }
+
+        function test_requestedAndEffectiveColorSpec() {
+            Theme.setThemeScheme("scheme-rainbow");
+            Theme.setColorSpec(2025);
+            compare(Theme.colorSpec, 2025);
+            compare(Theme.effectiveColorSpec, 2021);
+            verify(control("requestedColorSpecLabel").text.indexOf("请求 2025 · 生效 2021") !== -1);
+            verify(control("effectiveColorSpec").text.indexOf("请求 2025 · 生效 2021") !== -1);
+            Theme.setThemeScheme("scheme-vibrant");
+            compare(Theme.effectiveColorSpec, 2025);
+            verify(Theme.setColorEngineName("static"));
+            compare(Theme.effectiveColorSpec, 2021);
+            verify(control("effectiveColorSpec").text.indexOf("请求 2025 · 生效 2021") !== -1);
+        }
+
+        function cleanup() {
+            Theme.reset();
+            if (!gallery.inspectorOpen) {
+                gallery.inspectorOpen = true;
+                wait(200);
+            }
+            gallery.currentId = "Button";
+        }
+    }
+}

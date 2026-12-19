@@ -6,6 +6,9 @@ on:
 jobs:
   build-gallery:
     runs-on: ubuntu-24.04
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
 
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +30,7 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DMD3E_QML_INSTALL_DIR=modules \
             -DMD3E_WITH_MCU=ON \
             -DMD3E_BUILD_GALLERY=ON \
             -DBUILD_TESTING=OFF
@@ -34,44 +38,42 @@ jobs:
       - name: Build
         run: cmake --build build
 
-      - name: Assemble preview bundle
+      - name: Package disk-loaded preview
         run: |
-          set -e
-          rm -rf preview
-          mkdir -p preview/bin preview/lib preview/qml
-          cp build/bin/Qt-MD3E-Gallery preview/bin/
-          cp -r build/qml/. preview/qml/
-          find build -name 'libmd3e_*.so*' -type f -exec cp -v {} preview/lib/ \;
-          # Disk-load mode: drop the resource redirect and flatten subdirectory
-          # QML files into their module directory so same-module implicit
-          # imports resolve from the filesystem.
-          for f in $(find preview/qml -name qmldir); do
-            d=$(dirname "$f")
-            if ! grep -q '^module ' "$f"; then
-              rm -f "$f"
-              continue
-            fi
-            sed -i '/^prefer /d' "$f"
-            for sub in "$d"/*/; do
-              [ -d "$sub" ] || continue
-              name=$(basename "$sub")
-              if [ -f "$sub/$name.qml" ]; then
-                cp "$sub/$name.qml" "$d/$name.qml"
-              fi
-              sed -i -E "s#^(singleton )?([A-Za-z0-9_]+) 1\.0 [A-Za-z0-9_]+/\2\.qml#\1\2 1.0 \2.qml#" "$f"
-              rm -rf "$sub"
-            done
-          done
-          cat > preview/run.sh <<'RUN'
-          #!/bin/sh
-          here="$(dirname "$(readlink -f "$0")")"
-          export LD_LIBRARY_PATH="$here/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          export MD3E_QML_DIR="$here/qml"
-          exec "$here/bin/Qt-MD3E-Gallery" "$@"
-          RUN
-          chmod +x preview/run.sh
-          find preview -type f | sort
-          tar -C preview -czf Qt-MD3E-Gallery-linux-x86_64.tar.gz .
+          stage="$RUNNER_TEMP/installed"
+          bundle="$RUNNER_TEMP/preview"
+          cmake --install build --prefix "$stage"
+          tools/component-qmldir.sh "$stage/modules/MD3E/Components/qmldir"
+          mkdir -p "$bundle"/{bin,lib,modules/QtMD3E/Gallery}
+          cp build/bin/Qt-MD3E-Gallery "$bundle/bin/"
+          cp build/qml/QtMD3E/Gallery/{qmldir,*.qmltypes} "$bundle/modules/QtMD3E/Gallery/"
+          cp -a "$stage"/lib/libmd3e_*.so* "$bundle/lib/"
+          (cd "$stage/modules" && cp --parents MD3E/*/qmldir MD3E/*/*.qmltypes MD3E/*/*.so "$bundle/modules/")
+          cp -a "$stage/share/licenses/Qt-MD3E" "$bundle/licenses"
+          tar -C "$bundle" -czf Qt-MD3E-Gallery-linux-x86_64.tar.gz bin lib modules licenses
+          mv build "$RUNNER_TEMP/original-build"
+
+      - name: Verify archived licenses and launch the extracted preview
+        run: |
+          mkdir gallery-preview
+          tar -C gallery-preview -xzf Qt-MD3E-Gallery-linux-x86_64.tar.gz
+          licenses=gallery-preview/licenses
+          cmp LICENSE "$licenses/LICENSE"
+          cmp assets/fonts/LICENSE "$licenses/GoogleSansFlex-OFL.txt"
+          grep -Fx 'Copyright 2015 Google LLC. All Rights Reserved.' "$licenses/GoogleSansFlex-OFL.txt"
+          cmp licenses/MaterialColorUtilities-Apache-2.0.txt "$licenses/MaterialColorUtilities-Apache-2.0.txt"
+          status=0
+          timeout --kill-after=2s 5s tools/run-gallery-preview.sh || status=$?
+          if [[ $status != 124 ]]; then
+            printf 'Gallery exited before the health check timeout (status %s)\n' "$status" >&2
+            exit 1
+          fi
+
+      - name: Check disk loading, component discovery and Gallery interactions
+        run: |
+          tests/gallery/check-preview-sync.sh
+          LD_LIBRARY_PATH="$PWD/gallery-preview/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+            qmltestrunner -import "$PWD/gallery-preview/qml" -input tests/gallery
 
       - uses: actions/upload-artifact@v4
         with:

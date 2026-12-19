@@ -7,7 +7,7 @@
 namespace md3e {
 
 // Optional native Material Color Utilities engine. Implements ColorEngine on
-// top of the bundled material-color-utilities C++ library and the Cirrus
+// top of the bundled material-color-utilities C++ library and the
 // spec-2021/2025 port (third-party/material-color-utilities/).
 class McuColorEngine : public ColorEngine {
     Q_OBJECT
