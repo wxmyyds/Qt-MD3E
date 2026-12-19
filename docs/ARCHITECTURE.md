@@ -20,11 +20,11 @@ tools/
 ## 依赖方向
 
 ```
-MD3E.Color ──┬─> MD3E.Theme ──> [MCU 可选实现 md3e::McuColorEngine]
-             ├─> MD3E.Animation
-             ├─> MD3E.Icons ──> MD3E.Components
-             └─> MD3E.Components ──> MD3E.Theme
-MD3E.Components 必选依赖：MD3E.Color、MD3E.Theme、MD3E.Icons
+MD3E.Components → MD3E.Color、MD3E.Theme、MD3E.Icons
+MD3E.Animation  → MD3E.Theme
+MD3E.Theme      → MD3E.Color、[可选 md3e_mcu]
+md3e_mcu        → MD3E.Color、cirrus_mcu
+MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 ```
 
 - `MD3E.Color` 是纯基座：提供 49 个 M3 语义角色、按状态层模型派生的 `col*`
@@ -40,7 +40,7 @@ MD3E.Components 必选依赖：MD3E.Color、MD3E.Theme、MD3E.Icons
 - 静态引擎不支持开启动态配色，修改种子只更新 `source_color`，不重新生成静态色。
   引擎须返回 49 个有效原始角色和 `source_color`。引擎报错或结果缺失、无效时，
   保留上次成功的配置和调色板，设置 `Theme.errorString`，不切换引擎或填充缺失颜色。
-- `MD3E.WithMcu`（编译期宏 `MD3E_HAS_MCU`）由 `md3e_mcu` 目标导出：启用时
+- `MD3E_WITH_MCU` 控制 `md3e_mcu` 的构建。启用时，`md3e_theme` 私有链接该库并定义 `MD3E_HAS_MCU`，
   `Theme` 自动加载 `McuColorEngine` 作为默认引擎；关闭时 `Theme` 的静态配色、
   手动角色覆盖和主题切换全部保持可用。
 - `MD3E.Animation` 为可选模块，不参与 `MD3E.Components` 的依赖；关闭 Animation 时，
@@ -71,3 +71,14 @@ MD3E.Components 必选依赖：MD3E.Color、MD3E.Theme、MD3E.Icons
 `MD3E_BUILD_ANIMATION`、`MD3E_BUILD_ICONS`、`MD3E_BUILD_COMPONENTS`、
 `MD3E_WITH_MCU`、`MD3E_BUILD_GALLERY`。当前裁剪粒度是模块级；组件级裁剪
 留待阶段三，通过 `src/components/<Component>/` 独立构建单元预留。
+至少启用 Color 或 Icons 之一。关闭 Color 时不能启用 Theme、MCU 或依赖它们的模块。
+
+## 安装与验证
+
+- `cmake/Install.cmake` 从已启用的 Qt 目标读取 QML 输出路径和插件名。共享库安装到
+  标准库目录；插件、`qmldir`、类型信息及 QML 源文件按 URI 安装到 `MD3E_QML_INSTALL_DIR`。
+- `find_package(Qt-MD3E CONFIG REQUIRED)` 导出 `Qt-MD3E::` 目标和 `MD3E_QML_IMPORT_PATH`。
+  启用 Theme 时随包安装 Google Sans Flex 的 OFL；启用 MCU 时安装其 Apache-2.0 许可和静态链接依赖。
+- CI 测试 MCU 开关、关闭 Animation、仅 Theme 与 Color、仅 Color、仅 Icons 六种配置。
+  每组先运行对应模块的测试，再移动安装目录和原构建目录，用 `tests/consumer/` 独立配置、
+  链接并运行 C++ 示例，使用单独的 `qmltestrunner` 进程从安装目录重新执行 QML 测试。

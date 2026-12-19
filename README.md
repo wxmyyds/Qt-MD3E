@@ -5,8 +5,9 @@ Modular Material Design 3 Expressive Component Library for Qt.
 Qt-MD3E provides MD3E design tokens (shape, motion, typography), an M3
 semantic colour-role system, an optional native Material Color Utilities (MCU)
 engine, and Qt Quick components built on top of them. Modules are split so that
-optional parts (MCU, Animation, Icons, Components, Gallery) can be enabled or
-disabled independently at CMake configure time.
+optional parts can be selected at CMake configure time. Theme and MCU require
+Color, Animation requires Theme, and Components requires Theme and Icons.
+Icons can also be built on its own.
 
 ## Modules
 
@@ -44,6 +45,24 @@ CMake options:
 Theme generates palettes synchronously. With `MD3E_WITH_MCU=OFF` the default
 engine is static. Failed generation leaves the current theme unchanged and
 reports an error through `Theme.errorString`.
+
+## Installed package
+
+Install with `cmake --install build --prefix /path/to/prefix`. Pass that prefix
+in the consuming project's `CMAKE_PREFIX_PATH`:
+
+```cmake
+find_package(Qt-MD3E CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE Qt-MD3E::md3e_components)
+```
+
+Only enabled targets are exported. C++ headers use the `md3e/` prefix, e.g.
+`#include <md3e/ThemeController.h>`. The package sets `MD3E_QML_IMPORT_PATH`
+to the installed QML root. Add it to the engine's import paths before loading
+QML or set `QML_IMPORT_PATH` for the application. The default install location
+is `<CMAKE_INSTALL_LIBDIR>/qt6/qml` under the prefix. Set
+`MD3E_QML_INSTALL_DIR` to another **relative** path to keep it relocatable.
+See `tests/consumer/` for the standalone package check.
 
 ## Gallery
 
