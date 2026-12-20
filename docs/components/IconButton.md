@@ -1,13 +1,17 @@
 # IconButton 图标按钮
 
-依据 Material Design 3 Expressive 的 [概览](https://m3.material.io/components/icon-buttons/overview)、[使用指南](https://m3.material.io/components/icon-buttons/guidelines)、[规格图与设计令牌](https://m3.material.io/components/icon-buttons/specs) 和 [无障碍说明](https://m3.material.io/components/icon-buttons/accessibility)。实现位于 `src/components/IconButton/IconButton.qml`，基于 Qt 6.8+ 的 `QtQuick.Templates.AbstractButton`。
+[返回组件总览](../components.md) · [IconButton.qml](../../src/components/IconButton/IconButton.qml)
 
-## 用法和公开接口
+用单个图标执行操作或切换选择。`text` 提供提示和无障碍名称，不在按钮内显示。需要可见文字时用 [Button](Button.md)。
+
+官方依据（Material Design 3 Expressive）：[概览](https://m3.material.io/components/icon-buttons/overview) · [使用指南](https://m3.material.io/components/icon-buttons/guidelines) · [规格与令牌](https://m3.material.io/components/icon-buttons/specs) · [无障碍](https://m3.material.io/components/icon-buttons/accessibility)
+
+## 用法
 
 ```qml
-import MD3E.Components
+import MD3E.Components as M
 
-IconButton {
+M.IconButton {
     text: "收藏"
     iconName: "favorite"
     variant: "tonal"
@@ -16,13 +20,20 @@ IconButton {
 }
 ```
 
-- `iconName` 和 `text` 均必填。仅显示居中的 Material Symbols 图标；`text` 描述动作，用于 [Tooltip](Tooltip.md) 和无障碍名称，不参与按钮布局。要同时显示图标和文字，请用 [Button](Button.md)。作为视图委托时显式声明需要的 `required property`（例如 `modelData`）。
-- `checkable` 默认 `false`。普通按钮通过 `clicked` 执行动作，不改变选择。切换按钮用 Qt 的 `checked` 读写选择，用户切换发出 `toggled`；`selected` 只读，等于 `checkable && checked`。不要在 `onClicked` 中重复取反。
-- `selectedIconName` 可指定选中时的不同图标，省略时使用同一图标。普通按钮使用填充图标；切换按钮未选中用线框，选中用填充。`iconFill` 可覆盖默认填充逻辑，`iconRotation` 设置旋转角度，正数 `iconSize` 覆盖图标大小而不改变容器。
-- `variant` 默认 `filled`，`shape` 默认 `round`，`size` 默认 `small`，`widthMode` 默认 `default`。`valid` 反映名称及配置是否合法，空白名称或无效配置默认不显示，不自动替换为其他样式。
-- 迁移旧代码时，将 `shape: "circle"` 改为 `"round"`，将可写 `selected` 改为 `checkable: true` 配合 `checked`。不再提供 `accessibleName`、`fontSize` 或可见文字布局，动作说明统一传入 `text`。
+## 公开接口
 
-## 尺寸和形状
+基于 Qt 6.8+ 的 `QtQuick.Templates.AbstractButton`。作为视图委托时，显式声明所需的 `required property`（如 `modelData`）。
+
+| 属性 | 默认值与行为 |
+| --- | --- |
+| `iconName`、`text` | 均必填，分别为 Material Symbols Rounded 字形名称和动作说明。 |
+| `variant`、`size`、`shape`、`widthMode` | 默认 `filled`、`small`、`round`、`default`。尺寸和配色见下表。 |
+| `checkable`、`checked` | 默认是普通按钮，响应 `clicked()`。开启切换后用 `checked` 读写选择，用户切换时发出 `toggled()`，不要在 `onClicked` 中再次取反。 |
+| `selectedIconName`、`iconFill` | 未指定选中图标时沿用 `iconName`。普通和已选中图标默认填充，切换按钮未选中时为线框；可用 `iconFill` 覆盖。 |
+| `iconRotation`、`iconSize` | 旋转角度默认 0。尺寸默认 `-1`，正数覆盖图标大小，不改变容器。 |
+| `selected`、`effectiveIconName`、`valid` | 只读。`selected` 等于 `checkable && checked`。`text`、`iconName` 或当前图标名为空白，或样式、尺寸、形状、宽度模式不合法时，`valid` 为假。 |
+
+## 尺寸与布局
 
 下表为视觉容器和图标的默认尺寸，单位为 Qt 逻辑像素。`Appearance.iconButton.sizes` 支持整体替换尺寸表，保留五档及其字段。`containerWidth`、`containerHeight` 表示设计尺寸，`effectiveIconSize` 和 `effectiveRadius` 表示当前图标尺寸和目标圆角。
 
@@ -35,13 +46,15 @@ IconButton {
 | `extraLarge` | 136 | 104 | 136 | 184 | 40 | 28 / 16 | 3 |
 
 - `round` 的圆角为容器短边的一半，`square` 采用表中方形圆角。切换选中后两者互换。按下时统一使用当前档位的按下圆角；释放或取消后恢复对应轮廓。
-- 隐式尺寸和布局最小尺寸按每个方向至少 48 计算（`Appearance.iconButton.minimumTarget`）。视觉容器居中，透明边缘也响应输入。例如 S 窄版显示 32 × 40，目标为 48 × 48；S 宽版显示 52 × 40，目标为 52 × 48。不要强制缩小布局或裁切外焦点环。
+- 隐式尺寸和布局最小尺寸按每个方向至少 48 计算（`Appearance.iconButton.minimumTarget`）。视觉容器居中，透明边缘也响应输入。例如 `small` 窄版显示 32 × 40，目标为 48 × 48；宽版显示 52 × 40，目标为 52 × 48。不要强制缩小布局或裁切外焦点环。
 
-## 颜色和状态
+作为 [ButtonGroup](ButtonGroup.md) 的直接子项时，由组管理尺寸、形状和布局。标准组按 `widthMode` 对应的宽度联动，连接组统一等宽。
 
-每格为 `Theme.colors` 的容器 / 图标角色。`outlined` 透明底时使用 `outlineVariant` 描边，选中后取消描边。`standard` 始终无底色和描边。
+## 配色与状态
 
-| `variant` | 普通 | 切换未选中 | 切换选中 |
+每格为 `Theme.colors` 的容器 / 图标角色。`outlined` 透明底时使用 `outlineVariant` 描边，选中后取消描边。`standard` 默认无底色和描边。
+
+| `variant` | 普通 | 切换未选中 | 切换已选中 |
 | --- | --- | --- | --- |
 | `filled` | `primary` / `onPrimary` | `surfaceContainer` / `onSurfaceVariant` | `primary` / `onPrimary` |
 | `tonal` | `secondaryContainer` / `onSecondaryContainer` | 同普通 | `secondary` / `onSecondary` |
@@ -49,13 +62,20 @@ IconButton {
 | `standard` | 透明 / `onSurfaceVariant` | 同普通 | 透明 / `primary` |
 
 - `containerColor`、`contentColor`、`outlineColor` 可覆盖启用态。`stateLayerColor`、`rippleColor` 默认跟随实际 `contentColor`，可独立覆盖。自定义时保持图标相对背景至少 3:1 的对比度。
-- 悬停状态层 8%，键盘焦点状态层 10%，`focusIndicatorColor` 默认 `secondary`。按下仅显示 10% 的有界涟漪，不与悬停或焦点状态层叠加，无额外阴影。
+
 - 禁用时图标为 `onSurface` 38%，有填充的容器为 `onSurface` 10%，透明底保持透明，原有描边为 `outlineVariant`。透明度分别由 `Appearance.iconButton.disabledContentOpacity` 和 `disabledContainerOpacity` 控制。禁用后无输入反馈。
 
-## 输入、动效和限制
+## 交互与无障碍
 
-- 鼠标或触控从按下位置扩散，透明边缘映射到容器边界；拖出并在外部释放不激活。Tab / Shift+Tab 导航，空格使用 Qt 原生行为，Return / 数字键盘 Enter 调用 `click()` 并忽略按键自动重复，键盘涟漪从中心开始。控件或祖先隐藏时释放焦点，取消未完成的按压。无效配置即使显式显示也禁用输入，恢复有效后继续使用调用方的 `enabled` 绑定。辅助技术读取 `text` 按钮名称、可切换性和选中状态，图标与状态反馈装饰不单独朗读。
-- 项目使用 `Appearance.animation.expressiveFastSpatial` 的 350 ms 贝塞尔近似而非物理弹簧，容器颜色过渡 200 ms。涟漪淡入 / 扩散 / 淡出为 75 / 225 / 150 ms。焦点环宽度 / 外间距默认 3 / 2，可用 `Appearance.iconButton.focusThickness`、`focusOffset` 修改。
-- [FloatingActionButton](FloatingActionButton.md) 和无可见文字的 IconButton 使用公开的 `Tooltip` 组件（`variant: "plain"`）：键盘聚焦或悬停 500 ms 后显示，也支持长按；离开触发区域后暂留 1.5 s；默认跟随 M3 Plain Tooltip 的 `inverseSurface` / `inverseOnSurface`、24 dp 最小高度、8 dp 横向留白、4 dp 圆角和 4 dp 间距。间距从可见背景或键盘焦点环的外缘计算，不重复计入触控留白。在窗口边缘将提示翻到按钮另一侧。已有可见文字的 Button 不重复显示 Tooltip。提示不会替换按钮的无障碍名称或选中状态。
-- 图标依赖系统安装的 Material Symbols Rounded；请使用支持对应填充轴的字形，或通过 `selectedIconName` 提供可辨识的选中图标。作为 [ButtonGroup](ButtonGroup.md) 的直接子项时，由组管理尺寸、形状与布局。标准组以 `widthMode` 对应的容器宽度为基准做相邻联动，连接组统一等宽。
-- Gallery 可分别点击配色、尺寸、宽度样例，右侧控制普通 / 切换、方形、预览启用和动作图标。禁用仅针对当前预览。切换动作或退出切换模式会清除选中状态，切换视觉样式不会更改选择。
+- 悬停显示 8% [状态层](StateLayer.md)，键盘聚焦为 10%。按下时只显示 10% [有界涟漪](RippleEffect.md)，淡出结束后才恢复状态层。鼠标或触摸从按下点扩散，透明边缘映射至容器边界；拖出后在外部释放不激活。
+- Tab / Shift+Tab 移动焦点，空格沿用 Qt 原生行为。Return 或数字键盘 Enter 调用 `click()`，忽略自动重复。键盘激活从中心扩散。`focusIndicatorColor` 默认 `secondary`，焦点环宽 3、外间距 2（`Appearance.iconButton.focusThickness`、`focusOffset`）。
+- 自身或祖先隐藏时取消按压并释放焦点。无效配置默认隐藏，即使强制显示也不接受输入；恢复有效后沿用调用方的 `enabled` 绑定。辅助技术读取按钮名称、可切换性和选中状态，装饰内容不重复朗读。
+- 圆角过渡使用 `Appearance.animation.expressiveFastSpatial`（350 ms 贝塞尔近似，不模拟物理弹簧），容器颜色过渡 200 ms。涟漪淡入、扩散、淡出分别为 75、225、150 ms。
+
+内置 [Plain Tooltip](Tooltip.md)：悬停或键盘聚焦 500 ms 后显示，也可长按触发；离开后默认暂留 1500 ms。最小高度 24、水平内边距 8、圆角 4，配色为 `inverseSurface` / `inverseOnSurface`。提示与可见背景或键盘焦点环的外缘相距 4，不重复计入触控留白；窗口边缘空间不足时翻侧。
+
+## Gallery 与限制
+
+在 Gallery 中点击配色、尺寸和宽度样例，右侧面板可切换按钮模式、形状、启用状态和动作图标。禁用仅针对当前预览。切换动作或退出切换模式会清除选中状态，切换视觉样式不会更改选择。
+
+图标依赖系统字体 Material Symbols Rounded。请使用支持填充轴的字形，或通过 `selectedIconName` 提供可辨识的选中图标。

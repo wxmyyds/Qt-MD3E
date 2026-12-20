@@ -1,137 +1,85 @@
 # Qt-MD3E
 
-Modular Material Design 3 Expressive Component Library for Qt. Requires Qt 6.8 or newer.
+Qt-MD3E 是基于 Qt 6.8+、C++17 和 QML 的 Material Design 3 Expressive 组件库。它提供语义颜色、主题、排版、动效、图标和 Qt Quick 组件，可按模块裁剪。
 
-Component design and behavior follow the [official Material Design 3 components](https://m3.material.io/components). See the [component index](docs/components.md) for implementation status and documented differences.
+[组件总览](docs/components.md) · [Gallery 预览](docs/gallery.md) · [架构与主题](docs/ARCHITECTURE.md) · [协作规则](AGENTS.md)
 
-Qt-MD3E provides MD3E design tokens (shape, motion, typography), an M3
-semantic colour-role system, an optional native Material Color Utilities (MCU)
-engine, and Qt Quick components built on top of them. Modules are split so that
-optional parts can be selected at CMake configure time. Theme and MCU require
-Color, Animation requires Theme, and Components requires Theme and Icons.
-Icons can also be built on its own.
+## 预览组件
 
-## Modules
+**已准备好预览包时，新增、修改或删除 QML 后只需退出并重新运行：**
 
-| CMake target | QML module | Role |
-| --- | --- | --- |
-| `md3e_color` | `MD3E.Color` | Semantic colour roles, colour engine interface, default palette |
-| `md3e_theme` | `MD3E.Theme` | Light/Dark mode, seed colour, scheme, role overrides, static/dynamic palettes |
-| `md3e_animation` | `MD3E.Animation` | MD3E expressive motion curves and durations |
-| `md3e_icons` | `MD3E.Icons` | Material Symbols renderer |
-| `md3e_components` | `MD3E.Components` | MD3E component library |
+```bash
+./tools/run-gallery-preview.sh
+```
 
-`MD3E.Color` never depends on MCU. MCU is an optional concrete
-`md3e::ColorEngine` that `MD3E.Theme` uses when it is available; applications
-can plug in their own engine through the same interface.
+启动器读取当前工作区的源码，不需要重新编译、下载预览包或触发工作流。首次准备、从源码构建、添加示例和故障排查见 [Gallery 预览](docs/gallery.md)。Gallery 不属于正式库，也不是应用运行时依赖。
 
-## Build
+## 在应用中使用
+
+将安装好的 QML 模块加入导入路径后，可以通过模块别名避免与 Qt Quick Controls 的同名类型冲突：
+
+```qml
+import QtQuick
+import QtQuick.Controls
+import MD3E.Components as M
+import MD3E.Theme
+
+ApplicationWindow {
+    width: 400
+    height: 240
+    visible: true
+    color: Theme.colors.surface
+
+    M.Button {
+        anchors.centerIn: parent
+        text: "切换主题"
+        variant: "filled"
+        onClicked: Theme.setDark(!Theme.dark)
+    }
+}
+```
+
+组件默认读取 `Theme.colors`。用 `Theme.setSeedColor()` 设置种子色，用 `Theme.setRoles({primary: "#6750a4", onPrimary: "#ffffff"})` 批量覆盖颜色。生成失败时保留上一次成功的主题，错误见 `Theme.errorString`。详见 [颜色角色](docs/ARCHITECTURE.md#颜色角色)。
+
+## 构建与测试
+
+本地开发需要 CMake 3.21+、C++17 编译器和 Qt 6.8+（Core、Gui、Qml、Quick；测试另需 Qt Test）。以下示例使用 Ninja，在仓库根目录执行：
 
 ```bash
 cmake -S . -B build -G Ninja
 cmake --build build
+ctest --test-dir build --output-on-failure
 ```
 
-CMake options:
+### 模块与选项
 
-| Option | Default | Meaning |
-| --- | --- | --- |
-| `MD3E_WITH_MCU` | `ON` | Build the bundled native MCU engine (requires a C++ compiler; no third-party dependencies beside Qt) |
-| `MD3E_BUILD_COLOR` | `ON` | Build `MD3E.Color` (required by Theme/Components) |
-| `MD3E_BUILD_THEME` | `ON` | Build `MD3E.Theme` |
-| `MD3E_BUILD_ANIMATION` | `ON` | Build `MD3E.Animation` |
-| `MD3E_BUILD_ICONS` | `ON` | Build `MD3E.Icons` |
-| `MD3E_BUILD_COMPONENTS` | `ON` | Build `MD3E.Components` |
-| `MD3E_BUILD_GALLERY` | `OFF` | Optionally build the `Qt-MD3E-Gallery` preview tool in `tools/gallery/` |
+| CMake 选项 | 默认值 | 构建目标 | 用途与依赖 |
+| --- | --- | --- | --- |
+| `MD3E_BUILD_COLOR` | `ON` | `md3e_color` | `MD3E.Color`：语义颜色、引擎接口、默认调色板 |
+| `MD3E_BUILD_THEME` | 跟随 Color | `md3e_theme` | `MD3E.Theme`：明暗主题、种子色、调色板和设计令牌；依赖 Color |
+| `MD3E_WITH_MCU` | 跟随 Color | `md3e_mcu` | 可选的 Material Color Utilities 原生引擎；依赖 Color |
+| `MD3E_BUILD_ANIMATION` | 跟随 Theme | `md3e_animation` | `MD3E.Animation`：动效曲线与时长；依赖 Theme |
+| `MD3E_BUILD_ICONS` | `ON` | `md3e_icons` | `MD3E.Icons`：Material Symbols 渲染器，可独立使用 |
+| `MD3E_BUILD_COMPONENTS` | 跟随 Theme | `md3e_components` | `MD3E.Components`：公开组件；依赖 Color、Theme 和 Icons |
+| `MD3E_BUILD_GALLERY` | `OFF` | `Qt-MD3E-Gallery` | Linux 本地预览工具；需要原生 Color、Theme，组件从源码加载 |
+| `BUILD_TESTING` | `ON` | — | 构建并注册已启用模块的测试 |
 
-Theme generates palettes synchronously. With `MD3E_WITH_MCU=OFF` the default
-engine is static. Failed generation leaves the current theme unchanged and
-reports an error through `Theme.errorString`. The QML singleton `Theme` is backed
-directly by `md3e::ThemeController::instance()`. Configure it with setters such
-as `Theme.setDark(false)`. The read-only `Theme.effectiveColorSpec` describes
-the published palette, not necessarily the requested `Theme.colorSpec`.
+“跟随”指首次配置时的默认值。切换已有构建目录的配置时请检查 CMake 缓存。至少保留 Color、Icons 之一。关闭 MCU 后仍可使用静态配色、手动覆盖和自定义引擎。关闭 Animation 不会关闭组件动效。
 
-## Installed package
+## 安装与接入
 
-Install with `cmake --install build --prefix /path/to/prefix`. Pass that prefix
-in the consuming project's `CMAKE_PREFIX_PATH`:
+本地可用 `cmake --install build --prefix "$PWD/build/prefix"` 安装到独立目录。在使用方的 `CMAKE_PREFIX_PATH` 中加入该目录，然后链接所需目标：
 
 ```cmake
 find_package(Qt-MD3E CONFIG REQUIRED COMPONENTS Components)
 target_link_libraries(my_app PRIVATE Qt-MD3E::md3e_components)
 ```
 
-Only enabled targets are exported. Component names are case-sensitive:
-`Color`, `Theme`, `Animation`, `Icons`, `Components` and `MCU`. Omit `COMPONENTS` to
-load the installed targets without requiring a particular module. Use
-`OPTIONAL_COMPONENTS` for optional targets. CI verifies Linux builds and
-relocatable packages; Windows and macOS are not validated.
+- 只导出已启用的模块。`COMPONENTS` 和 `OPTIONAL_COMPONENTS` 使用区分大小写的 `Color`、`Theme`、`Animation`、`Icons`、`Components`、`MCU`；省略时加载已安装目标。
+- C++ 头文件使用 `md3e/` 前缀，例如 `#include <md3e/ThemeController.h>`。
+- 包配置提供 `MD3E_QML_IMPORT_PATH`。在加载 QML 前将它加入引擎导入路径，或为应用设置 `QML_IMPORT_PATH`。安装路径默认是前缀下的 `<CMAKE_INSTALL_LIBDIR>/qt6/qml`；自定义 `MD3E_QML_INSTALL_DIR` 时使用相对路径以支持迁移。
+- [独立使用方测试](tests/consumer/) 验证迁移后的安装包。正式 CI、打包和发布通过 GitHub Actions 执行。当前验证平台为 Linux，Windows 和 macOS 尚未验证。
 
-C++ headers use the `md3e/` prefix, e.g.
-`#include <md3e/ThemeController.h>`. The package sets `MD3E_QML_IMPORT_PATH`
-to the installed QML root. Add it to the engine's import paths before loading
-QML or set `QML_IMPORT_PATH` for the application. The default install location
-is `<CMAKE_INSTALL_LIBDIR>/qt6/qml` under the prefix. Set
-`MD3E_QML_INSTALL_DIR` to another **relative** path to keep it relocatable.
-See `tests/consumer/` for the standalone package check.
+## 许可与归属
 
-## Gallery
-
-`Qt-MD3E-Gallery` is a local preview tool living in `tools/gallery/`. It is
-opt-in (never built by default), links the real MD3E modules, shows components in
-the centre, lists categories on the left, offers collapsible property and state
-controls on the right, and supports Light/Dark plus seed-colour changes. The
-library never depends on it.
-
-Build and run it explicitly from source:
-
-```bash
-cmake -S . -B build -G Ninja -DMD3E_BUILD_GALLERY=ON
-cmake --build build
-./build/bin/Qt-MD3E-Gallery
-```
-
-A prebuilt bundle that loads its QML from disk at runtime is produced only by
-manually triggering the `Gallery Preview` workflow in GitHub Actions. Extract
-the Linux archive into a clean `gallery-preview/` directory inside this
-checkout. It should contain `bin/`, `lib/`, `modules/` and `licenses/`. Use the repository
-launcher (Bash and GNU coreutils are required):
-
-```bash
-./tools/run-gallery-preview.sh
-```
-
-Restart the launcher after QML edits. It rebuilds the disk import tree in
-`gallery-preview/qml/` from Qt's module metadata and source links. It discovers
-`src/components/<Name>/<Name>.qml` and internal QML helpers in the same folder
-without recompiling. This registers types, not Gallery pages: add examples and
-controls explicitly. Keep the library's `src/components/CMakeLists.txt` list
-in sync before submitting. Changes to C++ or other module registrations need
-a matching new artifact. Older bundles without `modules/` must be replaced.
-
-The extracted bundle is git-ignored and isolated inside the repository: the
-launcher sets `LD_LIBRARY_PATH`, `MD3E_QML_DIR` and `QT_FORCE_STDERR_LOGGING`
-only for its child process. It installs nothing into the system or the home
-directory. The library’s own build, install and tests do not include the Gallery.
-
-## Colour roles
-
-Use `Theme.colors.primary`, `Theme.colors.onSurfaceVariant`, or any of the
-[46 semantic roles](docs/ARCHITECTURE.md#颜色角色). The standalone Color module
-exposes the same palette as `ColorScheme`. Pass lowerCamelCase names to
-`Theme.setRoles({primary: "#6750a4", onPrimary: "#ffffff"})`. Set the seed
-separately with `Theme.setSeedColor()`. Only engine results use snake_case
-keys and include the additional `source_color` metadata. The built-in engines
-preserve seed alpha; MCU generates roles from RGB. Dynamic QML bindings can
-use `Theme.colors[name]`, `Theme.color(name)` or `ColorScheme.color(name)`.
-
-## Tools
-
-`tools/generate_palette.py` generates `src/color/ColorPalette.h` and the private
-`src/color/ColorRoles_p.h` table from the bundled palettes in `src/color/data/`.
-
-## Licensing
-
-Qt-MD3E is licensed under the MIT License (see `LICENSE`). Third-party notices
-are kept in `licenses/` and next to the bundled material-color-utilities code
-and the Google Sans Flex font, each under its own license.
+项目采用 [MIT 许可](LICENSE)。[Material Color Utilities](third-party/material-color-utilities/README.md)、[Google Sans Flex](assets/fonts/LICENSE) 和 [第三方许可文件](licenses/) 分别遵循其原有许可。
