@@ -42,14 +42,30 @@ ColumnLayout {
         itemSpacing: example.settings.itemSpacing
         outlined: example.settings.outlined
         reducedMotion: example.settings.reducedMotion
-        model: [
-            { text: "落日海湾", aspectRatio: 16/9, sky: "#ef916d", haze: "#ffdaa0", hill: "#ad515d", lake: "#4b314e" },
-            { text: "松林晨雾", aspectRatio: 9/16, sky: "#65aaa2", haze: "#e1efca", hill: "#357477", lake: "#123d4d", enabled: !example.settings.disableSecond },
-            { text: "蓝色山脊", aspectRatio: 1, sky: "#6794cc", haze: "#d8ecff", hill: "#426497", lake: "#162c54" },
-            { text: "紫霞群岛", aspectRatio: 3/4, sky: "#8665a5", haze: "#f5b6b3", hill: "#745087", lake: "#352453" },
-            { text: "金色沙丘", aspectRatio: 4/3, sky: "#efa956", haze: "#fff1bb", hill: "#c17b39", lake: "#633b30" },
-            { text: "月下雪峰", aspectRatio: 1, sky: "#365079", haze: "#a8cfdd", hill: "#436083", lake: "#192940" }
+        readonly property var landscapes: [
+            { prefix: "落日", place: "海湾", aspectRatio: 16/9, sky: "#ef916d", haze: "#ffdaa0", hill: "#ad515d", lake: "#4b314e" },
+            { prefix: "松林", place: "晨雾", aspectRatio: 9/16, sky: "#65aaa2", haze: "#e1efca", hill: "#357477", lake: "#123d4d" },
+            { prefix: "蓝色", place: "山脊", aspectRatio: 1, sky: "#6794cc", haze: "#d8ecff", hill: "#426497", lake: "#162c54" },
+            { prefix: "紫霞", place: "群岛", aspectRatio: 3/4, sky: "#8665a5", haze: "#f5b6b3", hill: "#745087", lake: "#352453" },
+            { prefix: "金色", place: "沙丘", aspectRatio: 4/3, sky: "#efa956", haze: "#fff1bb", hill: "#c17b39", lake: "#633b30" },
+            { prefix: "月下", place: "雪峰", aspectRatio: 1, sky: "#365079", haze: "#a8cfdd", hill: "#436083", lake: "#192940" }
         ]
+        model: {
+            const places = ["山谷", "湖畔", "峡湾", "草甸", "远山", "海岸", "溪流", "林间", "山口"];
+            const scenes = [];
+            for (let group = 0; group <= places.length; ++group) {
+                for (let i = 0; i < landscapes.length; ++i) {
+                    const palette = landscapes[i];
+                    scenes.push({
+                        text: palette.prefix + (group ? places[group - 1] : palette.place),
+                        aspectRatio: landscapes[(i + group) % landscapes.length].aspectRatio,
+                        sky: palette.sky, haze: palette.haze, hill: palette.hill, lake: palette.lake,
+                        enabled: scenes.length !== 1 || !example.settings.disableSecond
+                    });
+                }
+            }
+            return scenes;
+        }
         onActivated: index => example.result = "已打开 · " + model[index].text
         delegate: Rectangle {
             id: art
@@ -66,11 +82,16 @@ ColumnLayout {
                 color: "#fff4d4"
             }
             Canvas {
-                anchors.fill: parent
+                // The landscape geometry is normalized. Scale the painted image, not the canvas.
+                id: hills
+                width: 512
+                height: 256
+                transform: Scale {
+                    xScale: art.width / hills.width
+                    yScale: art.height / hills.height
+                }
                 readonly property var scene: modelData
                 onSceneChanged: requestPaint()
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
                     ctx.reset();
@@ -139,14 +160,25 @@ ColumnLayout {
         variant: "text"
         onClicked: example.expanded = !example.expanded
     }
-    Repeater {
+    ListView {
+        id: choices
+        objectName: "carouselChoices"
+        Layout.fillWidth: true
+        Layout.preferredHeight: 240
+        visible: example.expanded
+        clip: true
         model: example.expanded ? strip.model : []
+        onCountChanged: if (count) Qt.callLater(revealCurrent)
+        function revealCurrent() {
+            if (count)
+                positionViewAtIndex(strip.currentIndex, ListView.Center);
+        }
         delegate: M.Button {
             required property int index
             required property var modelData
             objectName: "carouselChoice-" + index
-            Layout.fillWidth: true
-            text: modelData.text
+            width: choices.width
+            text: (index + 1) + " · " + modelData.text
             enabled: strip.enabled && modelData.enabled !== false
             variant: index === strip.currentIndex ? "tonal" : "text"
             onClicked: {

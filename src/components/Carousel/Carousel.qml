@@ -29,7 +29,7 @@ Rectangle {
         && model.every(entry => entry && typeof entry.text === "string" && entry.text.trim().length > 0
             && (!geometry.mixed || (typeof entry.aspectRatio === "number" && entry.aspectRatio >= 9/16 && entry.aspectRatio <= 16/9)))
     readonly property real offset: motion.position
-    readonly property bool moving: drag.active || slide.running
+    readonly property bool moving: drag.active || wheelEnd.running || slide.running
     signal activated(int index)
 
     implicitWidth: preferredItemWidth + 2 * padding
@@ -52,9 +52,22 @@ Rectangle {
             root.currentIndex = index;
             updating = false;
         }
-        function move(destination, animate) {
+        function beginScroll() {
+            wheelEnd.stop();
             slide.stop();
-            if (!animate || root.reducedMotion || Math.abs(destination - position) < 0.5) {
+            origin = position;
+            startIndex = geometry.nearest(position);
+        }
+        function scrollBy(delta) {
+            const distance = geometry.browse || geometry.free ? delta : Math.max(-geometry.step, Math.min(geometry.step, delta));
+            position = Math.max(0, Math.min(geometry.maximum, origin + distance));
+        }
+        function move(destination, animate) {
+            wheelEnd.stop();
+            slide.stop();
+            // A distant selection should not create all intervening delegates in one snap.
+            const distance = Math.abs(destination - position);
+            if (!animate || root.reducedMotion || distance < 0.5 || distance > 2 * (geometry.extent + geometry.gap)) {
                 position = destination;
                 return;
             }
@@ -161,9 +174,7 @@ Rectangle {
         readonly property real sign: !geometry.vertical && root.rtl ? 1 : -1
         onActiveChanged: {
             if (active) {
-                slide.stop();
-                motion.origin = motion.position;
-                motion.startIndex = root.currentIndex;
+                motion.beginScroll();
             } else if (root.enabled && root.visible && geometry.count) {
                 motion.settle(sign * (geometry.vertical ? centroid.velocity.y : centroid.velocity.x));
             }
@@ -171,10 +182,13 @@ Rectangle {
         onActiveTranslationChanged: {
             if (!active)
                 return;
-            const delta = sign * (geometry.vertical ? activeTranslation.y : activeTranslation.x);
-            const distance = geometry.browse || geometry.free ? delta : Math.max(-geometry.step, Math.min(geometry.step, delta));
-            motion.position = Math.max(0, Math.min(geometry.maximum, motion.origin + distance));
+            motion.scrollBy(sign * (geometry.vertical ? activeTranslation.y : activeTranslation.x));
         }
+    }
+    Timer {
+        id: wheelEnd
+        interval: Appearance.carousel.wheelIdleDelay
+        onTriggered: motion.settle(0)
     }
     MouseArea {
         anchors.fill: parent
@@ -183,10 +197,11 @@ Rectangle {
         enabled: geometry.maximum > 0
         Accessible.ignored: true
         onWheel: event => {
-            const d = event.pixelDelta.x || event.pixelDelta.y ? event.pixelDelta : event.angleDelta;
+            const pixels = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0;
+            const d = pixels ? event.pixelDelta : event.angleDelta;
             const horizontal = Math.abs(d.x) > Math.abs(d.y);
             const amount = horizontal ? d.x * (root.rtl ? -1 : 1) : d.y;
-            if (!amount || (geometry.vertical && horizontal)) {
+            if (!amount || drag.active || (geometry.vertical && horizontal)) {
                 event.accepted = false;
                 return;
             }
@@ -195,6 +210,16 @@ Rectangle {
                 event.accepted = next !== motion.position;
                 motion.move(next, false);
                 motion.select(geometry.nearest(next));
+            } else if (pixels || Math.abs(amount) < 120) {
+                // High-resolution devices send many fractions of a wheel notch per gesture.
+                if (!wheelEnd.running)
+                    motion.beginScroll();
+                const before = motion.position;
+                const distance = pixels ? amount : amount * geometry.step / 120;
+                motion.scrollBy(before - motion.origin - distance);
+                event.accepted = before !== motion.position || wheelEnd.running;
+                if (event.accepted)
+                    wheelEnd.restart();
             } else {
                 const index = root.currentIndex - Math.sign(amount);
                 event.accepted = index >= 0 && index < root.count;

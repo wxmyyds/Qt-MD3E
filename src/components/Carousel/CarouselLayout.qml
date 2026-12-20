@@ -68,12 +68,22 @@ QtObject {
             return -1;
         if (dynamic || vertical)
             return Math.max(0, Math.min(count - 1, Math.round(offset / step)));
-        let best = 0;
-        for (let i = 1; i < count; ++i) {
-            if (Math.abs(stop(i) - offset) < Math.abs(stop(best) - offset))
-                best = i;
+        const shift = centered ? (extent - large) / 2 : inset;
+        const i = indexAt(offset + shift);
+        return i + 1 < count && Math.abs(stop(i + 1) - offset) < Math.abs(stop(i) - offset) ? i + 1 : i;
+    }
+
+    // Last item starting at or before this logical coordinate.
+    function indexAt(position) {
+        let low = 0, high = track.starts.length;
+        while (low + 1 < high) {
+            const mid = Math.floor((low + high) / 2);
+            if (track.starts[mid] <= position)
+                low = mid;
+            else
+                high = mid;
         }
-        return best;
+        return low;
     }
 
     // A frame describes only the visible slots at a settled position. At the end,
@@ -113,6 +123,10 @@ QtObject {
     readonly property real offset: Math.max(0, Math.min(maximum, view.offset))
     readonly property int anchor: dynamic ? Math.floor(offset / step) : 0
     readonly property var frames: dynamic ? { from: frame(anchor), to: frame(Math.min(anchor + 1, count - 1)) } : null
+    // Only these integer boundaries notify offscreen buttons, not each pixel of travel.
+    readonly property int first: (frames ? frames.from.first : indexAt(offset)) - 1
+    readonly property int last: frames ? frames.to.first + slots : indexAt(offset + extent) + 1
+
     function placement(index) {
         if (!frames)
             return { start: track.starts[index] - offset, size: track.sizes[index] };

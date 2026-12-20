@@ -93,6 +93,7 @@ QtObject {
         property real hoveredElevation: 1
         property real parallax: 0.12
         property int snapDuration: root.durations.expressiveFastSpatial
+        property int wheelIdleDelay: 100
     }
 
     readonly property QtObject card: QtObject {

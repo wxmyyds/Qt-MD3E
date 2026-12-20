@@ -17,10 +17,12 @@ Item {
                 objectName: "view"
                 x: 50; y: 70; width: 420; height: 216
                 property var activations: []
+                property var created: []
                 onActivated: index => activations.push(index)
                 model: Array.from({length: 8}, (_, i) => ({text: "Image " + i, aspectRatio: [1, 9/16, 16/9, 0.75][i % 4]}))
                 delegate: Rectangle {
                     color: "#e76538"
+                    Component.onCompleted: carousel.created.push(index)
                     property string label: modelData.text + ":" + index + ":" + sizeClass
                 }
             }
@@ -70,6 +72,29 @@ Item {
             settle();
             view.previous();
             compare(view.currentIndex, 0);
+        }
+        function test_longList() {
+            view.model = Array.from({length: 300}, (_, i) => ({text: "Scene " + i, aspectRatio: i % 2 ? 9/16 : 16/9}));
+            wait(30);
+            for (const layout of ["multiBrowse", "uncontainedMultiAspectRatio", "centerAlignedHero"]) {
+                view.layout = layout;
+                wait(30);
+                view.created = [];
+                view.positionViewAtIndex(299);
+                verify(tile(299).onScreen && !view.moving);
+                verify(!tile(0).contentItem.active);
+                compare(tile(299).Accessible.description, "300 / 300");
+                view.positionViewAtIndex(0);
+                verify(tile(0).onScreen && !view.moving);
+                verify(!tile(299).contentItem.active);
+                verify(view.created.every(i => i < 6 || i >= 294), view.created.join(","));
+                tile(150).forceActiveFocus(Qt.TabFocusReason);
+                tryVerify(() => tile(150).visualFocus && tile(150).onScreen);
+                keyClick(Qt.Key_Right);
+                tryVerify(() => tile(151).onScreen && tile(151).visualFocus);
+                view.positionViewAtIndex(0);
+                wait(20);
+            }
         }
         function test_lastFrames() {
             view.width = 640;
@@ -162,6 +187,27 @@ Item {
             view.enabled = false;
             mouseWheel(view, 90, 90, 0, -120);
             compare(view.currentIndex, 1);
+        }
+        function test_fineWheel() {
+            view.layout = "hero";
+            wait(30);
+            for (let i = 0; i < 6; ++i)
+                mouseWheel(view, 90, 90, -12, 0);
+            for (let i = 0; i < 4; ++i)
+                mouseWheel(view, 90, 90, 12, 0);
+            verify(view.offset > 0 && view.offset < tile(0).width, "offset=" + view.offset + ", index=" + view.currentIndex);
+            settle();
+            compare(view.currentIndex, 0);
+            compare(view.offset, 0);
+            for (let i = 0; i < 10; ++i)
+                mouseWheel(view, 90, 90, 0, -12);
+            settle();
+            compare(view.currentIndex, 1);
+            mouseWheel(view, 90, 90, 0, -30);
+            view.positionViewAtIndex(5);
+            wait(150);
+            compare(view.currentIndex, 5);
+            verify(!view.moving);
         }
         function test_dragAndWheel() {
             view.layout = "hero";
