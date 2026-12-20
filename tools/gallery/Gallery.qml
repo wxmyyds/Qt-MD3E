@@ -7,6 +7,7 @@ import MD3E.Components as MD3EComponents
 Rectangle {
     id: root
 
+    property alias wallpaperSeed: themeControls.wallpaperSeed
     property string currentId: "Button"
     property var pages: [
         { id: "tokens", label: "设计令牌", category: "主题" },
@@ -58,9 +59,10 @@ Rectangle {
 
         // 左侧：分类与组件列表。
         Rectangle {
+            objectName: "componentListSurface"
             Layout.preferredWidth: 220
             Layout.fillHeight: true
-            color: Theme.colors.surfaceContainerLow
+            color: componentPage.previewColor
 
             ColumnLayout {
                 anchors.fill: parent
@@ -111,9 +113,10 @@ Rectangle {
 
         // 中间：实际组件 / 页面。
         Rectangle {
+            objectName: "componentPreviewSurface"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: Theme.colors.surface
+            color: componentPage.previewColor
 
             ColumnLayout {
                 anchors.fill: parent
@@ -186,6 +189,7 @@ Rectangle {
                         font.weight: Font.DemiBold
                     }
                     ThemeControls {
+                        id: themeControls
                         Layout.fillWidth: true
                     }
 

@@ -7,6 +7,8 @@ import MD3E.Components
 ApplicationWindow {
     id: window
 
+    property alias wallpaperSeed: gallery.wallpaperSeed
+
     width: 1280
     height: 800
     minimumWidth: 900

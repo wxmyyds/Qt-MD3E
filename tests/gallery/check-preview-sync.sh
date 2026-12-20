@@ -45,6 +45,37 @@ expect_error "Missing Gallery QML in" env MD3E_QML_DIR="$work/missing" timeout 5
 [[ -z $(find "$qml" -xtype l -print -quit) ]]
 if grep -r '^prefer ' "$qml" --include=qmldir; then exit 1; fi
 
+# Exercise the startup wallpaper path against a repository fixture, never the
+# developer's wallpaper or desktop-generated palette files.
+cp tools/gallery/Main.qml main-original
+cat > tools/gallery/Main.qml <<'QML'
+import QtQuick
+import QtQuick.Controls
+import MD3E.Theme
+ApplicationWindow {
+    property string wallpaperSeed: ""
+    visible: true
+    Component.onCompleted: {
+        if (wallpaperSeed.length) Theme.setSeedColor(wallpaperSeed);
+        console.log("wallpaper-seed=" + wallpaperSeed + " actual=" + Theme.seedColor.toString());
+        Qt.callLater(Qt.quit);
+    }
+}
+QML
+printf '{"wallpaper":{"path":"%s"}}\n' "$root/tests/data/mcu_seed_image.png" > wallpaper-config.json
+if ! CLAVIS_PERSONALIZATION_CONFIG="$work/wallpaper-config.json" tools/run-gallery-preview.sh >output.log 2>&1 \
+    || ! grep -Fq 'wallpaper-seed=#4a672d actual=#4a672d' output.log; then
+    head -n 25 output.log >&2
+    exit 1
+fi
+if ! CLAVIS_CONFIG_HOME="$work/no-clavis" env -u CLAVIS_PERSONALIZATION_CONFIG \
+    tools/run-gallery-preview.sh >output.log 2>&1 \
+    || ! grep -Fq 'wallpaper-seed= actual=#669cb1' output.log; then
+    head -n 25 output.log >&2
+    exit 1
+fi
+mv main-original tools/gallery/Main.qml
+
 mkdir src/components/PreviewProbe
 printf 'import QtQuick\nItem { property int value: detail.value; ProbeDetail { id: detail } }\n' > src/components/PreviewProbe/PreviewProbe.qml
 printf 'import QtQuick\nItem { readonly property int value: 42 }\n' > src/components/PreviewProbe/ProbeDetail.qml

@@ -21,6 +21,12 @@ Gallery 直接运行仓库里的组件和示例。**准备一次原生运行环�
 | 修改颜色或主题的 C++ 实现、插件接口、内嵌字体、启动程序，或更换不兼容的 Qt 运行环境 | 更新对应的原生运行环境 |
 | 提交正式组件库 | 维护正式 CMake 清单及测试，由 CI 验证构建与安装；这一步不影响本地预览 |
 
+## 壁纸默认取色
+
+启用 MCU 的 Gallery 在启动时从桌面个性化配置的全局 `wallpaper.path` 读取本地图片，直接调用 MCU 提取种子色。仅在 Gallery 预览程序中访问，不改变库本身的桌面依赖；不读取 per-mode 或 per-monitor 选择，也不处理多屏。设置来源优先级为 `CLAVIS_PERSONALIZATION_CONFIG`、`CLAVIS_CONFIG_HOME/config.json`、`$XDG_CONFIG_HOME/clavis/config.json`（未设置 XDG 时为 `$HOME/.config/clavis/config.json`）。没有有效图片或未启用 MCU 时保留内置种子色 `#669cb1`。手动输入种子色可临时覆盖壁纸色；重置主题会重新应用 Gallery 提供的壁纸种子色。
+
+Gallery 预览区和左侧组件导航统一使用 `surfaceBright`；主题主窗口仍使用 `surface`，组件及菜单保留各自的语义颜色角色。动态主题默认请求规范 2025；静态引擎仍固定使用 2021。
+
 ## 首次准备
 
 以下两种方式任选一种。Linux 启动器需要 Bash、GNU coreutils、grep、sed 和 awk。运行环境需要相匹配的 Qt Quick、Controls、Layouts 等 QML 模块。图标默认使用系统中的 `Material Symbols Rounded` 字体。

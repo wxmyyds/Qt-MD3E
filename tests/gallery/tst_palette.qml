@@ -34,10 +34,11 @@ Item {
                 }
             }
             const primary = findChild(page, "role-primary");
+            const original = primary.color;
             Theme.colors.primary = "#80123456";
             compare(primary.color.toString(), "#80123456");
             Theme.clearRoleOverrides();
-            compare(primary.color.toString(), "#09677f");
+            compare(primary.color, original);
         }
 
         function test_reachableRoles_data() {

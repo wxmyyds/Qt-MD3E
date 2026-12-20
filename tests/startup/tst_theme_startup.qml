@@ -13,6 +13,8 @@ TestCase {
         ColorScheme.roleValueChanged.connect(observe);
         try {
             compare(Theme.dark, true);
+            compare(Theme.colorSpec, 2025);
+            compare(Theme.effectiveColorSpec, Theme.dynamicColor ? 2025 : 2021);
             compare(snapshots, [[true, true, true]]);
         } finally {
             ColorScheme.roleValueChanged.disconnect(observe);

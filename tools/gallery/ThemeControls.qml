@@ -10,7 +10,16 @@ ColumnLayout {
 
     spacing: 10
 
+    property string wallpaperSeed: ""
     property string seedError: ""
+
+    function applyDefaultSeed() {
+        if (wallpaperSeed)
+            Theme.setSeedColor(wallpaperSeed);
+        syncSeed();
+    }
+
+    Component.onCompleted: applyDefaultSeed()
 
     function syncSeed() {
         seedField.text = Theme.seedColor.toString();
@@ -36,7 +45,8 @@ ColumnLayout {
     }
 
     Text {
-        text: "种子颜色"
+        text: root.wallpaperSeed && Theme.dynamicColor && Theme.seedColor.toString() === root.wallpaperSeed
+            ? "种子颜色 · 壁纸取色" : "种子颜色"
         color: Theme.colors.onSurfaceVariant
         font.family: Typography.labelMedium.family
         font.pixelSize: Typography.labelMedium.pixelSize
@@ -45,7 +55,6 @@ ColumnLayout {
         id: seedField
         Layout.fillWidth: true
         objectName: "seedColorField"
-        Component.onCompleted: root.syncSeed()
         selectByMouse: true
         onEditingFinished: {
             let color;
@@ -72,7 +81,7 @@ ColumnLayout {
     Connections {
         target: Theme
         function onSeedColorChanged() { root.syncSeed(); }
-        function onThemeReset() { root.syncSeed(); }
+        function onThemeReset() { root.applyDefaultSeed(); }
     }
     RowLayout {
         Layout.fillWidth: true

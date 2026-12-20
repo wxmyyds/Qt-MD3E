@@ -14,6 +14,7 @@ ScrollView {
     onPageIdChanged: contentItem.contentY = 0
 
     property string pageId: "tokens"
+    readonly property color previewColor: Theme.colors.surfaceBright
     readonly property QtObject stateLayer: QtObject {
         property bool hovered: false
         property bool focused: false
@@ -458,7 +459,7 @@ ScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 168
                 radius: Appearance.rounding.large
-                color: Theme.colors.surfaceContainer
+                color: root.previewColor
                 MD3EComponents.Button {
                     id: currentButton
                     objectName: "currentButton"
@@ -571,7 +572,7 @@ ScrollView {
                 Rectangle {
                     anchors.fill: parent
                     radius: Appearance.rounding.large
-                    color: Theme.colors.surfaceContainer
+                    color: root.previewColor
                 }
                 MD3EComponents.SplitButton {
                     id: currentSplit
@@ -666,7 +667,7 @@ ScrollView {
                         Rectangle {
                             anchors.fill: parent
                             radius: Appearance.rounding.large
-                            color: Theme.colors.surfaceContainer
+                            color: root.previewColor
                         }
                         MD3EComponents.ButtonGroup {
                             id: currentButtonGroup
@@ -740,7 +741,7 @@ ScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 240
                 radius: Appearance.rounding.large
-                color: Theme.colors.surfaceContainer
+                color: root.previewColor
                 MD3EComponents.FloatingActionButton {
                     id: currentFab
                     objectName: "currentFloatingActionButton"
@@ -795,7 +796,7 @@ ScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 240
                 radius: Appearance.rounding.large
-                color: Theme.colors.surfaceContainer
+                color: root.previewColor
                 MD3EComponents.ExtendedFloatingActionButton {
                     id: extended
                     objectName: "currentExtendedFab"
@@ -852,7 +853,7 @@ ScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.max(180, Math.min(500, root.availableHeight - 156))
                 radius: Appearance.rounding.large
-                color: Theme.colors.surfaceContainer
+                color: root.previewColor
                 MD3EComponents.FloatingActionButtonMenu {
                     objectName: "currentFabMenu"
                     anchors.bottom: parent.bottom
@@ -902,7 +903,7 @@ ScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 300
                 radius: Appearance.rounding.large
-                color: Theme.colors.surfaceContainerLow
+                color: root.previewColor
 
                 RowLayout {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -981,7 +982,7 @@ ScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 168
                 radius: Appearance.rounding.large
-                color: Theme.colors.surfaceContainerLow
+                color: root.previewColor
 
                 MD3EComponents.IconButton {
                     id: notifications
@@ -1090,7 +1091,7 @@ ScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.max(168, Math.min(320, root.availableHeight - 208))
                 radius: Appearance.rounding.large
-                color: Theme.colors.surfaceContainerLow
+                color: root.previewColor
 
                 MD3EComponents.Button {
                     id: menuTrigger
@@ -1184,7 +1185,7 @@ ScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 168
                 radius: Appearance.rounding.large
-                color: Theme.colors.surfaceContainerLow
+                color: root.previewColor
 
                 MD3EComponents.IconButton {
                     id: currentIconButton

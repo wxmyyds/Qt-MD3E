@@ -33,7 +33,8 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 - `MD3E.Color` 提供 46 个语义颜色角色、`ColorEngine` C++ 抽象接口与 `ColorUtils` 颜色计算工具。它不依赖
   MCU 或任何其他 MD3E 模块。
 - `MD3E.Theme` 负责主题状态（`themeMode`、`themeScheme`、`seedColor`、`colorSpec`、
-  `contrastLevel`）、角色覆盖与静态/动态配色调度。静态配色使用内置默认调色板
+  `contrastLevel`）、角色覆盖与静态/动态配色调度。新主题默认请求 spec 2025；MCU 下默认 tonal-spot 动态调色板
+  使用 2025，其他不支持该规范的方案采用有效规范 2021。静态配色使用内置默认调色板
   （spec 2021，种子 `#669cb1`，Light/Dark 两套），数据位于
   `src/color/data/default-palette-{dark,light}.json`，由 `tools/generate_palette.py`
   生成 `ColorPalette.h` 和私有表 `ColorRoles_p.h`；动态配色在启用 MCU 时同步生成，或通过
@@ -58,7 +59,7 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
   生成和校验成功后先提交底色、配置与引擎连接，再同步发出通知。通知回调中再次调用配置 setter 时，
   按请求顺序校验和排队，等当前批次通知完成后逐个发布，在最外层调用返回前完成；
   引擎生成期间不允许递归生成。未知模式、非有限对比度等无效输入保留原状态并报告错误。
-- `Theme.colorSpec` 是请求值；`Theme.effectiveColorSpec` 是上次提交的调色板使用的规范。
+- `Theme.colorSpec` 是请求值；`Theme.effectiveColorSpec` 是上次提交的调色板使用的规范。默认请求规范为 2025；
   静态配色固定为 2021，动态配色仅 tonal-spot、neutral、vibrant、expressive 支持 2025。
   成功执行 `Theme.reset()` 后发出 `themeReset()`，供编辑界面丢弃未生效的输入。
 - `Theme.themeMode`、`dark`、`themeScheme`、`seedColor`、`colorSpec`、`contrastLevel` 和
