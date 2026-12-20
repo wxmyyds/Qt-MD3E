@@ -80,6 +80,21 @@ ScrollView {
         property int clicks: 0
     }
 
+    readonly property FabSettings fabMenu: FabSettings {
+        property bool rtl: false
+        property bool disableSecond: false
+        property int count: 3
+        property string result: "尚未选择"
+        readonly property var actions: [
+            {text: "文档", iconName: "description"},
+            {text: "电子表格", iconName: "table_chart", enabled: !disableSecond},
+            {text: "演示文稿", iconName: "slideshow"},
+            {text: "文件夹", iconName: "create_new_folder"},
+            {text: "绘图", iconName: "draw"},
+            {text: "表单", iconName: "list_alt"}
+        ]
+    }
+
     readonly property QtObject tooltip: QtObject {
         property bool showHeadline: true
         property int actions: 2
@@ -665,6 +680,57 @@ ScrollView {
             Text {
                 Layout.fillWidth: true
                 text: "Small 56　·　Medium 80　·　Large 96\n仅收起时显示操作提示。移除图标后始终显示文字。"
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "FloatingActionButtonMenu"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                Layout.fillWidth: true
+                text: "FAB Menu 悬浮操作菜单"
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Text {
+                objectName: "fabMenuStatus"
+                text: "新建 · " + root.fabMenu.result
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.max(180, Math.min(500, root.availableHeight - 156))
+                radius: Appearance.rounding.large
+                color: Theme.colors.surfaceContainer
+                MD3EComponents.FloatingActionButtonMenu {
+                    objectName: "currentFabMenu"
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    anchors.margins: 24
+                    LayoutMirroring.enabled: root.fabMenu.rtl
+                    text: "新建"
+                    closeText: "关闭新建菜单"
+                    iconName: "add"
+                    size: root.fabMenu.size
+                    variant: root.fabMenu.variant
+                    enabled: root.fabMenu.enabled
+                    actions: root.fabMenu.actions.slice(0, root.fabMenu.count)
+                    onTriggered: index => root.fabMenu.result = actions[index].text
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                text: "点击 + 展开，按 Tab 或方向键选择操作。按 Esc 或点菜单外部关闭。"
                 wrapMode: Text.Wrap
                 color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodyMedium.family

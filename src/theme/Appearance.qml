@@ -129,6 +129,16 @@ QtObject {
         })
     }
 
+    readonly property QtObject fabMenu: QtObject {
+        property real closeSize: 56
+        property real closeIcon: 20
+        property real closeGap: 8
+        property real itemGap: 4
+        property real edgePadding: 8
+        property real stagger: 0.1
+        property QtObject motion: root.animation.expressiveDefaultSpatial
+    }
+
     readonly property QtObject buttonGroup: QtObject {
         property real connectedSpacing: 2
         property real expansion: 0.15

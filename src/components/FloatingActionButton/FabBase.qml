@@ -10,6 +10,8 @@ T.AbstractButton {
     required text
     property string iconName
     property bool _showLabel: false
+    property bool _tooltipEnabled: !_showLabel
+    property real _surfaceRadius: effectiveRadius
     property var _sizes: Appearance.fab.sizes
     property string size: "medium"
     property string variant: "primaryContainer"
@@ -25,29 +27,26 @@ T.AbstractButton {
         ? _sizes[size] : null
     readonly property bool valid: text.trim().length > 0 && !/[\r\n\u2028\u2029]/.test(text)
         && (_showLabel || iconName.trim().length > 0) && !!sizeToken
-        && ["primary", "secondary", "tertiary", "primaryContainer", "secondaryContainer", "tertiaryContainer"]
-            .includes(variant)
+        && !!_palette
     readonly property real effectiveIconSize: sizeToken ? (iconSize > 0 ? iconSize : sizeToken.icon) : 0
     readonly property real effectiveRadius: sizeToken ? sizeToken.radius : 0
     readonly property real fabElevation: !enabled ? 0 : down ? Appearance.fab.pressedElevation
         : hovered ? Appearance.fab.hoveredElevation
         : visualFocus ? Appearance.fab.focusedElevation : Appearance.fab.restingElevation
-    readonly property color defaultContainerColor: {
-        if (variant === "primary") return Theme.colors.primary;
-        if (variant === "secondary") return Theme.colors.secondary;
-        if (variant === "tertiary") return Theme.colors.tertiary;
-        if (variant === "secondaryContainer") return Theme.colors.secondaryContainer;
-        if (variant === "tertiaryContainer") return Theme.colors.tertiaryContainer;
-        return Theme.colors.primaryContainer;
+    readonly property var _palette: {
+        const match = /^(primary|secondary|tertiary)(Container)?$/.exec(variant);
+        if (!match)
+            return null;
+        const set = match[1];
+        const on = "on" + set[0].toUpperCase() + set.slice(1);
+        return { set, accent: Theme.colors[set], onAccent: Theme.colors[on],
+                 container: Theme.colors[set + "Container"], onContainer: Theme.colors[on + "Container"],
+                 useContainer: !!match[2] };
     }
-    readonly property color defaultContentColor: {
-        if (variant === "primary") return Theme.colors.onPrimary;
-        if (variant === "secondary") return Theme.colors.onSecondary;
-        if (variant === "tertiary") return Theme.colors.onTertiary;
-        if (variant === "secondaryContainer") return Theme.colors.onSecondaryContainer;
-        if (variant === "tertiaryContainer") return Theme.colors.onTertiaryContainer;
-        return Theme.colors.onPrimaryContainer;
-    }
+    readonly property color defaultContainerColor: !_palette ? "transparent"
+        : _palette.useContainer ? _palette.container : _palette.accent
+    readonly property color defaultContentColor: !_palette ? "transparent"
+        : _palette.useContainer ? _palette.onContainer : _palette.onAccent
     readonly property color effectiveContainerColor: enabled ? containerColor
         : ColorScheme.applyAlpha(Theme.colors.onSurface, Appearance.fab.disabledContainerOpacity)
     readonly property color effectiveContentColor: enabled ? contentColor
@@ -71,7 +70,7 @@ T.AbstractButton {
 
     Tooltip {
         objectName: "fabTooltip"
-        target: root._showLabel ? null : root
+        target: root._tooltipEnabled ? root : null
         text: root.text
         placement: "below"
         gap: Appearance.tooltip.gap + surface.focusOutset
@@ -98,7 +97,7 @@ T.AbstractButton {
         focusIndicatorColor: root.focusIndicatorColor
         stateLayerColor: root.stateLayerColor
         rippleColor: root.rippleColor
-        radius: root.effectiveRadius
+        radius: root._surfaceRadius
         color: root.effectiveContainerColor
 
         Canvas {

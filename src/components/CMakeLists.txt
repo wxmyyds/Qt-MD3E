@@ -8,6 +8,7 @@ set(component_files
     ExtendedFloatingActionButton/ExtendedFloatingActionButton.qml
     FloatingActionButton/FabBase.qml
     FloatingActionButton/FloatingActionButton.qml
+    FloatingActionButtonMenu/FloatingActionButtonMenu.qml
     IconButton/IconButton.qml
     RippleEffect/RippleEffect.qml
     StateLayer/StateLayer.qml

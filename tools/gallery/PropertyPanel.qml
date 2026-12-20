@@ -16,6 +16,7 @@ ColumnLayout {
     required property QtObject buttonGroup
     required property QtObject floatingActionButton
     required property QtObject extendedFab
+    required property QtObject fabMenu
     required property QtObject tooltip
     required property QtObject badge
 
@@ -270,21 +271,36 @@ ColumnLayout {
     ColumnLayout {
         id: fabPanel
         readonly property bool extended: root.pageId === "ExtendedFloatingActionButton"
-        readonly property QtObject settings: extended ? root.extendedFab : root.floatingActionButton
-        visible: extended || root.pageId === "FloatingActionButton"
+        readonly property bool menu: root.pageId === "FloatingActionButtonMenu"
+        readonly property QtObject settings: menu ? root.fabMenu : extended ? root.extendedFab : root.floatingActionButton
+        visible: menu || extended || root.pageId === "FloatingActionButton"
         Layout.fillWidth: true
         spacing: 6
 
         Repeater {
-            model: fabPanel.extended ? [{key: "withIcon", label: "显示图标"}, {key: "rtl", label: "从右向左"}] : []
+            model: fabPanel.menu ? 5 : 0
+            delegate: MD3EComponents.Button {
+                required property int index
+                Layout.fillWidth: true
+                objectName: "fabMenu-count-" + (index + 2)
+                text: "操作数量 · " + (index + 2)
+                variant: root.fabMenu.count === index + 2 ? "tonal" : "text"
+                onClicked: root.fabMenu.count = index + 2
+            }
+        }
+        Repeater {
+            model: fabPanel.menu ? [{key: "disableSecond", label: "禁用第二项", menu: true},
+                                    {key: "rtl", label: "从右向左", menu: true}]
+                : fabPanel.extended ? [{key: "withIcon", label: "显示图标"}, {key: "rtl", label: "从右向左"}] : []
             delegate: MD3EComponents.Button {
                 required property var modelData
                 Layout.fillWidth: true
-                objectName: "extendedFab-" + modelData.key
+                readonly property QtObject options: modelData.menu ? root.fabMenu : root.extendedFab
+                objectName: (modelData.menu ? "fabMenu-" : "extendedFab-") + modelData.key
                 text: modelData.label
                 checkable: true
-                checked: root.extendedFab[modelData.key]
-                onToggled: root.extendedFab[modelData.key] = checked
+                checked: options[modelData.key]
+                onToggled: options[modelData.key] = checked
             }
         }
         Repeater {
