@@ -21,6 +21,12 @@
 | [ExtendedFloatingActionButton](components/ExtendedFloatingActionButton.md) | 单行文字，可带图标；有图标时支持收展 | `small`、`medium`、`large`；沿用普通 FAB 的六种配色，收起后显示提示 |
 | [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md) | 从普通 FAB 错峰展开 2～6 个相关操作，操作项无阴影 | 三档入口尺寸、六种入口配色，短窗口中列表在固定关闭按钮后方滚动 |
 
+## 内容容器
+
+| 组件 | 用途 | 变体与配置 |
+| --- | --- | --- |
+| [Card](components/Card.md) | 将同一主题的内容和操作放入自由布局的卡片，可选整卡点击或卡内独立操作 | `filled`、`elevated`、`outlined`；支持拖动状态、键盘焦点和禁用配色 |
+
 ## 菜单与提示
 
 | 组件 | 用途 | 变体与配置 |

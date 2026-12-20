@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import MD3E.Theme
+import MD3E.Icons
 import MD3E.Components as MD3EComponents
 
 // 显示当前选中组件的预览。每个条目都直接渲染真实的组件库组件，
@@ -125,6 +126,19 @@ ScrollView {
         property bool shown: true
         property bool rtl: false
         property var value: 12
+    }
+
+    readonly property QtObject card: QtObject {
+        property string variant: "filled"
+        property bool clickable: false
+        property bool dragged: false
+        property bool enabled: true
+        property bool rtl: false
+        property int clicks: 0
+        property string result: "尚未操作"
+        function activate(source) {
+            result = source + " · 查看行程 × " + (++clicks);
+        }
     }
 
     readonly property QtObject menu: QtObject {
@@ -1055,6 +1069,97 @@ ScrollView {
                         }
                     }
                 }
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "Card"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                text: "Card 卡片"
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: !root.card.enabled ? "卡片已禁用，不响应操作"
+                    : root.card.dragged ? "拖动状态预览，不响应点击"
+                    : root.card.clickable ? "点击整张卡片，或聚焦后按空格或回车" : "卡片仅承载内容，请点击卡内按钮"
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: currentCard.implicitHeight + 64
+                radius: Appearance.rounding.large
+                color: root.previewColor
+
+                MD3EComponents.Card {
+                    id: currentCard
+                    objectName: "currentCard"
+                    anchors.centerIn: parent
+                    width: Math.max(0, Math.min(360, parent.width - 48))
+                    variant: root.card.variant
+                    clickable: root.card.clickable
+                    enabled: root.card.enabled
+                    dragged: root.card.dragged
+                    LayoutMirroring.enabled: root.card.rtl
+                    LayoutMirroring.childrenInherit: true
+                    Accessible.name: "查看湖畔徒步行程"
+                    onClicked: root.card.activate("整卡")
+
+                    ColumnLayout {
+                        spacing: 12
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 96
+                            radius: Appearance.rounding.small
+                            color: Theme.colors.tertiaryContainer
+                            MaterialSymbol {
+                                anchors.centerIn: parent
+                                iconSize: 48
+                                text: "landscape"
+                                color: Theme.colors.onTertiaryContainer
+                                Accessible.ignored: true
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: "湖畔徒步"
+                            color: currentCard.contentColor
+                            font.family: Typography.titleLarge.family
+                            font.pixelSize: Typography.titleLarge.pixelSize
+                            wrapMode: Text.Wrap
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: "周六上午 9:00 从北门出发，沿湖步道全程约 6 公里。"
+                            color: Theme.colors.onSurfaceVariant
+                            font.family: Typography.bodyMedium.family
+                            font.pixelSize: Typography.bodyMedium.pixelSize
+                            wrapMode: Text.Wrap
+                        }
+                        MD3EComponents.Button {
+                            objectName: "cardDetails"
+                            Layout.alignment: Qt.AlignRight
+                            visible: !currentCard.clickable
+                            text: "查看行程"
+                            onClicked: root.card.activate("卡内按钮")
+                        }
+                    }
+                }
+            }
+            Text {
+                objectName: "cardStatus"
+                text: root.card.result
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
             }
         }
 

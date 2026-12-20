@@ -23,6 +23,7 @@ Rectangle {
         { id: "Tooltip", label: "Tooltip 提示", category: "组件" },
         { id: "Badge", label: "Badge 徽标", category: "组件" },
         { id: "Menu", label: "Menu 菜单", category: "组件" },
+        { id: "Card", label: "Card 卡片", category: "组件" },
     ]
 
     property bool inspectorOpen: true
@@ -212,6 +213,7 @@ Rectangle {
                         tooltip: componentPage.tooltip
                         badge: componentPage.badge
                         menu: componentPage.menu
+                        card: componentPage.card
                     }
                 }
             }
