@@ -6,6 +6,7 @@ set(component_files
     Button/ButtonSurface.qml
     Button/SurfaceShadow.qml
     ButtonGroup/ButtonGroup.qml
+    Card/Card.qml
     ExtendedFloatingActionButton/ExtendedFloatingActionButton.qml
     FloatingActionButton/FabBase.qml
     FloatingActionButton/FloatingActionButton.qml

@@ -73,6 +73,23 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject card: QtObject {
+        property real radius: 12
+        property real padding: 16
+        property real minimumTarget: 48
+        property real outlineWidth: 1
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledOutlineOpacity: 0.12
+        property real disabledContainerOpacity: 0.38
+        property real disabledContentOpacity: 0.38
+        property real restingElevation: 1
+        property real hoveredElevation: 3
+        property real draggedElevation: 8
+        property real flatHoveredElevation: 1
+        property real flatDraggedElevation: 6
+    }
+
     readonly property QtObject badge: QtObject {
         property real dotSize: 6
         property real height: 16

@@ -21,6 +21,7 @@ ColumnLayout {
     required property QtObject tooltip
     required property QtObject badge
     required property QtObject menu
+    required property QtObject card
 
     spacing: 10
 
@@ -439,6 +440,41 @@ ColumnLayout {
             checkable: true
             checked: root.badge.rtl
             onToggled: root.badge.rtl = checked
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Card"
+        Layout.fillWidth: true
+        spacing: 6
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: ["filled", "elevated", "outlined"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    objectName: "card-variant-" + modelData
+                    text: modelData
+                    size: "extraSmall"
+                    variant: root.card.variant === modelData ? "tonal" : "text"
+                    onClicked: root.card.variant = modelData
+                }
+            }
+        }
+        Repeater {
+            model: ["clickable", "dragged", "enabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property int index
+                required property string modelData
+                objectName: "card-" + modelData
+                Layout.fillWidth: true
+                text: ["整卡点击", "预览拖动状态", "启用", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.card[modelData]
+                onToggled: root.card[modelData] = checked
+            }
         }
     }
 
