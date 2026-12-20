@@ -38,7 +38,7 @@ T.Button {
     property real elevation: {
         if (!enabled)
             return 0;
-        const lifted = hovered && !down && !visualFocus;
+        const lifted = !surface.group && hovered && !down && !visualFocus;
         if (isElevated)
             return lifted ? Appearance.button.hoveredElevation : Appearance.button.restingElevation;
         return lifted && (isFilled || isTonal) ? Appearance.button.restingElevation : 0;
