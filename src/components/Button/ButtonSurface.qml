@@ -15,6 +15,7 @@ Rectangle {
     readonly property real focusOutset: control.visualFocus ? tokens.focusOffset + tokens.focusThickness : 0
     readonly property var group: control.parent instanceof ButtonGroup ? control.parent : null
     readonly property var slot: group ? group.slots[group.members.indexOf(control)] : null
+    property bool animateSurface: true
     property real preferredWidth: control.implicitWidth
     property real minimumContentWidth: control.contentItem.implicitWidth
     property real pressure: group && !group.connected && control.down && control.enabled && control.visible ? 1 : 0
@@ -105,10 +106,11 @@ Rectangle {
     bottomLeftRadius: topLeftRadius
     topRightRadius: Math.max(0, Math.min(rightCorner, width / 2, height / 2))
     bottomRightRadius: topRightRadius
-    Behavior on leftCorner { Spatial {} }
-    Behavior on rightCorner { Spatial {} }
+    Behavior on leftCorner { enabled: surface.animateSurface; Spatial {} }
+    Behavior on rightCorner { enabled: surface.animateSurface; Spatial {} }
     Behavior on pressure { Spatial {} }
     Behavior on color {
+        enabled: surface.animateSurface
         ColorAnimation {
             duration: Appearance.animation.expressiveEffects.duration
             easing.type: Appearance.animation.expressiveEffects.type

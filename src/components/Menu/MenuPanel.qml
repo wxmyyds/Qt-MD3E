@@ -15,11 +15,7 @@ Item {
     readonly property bool rtl: session.rtl
     readonly property bool scrolling: column.height > height
     readonly property bool active: session.panels.length === depth + 1
-    // Reserve columns for the whole panel, independent of individual check states.
     readonly property real iconColumn: style.iconSize + style.spacing
-    readonly property real checkColumn: menu.selectionMode === "action" ? 0 : iconColumn
-    readonly property real labelStart: style.horizontalPadding + checkColumn
-        + (entries.some(e => !!e.iconName) ? iconColumn : 0)
     readonly property real preferredWidth: {
         let widest = style.minimumWidth;
         for (let i = 0; i < rows.count; ++i) {
@@ -50,8 +46,9 @@ Item {
     readonly property real leftX: anchor.x - width - style.offset
     readonly property bool onLeft: rtl ? leftX >= edge || rightX > endX : rightX > endX && leftX >= edge
     property real corner: !active ? style.inactiveRadius : depth ? style.activeRadius : style.radius
-    Behavior on corner { NumberAnimation { duration: panel.style.motion.duration } }
-    objectName: "menuPanel-" + depth
+    Behavior on corner { MenuMotion { spec: panel.style.motion } }
+    readonly property bool inStack: session.panels[depth] === panel
+    objectName: inStack ? "menuPanel-" + depth : ""
     Accessible.role: Accessible.PopupMenu
     Accessible.name: ownerRow ? ownerRow.entry.text : ""
     width: Math.max(0, Math.min(session.width - 2 * edge, style.maximumWidth, preferredWidth))
@@ -60,14 +57,25 @@ Item {
         : rtl ? anchor.x + anchorWidth - width : anchor.x)))
     y: Math.round(Math.max(edge, Math.min(endY, ownerRow ? anchor.y - inset
         : above ? anchor.y - height - style.offset : anchor.y + anchorHeight + style.offset)))
-    transformOrigin: ownerRow ? (onLeft ? Item.TopRight : Item.TopLeft)
-        : above ? (rtl ? Item.BottomRight : Item.BottomLeft) : (rtl ? Item.TopRight : Item.TopLeft)
-    NumberAnimation on scale {
-        id: emergence
-        from: 0.9; to: 1
-        duration: panel.style.motion.duration
-        easing.type: panel.style.motion.type
-        easing.bezierCurve: panel.style.motion.bezierCurve
+    property bool presented: false
+    property real expansion: presented ? 1 : style.closedScale
+    opacity: presented ? 1 : 0
+    enabled: presented
+    Behavior on opacity { MenuMotion { spec: panel.style.effectsMotion } }
+    Behavior on expansion { MenuMotion { id: emergence; spec: panel.style.motion } }
+    // Midpoint of the overlap, or the nearest edge for disjoint bounds.
+    function pivot(start, length, extent) {
+        return (Math.min(extent, Math.max(0, start)) + Math.min(extent, Math.max(0, start + length))) / 2;
+    }
+    transform: Scale {
+        origin.x: panel.pivot(panel.anchor.x - panel.x, panel.anchorWidth, panel.width)
+        origin.y: panel.pivot(panel.anchor.y - panel.y, panel.anchorHeight, panel.height)
+        xScale: panel.expansion
+        yScale: panel.expansion
+    }
+    function retire() {
+        presented = false;
+        destroy(style.effectsMotion.duration);
     }
 
     function focusAt(index) {
@@ -152,8 +160,17 @@ Item {
             let start = 0;
             for (const end of breaks.concat(panel.height)) {
                 const corner = Math.min(radius, panel.width / 2, (end - start) / 2);
-                if (corner > 0)
-                    ctx.roundedRect(bleed, bleed + start, panel.width, end - start, corner, corner);
+                const top = start === 0 ? corner : Math.min(corner, panel.style.inactiveRadius);
+                const bottom = end === panel.height ? corner : Math.min(corner, panel.style.inactiveRadius);
+                const right = bleed + panel.width;
+                const y = bleed + start;
+                const base = bleed + end;
+                ctx.moveTo(bleed + top, y);
+                ctx.arcTo(right, y, right, base, top);
+                ctx.arcTo(right, base, bleed, base, bottom);
+                ctx.arcTo(bleed, base, bleed, y, bottom);
+                ctx.arcTo(bleed, y, right, y, top);
+                ctx.closePath();
                 start = end + panel.style.gap;
             }
             ctx.shadowColor = ColorScheme.applyAlpha(shade, panel.style.shadowOpacity);
@@ -198,7 +215,6 @@ Item {
                     readonly property point panelPosition: Qt.point(panel.x, panel.y + y + before - viewport.contentY)
                     readonly property bool available: entry.enabled !== false
                     readonly property bool chosen: panel.menu.selectedPaths.some(p => p.join() === path.join())
-                    readonly property bool branch: panel.session.panels[panel.depth + 1]?.ownerRow === row
                     readonly property bool gap: !panel.scrolling && entry.groupBreak === "gap"
                     readonly property bool first: !index || gap
                     readonly property bool last: index === panel.entries.length - 1
@@ -206,6 +222,12 @@ Item {
                     readonly property real before: entry.groupBreak ? panel.inset * 2 + panel.style.gap : first ? panel.inset : 0
                     readonly property real after: index === panel.entries.length - 1 ? panel.inset : 0
                     readonly property real pad: panel.style.horizontalPadding
+                    readonly property bool hasIcon: !!entry.iconName
+                    property real checkSpace: chosen || hasIcon ? panel.iconColumn : 0
+                    Behavior on checkSpace { MenuMotion { spec: panel.style.motion } }
+                    readonly property real labelStart: pad + Math.max(0, checkSpace)
+                    readonly property real maxLeading: hasIcon || (panel.menu.selectionMode !== "action" && !entry.children)
+                        ? panel.iconColumn : 0
                     readonly property real spacing: panel.style.spacing
                     readonly property bool visualFocus: activeFocus && panel.session.keyboard
                     readonly property real trailing: (tail.text ? Math.min(tail.implicitWidth, panel.style.maximumWidth / 3) + spacing : 0)
@@ -214,8 +236,8 @@ Item {
                     readonly property color ink: !available ? ColorScheme.applyAlpha(Theme.colors.onSurface,
                         Appearance.button.disabledContentOpacity) : chosen ? panel.menu.selectedContentColor : panel.menu.contentColor
                     readonly property color detail: !available || chosen ? ink : panel.menu.secondaryColor
-                    objectName: "menuItem-" + path.join("-")
-                    implicitWidth: panel.labelStart + pad + trailing + Math.max(title.implicitWidth, support.implicitWidth)
+                    objectName: panel.inStack ? "menuItem-" + path.join("-") : ""
+                    implicitWidth: 2 * pad + maxLeading + trailing + Math.max(title.implicitWidth, support.implicitWidth)
                     width: panel.width
                     height: before + targetHeight + after
                     Accessible.role: Accessible.MenuItem
@@ -246,13 +268,32 @@ Item {
                         y: row.before + (row.targetHeight - height) / 2
                         width: Math.max(0, row.width - x * 2)
                         height: Math.max(panel.style.itemHeight, labels.height + 2 * panel.style.verticalPadding)
-                        radius: row.chosen || row.branch || row.first || row.last ? panel.style.selectedRadius : panel.style.itemRadius
-                        color: row.chosen ? panel.menu.selectedContainerColor : "transparent"
-                        Behavior on radius { NumberAnimation { duration: panel.style.motion.duration } }
+                        property real upper: row.chosen || row.first ? panel.style.selectedRadius : panel.style.itemRadius
+                        property real lower: row.chosen || row.last ? panel.style.selectedRadius : panel.style.itemRadius
+                        topLeftRadius: upper
+                        topRightRadius: upper
+                        bottomLeftRadius: lower
+                        bottomRightRadius: lower
+                        color: row.chosen && row.available ? panel.menu.selectedContainerColor
+                            : ColorScheme.applyAlpha(panel.menu.selectedContainerColor, 0)
+                        Behavior on upper { MenuMotion { spec: panel.style.motion } }
+                        Behavior on lower { MenuMotion { spec: panel.style.motion } }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: panel.style.effectsMotion.duration
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: panel.style.effectsMotion.curve
+                            }
+                        }
+                        // Turn the shared feedback layers' leading/trailing corners into top/bottom corners.
                         StateLayer {
                             objectName: "menuItemState"
-                            anchors.fill: parent
-                            layerRadius: parent.radius
+                            anchors.centerIn: parent
+                            width: parent.height
+                            height: parent.width
+                            rotation: 90
+                            leftRadius: surface.upper
+                            rightRadius: surface.lower
                             color: row.ink
                             enabled: row.available
                             hovered: pointer.containsMouse
@@ -261,16 +302,23 @@ Item {
                         }
                         RippleEffect {
                             id: ripple
-                            anchors.fill: parent
+                            anchors.centerIn: parent
+                            width: parent.height
+                            height: parent.width
+                            rotation: 90
                             enabled: row.available
-                            shapeRadius: parent.radius
+                            leftRadius: surface.upper
+                            rightRadius: surface.lower
                             color: row.ink
                         }
                         Rectangle {
                             objectName: "menuItemFocus"
                             anchors.fill: parent
                             visible: row.visualFocus
-                            radius: parent.radius
+                            topLeftRadius: surface.upper
+                            topRightRadius: surface.upper
+                            bottomLeftRadius: surface.lower
+                            bottomRightRadius: surface.lower
                             color: "transparent"
                             border.width: Appearance.button.focusThickness
                             border.color: panel.menu.focusIndicatorColor
@@ -281,31 +329,31 @@ Item {
                         width: parent.width
                         height: row.targetHeight
                         clip: true
-                        MaterialSymbol {
+                        Item {
+                            objectName: "menuLeading"
                             x: panel.rtl ? parent.width - row.pad - width : row.pad
-                            anchors.verticalCenter: parent.verticalCenter
-                            iconSize: panel.style.iconSize
-                            width: iconSize
-                            visible: row.chosen
-                            text: "check"
-                            color: row.detail
-                            Accessible.ignored: true
-                        }
-                        MaterialSymbol {
-                            readonly property real offset: row.pad + panel.checkColumn
-                            x: panel.rtl ? parent.width - offset - width : offset
-                            anchors.verticalCenter: parent.verticalCenter
-                            iconSize: panel.style.iconSize
-                            width: iconSize
-                            text: row.entry.iconName ?? ""
-                            color: row.detail
-                            Accessible.ignored: true
+                            width: Math.max(0, row.checkSpace)
+                            height: parent.height
+                            // Reveal the icon and its gap together, never over the label.
+                            clip: width < panel.iconColumn
+                            opacity: row.chosen || row.hasIcon ? 1 : 0
+                            Behavior on opacity { MenuMotion { spec: panel.style.effectsMotion } }
+                            MaterialSymbol {
+                                objectName: "menuLeadingIcon"
+                                x: panel.rtl ? row.spacing : parent.width - panel.iconColumn
+                                anchors.verticalCenter: parent.verticalCenter
+                                iconSize: panel.style.iconSize
+                                width: iconSize
+                                text: row.hasIcon && !row.chosen ? row.entry.iconName : "check"
+                                color: row.detail
+                                Accessible.ignored: true
+                            }
                         }
                         Column {
                             id: labels
                             anchors.verticalCenter: parent.verticalCenter
-                            x: panel.rtl ? row.pad + row.trailing : panel.labelStart
-                            width: Math.max(0, parent.width - panel.labelStart - row.pad - row.trailing)
+                            x: panel.rtl ? row.pad + row.trailing : row.labelStart
+                            width: Math.max(0, parent.width - row.labelStart - row.pad - row.trailing)
                             Label {
                                 id: title
                                 objectName: "menuItemTitle"
@@ -375,7 +423,8 @@ Item {
                             onPressed: mouse => {
                                 panel.session.keyboard = false;
                                 panel.session.pendingHover = null;
-                                ripple.startAt(mouse.x - surface.x, mouse.y + row.before - surface.y);
+                                const origin = mapToItem(ripple, mouse.x, mouse.y);
+                                ripple.startAt(origin.x, origin.y);
                             }
                             onReleased: ripple.finish()
                             onCanceled: ripple.clear()

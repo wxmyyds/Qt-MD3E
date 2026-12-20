@@ -42,7 +42,9 @@ FloatingActionButtonMenu {
 可分别覆盖 `itemContainerColor`、`itemContentColor`、`closeContainerColor`、`closeContentColor`。尺寸与动画由 `Appearance.fabMenu`、普通 FAB 和中号 Button 的令牌控制，无需可选 Animation 模块。
 
 - 入口以顶部尾角为锚点变成直径 56 的圆形关闭按钮，图标 20。菜单项使用 [Button](Button.md) 的中号圆形样式：高 56、图标 24、图文间距 8、两侧内边距各 24，文字为 `titleMedium`。项宽随内容变化，项间距 4，最下项与关闭按钮相隔 8。单位均为 Qt 逻辑像素。
-- 菜单项自下向上错开缩放并淡入，关闭时反向收起。默认展开 500 ms、退出 200 ms。悬停和聚焦使用状态层，键盘聚焦显示焦点环，按下使用有界涟漪；禁用项使用按钮的禁用颜色，不响应激活。
+- 入口变形时同步调整尺寸、圆角、容器与图标颜色和图标大小，进度过半时切换图标。菜单项自下向上依次从尾侧展开宽度并独立淡入；关闭时自上向下收窄并淡出。各行位置和高度保持不变，图文沿尾侧对齐，不随宽度缩放。RTL 时尾侧在左边。
+- `Appearance.fabMenu.staggerMotion` 控制错峰进度（SlowEffects，默认 300 ms），`itemMotion` 控制入口变形和每项宽度（FastSpatial，350 ms），`effectsMotion` 控制每项透明度（FastEffects，150 ms）。这些时长分别作用于重叠运行的动画，不是整个菜单的开合时长。
+- 悬停和聚焦使用状态层，键盘聚焦显示焦点环，按下使用有界涟漪；禁用项使用按钮的禁用颜色，不响应激活。
 
 ## 导航与限制
 

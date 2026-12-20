@@ -129,9 +129,48 @@ QtObject {
         })
     }
 
+    // Sample the unit-mass step response as cubic Hermite segments. Spatial springs
+    // overshoot, whereas critically damped effects remain in the opacity range.
+    component MotionSpring: QtObject {
+        required property int duration
+        required property real stiffness
+        required property real dampingRatio
+        readonly property var curve: {
+            const omega = Math.sqrt(stiffness);
+            const decay = dampingRatio * omega;
+            const frequency = Math.sqrt(Math.max(0, stiffness - decay * decay));
+            // QEasingCurve in Qt 6.8 supports at most ten cubic segments.
+            const steps = 10;
+            const dt = duration / (1000 * steps);
+            const points = [];
+            let y = 0, slope = 0;
+            for (let i = 1; i <= steps; ++i) {
+                const t = i * dt;
+                const e = Math.exp(-decay * t);
+                const s = frequency ? Math.sin(frequency * t) / frequency : t;
+                const value = i === steps ? 1 : 1 - e * (Math.cos(frequency * t) + decay * s);
+                const tangent = i === steps ? 0 : e * stiffness * s * dt / 3;
+                points.push((i - 2/3) / steps, y + slope, (i - 1/3) / steps, value - tangent,
+                            i / steps, value);
+                y = value;
+                slope = tangent;
+            }
+            return points;
+        }
+    }
+    readonly property MotionSpring fastSpatial: MotionSpring {
+        stiffness: 800; dampingRatio: 0.6; duration: root.durations.expressiveFastSpatial
+    }
+    readonly property MotionSpring fastEffects: MotionSpring {
+        stiffness: 3800; dampingRatio: 1; duration: root.durations.expressiveFastEffects
+    }
+    readonly property MotionSpring slowEffects: MotionSpring {
+        stiffness: 800; dampingRatio: 1; duration: root.durations.expressiveSlowEffects
+    }
+
     readonly property QtObject menu: QtObject {
-        property real minimumWidth: 160
-        property real maximumWidth: 320
+        property real minimumWidth: 112
+        property real maximumWidth: 280
         property real edge: 8
         property real offset: 4
         property real padding: 4
@@ -155,7 +194,9 @@ QtObject {
         property QtObject label: Typography.bodyLarge
         property QtObject supporting: Typography.bodyMedium
         property QtObject trailing: Typography.labelSmall
-        property QtObject motion: root.animation.expressiveDefaultEffects
+        property real closedScale: 0.8
+        property QtObject motion: root.fastSpatial
+        property QtObject effectsMotion: root.fastEffects
     }
 
     readonly property QtObject fabMenu: QtObject {
@@ -164,8 +205,9 @@ QtObject {
         property real closeGap: 8
         property real itemGap: 4
         property real edgePadding: 8
-        property real stagger: 0.1
-        property QtObject motion: root.animation.expressiveDefaultSpatial
+        property QtObject staggerMotion: root.slowEffects
+        property QtObject itemMotion: root.fastSpatial
+        property QtObject effectsMotion: root.fastEffects
     }
 
     readonly property QtObject buttonGroup: QtObject {

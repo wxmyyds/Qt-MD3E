@@ -102,15 +102,22 @@ Item {
             menu.selectionMode = data.mode;
             menu.items = [{text: "Name", selected: true, iconName: data.icons ? "folder" : ""},
                           {text: "File type", trailingText: "F"}];
-            const start = Appearance.menu.horizontalPadding + (data.icons ? 2 : 1)
-                * (Appearance.menu.iconSize + Appearance.menu.spacing);
             function checkStart(i) {
                 const r = row(i);
+                const start = Appearance.menu.horizontalPadding + (r.chosen || r.entry.iconName
+                    ? Appearance.menu.iconSize + Appearance.menu.spacing : 0);
+                tryCompare(r, "labelStart", start);
+                const leading = findChild(r, "menuLeading");
+                tryCompare(leading, "opacity", r.chosen || r.entry.iconName ? 1 : 0);
+                compare(leading.width, start - Appearance.menu.horizontalPadding);
+                if (leading.width)
+                    compare(findChild(r, "menuLeadingIcon").text, r.chosen ? "check" : r.entry.iconName);
                 const title = findChild(r, "menuItemTitle");
                 const x = title.mapToItem(r, 0, 0).x;
                 compare(data.rtl ? r.width - x - title.width : x, start);
             }
             open();
+            const width = row(0).width;
             verify(row(0).chosen && !row(1).chosen);
             checkStart(0);
             checkStart(1);
@@ -122,6 +129,31 @@ Item {
             verify(row(1).chosen && !ring(1));
             checkStart(0);
             checkStart(1);
+            compare(row(1).width, width);
+            if (data.mode === "multiple") {
+                mouseClick(row(0));
+                verify(!row(0).chosen);
+                checkStart(0);
+            }
+        }
+        function test_popupMotion() {
+            menu.open();
+            const panel = item("menuPanel-0");
+            compare(panel.expansion, 0.8);
+            compare(panel.opacity, 0);
+            tryCompare(menu, "opened", true);
+            tryCompare(panel, "expansion", 1);
+            compare(panel.opacity, 1);
+            keyClick(Qt.Key_End);
+            keyClick(Qt.Key_Right);
+            const child = item("menuPanel-1");
+            compare(child.expansion, 0.8);
+            tryCompare(child, "expansion", 1);
+            tryCompare(panel, "corner", Appearance.menu.inactiveRadius);
+            keyClick(Qt.Key_Escape);
+            verify(!child.presented);
+            verify(row(2).activeFocus);
+            tryCompare(panel, "corner", Appearance.menu.radius);
         }
         function test_keyboard() {
             open();

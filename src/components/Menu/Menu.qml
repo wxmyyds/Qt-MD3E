@@ -121,14 +121,19 @@ Item {
             pendingHover = null;
             const removed = panels.slice(count);
             panels = panels.slice(0, count);
-            for (const panel of removed.reverse())
-                panel.destroy();
+            for (const panel of removed.reverse()) {
+                if (dismissing)
+                    panel.destroy();
+                else
+                    panel.retire();
+            }
         }
         function push(list, path, owner) {
             const panel = panelFactory.createObject(contentItem, {
                 entries: list, prefix: path, ownerRow: owner, depth: panels.length
             });
             panels = panels.concat(panel);
+            panel.presented = true;
             panel.focusAt(0);
         }
         function back() {
@@ -180,6 +185,8 @@ Item {
         onAboutToHide: {
             dismissing = true;
             pendingHover = null;
+            for (const panel of panels)
+                panel.presented = false;
             // Supply the input reason before Popup restores focus automatically.
             if (root.target && root.target.visible && root.target.enabled)
                 root.target.forceActiveFocus(keyboard ? Qt.TabFocusReason : Qt.MouseFocusReason);
@@ -188,12 +195,9 @@ Item {
             trim(0);
             root.closed();
         }
-        exit: Transition {
-            NumberAnimation { property: "opacity"; to: 0; duration: Appearance.animation.expressiveFastEffects.duration }
-        }
-        enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Appearance.menu.motion.duration }
-        }
+        // Keep the modal overlay alive until the per-panel transitions finish.
+        enter: Transition { PauseAnimation { duration: Appearance.menu.motion.duration } }
+        exit: Transition { PauseAnimation { duration: Appearance.menu.effectsMotion.duration } }
         contentItem: Item {
             MouseArea {
                 anchors.fill: parent

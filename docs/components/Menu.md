@@ -57,13 +57,13 @@ MD.Button {
 | `standard`（默认） | surfaceContainerLow / onSurface / onSurfaceVariant | tertiaryContainer / onTertiaryContainer |
 | `vibrant` | tertiaryContainer / onTertiaryContainer / onTertiaryContainer | tertiary / onTertiary |
 
-跟随明暗主题。可覆盖 `containerColor`、`contentColor`、`secondaryColor`、`selectedContainerColor`、`selectedContentColor` 和 `focusIndicatorColor`。禁用内容用 onSurface 的 38% 不透明度。选中项同时以形状、颜色和对勾标识。单选和多选菜单的每一行都预留对勾列（默认 20 + 12），未选中时留空。同层有前置图标时再统一预留图标列。切换选择不改变文字起点，RTL 下从右侧对齐。
+跟随明暗主题。可覆盖 `containerColor`、`contentColor`、`secondaryColor`、`selectedContainerColor`、`selectedContentColor` 和 `focusIndicatorColor`。禁用内容用 onSurface 的 38% 不透明度。选中项同时以形状、颜色和对勾标识。单选和多选都不为未选项留空列。没有前置图标时，未选项文字从 16 开始，选中后对勾展开，文字移到 48；已有前置图标的项在原位切换图标和对勾，不叠加第二列。RTL 从右侧计算。面板按可能出现的最宽内容测量，切换选择不改变面板宽度。
 
 `Appearance.menu` 集中管理默认值，单位为 Qt 逻辑像素：
 
-- 按最宽项计算面板宽度，默认范围 160～320，窗口边距 8，锚点间隔 4。正常外圆角 16，进入子菜单时父级变为 8，活动子菜单为 24。组内留白 4，组间空隙 2。
-- 单行视觉高度至少 44，操作目标至少 48。水平内边距 16，内容间距 12，首尾图标 20。普通中间项圆角 4，首尾项、选中项和已展开的父项为 12。主文字 `bodyLarge`，辅助文字 `bodyMedium`，尾部文字 `labelSmall`。
-- 默认入场从锚点方向缩放并淡入，圆角变化和入场使用 200 ms，整体退出淡出 150 ms。悬停、聚焦和按下复用状态层，按下使用有界涟漪。菜单不压暗背景，点击外部关闭且不穿透。
+- 按最宽项计算面板宽度，默认范围 112～280，窗口边距 8，锚点间隔 4。正常外圆角 16，进入子菜单时父级变为 8，活动子菜单为 24。组内留白 4，组间空隙 2，相邻组的接合侧圆角为 8。
+- 单行视觉高度至少 44，操作目标至少 48。水平内边距 16，内容间距 12，首尾图标 20。普通项圆角 4，首尾项朝向组外的一侧为 12，选中项四角均为 12。主文字 `bodyLarge`，辅助文字 `bodyMedium`，尾部文字 `labelSmall`。
+- 主菜单与子菜单以锚点为变换中心，在 80% 和 100% 之间缩放并独立淡入淡出。参考 [KernelSU Material 下拉菜单](https://github.com/tiann/KernelSU/blob/aa2bf79f14b2ccb416f6e9cf5cc7ff3d76210e15/manager/app/src/main/java/me/weishu/kernelsu/ui/component/material/SegmentedList.kt) 使用的 AndroidX Material 3 1.5.0 Expressive 动效。Qt 使用分段曲线近似弹簧：缩放、圆角和对勾占宽使用 FastSpatial（刚度 800、阻尼比 0.6、350 ms），透明度和选中底色使用 FastEffects（3800、1、150 ms）。退出淡出后移除面板。悬停、聚焦和按下复用状态层，按下使用有界涟漪。菜单不压暗背景，点击外部关闭且不穿透。
 
 ## 导航、无障碍与限制
 
