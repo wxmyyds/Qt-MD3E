@@ -359,8 +359,14 @@ Item {
                             id: pointer
                             anchors.fill: parent
                             hoverEnabled: true
-                            onPositionChanged: {
-                                if (!pressed && !emergence.running && !viewport.moving && panel.menu.opened) {
+                            onPositionChanged: mouse => {
+                                // Scaling the panel moves local coordinates under a stationary cursor.
+                                const pos = mapToItem(null, mouse.x, mouse.y);
+                                const previous = panel.session.pointerPosition;
+                                const moved = Math.round(pos.x) !== Math.round(previous.x)
+                                    || Math.round(pos.y) !== Math.round(previous.y);
+                                panel.session.pointerPosition = pos;
+                                if (moved && !pressed && !emergence.running && !viewport.moving && panel.menu.opened) {
                                     panel.session.keyboard = false;
                                     panel.session.pendingHover = row;
                                 }

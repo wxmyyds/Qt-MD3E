@@ -97,6 +97,7 @@ Item {
         property var selection: []
         property bool dismissing: false
         property bool keyboard: false
+        property point pointerPosition: Qt.point(-1, -1)
         property Item pendingHover
         onPendingHoverChanged: pendingHover ? hoverTimer.restart() : hoverTimer.stop()
         Timer {
