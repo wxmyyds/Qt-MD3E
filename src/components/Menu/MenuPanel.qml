@@ -453,7 +453,8 @@ Item {
         }
     }
     Rectangle {
-        visible: panel.scrolling
+        objectName: "menuScrollIndicator-" + panel.depth
+        visible: panel.scrolling && viewport.moving
         width: panel.style.scrollWidth
         height: viewport.visibleArea.heightRatio * panel.height
         x: panel.rtl ? 0 : panel.width - width

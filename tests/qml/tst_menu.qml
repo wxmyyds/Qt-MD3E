@@ -299,12 +299,27 @@ Item {
             verify(!row(1).gap);
             const view = item("menuViewport-0");
             verify(view.contentHeight > view.height);
+            const indicator = item("menuScrollIndicator-0");
+            verify(!indicator.visible);
+            const touch = touchEvent(view);
+            touch.press(0, view, 60, 260).commit();
+            // Allow Flickable to cross the drag threshold and take the grab before scrolling.
+            for (const y of [236, 210, 180, 150]) {
+                wait(40);
+                touch.move(0, view, 60, y).commit();
+            }
+            tryVerify(() => view.contentY > 0);
+            verify(indicator.visible);
+            touch.release(0, view, 60, 150).commit();
+            tryCompare(view, "moving", false);
+            verify(!indicator.visible);
             keyClick(Qt.Key_End);
             verify(row(19).activeFocus);
             verify(view.contentY > 0);
             keyClick(Qt.Key_Home);
             verify(row(0).activeFocus);
             compare(view.contentY, 0);
+            verify(!indicator.visible);
         }
         function test_lifecycle() {
             open();
