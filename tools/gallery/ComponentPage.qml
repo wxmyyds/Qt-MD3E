@@ -66,6 +66,24 @@ ScrollView {
         property bool enabled: true
     }
 
+    readonly property QtObject splitButton: QtObject {
+        property string size: "small"
+        property string variant: "filled"
+        property string content: "both"
+        property string menuVariant: "standard"
+        property string selectionMode: "action"
+        property bool enabled: true
+        property bool rtl: false
+        property int clicks: 0
+        property string result: "点击主按钮发送，或打开菜单选择其他操作"
+        readonly property var items: selectionMode === "action" ? [
+            { text: "定时发送", iconName: "schedule" }, { text: "保存草稿", iconName: "draft" }
+        ] : selectionMode === "single" ? [
+            { text: "立即发送", selected: true }, { text: "明早发送" }, { text: "下周发送" }
+        ] : [{ text: "请求回执" }, { text: "发送副本给自己" }]
+        onSelectionModeChanged: result = "请选择发送选项"
+    }
+
     component FabSettings: QtObject {
         property string size: "medium"
         property string variant: "primaryContainer"
@@ -502,6 +520,90 @@ ScrollView {
                         onClicked: root.button.size = modelData
                     }
                 }
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "SplitButton"
+            width: parent.width
+            spacing: 16
+            Text {
+                text: "SplitButton 分段按钮"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Flickable {
+                id: splitViewport
+                objectName: "splitViewport"
+                Layout.fillWidth: true
+                Layout.preferredHeight: currentSplit.implicitHeight + 64
+                contentWidth: currentSplit.implicitWidth > width ? currentSplit.implicitWidth + 12 : width
+                contentHeight: height
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.horizontal: ScrollBar {}
+                onWidthChanged: Qt.callLater(reveal)
+                onContentWidthChanged: Qt.callLater(reveal)
+                function reveal() {
+                    if (contentWidth <= width) {
+                        contentX = 0;
+                        return;
+                    }
+                    const button = root.Window.window?.activeFocusItem;
+                    if (!button || button.parent !== currentSplit)
+                        return;
+                    const left = currentSplit.x + button.x - 6;
+                    const right = left + button.width + 12;
+                    const target = right - left > width ? (left + right - width) / 2
+                        : Math.max(right - width, Math.min(left, contentX));
+                    contentX = Math.max(0, Math.min(contentWidth - width, target));
+                }
+                Connections {
+                    target: root.Window.window
+                    function onActiveFocusItemChanged() {
+                        if (currentSplit.visible)
+                            Qt.callLater(splitViewport.reveal);
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Appearance.rounding.large
+                    color: Theme.colors.surfaceContainer
+                }
+                MD3EComponents.SplitButton {
+                    id: currentSplit
+                    objectName: "currentSplitButton"
+                    x: Math.round((splitViewport.contentWidth - width) / 2)
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "发送"
+                    menuText: "更多发送选项"
+                    iconOnly: root.splitButton.content === "icon"
+                    iconName: root.splitButton.content === "text" ? "" : "send"
+                    size: root.splitButton.size
+                    variant: root.splitButton.variant
+                    enabled: root.splitButton.enabled
+                    LayoutMirroring.enabled: root.splitButton.rtl
+                    menuVariant: root.splitButton.menuVariant
+                    selectionMode: root.splitButton.selectionMode
+                    items: root.splitButton.items
+                    onClicked: root.splitButton.result = "主操作 · 发送 × " + (++root.splitButton.clicks)
+                    onTriggered: path => {
+                        root.splitButton.result = "菜单 · " + items[path[0]].text;
+                    }
+                }
+            }
+            Text {
+                objectName: "splitStatus"
+                Layout.fillWidth: true
+                text: root.splitButton.result + (splitViewport.contentWidth > splitViewport.width
+                    ? "\n可横向滚动或收起属性面板查看完整按钮" : "")
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
             }
         }
 

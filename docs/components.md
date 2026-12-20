@@ -11,6 +11,7 @@
 | [Button](components/Button.md) | 带文字的普通或切换按钮，可带前置图标；普通 `filled` 悬停只显示状态层 | `elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；圆形或方形，五档尺寸 |
 | [IconButton](components/IconButton.md) | 仅显示图标的普通或切换按钮，`text` 提供无障碍名称与提示 | `filled`、`tonal`、`outlined`、`standard`；五档尺寸，`narrow`、`default`、`wide` 三档宽度 |
 | [ButtonGroup](components/ButtonGroup.md) | 单行组合文字按钮和图标按钮，支持方向键导航，悬停不额外抬升 | `standard` 支持独立、单选、多选；`connected` 支持单选、多选，可要求保留选择 |
+| [SplitButton](components/SplitButton.md) | 主段执行操作，尾段打开相关菜单，支持键盘和 RTL | 五档尺寸，四种配色；主段支持文字、图文或仅图标；菜单支持操作、单选、多选及级联 |
 
 ## 悬浮操作
 

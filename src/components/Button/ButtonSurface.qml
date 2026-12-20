@@ -16,6 +16,7 @@ Rectangle {
     readonly property var group: control.parent instanceof ButtonGroup ? control.parent : null
     readonly property var slot: group ? group.slots[group.members.indexOf(control)] : null
     property bool animateSurface: true
+    property bool active: false
     property real preferredWidth: control.implicitWidth
     property real minimumContentWidth: control.contentItem.implicitWidth
     property real pressure: group && !group.connected && control.down && control.enabled && control.visible ? 1 : 0
@@ -141,6 +142,7 @@ Rectangle {
         rightRadius: surface.topRightRadius
         visible: !ripple.active && control.enabled
         hovered: control.hovered
+        pressed: surface.active
         focused: control.visualFocus
         color: surface.stateLayerColor
     }

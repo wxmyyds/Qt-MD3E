@@ -15,6 +15,7 @@ set(component_files
     Menu/MenuMotion.qml
     Menu/MenuPanel.qml
     RippleEffect/RippleEffect.qml
+    SplitButton/SplitButton.qml
     StateLayer/StateLayer.qml
     Tooltip/Tooltip.qml
 )
