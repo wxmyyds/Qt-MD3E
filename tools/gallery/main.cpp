@@ -11,9 +11,9 @@ int main(int argc, char **argv)
 
     QQmlApplicationEngine engine;
 
-    const QDir qmlRoot(qEnvironmentVariable("MD3E_QML_DIR",
-        QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("../qml"))));
-    if (!qmlRoot.exists(QStringLiteral("QtMD3E/Gallery/qmldir"))
+    const QDir qmlRoot(qEnvironmentVariable("MD3E_QML_DIR"));
+    if (qEnvironmentVariableIsEmpty("MD3E_QML_DIR")
+        || !qmlRoot.exists(QStringLiteral("QtMD3E/Gallery/qmldir"))
         || !qmlRoot.exists(QStringLiteral("QtMD3E/Gallery/Main.qml"))) {
         qCritical() << "Missing Gallery QML in" << qmlRoot.absolutePath();
         return 1;

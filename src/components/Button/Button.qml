@@ -34,7 +34,15 @@ T.Button {
     readonly property bool valid: text.trim().length > 0 && !/[\r\n\u2028\u2029]/.test(text) && !(isText && checkable)
         && (isElevated || isFilled || isTonal || isOutlined || isText)
         && (shape === "round" || shape === "square") && !!sizeToken
-    readonly property bool showIcon: valid && iconName.length > 0
+    readonly property bool showIcon: valid && iconName.trim().length > 0
+    property real elevation: {
+        if (!enabled)
+            return 0;
+        const lifted = hovered && !down && !visualFocus;
+        if (isElevated)
+            return lifted ? Appearance.button.hoveredElevation : Appearance.button.restingElevation;
+        return lifted && (isFilled || isTonal) ? Appearance.button.restingElevation : 0;
+    }
     readonly property real effectiveFontSize: !sizeToken ? 0 : fontSize > 0 ? fontSize : sizeToken.font.pixelSize
     readonly property real effectiveIconSize: !sizeToken ? 0 : iconSize > 0 ? iconSize : sizeToken.icon
     readonly property real contentPadding: sizeToken ? sizeToken.padding : 0
@@ -106,43 +114,12 @@ T.Button {
         border.width: root.hasOutline && root.sizeToken ? root.sizeToken.outline : 0
         border.color: root.effectiveOutlineColor
 
-        Canvas {
+        SurfaceShadow {
             objectName: "buttonShadow"
-            visible: root.enabled && root.isElevated
-            anchors.fill: parent
-            anchors.margins: -5
-            z: -1
-            readonly property real leftCorner: surface.topLeftRadius
-            readonly property real rightCorner: surface.topRightRadius
-            readonly property color tint: root.shadowColor
-            onVisibleChanged: if (visible) requestPaint()
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onLeftCornerChanged: requestPaint()
-            onRightCornerChanged: requestPaint()
-            onTintChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                ctx.clearRect(0, 0, width, height);
-                ctx.beginPath();
-                const w = surface.width + 5;
-                const h = surface.height + 5;
-                ctx.moveTo(5 + leftCorner, 5);
-                ctx.arcTo(w, 5, w, h, rightCorner);
-                ctx.arcTo(w, h, 5, h, rightCorner);
-                ctx.arcTo(5, h, 5, 5, leftCorner);
-                ctx.arcTo(5, 5, w, 5, leftCorner);
-                ctx.closePath();
-                ctx.shadowColor = tint;
-                ctx.shadowOffsetY = 1;
-                ctx.shadowBlur = 3;
-                ctx.globalAlpha = 0.15;
-                ctx.fill();
-                ctx.shadowBlur = 2;
-                ctx.globalAlpha = 0.30;
-                ctx.fill();
-            }
+            targetElevation: root.enabled ? root.elevation : 0
+            leftCorner: surface.topLeftRadius
+            rightCorner: surface.topRightRadius
+            tint: root.shadowColor
         }
     }
 

@@ -1,45 +1,28 @@
 # Qt-MD3E 架构
 
-```
-src/
-  color/       MD3E.Color       语义颜色角色、ColorEngine 接口、内置默认调色板
-  theme/       MD3E.Theme       Light/Dark、种子色、方案、角色覆盖、动态配色调度
-  animation/   MD3E.Animation   MD3E 表达性动效 token
-  icons/       MD3E.Icons       Material Symbols 渲染器
-  components/  MD3E.Components  MD3E 组件（阶段二逐个实现）
-tools/
-  gallery/     Qt-MD3E-Gallery  本地预览工具（默认不构建，不参与库安装）
-```
-
-- `tools/gallery/` 是独立于库的预览工具：仅当显式设置 `-DMD3E_BUILD_GALLERY=ON`
-  时才加入构建，链接真实的 MD3E 模块，库模块不依赖它，也不被安装规则导出。
-- Gallery 归档复用安装树中的库、插件和许可证（MIT、Google Sans Flex OFL、MCU Apache-2.0），
-  解包后核对许可证并通过仓库启动器验证实际产物。预览页面和控件仍从磁盘加载。
-- 从 Actions 下载的解压产物放在本地 `gallery-preview/`（已加入 `.gitignore`）；
-  启动脚本 `tools/run-gallery-preview.sh` 仅在子进程内设置 `LD_LIBRARY_PATH`、`MD3E_QML_DIR` 和
-  `QT_FORCE_STDERR_LOGGING`，让 Qt 诊断信息输出到终端，不修改系统 Qt、用户目录或其它项目。
+[返回首页](../README.md) · [组件总览](components.md) · [Gallery 预览](gallery.md)
 
 ## 组件登记与磁盘预览
 
-- 正式库只构建 `src/components/CMakeLists.txt` 的 `component_files` 显式清单。每个公开入口采用 `<Name>/<Name>.qml`，
-  同目录其他 QML 文件也要列入清单，作为 `QT_QML_INTERNAL_TYPE` 登记。类型名以大写字母开头，在模块内唯一。
-  不再导出早期占位类型 `MD3E.Components.README`。
-- CI 用 `tools/component-qmldir.sh` 对照源码和 Qt 生成的 `qmldir`，检查遗漏、多余条目、重复类型和公开范围。
-  预览也使用这份发现规则，允许开发阶段先在本地增删组件，再登记正式清单。
-- Linux 预览包仅含 `bin/`、`lib/` 和 `modules/`（Qt 生成的模块元数据和插件）。首次使用新格式时需重新下载并解压到空目录。
-  Actions 与本地启动共用仓库中的 `tools/gallery/sync-preview-qml.sh`。脚本从元数据移除资源重定向，保留插件、依赖和单例声明，
-  在 `gallery-preview/` 内创建临时导入树，链接源码。源码仍按组件分目录；正式构建通过 `QT_RESOURCE_ALIAS`、
-  磁盘预览通过同名链接把组件入口和内部文件放在同一模块根目录，满足 Qt 6.8 内部类型的可见性要求。
-  校验成功后替换生成的 `qml/`；不要在其中手工编辑文件。
-- 修改 QML 或增删组件后，退出并重新运行 `./tools/run-gallery-preview.sh`。不会监视文件或自动生成示例页面。
-  删除组件时应同步清理调用它的页面。Gallery 导航、示例和属性面板由开发者显式维护。当前只发现一级组件目录下的 QML，
-  不自动收集嵌套目录、脚本或资源。修改 C++、插件或其它模块的登记信息后需从 Actions 获取匹配的新包。
-- 缺少必要目录、源码、插件或组件入口时，启动脚本报告路径并退出，不继续启动旧预览。应用显式指定 `MD3E_QML_DIR` 时只使用该目录作为 Gallery 入口；
-  普通构建未指定时使用可执行文件旁的 `../qml`。
+正式库和 Gallery 使用同一份 QML 源码。正式库在构建时登记类型，Gallery 在启动时登记。
+
+### 正式组件库
+
+- [组件清单](../src/components/CMakeLists.txt) 显式列出 `component_files`。`src/components/<Name>/<Name>.qml` 是公开入口，同目录其他 QML 文件标记为 `QT_QML_INTERNAL_TYPE`。类型名以大写字母开头，在模块内唯一。
+- `QT_RESOURCE_ALIAS` 将入口与内部文件映射到同一模块根目录。CI 用 [组件清单检查脚本](../tools/component-qmldir.sh) 对照源码与 Qt 生成的 `qmldir`，检查遗漏、多余条目、重名和公开范围。
+
+### Gallery 运行时
+
+1. [启动器](../tools/run-gallery-preview.sh) 选择解压包或本地构建的原生运行环境。两种入口共用 [同步脚本](../tools/gallery/sync-preview-qml.sh)，不读取上次构建的组件列表。
+2. 脚本保留 Color 和 Theme 的原生插件注册与类型信息，移除编译资源的 `prefer` 重定向和旧 QML 条目。组件使用与正式库检查相同的发现规则。其余模块从源码目录读取 QML 文件和 `pragma Singleton` 声明，包括 Gallery 页面。
+3. 脚本在预览目录内生成临时导入树，用相对符号链接指向源码。校验成功后替换 `qml/`，不向正式库的安装目录写入文件。同步失败时停止启动并报告路径，不使用旧页面。
+4. [原生入口](../tools/gallery/main.cpp) 从 `MD3E_QML_DIR` 加载 `QtMD3E.Gallery.Main`。启动器为本次运行关闭 QML 磁盘缓存，避免快速同尺寸编辑后命中旧内容。
+
+Gallery 不作为库依赖，不参与安装导出。预览包只需启动程序、Color 和 Theme 的原生运行库与插件、模块元数据及许可证。组件、图标、动效和 Gallery 页面不作为预览包的编译输入。
 
 ## 依赖方向
 
-```
+```text
 MD3E.Components → MD3E.Color、MD3E.Theme、MD3E.Icons
 MD3E.Animation  → MD3E.Theme
 MD3E.Theme      → MD3E.Color、[可选 md3e_mcu]
@@ -63,7 +46,7 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
   `Theme` 自动加载 `McuColorEngine` 作为默认引擎；关闭时 `Theme` 的静态配色、
   手动角色覆盖和主题切换全部保持可用。
 - `MD3E.Animation` 为可选模块，不参与 `MD3E.Components` 的依赖；关闭 Animation 时，
-  组件使用的动效 token 仍由 `MD3E.Theme` 提供。
+  组件使用的动效令牌 仍由 `MD3E.Theme` 提供。
 - `MD3E.Icons` 为可选模块（可独立构建），但 `MD3E.Components` 依赖它（`Button`
   使用 `MaterialSymbol` 渲染图标）；启用 Components 时要求启用 Icons。
 - `MD3E.Components` 依赖 Color、Theme、Icons；组件目录 `src/components/<Component>/`
@@ -124,11 +107,7 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 
 ## 构建裁剪
 
-顶层 CMake 选项：`MD3E_BUILD_COLOR`、`MD3E_BUILD_THEME`、
-`MD3E_BUILD_ANIMATION`、`MD3E_BUILD_ICONS`、`MD3E_BUILD_COMPONENTS`、
-`MD3E_WITH_MCU`、`MD3E_BUILD_GALLERY`。当前裁剪粒度是模块级；组件级裁剪
-留待阶段三，通过 `src/components/<Component>/` 独立构建单元预留。
-至少启用 Color 或 Icons 之一。关闭 Color 时不能启用 Theme、MCU 或依赖它们的模块。
+[构建选项](../README.md#模块与选项) 控制正式库的模块级裁剪，不支持逐个启用组件。至少保留 Color 或 Icons 之一。关闭 Color 时不能启用 Theme、MCU 或依赖它们的模块。
 
 ## 安装与验证
 

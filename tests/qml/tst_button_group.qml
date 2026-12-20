@@ -144,6 +144,11 @@ Item {
             tryCompare(a.background, "topLeftRadius", data.height / 2);
             compare(findChild(a, "buttonState").rightRadius, data.inner);
             compare(findChild(a, "buttonRipple").leftRadius, data.height / 2);
+            const pressed = {extraSmall: 2, small: 4, medium: 4, large: 12, extraLarge: 16};
+            a.down = true;
+            tryCompare(a.background, "topRightRadius", pressed[data.tag]);
+            compare(a.background.topLeftRadius, data.height / 2);
+            a.down = false;
             g.mirrored = true;
             verify(a.x > b.x && b.x > c.x);
             tryCompare(a.background, "topLeftRadius", data.inner);
@@ -158,7 +163,10 @@ Item {
             const middle = b.width;
             const right = c.width;
             mousePress(b);
-            tryVerify(() => b.width > middle && a.width < left && c.width < right);
+            tryCompare(b.background, "pressure", 1);
+            fuzzyCompare(b.width, middle * 1.15, 0.01);
+            fuzzyCompare(a.width, left - middle * 0.075, 0.01);
+            fuzzyCompare(c.width, right - middle * 0.075, 0.01);
             compare(g.width, total);
             fuzzyCompare(c.x + c.width, total, 0.01);
             mouseRelease(b);

@@ -4,6 +4,7 @@ set(component_files
     Badge/Badge.qml
     Button/Button.qml
     Button/ButtonSurface.qml
+    Button/SurfaceShadow.qml
     ButtonGroup/ButtonGroup.qml
     ExtendedFloatingActionButton/ExtendedFloatingActionButton.qml
     FloatingActionButton/FabBase.qml
