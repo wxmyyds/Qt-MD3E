@@ -22,6 +22,7 @@ ColumnLayout {
     required property QtObject badge
     required property QtObject menu
     required property QtObject card
+    required property QtObject carousel
 
     spacing: 10
 
@@ -474,6 +475,73 @@ ColumnLayout {
                 checkable: true
                 checked: root.card[modelData]
                 onToggled: root.card[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Carousel"
+        Layout.fillWidth: true
+        spacing: 6
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: ["multiBrowse", "uncontained", "uncontainedMultiAspectRatio",
+                        "hero", "centerAlignedHero", "fullScreen"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    objectName: "carousel-layout-" + modelData
+                    text: modelData
+                    size: "extraSmall"
+                    variant: root.carousel.layout === modelData ? "tonal" : "text"
+                    onClicked: root.carousel.layout = modelData
+                }
+            }
+        }
+        Repeater {
+            model: [
+                { key: "preferredItemWidth", label: "首选宽度", values: [180, 280, 360] },
+                { key: "itemSpacing", label: "项目间距", values: [4, 8, 16] }
+            ]
+            delegate: RowLayout {
+                id: dimension
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 4
+                Text {
+                    Layout.fillWidth: true
+                    text: dimension.modelData.label
+                    color: Theme.colors.onSurfaceVariant
+                    font.family: Typography.labelLarge.family
+                    font.pixelSize: Typography.labelLarge.pixelSize
+                }
+                Repeater {
+                    model: dimension.modelData.values
+                    delegate: MD3EComponents.Button {
+                        required property int modelData
+                        readonly property string key: dimension.modelData.key
+                        objectName: "carousel-" + key + "-" + modelData
+                        text: String(modelData)
+                        size: "extraSmall"
+                        variant: root.carousel[key] === modelData ? "tonal" : "text"
+                        onClicked: root.carousel[key] = modelData
+                    }
+                }
+            }
+        }
+        Repeater {
+            model: ["outlined", "reducedMotion", "disableSecond", "enabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property int index
+                required property string modelData
+                objectName: "carousel-" + modelData
+                Layout.fillWidth: true
+                text: ["显示描边", "减少动效", "禁用第二项", "启用", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.carousel[modelData]
+                onToggled: root.carousel[modelData] = checked
             }
         }
     }

@@ -7,6 +7,9 @@ set(component_files
     Button/SurfaceShadow.qml
     ButtonGroup/ButtonGroup.qml
     Card/Card.qml
+    Carousel/Carousel.qml
+    Carousel/CarouselLayout.qml
+    Carousel/CarouselItem.qml
     ExtendedFloatingActionButton/ExtendedFloatingActionButton.qml
     FloatingActionButton/FabBase.qml
     FloatingActionButton/FloatingActionButton.qml
