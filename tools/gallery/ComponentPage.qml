@@ -114,18 +114,26 @@ ScrollView {
         property int exampleIndex: 0
         readonly property var example: examples[exampleIndex]
         readonly property var examples: [
-            { key: "action", label: "操作", title: "文件操作", mode: "action", items: [
-                { text: "打开", iconName: "folder_open", trailingText: "Ctrl+O" },
-                { text: "查看评论", iconName: "comment", badge: 3 },
-                { text: "导出", iconName: "download", groupBreak: "gap", children: [
-                    { text: "PDF 文档", iconName: "description" },
-                    { text: "图片", iconName: "image", children: [
-                        { text: "PNG", supportingText: "保留透明背景" },
-                        { text: "JPEG", supportingText: "适合照片" }
+            { key: "action", label: "标准操作", title: "文件操作", mode: "action", items: [
+                { text: "预览", iconName: "visibility" },
+                { text: "分享", iconName: "share" },
+                { text: "复制链接", iconName: "link" },
+                { text: "下载", iconName: "download", groupBreak: "divider" },
+                { text: "移至回收站", iconName: "delete" }
+            ] },
+            { key: "grouped", label: "分组操作", title: "编辑操作", mode: "action", items: [
+                { text: "撤销", iconName: "undo", trailingText: "Ctrl+Z" },
+                { text: "重做", iconName: "redo", trailingText: "Ctrl+Y", enabled: false },
+                { text: "剪切", iconName: "content_cut", trailingText: "Ctrl+X", groupBreak: "gap" },
+                { text: "复制", iconName: "content_copy", trailingText: "Ctrl+C" },
+                { text: "粘贴", iconName: "content_paste", trailingText: "Ctrl+V" },
+                { text: "更多操作", iconName: "more_horiz", children: [
+                    { text: "查看评论", iconName: "comment", badge: 3 },
+                    { text: "导出", iconName: "download", children: [
+                        { text: "PDF 文档", supportingText: "适合打印" },
+                        { text: "PNG 图片", supportingText: "保留透明背景" }
                     ] }
-                ] },
-                { text: "打印", iconName: "print", enabled: false },
-                { text: "移至回收站", iconName: "delete", supportingText: "30 天内可恢复", groupBreak: "divider" }
+                ] }
             ] },
             { key: "single", label: "单选", title: "排序方式", mode: "single", items: [
                 { text: "名称" }, { text: "修改时间", selected: true }, { text: "文件大小" }

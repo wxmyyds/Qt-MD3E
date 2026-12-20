@@ -174,6 +174,7 @@ QtObject {
         property real edge: 8
         property real offset: 4
         property real padding: 4
+        property real groupPadding: 2
         property real gap: 2
         property real radius: 16
         property real inactiveRadius: 8
@@ -183,7 +184,7 @@ QtObject {
         property real itemHeight: 44
         property real targetHeight: 48
         property real iconSize: 20
-        property real spacing: 12
+        property real spacing: 8
         property real horizontalPadding: 16
         property real verticalPadding: 8
         property real scrollWidth: 4

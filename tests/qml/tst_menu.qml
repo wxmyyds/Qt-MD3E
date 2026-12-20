@@ -136,6 +136,19 @@ Item {
                 checkStart(0);
             }
         }
+        function test_actionGeometry() {
+            open();
+            compare(row(0).before, 2);
+            compare(row(0).targetHeight, 48);
+            compare(row(0).labelStart, 44);
+            compare(row(1).labelStart, 16);
+            compare(row(2).before, 6);
+            compare(row(2).after, 2);
+            compare(findChild(row(2), "menuTrailingIcon").text, "arrow_right");
+            const surface = findChild(row(0), "menuItemFocus").parent;
+            compare(surface.x, 4);
+            compare(surface.width, row(0).width - 8);
+        }
         function test_popupMotion() {
             menu.open();
             const panel = item("menuPanel-0");
@@ -173,10 +186,13 @@ Item {
             keyClick(Qt.Key_End);
             keyClick(Qt.Key_Space);
             verify(row("2-1-0").activeFocus);
+            verify(row(2).submenuActive && row("2-1").submenuActive);
+            verify(!ring(2) && !ring("2-1") && ring("2-1-0"));
             keyClick(Qt.Key_Escape);
-            verify(row("2-1").activeFocus);
+            verify(row("2-1").activeFocus && !row("2-1").submenuActive);
+            verify(row(2).submenuActive);
             keyClick(Qt.Key_Left);
-            verify(row(2).activeFocus);
+            verify(row(2).activeFocus && !row(2).submenuActive);
             keyClick(Qt.Key_Right);
             keyClick(Qt.Key_Return);
             tryCompare(menu, "visible", false);
@@ -247,6 +263,7 @@ Item {
             keyClick(Qt.Key_Left);
             const child = item("menuPanel-1");
             verify(child.x + child.width <= parent.x);
+            compare(findChild(row(2), "menuTrailingIcon").text, "arrow_left");
             keyClick(Qt.Key_Right);
             verify(row(2).activeFocus);
         }
@@ -256,7 +273,15 @@ Item {
             compare(item("menuPanel-0").x, 60);
             mouseMove(row(2), 32, 30);
             tryVerify(() => !!findChild(scene.Window.window.contentItem, "menuItem-2-0"));
-            verify(!ring(2) && !ring("2-0"));
+            tryCompare(item("menuPanel-1"), "expansion", 1);
+            mouseMove(row("2-0"), 40, 22);
+            const state = findChild(row(2), "menuItemState");
+            verify(row(2).submenuActive && state.active);
+            verify(!row(2).chosen && !ring(2) && !ring("2-0"));
+            compare(menu.selectedPaths, []);
+            mouseMove(row(0), 32, 22);
+            tryCompare(row(2), "submenuActive", false);
+            verify(!state.active);
             mouseClick(scene, 600, 390);
             tryCompare(menu, "visible", false);
             compare(outside.hits, 0);

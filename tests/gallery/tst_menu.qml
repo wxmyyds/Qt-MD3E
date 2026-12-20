@@ -52,25 +52,36 @@ Item {
             Theme.reset();
         }
 
-        function test_actionsAndSubmenus() {
-            const status = control("menuStatus");
-            const before = status.text;
+        function test_standardActions() {
             const menu = openExample("action");
             compare(menu.variant, "standard");
             compare(menu.selectionMode, "action");
-            compare(menu.items[1].badge, 3);
+            verify(!menu.items.some(entry => entry.groupBreak === "gap"));
+            compare(menu.items[3].groupBreak, "divider");
+            mouseClick(row("2"));
+            tryCompare(menu, "visible", false);
+            compare(control("menuStatus").text, "最近操作 · 复制链接");
+        }
+
+        function test_groupedActions() {
+            const status = control("menuStatus");
+            const before = status.text;
+            const menu = openExample("grouped");
+            compare(menu.selectionMode, "action");
+            compare(menu.items[0].trailingText, "Ctrl+Z");
             compare(menu.items[2].groupBreak, "gap");
-            compare(menu.items[4].groupBreak, "divider");
-            compare(menu.items[3].enabled, false);
-            mouseClick(row("3"));
+            compare(menu.items[1].enabled, false);
+            mouseClick(row("1"));
             verify(menu.opened);
             compare(status.text, before);
-            mouseClick(row("2"));
-            mouseClick(row("2-1"));
-            mouseClick(row("2-1-0"));
+            mouseClick(row("5"));
+            compare(row("5-0").entry.badge, 3);
+            mouseClick(row("5-1"));
+            verify(row("5").submenuActive && row("5-1").submenuActive);
+            mouseClick(row("5-1-1"));
             tryCompare(menu, "visible", false);
             verify(!control("menuTrigger").down);
-            compare(status.text, "最近操作 · 导出 › 图片 › PNG");
+            compare(status.text, "最近操作 · 更多操作 › 导出 › PNG 图片");
         }
 
         function test_buttonPressPosition() {

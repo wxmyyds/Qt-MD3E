@@ -26,7 +26,7 @@ Item {
         return widest;
     }
     readonly property real edge: style.edge
-    readonly property real inset: style.padding
+    readonly property real groupPadding: style.groupPadding
     readonly property real endX: Math.max(edge, session.width - edge - width)
     readonly property real endY: Math.max(edge, session.height - edge - height)
     readonly property point anchor: {
@@ -39,7 +39,7 @@ Item {
         return source.mapToItem(parent, point ? point.x : 0, point ? point.y : 0);
     }
     readonly property real anchorWidth: ownerRow ? ownerRow.width : session.point ? 0 : session.anchor?.width ?? 0
-    readonly property real anchorHeight: ownerRow ? ownerRow.height : session.point ? 0 : session.anchor?.height ?? 0
+    readonly property real anchorHeight: ownerRow ? ownerRow.targetHeight : session.point ? 0 : session.anchor?.height ?? 0
     readonly property real anchorGap: session.point ? 0 : style.offset
     readonly property real alignedX: {
         const start = anchor.x;
@@ -72,7 +72,7 @@ Item {
     height: Math.max(0, Math.min(session.height - 2 * edge, column.height))
     x: Math.round(Math.max(edge, Math.min(endX, ownerRow ? (onLeft ? leftX : rightX)
         : alignedX)))
-    y: Math.round(Math.max(edge, Math.min(endY, ownerRow ? anchor.y - inset
+    y: Math.round(Math.max(edge, Math.min(endY, ownerRow ? anchor.y - groupPadding
         : alignedY)))
     property bool presented: false
     property real expansion: presented ? 1 : style.closedScale
@@ -156,7 +156,7 @@ Item {
                 for (let i = 1; i < rows.count; ++i) {
                     const row = rows.itemAt(i);
                     if (row && row.gap)
-                        gaps.push(row.y + panel.inset);
+                        gaps.push(row.y + panel.groupPadding);
                 }
             }
             return gaps;
@@ -236,8 +236,9 @@ Item {
                     readonly property bool first: !index || gap
                     readonly property bool last: index === panel.entries.length - 1
                         || (!panel.scrolling && panel.entries[index + 1]?.groupBreak === "gap")
-                    readonly property real before: entry.groupBreak ? panel.inset * 2 + panel.style.gap : first ? panel.inset : 0
-                    readonly property real after: index === panel.entries.length - 1 ? panel.inset : 0
+                    readonly property real before: entry.groupBreak ? panel.groupPadding * 2 + panel.style.gap
+                        : first ? panel.groupPadding : 0
+                    readonly property real after: index === panel.entries.length - 1 ? panel.groupPadding : 0
                     readonly property real pad: panel.style.horizontalPadding
                     readonly property bool hasIcon: !!entry.iconName
                     property real checkSpace: chosen || hasIcon ? panel.iconColumn : 0
@@ -247,6 +248,7 @@ Item {
                         ? panel.iconColumn : 0
                     readonly property real spacing: panel.style.spacing
                     readonly property bool visualFocus: activeFocus && panel.session.keyboard
+                    readonly property bool submenuActive: panel.session.panels[panel.depth + 1]?.ownerRow === row
                     readonly property real trailing: (tail.text ? Math.min(tail.implicitWidth, panel.style.maximumWidth / 3) + spacing : 0)
                         + (badge.active ? badge.width + spacing : 0) + (endIcon.text ? endIcon.width + spacing : 0)
                     readonly property real targetHeight: Math.max(panel.style.targetHeight, surface.height)
@@ -281,7 +283,7 @@ Item {
                     }
                     Rectangle {
                         id: surface
-                        x: panel.inset
+                        x: panel.style.padding
                         y: row.before + (row.targetHeight - height) / 2
                         width: Math.max(0, row.width - x * 2)
                         height: Math.max(panel.style.itemHeight, labels.height + 2 * panel.style.verticalPadding)
@@ -313,7 +315,7 @@ Item {
                             rightRadius: surface.lower
                             color: row.ink
                             enabled: row.available
-                            hovered: pointer.containsMouse
+                            hovered: pointer.containsMouse || row.submenuActive
                             pressed: pointer.pressed
                             focused: row.visualFocus
                         }
@@ -410,11 +412,12 @@ Item {
                             }
                             MaterialSymbol {
                                 id: endIcon
+                                objectName: "menuTrailingIcon"
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: !!text
                                 iconSize: panel.style.iconSize
                                 width: iconSize
-                                text: row.entry.children ? (panel.rtl ? "chevron_left" : "chevron_right")
+                                text: row.entry.children ? (panel.rtl ? "arrow_left" : "arrow_right")
                                     : row.entry.trailingIconName ?? ""
                                 color: row.detail
                                 Accessible.ignored: true
