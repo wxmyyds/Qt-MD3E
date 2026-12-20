@@ -57,7 +57,7 @@ MD.Button {
 | `standard`（默认） | surfaceContainerLow / onSurface / onSurfaceVariant | tertiaryContainer / onTertiaryContainer |
 | `vibrant` | tertiaryContainer / onTertiaryContainer / onTertiaryContainer | tertiary / onTertiary |
 
-跟随明暗主题。可覆盖 `containerColor`、`contentColor`、`secondaryColor`、`selectedContainerColor`、`selectedContentColor` 和 `focusIndicatorColor`。禁用内容用 onSurface 的 38% 不透明度。选中项同时以形状、颜色和对勾标识。
+跟随明暗主题。可覆盖 `containerColor`、`contentColor`、`secondaryColor`、`selectedContainerColor`、`selectedContentColor` 和 `focusIndicatorColor`。禁用内容用 onSurface 的 38% 不透明度。选中项同时以形状、颜色和对勾标识。单选和多选菜单的每一行都预留对勾列（默认 20 + 12），未选中时留空。同层有前置图标时再统一预留图标列。切换选择不改变文字起点，RTL 下从右侧对齐。
 
 `Appearance.menu` 集中管理默认值，单位为 Qt 逻辑像素：
 
@@ -67,7 +67,7 @@ MD.Button {
 
 ## 导航、无障碍与限制
 
-- 打开时聚焦首项。上下键或 Tab / Shift+Tab 循环，Home / End 到首尾，输入首字母查找下一匹配项。禁用项可以获得焦点但不能激活。分组空隙和分隔线不接受焦点。
+- 打开时聚焦首项，只有键盘导航显示焦点环。鼠标悬停独立显示悬停底色，不给普通项转移焦点；鼠标或触摸打开子菜单时也不显示焦点环。上下键或 Tab / Shift+Tab 循环，Home / End 到首尾，输入首字母查找下一匹配项。禁用项可以获得焦点但不能激活。分组空隙和分隔线不接受焦点。
 - 单击、触摸、Space 或 Enter 激活。悬停父项默认 200 ms 后展开，键盘操作取消待处理的悬停。左右键进入或退出子菜单，RTL 下反向。Esc 或系统返回键逐级关闭，全部关闭后焦点返回可用的目标。
 - 面板和菜单项分别使用 `Accessible.PopupMenu` 和 `Accessible.MenuItem`。名称采用可见文字，辅助信息、徽标原值和禁用提示放在描述中；选项暴露勾选状态，装饰图标不单独朗读。
 - 高度不足时列表滚动并显示常驻滚动指示条，分组空隙改用分隔线；键盘焦点自动滚入视野。长文字超宽省略。当左右都放不下子菜单时，面板限制在窗口内，可能覆盖上级；紧凑窗口建议减少层级。组件不实现搜索框、底部面板或系统原生菜单。

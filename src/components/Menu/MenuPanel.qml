@@ -15,7 +15,11 @@ Item {
     readonly property bool rtl: session.rtl
     readonly property bool scrolling: column.height > height
     readonly property bool active: session.panels.length === depth + 1
-    readonly property bool withIcons: menu.selectionMode !== "action" || entries.some(e => !!e.iconName)
+    // Reserve columns for the whole panel, independent of individual check states.
+    readonly property real iconColumn: style.iconSize + style.spacing
+    readonly property real checkColumn: menu.selectionMode === "action" ? 0 : iconColumn
+    readonly property real labelStart: style.horizontalPadding + checkColumn
+        + (entries.some(e => !!e.iconName) ? iconColumn : 0)
     readonly property real preferredWidth: {
         let widest = style.minimumWidth;
         for (let i = 0; i < rows.count; ++i) {
@@ -72,32 +76,35 @@ Item {
             row.takeFocus();
     }
     function navigate(event, row) {
-        session.pendingHover = null;
         const key = event.key;
-        if (key === Qt.Key_Escape || key === Qt.Key_Back || (depth && key === (rtl ? Qt.Key_Right : Qt.Key_Left)))
-            session.back();
-        else if (key === Qt.Key_Up || key === Qt.Key_Backtab)
-            focusAt(row.index - 1);
+        const back = key === Qt.Key_Escape || key === Qt.Key_Back || (depth && key === (rtl ? Qt.Key_Right : Qt.Key_Left));
+        const activate = key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Space
+            || (row.entry.children && key === (rtl ? Qt.Key_Left : Qt.Key_Right));
+        let next = row.index;
+        if (key === Qt.Key_Up || key === Qt.Key_Backtab)
+            --next;
         else if (key === Qt.Key_Down || key === Qt.Key_Tab)
-            focusAt(row.index + 1);
+            ++next;
         else if (key === Qt.Key_Home || key === Qt.Key_End)
-            focusAt(key === Qt.Key_Home ? 0 : rows.count - 1);
-        else if (key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Space
-                 || (row.entry.children && key === (rtl ? Qt.Key_Left : Qt.Key_Right))) {
-            if (!event.isAutoRepeat)
-                session.activate(row, false);
-        } else if (event.text.length === 1 && event.text.trim().length) {
+            next = key === Qt.Key_Home ? 0 : rows.count - 1;
+        else if (!back && !activate) {
+            if (event.text.length !== 1 || !event.text.trim().length)
+                return;
             for (let i = 1; i <= rows.count; ++i) {
-                const next = (row.index + i) % rows.count;
-                if (entries[next].text.toLocaleLowerCase().startsWith(event.text.toLocaleLowerCase())) {
-                    focusAt(next);
+                next = (row.index + i) % rows.count;
+                if (entries[next].text.toLocaleLowerCase().startsWith(event.text.toLocaleLowerCase()))
                     break;
-                }
             }
-        } else {
-            return;
         }
         event.accepted = true;
+        session.pendingHover = null;
+        session.keyboard = true;
+        if (back)
+            session.back();
+        else if (!activate)
+            focusAt(next);
+        else if (!event.isAutoRepeat)
+            session.activate(row, false);
     }
 
     component Label: Text {
@@ -167,10 +174,14 @@ Item {
         contentWidth: width
         contentHeight: column.height
         interactive: panel.scrolling
-        onMovementStarted: if (panel.session.panels.length > panel.depth + 1) {
+        onMovementStarted: {
+            panel.session.keyboard = false;
+            panel.session.pendingHover = null;
+            if (panel.session.panels.length <= panel.depth + 1)
+                return;
             const owner = panel.session.panels[panel.depth + 1].ownerRow;
             panel.session.trim(panel.depth + 1);
-            owner.forceActiveFocus();
+            owner.forceActiveFocus(Qt.MouseFocusReason);
         }
         Column {
             id: column
@@ -196,7 +207,7 @@ Item {
                     readonly property real after: index === panel.entries.length - 1 ? panel.inset : 0
                     readonly property real pad: panel.style.horizontalPadding
                     readonly property real spacing: panel.style.spacing
-                    readonly property real leading: panel.withIcons ? panel.style.iconSize + spacing : 0
+                    readonly property bool visualFocus: activeFocus && panel.session.keyboard
                     readonly property real trailing: (tail.text ? Math.min(tail.implicitWidth, panel.style.maximumWidth / 3) + spacing : 0)
                         + (badge.active ? badge.width + spacing : 0) + (endIcon.text ? endIcon.width + spacing : 0)
                     readonly property real targetHeight: Math.max(panel.style.targetHeight, surface.height)
@@ -204,7 +215,7 @@ Item {
                         Appearance.button.disabledContentOpacity) : chosen ? panel.menu.selectedContentColor : panel.menu.contentColor
                     readonly property color detail: !available || chosen ? ink : panel.menu.secondaryColor
                     objectName: "menuItem-" + path.join("-")
-                    implicitWidth: 2 * pad + leading + trailing + Math.max(title.implicitWidth, support.implicitWidth)
+                    implicitWidth: panel.labelStart + pad + trailing + Math.max(title.implicitWidth, support.implicitWidth)
                     width: panel.width
                     height: before + targetHeight + after
                     Accessible.role: Accessible.MenuItem
@@ -217,7 +228,7 @@ Item {
                     Accessible.onPressAction: panel.session.activate(row, false)
                     Keys.onPressed: event => panel.navigate(event, row)
                     function takeFocus() {
-                        forceActiveFocus(Qt.TabFocusReason);
+                        forceActiveFocus(panel.session.keyboard ? Qt.TabFocusReason : Qt.MouseFocusReason);
                         viewport.contentY = Math.max(0, Math.min(y, Math.max(viewport.contentY,
                             y + height - viewport.height)));
                     }
@@ -239,13 +250,14 @@ Item {
                         color: row.chosen ? panel.menu.selectedContainerColor : "transparent"
                         Behavior on radius { NumberAnimation { duration: panel.style.motion.duration } }
                         StateLayer {
+                            objectName: "menuItemState"
                             anchors.fill: parent
                             layerRadius: parent.radius
                             color: row.ink
                             enabled: row.available
                             hovered: pointer.containsMouse
                             pressed: pointer.pressed
-                            focused: row.activeFocus || row.branch
+                            focused: row.visualFocus
                         }
                         RippleEffect {
                             id: ripple
@@ -255,8 +267,9 @@ Item {
                             color: row.ink
                         }
                         Rectangle {
+                            objectName: "menuItemFocus"
                             anchors.fill: parent
-                            visible: row.activeFocus
+                            visible: row.visualFocus
                             radius: parent.radius
                             color: "transparent"
                             border.width: Appearance.button.focusThickness
@@ -273,17 +286,29 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             iconSize: panel.style.iconSize
                             width: iconSize
-                            text: row.chosen ? "check" : row.entry.iconName ?? ""
+                            visible: row.chosen
+                            text: "check"
+                            color: row.detail
+                            Accessible.ignored: true
+                        }
+                        MaterialSymbol {
+                            readonly property real offset: row.pad + panel.checkColumn
+                            x: panel.rtl ? parent.width - offset - width : offset
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconSize: panel.style.iconSize
+                            width: iconSize
+                            text: row.entry.iconName ?? ""
                             color: row.detail
                             Accessible.ignored: true
                         }
                         Column {
                             id: labels
                             anchors.verticalCenter: parent.verticalCenter
-                            x: row.pad + (panel.rtl ? row.trailing : row.leading)
-                            width: Math.max(0, parent.width - 2 * row.pad - row.leading - row.trailing)
+                            x: panel.rtl ? row.pad + row.trailing : panel.labelStart
+                            width: Math.max(0, parent.width - panel.labelStart - row.pad - row.trailing)
                             Label {
                                 id: title
+                                objectName: "menuItemTitle"
                                 width: parent.width
                                 text: row.entry.text
                                 color: row.ink
@@ -335,11 +360,14 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             onPositionChanged: {
-                                if (!pressed && !emergence.running && !viewport.moving && panel.menu.opened)
+                                if (!pressed && !emergence.running && !viewport.moving && panel.menu.opened) {
+                                    panel.session.keyboard = false;
                                     panel.session.pendingHover = row;
+                                }
                             }
                             onExited: if (panel.session.pendingHover === row) panel.session.pendingHover = null
                             onPressed: mouse => {
+                                panel.session.keyboard = false;
                                 panel.session.pendingHover = null;
                                 ripple.startAt(mouse.x - surface.x, mouse.y + row.before - surface.y);
                             }

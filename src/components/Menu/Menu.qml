@@ -67,6 +67,21 @@ Item {
     }
     function close() { overlay.close(); }
 
+    // A click on a keyboard-focused control may leave its visualFocus unchanged.
+    PointHandler {
+        id: opener
+        parent: root.target
+        target: null
+        acceptedButtons: Qt.AllButtons
+        property bool pointerEvent: false
+        onActiveChanged: {
+            if (active)
+                pointerEvent = true;
+            else
+                Qt.callLater(() => pointerEvent = active);
+        }
+    }
+
     T.Popup {
         id: overlay
         parent: root.target ? root.target.T.Overlay.overlay : null
@@ -81,6 +96,7 @@ Item {
         property var panels: []
         property var selection: []
         property bool dismissing: false
+        property bool keyboard: false
         property Item pendingHover
         onPendingHoverChanged: pendingHover ? hoverTimer.restart() : hoverTimer.stop()
         Timer {
@@ -95,6 +111,8 @@ Item {
         function show(position) {
             if (!root.available || visible)
                 return;
+            keyboard = !position && !opener.pointerEvent
+                && root.target instanceof T.Control && root.target.visualFocus;
             point = position;
             open();
         }
@@ -133,9 +151,11 @@ Item {
                 }
                 return;
             }
-            if (panels.length > depth)
+            const leavingChild = panels.length > depth;
+            if (leavingChild)
                 trim(depth);
-            row.takeFocus();
+            if (leavingChild || !hover)
+                row.takeFocus();
             if (row.entry.enabled === false)
                 return;
             if (row.entry.children) {
@@ -159,11 +179,12 @@ Item {
         onAboutToHide: {
             dismissing = true;
             pendingHover = null;
+            // Supply the input reason before Popup restores focus automatically.
+            if (root.target && root.target.visible && root.target.enabled)
+                root.target.forceActiveFocus(keyboard ? Qt.TabFocusReason : Qt.MouseFocusReason);
         }
         onClosed: {
             trim(0);
-            if (root.target && root.target.visible && root.target.enabled)
-                root.target.forceActiveFocus(Qt.PopupFocusReason);
             root.closed();
         }
         exit: Transition {
@@ -176,7 +197,10 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.AllButtons
-                onPressed: root.close()
+                onPressed: {
+                    overlay.keyboard = false;
+                    root.close();
+                }
             }
         }
         Component {

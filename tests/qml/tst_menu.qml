@@ -62,6 +62,67 @@ Item {
             mouseClick(trigger);
             tryCompare(menu, "opened", true);
         }
+        function ring(path) { return findChild(row(path), "menuItemFocus").visible; }
+        function test_pointerAndKeyboardFocus() {
+            menu.items = [{text: "Name"}, {text: "Type"}];
+            trigger.forceActiveFocus(Qt.TabFocusReason);
+            open();
+            verify(!ring(0));
+            const state = findChild(row(1), "menuItemState");
+            mouseMove(row(1), 35, 18);
+            wait(Appearance.menu.hoverDelay + 60);
+            compare(state.activeState, "hovered");
+            verify(row(0).activeFocus && !ring(0) && !ring(1));
+            keyClick(Qt.Key_Down);
+            verify(ring(1));
+            compare(state.activeState, "focused");
+            mouseMove(row(1), 60, 18);
+            compare(state.activeState, "hovered");
+            verify(!ring(1));
+            keyClick(Qt.Key_Escape);
+            tryCompare(menu, "visible", false);
+            verify(trigger.visualFocus);
+            keyClick(Qt.Key_Space);
+            tryCompare(menu, "opened", true);
+            verify(ring(0));
+            mouseClick(scene, 600, 390);
+            tryCompare(menu, "visible", false);
+            verify(!trigger.visualFocus);
+            open();
+            verify(!ring(0));
+        }
+        function test_selectionColumn_data() {
+            return [{tag: "single", mode: "single", rtl: false, icons: false},
+                    {tag: "singleRtl", mode: "single", rtl: true, icons: true},
+                    {tag: "multiple", mode: "multiple", rtl: false, icons: true},
+                    {tag: "multipleRtl", mode: "multiple", rtl: true, icons: false}];
+        }
+        function test_selectionColumn(data) {
+            trigger.LayoutMirroring.enabled = data.rtl;
+            menu.selectionMode = data.mode;
+            menu.items = [{text: "Name", selected: true, iconName: data.icons ? "folder" : ""},
+                          {text: "File type", trailingText: "F"}];
+            const start = Appearance.menu.horizontalPadding + (data.icons ? 2 : 1)
+                * (Appearance.menu.iconSize + Appearance.menu.spacing);
+            function checkStart(i) {
+                const r = row(i);
+                const title = findChild(r, "menuItemTitle");
+                const x = title.mapToItem(r, 0, 0).x;
+                compare(data.rtl ? r.width - x - title.width : x, start);
+            }
+            open();
+            verify(row(0).chosen && !row(1).chosen);
+            checkStart(0);
+            checkStart(1);
+            mouseClick(row(1));
+            if (data.mode === "single") {
+                tryCompare(menu, "visible", false);
+                open();
+            }
+            verify(row(1).chosen && !ring(1));
+            checkStart(0);
+            checkStart(1);
+        }
         function test_keyboard() {
             open();
             verify(row(0).activeFocus);
@@ -76,7 +137,7 @@ Item {
             keyClick(Qt.Key_S);
             verify(row(2).activeFocus);
             keyClick(Qt.Key_Right);
-            verify(row("2-0").activeFocus);
+            verify(row("2-0").activeFocus && ring("2-0"));
             keyClick(Qt.Key_End);
             keyClick(Qt.Key_Space);
             verify(row("2-1-0").activeFocus);
@@ -125,6 +186,7 @@ Item {
             compare(item("menuPanel-0").x, 60);
             mouseMove(row(2), 32, 30);
             tryVerify(() => !!findChild(scene.Window.window.contentItem, "menuItem-2-0"));
+            verify(!ring(2) && !ring("2-0"));
             mouseClick(scene, 600, 390);
             tryCompare(menu, "visible", false);
             compare(outside.hits, 0);
@@ -154,6 +216,7 @@ Item {
             wait(40);
             touch.release(0, b, 40, 20).commit();
             tryCompare(b, "chosen", true);
+            verify(!ring(1));
             mouseClick(row(0));
             compare(menu.selectedPaths, [[1]]);
             compare(results, [[1], [0]]);
