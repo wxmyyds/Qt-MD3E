@@ -10,6 +10,8 @@ set(component_files
     FloatingActionButton/FloatingActionButton.qml
     FloatingActionButtonMenu/FloatingActionButtonMenu.qml
     IconButton/IconButton.qml
+    Menu/Menu.qml
+    Menu/MenuPanel.qml
     RippleEffect/RippleEffect.qml
     StateLayer/StateLayer.qml
     Tooltip/Tooltip.qml

@@ -129,6 +129,35 @@ QtObject {
         })
     }
 
+    readonly property QtObject menu: QtObject {
+        property real minimumWidth: 160
+        property real maximumWidth: 320
+        property real edge: 8
+        property real offset: 4
+        property real padding: 4
+        property real gap: 2
+        property real radius: 16
+        property real inactiveRadius: 8
+        property real activeRadius: 24
+        property real itemRadius: 4
+        property real selectedRadius: 12
+        property real itemHeight: 44
+        property real targetHeight: 48
+        property real iconSize: 20
+        property real spacing: 12
+        property real horizontalPadding: 16
+        property real verticalPadding: 8
+        property real scrollWidth: 4
+        property real shadowBlur: 6
+        property real shadowOffset: 2
+        property real shadowOpacity: 0.22
+        property int hoverDelay: 200
+        property QtObject label: Typography.bodyLarge
+        property QtObject supporting: Typography.bodyMedium
+        property QtObject trailing: Typography.labelSmall
+        property QtObject motion: root.animation.expressiveDefaultEffects
+    }
+
     readonly property QtObject fabMenu: QtObject {
         property real closeSize: 56
         property real closeIcon: 20

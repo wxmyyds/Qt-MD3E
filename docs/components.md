@@ -24,6 +24,7 @@
 | FloatingActionButton | 执行屏幕主操作的悬浮图标按钮，内置 Plain Tooltip | 尺寸：`fab`、`medium`、`large`；配色：`primary`、`secondary`、`tertiary` 及三种对应的 `*Container` 样式 | [FloatingActionButton](components/FloatingActionButton.md) |
 | ExtendedFloatingActionButton | 带单行文字的悬浮主操作按钮，图标可选；有图标时支持收展 | 尺寸：`small`、`medium`、`large`；沿用 FAB 六种配色，收起后显示 Plain Tooltip | [ExtendedFloatingActionButton](components/ExtendedFloatingActionButton.md) |
 | FloatingActionButtonMenu | 普通 FAB 展开 2～6 个相关操作，支持键盘导航、短窗口滚动和 RTL | 三档入口尺寸、六种入口配色，对应三套菜单配色 | [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md) |
+| Menu | 锚点或坐标打开的垂直菜单，支持分组、级联、键盘导航和滚动 | `standard`、`vibrant`；普通操作、单选、多选 | [Menu](components/Menu.md) |
 | Tooltip | 提供 Plain 操作标签与 Rich 补充说明，支持悬停、聚焦、长按与点击后常驻，最多两个文字操作 | `plain`、`rich` | [Tooltip](components/Tooltip.md) |
 | Badge | 在图标末端显示未读提示、数量或简短状态，支持 RTL 定位和显隐动效 | 小圆点、大徽标（数字计数、`999+`、短文本） | [Badge](components/Badge.md) |
 
