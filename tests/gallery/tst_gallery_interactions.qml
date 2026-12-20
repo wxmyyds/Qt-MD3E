@@ -135,14 +135,20 @@ Item {
             }
         }
 
-        function test_gallerySurfacesShareSurfaceBright() {
+        function test_galleryBackgroundAndSampleCard() {
+            gallery.currentId = "Menu";
             const list = control("componentListSurface");
             const showcase = control("componentPreviewSurface");
             for (const dark of [true, false]) {
                 Theme.setDark(dark);
-                compare(list.color, Theme.colors.surfaceBright);
-                compare(showcase.color, Theme.colors.surfaceBright);
-                compare(control("componentPage").previewColor, Theme.colors.surfaceBright);
+                verify(waitForRendering(gallery));
+                const image = grabImage(gallery);
+                for (const area of [list, showcase]) {
+                    const point = area.mapToItem(gallery, 4, 80);
+                    compare(image.pixel(point.x, point.y), Theme.colors.surfaceContainer);
+                }
+                compare(control("menuArea").color, Theme.colors.surfaceBright);
+                compare(control("currentMenu").containerColor, Theme.colors.surfaceContainerLow);
             }
         }
 

@@ -51,18 +51,17 @@ Rectangle {
         }
     }
 
-    color: Theme.colors.surface
+    color: Theme.colors.surfaceContainer
 
     RowLayout {
         anchors.fill: parent
         spacing: 0
 
         // 左侧：分类与组件列表。
-        Rectangle {
+        Item {
             objectName: "componentListSurface"
             Layout.preferredWidth: 220
             Layout.fillHeight: true
-            color: componentPage.previewColor
 
             ColumnLayout {
                 anchors.fill: parent
@@ -112,11 +111,10 @@ Rectangle {
         }
 
         // 中间：实际组件 / 页面。
-        Rectangle {
+        Item {
             objectName: "componentPreviewSurface"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: componentPage.previewColor
 
             ColumnLayout {
                 anchors.fill: parent
