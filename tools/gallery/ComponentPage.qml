@@ -1023,7 +1023,7 @@ ScrollView {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     visible: !currentMenu.visible
-                    text: "点击按钮，或在此区域右键打开菜单"
+                    text: "点击按钮的不同位置，或在此区域右键打开菜单"
                     color: Theme.colors.onSurfaceVariant
                     font.family: Typography.bodyMedium.family
                     font.pixelSize: Typography.bodyMedium.pixelSize

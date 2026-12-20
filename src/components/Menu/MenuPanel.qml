@@ -40,8 +40,25 @@ Item {
     }
     readonly property real anchorWidth: ownerRow ? ownerRow.width : session.point ? 0 : session.anchor?.width ?? 0
     readonly property real anchorHeight: ownerRow ? ownerRow.height : session.point ? 0 : session.anchor?.height ?? 0
-    readonly property bool above: !ownerRow && anchor.y + anchorHeight + style.offset > endY
-        && anchor.y > session.height - anchor.y - anchorHeight
+    readonly property real anchorGap: session.point ? 0 : style.offset
+    readonly property real alignedX: {
+        const start = anchor.x;
+        const end = anchor.x + anchorWidth - width;
+        const preferred = rtl ? end : start;
+        const alternate = rtl ? start : end;
+        if ((preferred < edge || preferred > endX) && alternate >= edge && alternate <= endX)
+            return alternate;
+        return preferred;
+    }
+    readonly property real alignedY: {
+        const below = anchor.y + anchorHeight + anchorGap;
+        if (below <= endY)
+            return below;
+        const above = anchor.y - height - anchorGap;
+        if (above >= edge)
+            return above;
+        return anchor.y - height / 2;
+    }
     readonly property real rightX: anchor.x + anchorWidth + style.offset
     readonly property real leftX: anchor.x - width - style.offset
     readonly property bool onLeft: rtl ? leftX >= edge || rightX > endX : rightX > endX && leftX >= edge
@@ -54,9 +71,9 @@ Item {
     width: Math.max(0, Math.min(session.width - 2 * edge, style.maximumWidth, preferredWidth))
     height: Math.max(0, Math.min(session.height - 2 * edge, column.height))
     x: Math.round(Math.max(edge, Math.min(endX, ownerRow ? (onLeft ? leftX : rightX)
-        : rtl ? anchor.x + anchorWidth - width : anchor.x)))
+        : alignedX)))
     y: Math.round(Math.max(edge, Math.min(endY, ownerRow ? anchor.y - inset
-        : above ? anchor.y - height - style.offset : anchor.y + anchorHeight + style.offset)))
+        : alignedY)))
     property bool presented: false
     property real expansion: presented ? 1 : style.closedScale
     opacity: presented ? 1 : 0

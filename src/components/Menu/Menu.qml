@@ -60,25 +60,26 @@ Item {
         overlay.selection = initial;
     }
 
-    function open() { overlay.show(null); }
+    function open() { overlay.show(opener.pressAnchor); }
     function popup(x, y) {
         if (Number.isFinite(x) && Number.isFinite(y))
             overlay.show(Qt.point(x, y));
     }
     function close() { overlay.close(); }
 
-    // A click on a keyboard-focused control may leave its visualFocus unchanged.
+    // Observe the first down without taking the gesture from the target. Keep the
+    // position through clicked(), but never reuse it on a later keyboard open.
     PointHandler {
         id: opener
         parent: root.target
         target: null
         acceptedButtons: Qt.AllButtons
-        property bool pointerEvent: false
+        property var pressAnchor: null
         onActiveChanged: {
             if (active)
-                pointerEvent = true;
+                pressAnchor = point.pressPosition;
             else
-                Qt.callLater(() => pointerEvent = active);
+                Qt.callLater(() => { if (!active) pressAnchor = null; });
         }
     }
 
@@ -112,7 +113,7 @@ Item {
         function show(position) {
             if (!root.available || visible)
                 return;
-            keyboard = !position && !opener.pointerEvent
+            keyboard = !position
                 && root.target instanceof T.Control && root.target.visualFocus;
             point = position;
             open();

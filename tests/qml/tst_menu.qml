@@ -197,14 +197,52 @@ Item {
             compare(third.x, second.x + second.width + Appearance.menu.offset);
             verify(row("2-1-0").activeFocus);
         }
+        function test_pressAnchor() {
+            trigger.x = 100;
+            trigger.y = 70;
+            mousePress(trigger, 12, 8);
+            mouseRelease(trigger, 17, 10);
+            tryCompare(menu, "opened", true);
+            const first = item("menuPanel-0");
+            compare(first.x, 112);
+            compare(first.y, 78);
+            keyClick(Qt.Key_Escape);
+            tryCompare(menu, "visible", false);
+            keyClick(Qt.Key_Space);
+            tryCompare(menu, "opened", true);
+            const keyboard = item("menuPanel-0");
+            compare(keyboard.x, trigger.x);
+            compare(keyboard.y, trigger.y + trigger.height + Appearance.menu.offset);
+            verify(ring(0));
+            menu.close();
+            tryCompare(menu, "visible", false);
+            const touch = touchEvent(trigger);
+            touch.press(0, trigger, 60, 25).commit();
+            touch.release(0, trigger, 60, 25).commit();
+            tryCompare(menu, "opened", true);
+            const last = item("menuPanel-0");
+            compare(last.x, 160);
+            compare(last.y, 95);
+            verify(!ring(0));
+        }
+        function test_flipFromPress() {
+            trigger.x = scene.width - trigger.width - 12;
+            trigger.y = scene.height - trigger.height - 16;
+            mouseClick(trigger, 34, 20);
+            tryCompare(menu, "opened", true);
+            const panel = item("menuPanel-0");
+            compare(panel.x + panel.width, Math.round(trigger.x + 34));
+            compare(panel.y + panel.height, trigger.y + 20);
+        }
         function test_placementAndRtl() {
             trigger.x = scene.width - trigger.width - 12;
             trigger.y = scene.height - trigger.height - 16;
             trigger.LayoutMirroring.enabled = true;
-            open();
+            mouseClick(trigger, 51, 24);
+            tryCompare(menu, "opened", true);
             const parent = item("menuPanel-0");
-            verify(parent.y + parent.height <= trigger.y);
-            compare(parent.x + parent.width, trigger.x + trigger.width);
+            compare(parent.y + parent.height, trigger.y + 24);
+            compare(parent.x + parent.width, Math.round(trigger.x + 51));
             keyClick(Qt.Key_End);
             keyClick(Qt.Key_Left);
             const child = item("menuPanel-1");

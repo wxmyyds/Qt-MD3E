@@ -38,7 +38,7 @@ MD.Button {
 
 ## 接口与选择状态
 
-- `target: Item` 和 `items: var` 必填。`open()` 按目标定位；`popup(x, y)` 使用 **target 的局部坐标**。右键区域不在目标内时，用 `area.mapToItem(target, point.position)` 转换。菜单默认向下展开，空间不够时翻到上方或移入窗口，子菜单优先在尾侧展开。`rtl` 根据目标的镜像设置及应用布局方向计算。
+- `target: Item` 和 `items: var` 必填。在 `target` 的点击或长按回调中调用 `open()`，菜单以鼠标或触摸首次按下的位置为锚点，松手前的移动不改变锚点。键盘或非指针方式调用 `open()` 时以目标控件定位，不复用上一次点击。`popup(x, y)` 显式指定 **target 的局部坐标**。右键区域不在目标内时，用 `area.mapToItem(target, point.position)` 转换。菜单默认从锚点向下、向尾侧展开，空间不足时优先翻侧，再限制到窗口内；子菜单始终以父菜单项为锚点。`rtl` 根据目标的镜像设置及应用布局方向计算。
 - `close()` 关闭全部层级。`visible` 包括过渡过程，`opened` 表示入场完成，退出完成发出 `closed()`。`valid` 表示数据及变体有效，`available` 还要求组件和目标可用，且目标位于窗口内。目标隐藏、禁用或被替换会关闭菜单。
 - `items` 为非空数组。每项的 `text` 须为非空单行文字；可选 `iconName`、`supportingText`、`trailingText`、`trailingIconName`、`badge`（遵循 [Badge](Badge.md) 的值规则）、`enabled`、`selected`。尾部文字仅用于展示，不注册快捷键。
 - `children` 为同结构的非空子项数组。父项显示方向箭头，仅打开子菜单；叶项激活时发出 `triggered(path)`，`path` 是从根到叶的零基索引数组。`groupBreak: "gap" | "divider"` 在该项前分组，不可用于本层首项，不占索引。菜单项不嵌套独立操作控件。
@@ -61,7 +61,7 @@ MD.Button {
 
 `Appearance.menu` 集中管理默认值，单位为 Qt 逻辑像素：
 
-- 按最宽项计算面板宽度，默认范围 112～280，窗口边距 8，锚点间隔 4。正常外圆角 16，进入子菜单时父级变为 8，活动子菜单为 24。组内留白 4，组间空隙 2，相邻组的接合侧圆角为 8。
+- 按最宽项计算面板宽度，默认范围 112～280，窗口边距 8。按下点和显式坐标不加偏移，控件锚点和级联面板间隔 4。正常外圆角 16，进入子菜单时父级变为 8，活动子菜单为 24。组内留白 4，组间空隙 2，相邻组的接合侧圆角为 8。
 - 单行视觉高度至少 44，操作目标至少 48。水平内边距 16，内容间距 12，首尾图标 20。普通项圆角 4，首尾项朝向组外的一侧为 12，选中项四角均为 12。主文字 `bodyLarge`，辅助文字 `bodyMedium`，尾部文字 `labelSmall`。
 - 主菜单与子菜单以锚点为变换中心，在 80% 和 100% 之间缩放并独立淡入淡出。参考 [KernelSU Material 下拉菜单](https://github.com/tiann/KernelSU/blob/aa2bf79f14b2ccb416f6e9cf5cc7ff3d76210e15/manager/app/src/main/java/me/weishu/kernelsu/ui/component/material/SegmentedList.kt) 使用的 AndroidX Material 3 1.5.0 Expressive 动效。Qt 使用分段曲线近似弹簧：缩放、圆角和对勾占宽使用 FastSpatial（刚度 800、阻尼比 0.6、350 ms），透明度和选中底色使用 FastEffects（3800、1、150 ms）。退出淡出后移除面板。悬停、聚焦和按下复用状态层，按下使用有界涟漪。菜单不压暗背景，点击外部关闭且不穿透。
 

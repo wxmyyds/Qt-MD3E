@@ -73,6 +73,20 @@ Item {
             compare(status.text, "最近操作 · 导出 › 图片 › PNG");
         }
 
+        function test_buttonPressPosition() {
+            const trigger = control("menuTrigger");
+            const menu = control("currentMenu");
+            for (const x of [12, trigger.width - 12]) {
+                mouseClick(trigger, x, 18);
+                tryCompare(menu, "opened", true);
+                const pos = row("0").mapToItem(trigger, 0, 0);
+                fuzzyCompare(pos.x, x, 1);
+                fuzzyCompare(pos.y, 18, 1);
+                menu.close();
+                tryCompare(menu, "visible", false);
+            }
+        }
+
         function test_contextAndSingleSelection() {
             mouseClick(control("menu-example-single"));
             const area = control("menuArea");
@@ -82,7 +96,8 @@ Item {
             compare(menu.selectionMode, "single");
             const first = row("0");
             const pos = first.mapToItem(area, 0, 0);
-            verify(Math.abs(pos.x - 32) < 24 && Math.abs(pos.y - 40) < 24);
+            fuzzyCompare(pos.x, 32, 1);
+            fuzzyCompare(pos.y, 40, 1);
             verify(row("1").Accessible.checked);
             mouseClick(first);
             tryCompare(menu, "visible", false);
