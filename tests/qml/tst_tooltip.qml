@@ -75,6 +75,9 @@ Item {
             tryCompare(tip, "visible", true);
             compare(tip.height, 24);
             compare(tip.background.radius, 4);
+            verify(!findChild(tip.background, "tooltipShadow").visible);
+            tip.text = "I";
+            tryCompare(tip, "width", 40);
             compare(tip.y, -tip.height - 4);
             fuzzyCompare(tip.x + tip.width / 2, anchor.width / 2, 0.5);
             for (const dark of [false, true]) {
@@ -123,6 +126,13 @@ Item {
             compare(tip.y, trigger.height + tip.gap);
             const first = findChild(tip.contentItem, "tooltipAction1");
             const last = findChild(tip.contentItem, "tooltipAction2");
+            const headline = findChild(tip.contentItem, "tooltipHeadline");
+            const support = findChild(tip.contentItem, "tooltipSupportingText");
+            tryCompare(findChild(tip.background, "tooltipShadow"), "elevation", 3);
+            tryVerify(() => support.y - headline.y - headline.height === 4);
+            compare(first.parent.y - support.y - support.height, 12);
+            compare(first.mapToItem(support, first.leftPadding, 0).x, 0);
+            verify(first.height >= 48);
             compare(first.Accessible.name, tip.action1Text);
             compare(last.Accessible.name, tip.action2Text);
             let count = 0;

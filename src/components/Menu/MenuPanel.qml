@@ -252,8 +252,8 @@ Item {
                     readonly property real trailing: (tail.text ? Math.min(tail.implicitWidth, panel.style.maximumWidth / 3) + spacing : 0)
                         + (badge.active ? badge.width + spacing : 0) + (endIcon.text ? endIcon.width + spacing : 0)
                     readonly property real targetHeight: Math.max(panel.style.targetHeight, surface.height)
-                    readonly property color ink: !available ? ColorScheme.applyAlpha(Theme.colors.onSurface,
-                        Appearance.button.disabledContentOpacity) : chosen ? panel.menu.selectedContentColor : panel.menu.contentColor
+                    readonly property color foreground: chosen ? panel.menu.selectedContentColor : panel.menu.contentColor
+                    readonly property color ink: available ? foreground : ColorScheme.applyAlpha(foreground, panel.style.disabledOpacity)
                     readonly property color detail: !available || chosen ? ink : panel.menu.secondaryColor
                     objectName: panel.inStack ? "menuItem-" + path.join("-") : ""
                     implicitWidth: 2 * pad + maxLeading + trailing + Math.max(title.implicitWidth, support.implicitWidth)
@@ -293,8 +293,8 @@ Item {
                         topRightRadius: upper
                         bottomLeftRadius: lower
                         bottomRightRadius: lower
-                        color: row.chosen && row.available ? panel.menu.selectedContainerColor
-                            : ColorScheme.applyAlpha(panel.menu.selectedContainerColor, 0)
+                        color: row.chosen && (row.available || panel.menu.vibrant) ? panel.menu.selectedContainerColor
+                            : ColorScheme.applyAlpha(panel.menu.selectedContainerColor, row.chosen ? panel.style.disabledOpacity : 0)
                         Behavior on upper { MenuMotion { spec: panel.style.motion } }
                         Behavior on lower { MenuMotion { spec: panel.style.motion } }
                         Behavior on color {
@@ -316,11 +316,12 @@ Item {
                             color: row.ink
                             enabled: row.available
                             hovered: pointer.containsMouse || row.submenuActive
-                            pressed: pointer.pressed
+                            visible: !ripple.active
                             focused: row.visualFocus
                         }
                         RippleEffect {
                             id: ripple
+                            objectName: "menuItemRipple"
                             anchors.centerIn: parent
                             width: parent.height
                             height: parent.width
@@ -383,6 +384,7 @@ Item {
                             }
                             Label {
                                 id: support
+                                objectName: "menuSupport"
                                 visible: !!text
                                 width: parent.width
                                 text: row.entry.supportingText ?? ""
@@ -397,6 +399,7 @@ Item {
                             spacing: row.spacing
                             Label {
                                 id: tail
+                                objectName: "menuTail"
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: !!text
                                 width: Math.min(implicitWidth, panel.style.maximumWidth / 3)
@@ -457,11 +460,13 @@ Item {
     }
     Rectangle {
         objectName: "menuScrollIndicator-" + panel.depth
-        visible: panel.scrolling && viewport.moving
+        visible: panel.scrolling
         width: panel.style.scrollWidth
-        height: viewport.visibleArea.heightRatio * panel.height
+        readonly property real inset: Math.min(panel.corner, panel.height / 4)
+        readonly property real track: panel.height - 2 * inset
+        height: viewport.visibleArea.heightRatio * track
         x: panel.rtl ? 0 : panel.width - width
-        y: viewport.visibleArea.yPosition * panel.height
+        y: inset + viewport.visibleArea.yPosition * track
         radius: width / 2
         color: panel.menu.secondaryColor
     }

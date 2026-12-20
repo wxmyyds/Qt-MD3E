@@ -59,7 +59,7 @@ T.Popup {
     topPadding: isPlain ? Appearance.tooltip.verticalPadding : Appearance.tooltip.richTopPadding
     bottomPadding: isPlain ? Appearance.tooltip.verticalPadding : Appearance.tooltip.richBottomPadding
     implicitWidth: Math.min(Appearance.tooltip.maximumWidth,
-        Math.max(isPlain ? 0 : Appearance.tooltip.richMinimumWidth, content.implicitWidth + leftPadding + rightPadding))
+        Math.max(isPlain ? Appearance.tooltip.minimumWidth : Appearance.tooltip.richMinimumWidth, content.implicitWidth + leftPadding + rightPadding))
     implicitHeight: Math.max(isPlain ? Appearance.tooltip.minimumHeight : Appearance.tooltip.richMinimumHeight,
         content.implicitHeight + topPadding + bottomPadding)
 
@@ -156,7 +156,7 @@ T.Popup {
         ColumnLayout {
             id: body
             readonly property Item first: root.action1Text ? firstAction : secondAction
-            spacing: Appearance.tooltip.richSpacing
+            spacing: 0
 
             Text {
                 objectName: "tooltipHeadline"
@@ -168,23 +168,30 @@ T.Popup {
                 font.family: Typography.titleSmall.family
                 font.pixelSize: Typography.titleSmall.pixelSize
                 font.weight: Typography.titleSmall.weight
+                font.letterSpacing: Typography.titleSmall.letterSpacing
                 wrapMode: Text.Wrap
                 Accessible.ignored: true
             }
             Text {
                 objectName: "tooltipSupportingText"
                 visible: root.supportingText.length > 0
+                Layout.topMargin: root.headline.length ? Appearance.tooltip.richTextSpacing : 0
                 Layout.fillWidth: true
                 text: root.supportingText
                 textFormat: Text.PlainText
                 color: root.contentColor
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
+                font.weight: Typography.bodyMedium.weight
+                font.letterSpacing: Typography.bodyMedium.letterSpacing
                 wrapMode: Text.Wrap
                 Accessible.ignored: true
             }
             Flow {
                 visible: root.hasActions
+                Layout.topMargin: Appearance.tooltip.richActionGap
+                // Align action text, not the transparent target, with the supporting text.
+                Layout.leftMargin: -Math.min(root.leftPadding, body.first.leftPadding)
                 Layout.fillWidth: true
                 spacing: Appearance.tooltip.richSpacing
                 Button {
@@ -235,6 +242,12 @@ T.Popup {
     background: Rectangle {
         color: root.containerColor
         HoverHandler { id: hover }
+        SurfaceShadow {
+            objectName: "tooltipShadow"
+            targetElevation: root.isRich ? Appearance.tooltip.richElevation : 0
+            leftCorner: parent.radius
+            tint: Theme.colors.shadow
+        }
         radius: root.isPlain ? Appearance.tooltip.cornerRadius : Appearance.tooltip.richCornerRadius
     }
 }

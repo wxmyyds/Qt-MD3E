@@ -32,8 +32,8 @@ T.AbstractButton {
     readonly property real effectiveIconSize: sizeToken ? (iconSize > 0 ? iconSize : sizeToken.icon) : 0
     readonly property real effectiveRadius: sizeToken ? sizeToken.radius : 0
     readonly property real fabElevation: !enabled ? 0 : down ? Appearance.fab.pressedElevation
-        : hovered ? Appearance.fab.hoveredElevation
-        : visualFocus ? Appearance.fab.focusedElevation : Appearance.fab.restingElevation
+        : visualFocus ? Appearance.fab.focusedElevation
+        : hovered ? Appearance.fab.hoveredElevation : Appearance.fab.restingElevation
     readonly property var _palette: {
         const match = /^(primary|secondary|tertiary)(Container)?$/.exec(variant);
         if (!match)
@@ -77,18 +77,6 @@ T.AbstractButton {
         gap: Appearance.tooltip.gap + surface.focusOutset
     }
 
-    QtObject {
-        id: elevationMotion
-        property real value: root.fabElevation
-        Behavior on value {
-            NumberAnimation {
-                duration: Appearance.animation.expressiveFastSpatial.duration
-                easing.type: Appearance.animation.expressiveFastSpatial.type
-                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
-            }
-        }
-    }
-
     background: ButtonSurface {
         id: surface
         objectName: "fabSurface"
@@ -102,48 +90,13 @@ T.AbstractButton {
         radius: root._surfaceRadius
         color: root.effectiveContainerColor
 
-        Canvas {
-            id: shadow
+        SurfaceShadow {
             objectName: "fabShadow"
-            anchors.fill: parent
-            anchors.margins: -Appearance.fab.shadowBlur
-            z: -1
-            readonly property real elevation: elevationMotion.value
-            readonly property real corner: Math.min(surface.radius, surface.width / 2, surface.height / 2)
-            readonly property color tint: root.shadowColor
-            onElevationChanged: requestPaint()
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onCornerChanged: requestPaint()
-            onTintChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                ctx.clearRect(0, 0, width, height);
-                if (elevation <= 0 || surface.width <= 0 || surface.height <= 0)
-                    return;
-                ctx.beginPath();
-                ctx.roundedRect(Appearance.fab.shadowBlur,
-                                Appearance.fab.shadowBlur,
-                                surface.width,
-                                surface.height,
-                                corner,
-                                corner);
-                ctx.shadowColor = tint;
-                ctx.shadowOffsetY = Appearance.fab.shadowOffsetY * elevation / Appearance.fab.restingElevation;
-                ctx.shadowBlur = Appearance.fab.shadowBlur * elevation / Appearance.fab.restingElevation;
-                ctx.globalAlpha = 0.22;
-                ctx.fill();
-            }
-        }
-    }
-
-    Behavior on containerColor {
-        enabled: root._animateSurface
-        ColorAnimation {
-            duration: Appearance.animation.expressiveEffects.duration
-            easing.type: Appearance.animation.expressiveEffects.type
-            easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
+            targetElevation: root.fabElevation
+            leftCorner: surface.topLeftRadius
+            tint: root.shadowColor
+            blur: Appearance.fab.shadowBlur * elevation / Appearance.fab.restingElevation
+            offsetY: Appearance.fab.shadowOffsetY * elevation / Appearance.fab.restingElevation
         }
     }
 }

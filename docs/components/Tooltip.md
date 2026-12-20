@@ -64,15 +64,18 @@ Rich 默认在目标下方水平居中。标题使用 `Typography.titleSmall`，
 | 属性 | Plain | Rich |
 | --- | --- | --- |
 | 颜色角色 | `inverseSurface` / `inverseOnSurface` | `surfaceContainer` / `onSurfaceVariant`，操作文字 `primary` |
-| 最小尺寸 | 高 24 | 宽 200、高 60 |
+| 最小尺寸 | 宽 40、高 24 | 宽 200、高 60 |
 | 内边距 | 水平 8、垂直 4 | 水平 16、上 12、下 8 |
 | 圆角 | 4 | 12 |
 | 默认最大宽度 | 320 | 320 |
+| 标高 | 0 | 3（系统层级 2，阴影色 `shadow`） |
+
+Rich 标题与正文间距 4，文字与操作区间距 12，两个操作间距 8（依次为 `richTextSpacing`、`richActionGap`、`richSpacing`）。操作使用至少 48 高的触控目标，首个操作文字与正文起始侧对齐。
 
 ## 接口与交互
 
 - `target: Item` 必填；`variant` 为 `plain`（默认）或 `rich`。Plain 要求非空 `text`。Rich 的 `headline`、`supportingText` 至少提供一项。`action1Text`、`action2Text` 为空时不显示相应操作。`valid` 只读，配置无效、目标隐藏或禁用时不展示。
-- `placement` 为 `auto`、`above`、`below`，表示优先位置；空间不足时翻到另一侧，窗口边缘留 8。`gap` 默认 4；没有视觉边界的目标可设为 8。内置按钮提示会额外避让键盘焦点环。
+- `placement` 为 `auto`、`above`、`below`，表示优先位置；空间不足时翻到另一侧，窗口边缘留 8。`gap` 默认 4；没有视觉边界的目标可设为 8。IconButton 内置提示从可见背景边缘计算间距，不叠加透明触控边距；键盘聚焦时从焦点环外缘计算。
 - 临时提示的 `requested` 默认跟随 Qt Quick Control 的 `hovered` 和 `visualFocus`。普通 `Item` 可显式绑定 `requested`。默认 `showDelay` 为 500 ms；AbstractButton 的 `pressAndHold` 也可直接触发临时提示，长按释放不执行点击。离开目标与提示且操作无焦点后，默认暂留 `dismissDelay` 1500 ms，再次进入会取消收起。显隐不额外叠加平台动画。
 - `persistent` 仅用于 Rich。常驻提示默认立即响应 `requested`，不会因鼠标离开而定时关闭。点击外部、按 Esc 或选择操作可关闭。组件不改写调用方的 `requested` 绑定。激活操作时先关闭，再发出 `action1Triggered()` 或 `action2Triggered()`。
 - 同一窗口一次只显示一个提示。出现时不抢焦点；目标聚焦时，Tab 进入 Rich 操作，Shift+Tab 反向移动，空格或 Enter 激活。越过末项后继续到宿主页面，避免焦点陷阱。

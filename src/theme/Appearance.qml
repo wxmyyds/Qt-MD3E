@@ -89,6 +89,7 @@ QtObject {
         property QtObject typography: Typography.bodySmall
         property int showDelay: 500
         property int dismissDelay: 1500
+        property real minimumWidth: 40
         property real minimumHeight: 24
         property real maximumWidth: 320
         property real horizontalPadding: 8
@@ -101,7 +102,10 @@ QtObject {
         property real richHorizontalPadding: 16
         property real richTopPadding: 12
         property real richBottomPadding: 8
+        property real richTextSpacing: 4
+        property real richActionGap: 12
         property real richSpacing: 8
+        property real richElevation: 3
         property real richCornerRadius: 12
     }
 
@@ -178,7 +182,8 @@ QtObject {
         property real gap: 2
         property real radius: 16
         property real inactiveRadius: 8
-        property real activeRadius: 24
+        property real activeRadius: radius
+        property real disabledOpacity: 0.38
         property real itemRadius: 4
         property real selectedRadius: 12
         property real itemHeight: 44
@@ -192,9 +197,9 @@ QtObject {
         property real shadowOffset: 2
         property real shadowOpacity: 0.22
         property int hoverDelay: 200
-        property QtObject label: Typography.bodyLarge
-        property QtObject supporting: Typography.bodyMedium
-        property QtObject trailing: Typography.labelSmall
+        property QtObject label: Typography.labelLarge
+        property QtObject supporting: Typography.bodySmall
+        property QtObject trailing: Typography.labelLarge
         property real closedScale: 0.8
         property QtObject motion: root.fastSpatial
         property QtObject effectsMotion: root.fastEffects
@@ -205,6 +210,8 @@ QtObject {
         property real closeIcon: 20
         property real closeGap: 8
         property real itemGap: 4
+        property real activeElevation: root.fab.restingElevation
+        property real hoveredElevation: root.fab.hoveredElevation
         property real edgePadding: 8
         property QtObject staggerMotion: root.slowEffects
         property QtObject itemMotion: root.fastSpatial
@@ -224,6 +231,8 @@ QtObject {
     }
 
     readonly property QtObject button: QtObject {
+        property real restingElevation: 1
+        property real hoveredElevation: 3
         property real minimumTarget: 48
         property real focusThickness: 3
         property real focusOffset: 2

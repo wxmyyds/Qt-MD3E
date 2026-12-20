@@ -46,6 +46,7 @@ M.ButtonGroup {
 | `extraLarge` | 136 | 8 | 20 | 16 |
 
 - **标准组**：保留独立按钮轮廓。按住时目标扩宽自身基准宽度的 15%（`Appearance.buttonGroup.expansion`），由左右邻项分担，端点只向一侧扩展。受邻项内容和最小交互区域限制，余量不足时缩小扩展量。组的总宽度不变，释放或取消后复原。
+- XS 连接组的内角在官网尺寸图及文字中为 4，而 `md.comp.button-group.connected.xsmall.inner-corner.corner-size` 指向 8。采用图文一致的 4；为使按下仍有形变，按下角取 2 是项目选择。
 - **连接组**：间隔为 2（`Appearance.buttonGroup.connectedSpacing`）。本项目以最宽按钮的隐式宽度为每项下限，额外空间均分。`round` 保持组的两个外端为半圆；`square` 外端采用与内侧相同的规则。其余角未选中时取内侧圆角，选中后变圆，按住时取按下圆角。宽度不随按压变化。
 - 宽度联动和圆角动画使用 `Appearance.animation.expressiveFastSpatial`（默认 350 ms 贝塞尔曲线），容器颜色沿用按钮的 200 ms 过渡。焦点环、阴影、状态层和涟漪跟随实际左右圆角，无需可选的 Animation 模块。
 

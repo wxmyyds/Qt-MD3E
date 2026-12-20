@@ -153,6 +153,7 @@ Item {
             keyClick(Qt.Key_Tab);
             tryCompare(popup, "opened", true);
             verify(action(0).visualFocus);
+            compare(action(0).elevation, 6);
             keyClick(Qt.Key_Down);
             verify(action(2).activeFocus);
             keyClick(Qt.Key_Tab);
@@ -180,8 +181,10 @@ Item {
             verify(menu.expanded);
             mouseMove(action(2), 20, 20);
             tryCompare(action(2), "hovered", true);
+            compare(action(2).elevation, 8);
             mousePress(action(2));
             verify(findChild(action(2), "buttonRipple").active);
+            compare(action(2).elevation, 6);
             mouseRelease(action(2));
             tryCompare(popup, "visible", false);
             compare(selected, [2]);
@@ -203,6 +206,13 @@ Item {
             tryCompare(popup, "opened", true);
             const view = findChild(popup.contentItem, "fabMenuViewport");
             verify(view.contentHeight > view.height);
+            verify(view.mapToItem(trigger, 0, view.height).y >= trigger.height);
+            verify(trigger.z > view.z);
+            mouseClick(trigger);
+            tryCompare(popup, "visible", false);
+            compare(selected, []);
+            menu.open();
+            tryCompare(popup, "opened", true);
             verify(action(0).mirrored);
             compare(action(0).mapToItem(menu, 0, 0).x, 0);
             compare(trigger.mapToItem(menu, 0, 0), Qt.point(0, 0));

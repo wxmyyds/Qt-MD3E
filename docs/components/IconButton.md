@@ -56,6 +56,6 @@ IconButton {
 
 - 鼠标或触控从按下位置扩散，透明边缘映射到容器边界；拖出并在外部释放不激活。Tab / Shift+Tab 导航，空格使用 Qt 原生行为，Return / 数字键盘 Enter 调用 `click()` 并忽略按键自动重复，键盘涟漪从中心开始。控件或祖先隐藏时释放焦点，取消未完成的按压。无效配置即使显式显示也禁用输入，恢复有效后继续使用调用方的 `enabled` 绑定。辅助技术读取 `text` 按钮名称、可切换性和选中状态，图标与状态反馈装饰不单独朗读。
 - 项目使用 `Appearance.animation.expressiveFastSpatial` 的 350 ms 贝塞尔近似而非物理弹簧，容器颜色过渡 200 ms。涟漪淡入 / 扩散 / 淡出为 75 / 225 / 150 ms。焦点环宽度 / 外间距默认 3 / 2，可用 `Appearance.iconButton.focusThickness`、`focusOffset` 修改。
-- [FloatingActionButton](FloatingActionButton.md) 和无可见文字的 IconButton 使用公开的 `Tooltip` 组件（`variant: "plain"`）：键盘聚焦或悬停 500 ms 后显示，也支持长按；离开触发区域后暂留 1.5 s；默认跟随 M3 Plain Tooltip 的 `inverseSurface` / `inverseOnSurface`、24 dp 最小高度、8 dp 横向留白、4 dp 圆角和 4 dp 间距，并在窗口边缘将提示翻到按钮另一侧。已有可见文字的 Button 不重复显示 Tooltip。提示不会替换按钮的无障碍名称或选中状态。
+- [FloatingActionButton](FloatingActionButton.md) 和无可见文字的 IconButton 使用公开的 `Tooltip` 组件（`variant: "plain"`）：键盘聚焦或悬停 500 ms 后显示，也支持长按；离开触发区域后暂留 1.5 s；默认跟随 M3 Plain Tooltip 的 `inverseSurface` / `inverseOnSurface`、24 dp 最小高度、8 dp 横向留白、4 dp 圆角和 4 dp 间距。间距从可见背景或键盘焦点环的外缘计算，不重复计入触控留白。在窗口边缘将提示翻到按钮另一侧。已有可见文字的 Button 不重复显示 Tooltip。提示不会替换按钮的无障碍名称或选中状态。
 - 图标依赖系统安装的 Material Symbols Rounded；请使用支持对应填充轴的字形，或通过 `selectedIconName` 提供可辨识的选中图标。作为 [ButtonGroup](ButtonGroup.md) 的直接子项时，由组管理尺寸、形状与布局。标准组以 `widthMode` 对应的容器宽度为基准做相邻联动，连接组统一等宽。
 - Gallery 可分别点击配色、尺寸、宽度样例，右侧控制普通 / 切换、方形、预览启用和动作图标。禁用仅针对当前预览。切换动作或退出切换模式会清除选中状态，切换视觉样式不会更改选择。

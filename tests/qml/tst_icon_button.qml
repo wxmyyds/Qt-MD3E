@@ -172,6 +172,7 @@ Item {
             compare(tooltip.background.color, Theme.colors.inverseSurface);
             compare(findChild(tooltip.contentItem, "tooltipPlainText").color, Theme.colors.inverseOnSurface);
             verify(tooltip.height >= 24);
+            compare(tooltip.y, b.background.y + b.background.height + 4);
             mouseMove(host, host.width - 2, host.height - 2);
             tryCompare(b, "hovered", false);
             wait(250);
@@ -180,7 +181,12 @@ Item {
             b.forceActiveFocus(Qt.TabFocusReason);
             verify(b.visualFocus);
             tryCompare(tooltip, "visible", true, 1000);
-            verify(findChild(b, "iconButtonFocus").visible);
+            const ring = findChild(b, "iconButtonFocus");
+            verify(ring.visible);
+            compare(tooltip.y, ring.mapToItem(b, 0, ring.height).y + 4);
+            b.y = 100;
+            b.size = "extraSmall";
+            tryCompare(tooltip, "y", b.topInset - 5 - 4 - tooltip.height);
         }
 
         function test_touchHoldShowsLabel() {

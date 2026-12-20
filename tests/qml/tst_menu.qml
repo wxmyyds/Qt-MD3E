@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import MD3E.Components
+import MD3E.Color
 import MD3E.Theme
 
 Item {
@@ -18,7 +19,10 @@ Item {
         text: "Options"
         x: 20
         y: 12
+        down: pressed || menu.visible
         onClicked: menu.open()
+        Keys.onDownPressed: menu.open()
+        Keys.onUpPressed: menu.open()
     }
     Menu {
         id: menu
@@ -139,7 +143,11 @@ Item {
         function test_actionGeometry() {
             open();
             compare(row(0).before, 2);
+            verify(!item("menuScrollIndicator-0").visible);
             compare(row(0).targetHeight, 48);
+            compare(findChild(row(0), "menuItemTitle").font.pixelSize, 14);
+            compare(findChild(row(2), "menuSupport").font.pixelSize, 12);
+            compare(findChild(row(0), "menuTail").font.pixelSize, 14);
             compare(row(0).labelStart, 44);
             compare(row(1).labelStart, 16);
             compare(row(2).before, 6);
@@ -163,6 +171,7 @@ Item {
             compare(child.expansion, 0.8);
             tryCompare(child, "expansion", 1);
             tryCompare(panel, "corner", Appearance.menu.inactiveRadius);
+            tryCompare(child, "corner", 16);
             keyClick(Qt.Key_Escape);
             verify(!child.presented);
             verify(row(2).activeFocus);
@@ -318,6 +327,39 @@ Item {
             verify(menu.items[0].selected);
             verify(menu.opened);
         }
+        function test_pressFeedback() {
+            menu.selectionMode = "multiple";
+            trigger.focus = false;
+            trigger.forceActiveFocus(Qt.TabFocusReason);
+            verify(trigger.visualFocus);
+            keyClick(Qt.Key_Down);
+            tryCompare(menu, "opened", true);
+            verify(trigger.down && ring(0));
+            const first = row(0);
+            const state = findChild(first, "menuItemState");
+            const ripple = findChild(first, "menuItemRipple");
+            mousePress(first, 1, first.before + 1);
+            verify(ripple.active && !state.visible);
+            mouseRelease(first, 1, first.before + 1);
+            verify(first.chosen && !state.visible);
+            tryCompare(ripple, "active", false);
+            verify(state.visible);
+            keyClick(Qt.Key_Escape);
+            tryCompare(trigger, "down", false);
+        }
+        function test_disabledSelection() {
+            menu.selectionMode = "multiple";
+            menu.items = [{text: "Selected", enabled: false, selected: true}, {text: "Other", enabled: false}];
+            open();
+            const surface = findChild(row(0), "menuItemFocus").parent;
+            for (const variant of ["standard", "vibrant"]) {
+                menu.variant = variant;
+                compare(row(1).ink, ColorScheme.applyAlpha(menu.contentColor, 0.38));
+                compare(row(0).ink, ColorScheme.applyAlpha(menu.selectedContentColor, 0.38));
+                tryCompare(surface, "color", menu.vibrant ? menu.selectedContainerColor
+                    : ColorScheme.applyAlpha(menu.selectedContainerColor, 0.38));
+            }
+        }
         function test_scrolling() {
             menu.items = Array.from({length: 20}, (_, i) => ({text: "Action " + i, groupBreak: i === 1 ? "gap" : undefined}));
             open();
@@ -325,7 +367,9 @@ Item {
             const view = item("menuViewport-0");
             verify(view.contentHeight > view.height);
             const indicator = item("menuScrollIndicator-0");
-            verify(!indicator.visible);
+            verify(indicator.visible);
+            compare(indicator.y, 16);
+            verify(indicator.height < view.height);
             const touch = touchEvent(view);
             touch.press(0, view, 60, 260).commit();
             // Allow Flickable to cross the drag threshold and take the grab before scrolling.
@@ -337,14 +381,16 @@ Item {
             verify(indicator.visible);
             touch.release(0, view, 60, 150).commit();
             tryCompare(view, "moving", false);
-            verify(!indicator.visible);
+            verify(indicator.visible);
             keyClick(Qt.Key_End);
             verify(row(19).activeFocus);
             verify(view.contentY > 0);
+            fuzzyCompare(indicator.y + indicator.height, view.height - 16, 0.01);
             keyClick(Qt.Key_Home);
             verify(row(0).activeFocus);
             compare(view.contentY, 0);
-            verify(!indicator.visible);
+            compare(indicator.y, 16);
+            verify(indicator.visible);
         }
         function test_lifecycle() {
             open();

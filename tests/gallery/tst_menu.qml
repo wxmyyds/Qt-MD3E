@@ -126,11 +126,14 @@ Item {
             const first = row("0");
             const y = first.mapToItem(gallery, 0, 0).y;
             const indicator = findChild(gallery.Window.window.contentItem, "menuScrollIndicator-0");
-            verify(!indicator.visible);
+            verify(indicator.visible);
+            const top = indicator.y;
+            verify(top > 0);
             mouseWheel(first, first.width / 2, first.height / 2, 0, -120, Qt.NoButton);
-            tryCompare(indicator, "visible", true);
+            tryVerify(() => indicator.y > top);
             tryVerify(() => first.mapToItem(gallery, 0, 0).y < y);
-            tryCompare(indicator, "visible", false);
+            tryCompare(findChild(gallery.Window.window.contentItem, "menuViewport-0"), "moving", false);
+            verify(indicator.visible);
             gallery.currentId = "Badge";
             // 页面隐藏会立即改变 Item.visible，弹层则要等退出动画结束才销毁菜单项。
             tryVerify(() => !findChild(gallery.Window.window.contentItem, "menuItem-0"));

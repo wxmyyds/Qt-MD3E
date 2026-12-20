@@ -17,19 +17,20 @@
 | 组件 | 主要功能 | 可用变体 | 文档 |
 | --- | --- | --- | --- |
 | StateLayer | 用内容色绘制单层交互反馈，禁用时立即隐藏 | `hovered`、`focused`、`pressed`、`dragged`；`activeState` 表示当前生效状态 | [StateLayer](components/StateLayer.md) |
-| Button | 普通或切换按钮，必含文字，可带前置图标；仅图标操作使用 IconButton | 配色：`elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；形状：`round`、`square`；尺寸：`extraSmall` 至 `extraLarge` 五档 | [Button](components/Button.md) |
+| Button | 普通或切换按钮，必含文字，支持前置图标和状态标高；仅图标操作使用 IconButton | 配色：`elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；形状：`round`、`square`；尺寸：`extraSmall` 至 `extraLarge` 五档 | [Button](components/Button.md) |
 | RippleEffect | 从按下点扩散到当前表面中心，长按保持、释放后淡出，随尺寸更新 | 有界涟漪；可配置颜色、圆角、强度、初始半径系数和时长，`targetDiameter` 只读 | [RippleEffect](components/RippleEffect.md) |
 | IconButton | 仅图标的普通或切换按钮，可指定选中图标，`text` 提供无障碍名称和悬停、聚焦、长按提示 | 配色：`filled`、`tonal`、`outlined`、`standard`；形状：`round`、`square`；五档尺寸；宽度：`narrow`、`default`、`wide` | [IconButton](components/IconButton.md) |
 | ButtonGroup | 单行组合 Button 和 IconButton，支持按压联动、等宽连接、键盘导航与 RTL | `standard`（独立、单选或多选）、`connected`（单选或多选）；可要求保留选择 | [ButtonGroup](components/ButtonGroup.md) |
 | FloatingActionButton | 执行屏幕主操作的悬浮图标按钮，内置 Plain Tooltip | 尺寸：`fab`、`medium`、`large`；配色：`primary`、`secondary`、`tertiary` 及三种对应的 `*Container` 样式 | [FloatingActionButton](components/FloatingActionButton.md) |
 | ExtendedFloatingActionButton | 带单行文字的悬浮主操作按钮，图标可选；有图标时支持收展 | 尺寸：`small`、`medium`、`large`；沿用 FAB 六种配色，收起后显示 Plain Tooltip | [ExtendedFloatingActionButton](components/ExtendedFloatingActionButton.md) |
-| FloatingActionButtonMenu | 普通 FAB 错峰展开 2～6 个相关操作，支持键盘导航、短窗口滚动和 RTL | 三档入口尺寸、六种入口配色，对应三套菜单配色 | [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md) |
-| Menu | 从按下点、控件或指定坐标缩放展开，支持分组、级联和键盘导航，长列表仅在滚动时显示指示条 | `standard`、`vibrant` 两种配色；标准和分组布局；操作、单选、多选 | [Menu](components/Menu.md) |
-| Tooltip | 提供 Plain 操作标签与 Rich 补充说明，支持悬停、聚焦、长按与点击后常驻，最多两个文字操作 | `plain`、`rich` | [Tooltip](components/Tooltip.md) |
+| FloatingActionButtonMenu | 普通 FAB 错峰展开 2～6 个相关操作，支持键盘导航、短窗口在关闭按钮后滚动和 RTL | 三档入口尺寸、六种入口配色，对应三套菜单配色 | [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md) |
+| Menu | 从按下点、控件或指定坐标缩放展开，支持分组、级联和键盘导航，可滚动时常驻指示条 | `standard`、`vibrant` 两种配色；标准和分组布局；操作、单选、多选 | [Menu](components/Menu.md) |
+| Tooltip | 提供 Plain 操作标签与带二级阴影的 Rich 补充说明，支持悬停、聚焦、长按与点击后常驻，最多两个文字操作 | `plain`、`rich` | [Tooltip](components/Tooltip.md) |
 | Badge | 在图标末端显示未读提示、数量或简短状态，支持 RTL 定位和显隐动效 | 小圆点、大徽标（数字计数、`999+`、短文本） | [Badge](components/Badge.md) |
 
 ## 说明
 
+- Button、FAB 系列和 Rich Tooltip 共用内部阴影绘制。IconButton 的提示间距按可见边缘计算。菜单项和按钮都在涟漪期间隐藏状态层。
 - Button 和 IconButton 在自身或祖先隐藏时取消按压并释放焦点；配置无效时不接受输入。
 - 组件按验收顺序逐个加入，未验收的组件不会出现在本表。
 - “可用变体”列出组件公开的主要样式分支；无样式分支的组件标注其状态维度。

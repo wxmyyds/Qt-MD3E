@@ -89,7 +89,7 @@ T.AbstractButton {
         objectName: "iconButtonTooltip"
         target: root
         text: root.text
-        gap: Appearance.tooltip.gap + surface.focusOutset
+        gap: Appearance.tooltip.gap + surface.focusOutset - root.topInset
     }
 
     background: ButtonSurface {

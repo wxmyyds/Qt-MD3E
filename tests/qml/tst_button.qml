@@ -64,7 +64,32 @@ Item {
             }
         }
 
+        function test_elevation() {
+            const b = createTemporaryObject(button, host);
+            const shadow = findChild(b, "buttonShadow");
+            for (const [variant, rest, hover] of [["filled", 0, 1], ["tonal", 0, 1], ["elevated", 1, 3],
+                                                 ["outlined", 0, 0], ["text", 0, 0]]) {
+                mouseMove(host, 1, 1);
+                b.variant = variant;
+                tryCompare(shadow, "elevation", rest);
+                mouseMove(b, 20, 20);
+                tryCompare(shadow, "elevation", hover);
+                mousePress(b);
+                tryCompare(shadow, "elevation", rest);
+                mouseRelease(b);
+                b.focus = false;
+                b.forceActiveFocus(Qt.TabFocusReason);
+                verify(b.visualFocus);
+                tryCompare(shadow, "elevation", rest);
+                b.enabled = false;
+                verify(!shadow.visible);
+                b.enabled = true;
+                b.focus = false;
+            }
+        }
+
         function test_colorRoles() {
+            mouseMove(host, 1, 1);
             const b = createTemporaryObject(button, host);
             compare(b.variant, "filled");
             compare(b.shape, "round");

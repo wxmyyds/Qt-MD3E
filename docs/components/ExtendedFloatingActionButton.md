@@ -65,7 +65,7 @@ Item {
 | `secondary` | `onSecondary` |
 | `tertiary` | `onTertiary` |
 
-- 明暗主题跟随 `Theme.colors`。默认、聚焦、按下标高为 6，悬停为 8。悬停和聚焦显示状态层，按下使用有界涟漪，键盘聚焦显示外侧焦点环。禁用时标高为 0，容器和内容使用 `onSurface` 的 10% 和 38% 不透明度，不接受输入。
+- 明暗主题跟随 `Theme.colors`。与普通 FAB 共用阴影及状态优先级，默认、聚焦、按下标高为 6，仅悬停时为 8。悬停和聚焦显示状态层，按下使用有界涟漪，键盘聚焦显示外侧焦点环。禁用时标高为 0，容器和内容使用 `onSurface` 的 10% 和 38% 不透明度，不接受输入。
 - 收展使用同一个按钮，宽度与图标位置采用 `expressiveFastSpatial`（350 ms），文字裁剪并用 `expressiveEffects`（200 ms）淡入淡出。可在动画途中反转，不重建按钮，不改变焦点。无需启用可选 Animation 模块。
 - 图标和文字共用一个 `Accessible.Button`，装饰内容不单独朗读。Tab 聚焦，空格、Return 或数字键盘 Enter 激活。展开时不重复提示；收起后悬停、键盘聚焦或长按使用 [Plain Tooltip](Tooltip.md)，重新展开时立即关闭提示。
 

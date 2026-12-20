@@ -107,6 +107,9 @@ Item {
             tryVerify(() => fab.activeFocus);
             verify(fab.visualFocus);
             compare(fab.fabElevation, 6);
+            mouseMove(fab, 20, 20);
+            verify(fab.hovered && fab.visualFocus);
+            tryCompare(findChild(fab, "fabShadow"), "elevation", 6);
             keyClick(Qt.Key_Space);
             compare(clicks, 2);
             keyClick(Qt.Key_Return);

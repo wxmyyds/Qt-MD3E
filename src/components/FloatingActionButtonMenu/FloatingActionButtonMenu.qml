@@ -50,6 +50,7 @@ Item {
         objectName: "fabMenuTrigger"
         // Keep a single focusable button, including while the modal overlay is active.
         parent: menu.visible ? menu.contentItem : root
+        z: 1
         width: implicitWidth + (Appearance.fabMenu.closeSize - implicitWidth) * menu.progress
         height: width
         x: menu.rtl ? 0 : parent.width - width
@@ -81,7 +82,8 @@ Item {
         property real stagger: 0
         readonly property int revealedCount: Math.round(buttons.count * stagger)
         readonly property bool rtl: root.LayoutMirroring.enabled
-        readonly property real offset: viewport.height - inset + Appearance.fabMenu.closeGap
+        readonly property real listHeight: column.implicitHeight + inset + Appearance.fabMenu.closeGap
+        readonly property real offset: Math.min(listHeight, Math.max(0, top - edge))
         readonly property real edge: Appearance.fabMenu.edgePadding
         readonly property real inset: Appearance.button.focusOffset + Appearance.button.focusThickness
         readonly property real top: visible && root.parent
@@ -149,11 +151,12 @@ Item {
                 x: -menu.inset
                 y: 0
                 width: menu.width + 2 * menu.inset
-                height: Math.max(0, Math.min(contentHeight,
-                    menu.top - menu.edge - Appearance.fabMenu.closeGap + menu.inset))
+                // Scroll under the fixed close button. The tail clearance lets the last
+                // action settle fully above the button, including its focus ring.
+                height: menu.height
                 contentWidth: width
-                contentHeight: column.implicitHeight + 2 * menu.inset
-                clip: true
+                contentHeight: menu.listHeight + root.height
+                clip: contentHeight > height
                 boundsBehavior: Flickable.StopAtBounds
                 flickableDirection: Flickable.VerticalFlick
                 Column {
@@ -196,6 +199,8 @@ Item {
                                 LayoutMirroring.childrenInherit: true
                                 size: "medium"
                                 variant: "filled"
+                                elevation: !enabled ? 0 : down || visualFocus ? Appearance.fabMenu.activeElevation
+                                    : hovered ? Appearance.fabMenu.hoveredElevation : 0
                                 text: row.modelData.text
                                 iconName: row.modelData.iconName ?? ""
                                 enabled: row.modelData.enabled !== false
@@ -204,9 +209,9 @@ Item {
                                 Keys.onPressed: event => menu.navigate(event, row.index)
                                 onActiveFocusChanged: {
                                     if (activeFocus) {
-                                        const bottom = row.y + height + 2 * menu.inset;
+                                        const bottom = menu.inset + row.y + height + Appearance.fabMenu.closeGap;
                                         viewport.contentY = Math.max(0, Math.min(row.y,
-                                            Math.max(viewport.contentY, bottom - viewport.height)));
+                                            Math.max(viewport.contentY, bottom - menu.offset)));
                                     }
                                 }
                                 onClicked: {
