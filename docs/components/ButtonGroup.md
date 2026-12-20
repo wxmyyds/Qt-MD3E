@@ -61,6 +61,7 @@ M.ButtonGroup {
 ## 配色与状态
 
 - 组不额外绘制底色。按钮沿用各自的 `Theme.colors` 角色和颜色覆盖，例如 `tonal` 从 `secondaryContainer` / `onSecondaryContainer` 切换到选中的 `secondary` / `onSecondary`。浅色、深色均随主题切换。悬停和键盘聚焦分别使用 8%、10% 状态层，鼠标或触控按下时使用 10% 有界涟漪，不叠加两种反馈。禁用项保留布局，不接受输入。
+- 标准组和连接组的子按钮悬停时都不额外抬升。`filled` 和 `tonal` 保持零标高，`elevated` 保留静止阴影；显式设置的 `elevation` 仍生效。
 - 宽度联动和圆角动画使用 `Appearance.animation.expressiveFastSpatial`（默认 350 ms 贝塞尔曲线），容器颜色沿用按钮的 200 ms 过渡。焦点环、阴影、状态层和涟漪跟随实际左右圆角，无需可选的 `MD3E.Animation` 模块。
 
 ## 交互与无障碍

@@ -67,12 +67,15 @@ Item {
         function test_elevation() {
             const b = createTemporaryObject(button, host);
             const shadow = findChild(b, "buttonShadow");
-            for (const [variant, rest, hover] of [["filled", 0, 1], ["tonal", 0, 1], ["elevated", 1, 3],
+            for (const [variant, rest, hover] of [["filled", 0, 0], ["tonal", 0, 1], ["elevated", 1, 3],
                                                  ["outlined", 0, 0], ["text", 0, 0]]) {
                 mouseMove(host, 1, 1);
                 b.variant = variant;
                 tryCompare(shadow, "elevation", rest);
                 mouseMove(b, 20, 20);
+                tryCompare(b, "hovered", true);
+                compare(shadow.targetElevation, hover);
+                compare(shadow.visible, hover > 0);
                 tryCompare(shadow, "elevation", hover);
                 mousePress(b);
                 tryCompare(shadow, "elevation", rest);
@@ -86,6 +89,28 @@ Item {
                 b.enabled = true;
                 b.focus = false;
             }
+        }
+
+        function test_filledHoverModeChange() {
+            const b = createTemporaryObject(button, host);
+            const shadow = findChild(b, "buttonShadow");
+            const layer = findChild(b, "buttonState");
+            mouseMove(b, 20, 20);
+            tryCompare(b, "hovered", true);
+            for (const toggle of [true, false]) {
+                b.checkable = toggle;
+                for (const selected of toggle ? [true, false] : [false]) {
+                    b.checked = selected;
+                    compare(shadow.visible, toggle);
+                    compare(shadow.targetElevation, toggle ? Appearance.button.restingElevation : 0);
+                    compare(layer.activeState, "hovered");
+                    compare(layer.activeOpacity, Appearance.interaction.hoverStateLayerOpacity);
+                }
+            }
+            b.elevation = 3;
+            compare(shadow.targetElevation, 3);
+            b.enabled = false;
+            verify(!shadow.visible);
         }
 
         function test_colorRoles() {

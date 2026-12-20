@@ -36,6 +36,32 @@ Item {
             Theme.reset();
         }
 
+        function test_hoverElevation_data() {
+            return [{tag: "standard"}, {tag: "connected"}];
+        }
+
+        function test_hoverElevation(data) {
+            const group = make({variant: data.tag});
+            const button = group.buttons[0];
+            const shadow = findChild(button, "buttonShadow");
+            const layer = findChild(button, "buttonState");
+            for (const variant of ["tonal", "filled", "outlined", "elevated"]) {
+                mouseMove(scene, scene.width - 1, scene.height - 1);
+                tryCompare(button, "hovered", false);
+                button.variant = variant;
+                const resting = variant === "elevated" ? Appearance.button.restingElevation : 0;
+                compare(button.elevation, resting);
+                mouseMove(button, button.width / 2, button.height / 2);
+                tryCompare(button, "hovered", true);
+                compare(button.elevation, resting);
+                compare(shadow.targetElevation, resting);
+                compare(shadow.visible, resting > 0);
+                verify(layer.visible);
+                compare(layer.activeState, "hovered");
+                compare(layer.activeOpacity, Appearance.interaction.hoverStateLayerOpacity);
+            }
+        }
+
         function test_independent() {
             const g = make({});
             const [a, b, c] = g.buttons;

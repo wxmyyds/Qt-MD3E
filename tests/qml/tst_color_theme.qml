@@ -6,6 +6,9 @@ import MD3E.Theme
 TestCase {
     name: "ColorTheme"
 
+    readonly property string darkPrimary: Theme.dynamicColor ? "#a0cde0" : "#88d0ec"
+    readonly property string lightPrimary: Theme.dynamicColor ? "#25667c" : "#09677f"
+
     function cleanup() {
         Theme.reset();
     }
@@ -85,8 +88,8 @@ TestCase {
                 + 'property color schemeColor: ColorScheme.color(role) }', this);
         try {
             Theme.setDark(false);
-            compare(bound.themeColor.toString(), "#09677f");
-            compare(bound.schemeColor.toString(), "#09677f");
+            compare(bound.themeColor.toString(), lightPrimary);
+            compare(bound.schemeColor.toString(), lightPrimary);
             Theme.colors.primary = "#80123456";
             compare(bound.themeColor.toString(), "#80123456");
             compare(bound.schemeColor.toString(), "#80123456");
@@ -115,9 +118,9 @@ TestCase {
             compare(Theme.colors[name].toString(), Theme.color(name).toString(), name);
             compare(Theme.colors[name].toString(), ColorScheme[name].toString(), name);
         }
-        compare(Theme.colors.primary.toString(), "#88d0ec");
-        compare(Theme.colors.surfaceContainer.toString(), "#1b2023");
-        compare(Theme.colors.onSurfaceVariant.toString(), "#bfc8cc");
+        compare(Theme.colors.primary.toString(), darkPrimary);
+        compare(Theme.colors.surfaceContainer.toString(), Theme.dynamicColor ? "#141b1d" : "#1b2023");
+        compare(Theme.colors.onSurfaceVariant.toString(), Theme.dynamicColor ? "#a3acb1" : "#bfc8cc");
         compare(Theme.colors.scrim.toString(), "#000000");
         compare(Theme.colors.shadow.toString(), "#000000");
     }
@@ -131,11 +134,11 @@ TestCase {
         compare(Theme.colors.primary.toString(), "#80112233");
         compare(Theme.color("onPrimary").toString(), "#121212");
         Theme.clearRole("primary");
-        compare(Theme.colors.primary.toString(), "#09677f");
+        compare(Theme.colors.primary.toString(), lightPrimary);
         Theme.colors.primary = "#012345";
         compare(Theme.roleOverrides.primary, "#012345");
         Theme.clearRoleOverrides();
-        compare(Theme.colors.primary.toString(), "#09677f");
+        compare(Theme.colors.primary.toString(), lightPrimary);
     }
 
     function test_invalidBatchDoesNotMutatePalette() {
@@ -146,10 +149,10 @@ TestCase {
             verify(!Theme.setRoles(batch), name);
             verify(!Theme.setRole(name, "#000000"), name);
         }
-        compare(Theme.colors.primary.toString(), "#88d0ec");
+        compare(Theme.colors.primary.toString(), darkPrimary);
         compare(Object.keys(Theme.roleOverrides).length, 0);
         Theme.refresh();
-        compare(Theme.colors.primary.toString(), "#88d0ec");
+        compare(Theme.colors.primary.toString(), darkPrimary);
     }
 
     function test_sourceMetadata() {
@@ -173,7 +176,7 @@ TestCase {
         ColorScheme.surfaceContainerHigh = "#abcdef";
         compare(Theme.roleOverrides.surfaceContainerHigh, "#abcdef");
         Theme.clearRoleOverrides();
-        compare(ColorScheme.primary.toString(), "#88d0ec");
+        compare(ColorScheme.primary.toString(), darkPrimary);
     }
 
     function test_staticEngine() {
@@ -186,9 +189,9 @@ TestCase {
     function test_themeSwitchLightDark() {
         Theme.setThemeMode("light");
         compare(Theme.dark, false);
-        compare(Theme.colors.primary.toString(), "#09677f");
+        compare(Theme.colors.primary.toString(), lightPrimary);
         Theme.setThemeMode("dark");
         compare(Theme.dark, true);
-        compare(Theme.colors.primary.toString(), "#88d0ec");
+        compare(Theme.colors.primary.toString(), darkPrimary);
     }
 }

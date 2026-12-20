@@ -24,6 +24,10 @@ Item {
             tryVerify(() => toggle.width > 250);
             compare(sample.size, "small");
             compare(sample.checkable, false);
+            mouseMove(sample, 20, 20);
+            tryCompare(sample, "hovered", true);
+            compare(findChild(sample, "buttonState").activeState, "hovered");
+            verify(!findChild(sample, "buttonShadow").visible);
             mouseClick(sample);
             compare(sample.clickCount, 1);
             verify(!sample.checked);

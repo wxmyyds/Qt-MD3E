@@ -67,7 +67,7 @@ Item {
     readonly property bool inStack: session.panels[depth] === panel
     objectName: inStack ? "menuPanel-" + depth : ""
     Accessible.role: Accessible.PopupMenu
-    Accessible.name: ownerRow ? ownerRow.entry.text : ""
+    Accessible.name: ownerRow ? ownerRow.entry.text : menu.Accessible.name
     width: Math.max(0, Math.min(session.width - 2 * edge, style.maximumWidth, preferredWidth))
     height: Math.max(0, Math.min(session.height - 2 * edge, column.height))
     x: Math.round(Math.max(edge, Math.min(endX, ownerRow ? (onLeft ? leftX : rightX)

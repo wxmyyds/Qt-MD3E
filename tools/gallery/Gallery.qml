@@ -7,6 +7,7 @@ import MD3E.Components as MD3EComponents
 Rectangle {
     id: root
 
+    property alias wallpaperSeed: themeControls.wallpaperSeed
     property string currentId: "Button"
     property var pages: [
         { id: "tokens", label: "设计令牌", category: "主题" },
@@ -15,6 +16,7 @@ Rectangle {
         { id: "Button", label: "Button 按钮", category: "组件" },
         { id: "IconButton", label: "IconButton 图标按钮", category: "组件" },
         { id: "ButtonGroup", label: "ButtonGroup 按钮组", category: "组件" },
+        { id: "SplitButton", label: "SplitButton 分段按钮", category: "组件" },
         { id: "FloatingActionButton", label: "FAB 悬浮操作按钮", category: "组件" },
         { id: "ExtendedFloatingActionButton", label: "Extended FAB 扩展悬浮按钮", category: "组件" },
         { id: "FloatingActionButtonMenu", label: "FAB Menu 悬浮菜单", category: "组件" },
@@ -49,17 +51,17 @@ Rectangle {
         }
     }
 
-    color: Theme.colors.surface
+    color: Theme.colors.surfaceContainer
 
     RowLayout {
         anchors.fill: parent
         spacing: 0
 
         // 左侧：分类与组件列表。
-        Rectangle {
+        Item {
+            objectName: "componentListSurface"
             Layout.preferredWidth: 220
             Layout.fillHeight: true
-            color: Theme.colors.surfaceContainerLow
 
             ColumnLayout {
                 anchors.fill: parent
@@ -109,10 +111,10 @@ Rectangle {
         }
 
         // 中间：实际组件 / 页面。
-        Rectangle {
+        Item {
+            objectName: "componentPreviewSurface"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: Theme.colors.surface
 
             ColumnLayout {
                 anchors.fill: parent
@@ -185,6 +187,7 @@ Rectangle {
                         font.weight: Font.DemiBold
                     }
                     ThemeControls {
+                        id: themeControls
                         Layout.fillWidth: true
                     }
 
@@ -202,6 +205,7 @@ Rectangle {
                         button: componentPage.button
                         iconButton: componentPage.iconButton
                         buttonGroup: componentPage.buttonGroup
+                        splitButton: componentPage.splitButton
                         floatingActionButton: componentPage.floatingActionButton
                         extendedFab: componentPage.extendedFab
                         fabMenu: componentPage.fabMenu

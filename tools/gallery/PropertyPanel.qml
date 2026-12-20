@@ -14,6 +14,7 @@ ColumnLayout {
     required property QtObject button
     required property QtObject iconButton
     required property QtObject buttonGroup
+    required property QtObject splitButton
     required property QtObject floatingActionButton
     required property QtObject extendedFab
     required property QtObject fabMenu
@@ -265,6 +266,61 @@ ColumnLayout {
                 checkable: true
                 checked: root.buttonGroup[modelData.key]
                 onToggled: root.buttonGroup[modelData.key] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "SplitButton"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: [
+                { key: "size", label: "尺寸", values: ["extraSmall", "small", "medium", "large", "extraLarge"] },
+                { key: "variant", label: "按钮样式", values: ["filled", "tonal", "outlined", "elevated"] },
+                { key: "content", label: "主操作", values: ["text", "both", "icon"], labels: ["文字", "图文", "图标"] },
+                { key: "menuVariant", label: "菜单样式", values: ["standard", "vibrant"] },
+                { key: "selectionMode", label: "菜单操作", values: ["action", "single", "multiple"], labels: ["操作", "单选", "多选"] }
+            ]
+            delegate: ColumnLayout {
+                id: section
+                required property var modelData
+                Layout.fillWidth: true
+                Text {
+                    text: section.modelData.label
+                    color: Theme.colors.onSurface
+                    font.family: Typography.titleSmall.family
+                    font.pixelSize: Typography.titleSmall.pixelSize
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: implicitHeight
+                    spacing: 4
+                    Repeater {
+                        model: section.modelData.values
+                        delegate: MD3EComponents.Button {
+                            required property string modelData
+                            required property int index
+                            objectName: "split-" + section.modelData.key + "-" + modelData
+                            text: section.modelData.labels ? section.modelData.labels[index] : modelData
+                            variant: root.splitButton[section.modelData.key] === modelData ? "tonal" : "text"
+                            size: "extraSmall"
+                            onClicked: root.splitButton[section.modelData.key] = modelData
+                        }
+                    }
+                }
+            }
+        }
+        Repeater {
+            model: ["rtl", "enabled"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                objectName: "split-" + modelData
+                Layout.fillWidth: true
+                text: modelData === "rtl" ? "从右向左（RTL）" : "启用分段按钮"
+                checkable: true
+                checked: root.splitButton[modelData]
+                onToggled: root.splitButton[modelData] = checked
             }
         }
     }

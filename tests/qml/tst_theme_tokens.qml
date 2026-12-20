@@ -18,7 +18,7 @@ TestCase {
 
     function test_readOnlySettings() {
         const changes = { themeMode: "light", dark: false, themeScheme: "scheme-neutral",
-            seedColor: "#abcdef", colorSpec: 2025, contrastLevel: 0.5, dynamicColor: !Theme.dynamicColor };
+            seedColor: "#abcdef", colorSpec: 2021, contrastLevel: 0.5, dynamicColor: !Theme.dynamicColor };
         for (const key in changes) {
             let rejected = false;
             try {
@@ -33,7 +33,7 @@ TestCase {
         compare(ColorScheme.dark, false);
         Theme.setThemeScheme(changes.themeScheme);
         Theme.setSeedColor(changes.seedColor);
-        Theme.setColorSpec(2025);
+        Theme.setColorSpec(changes.colorSpec);
         Theme.setContrastLevel(0.5);
         Theme.setDynamicColor(false);
         for (const key in changes) {
@@ -44,16 +44,19 @@ TestCase {
         Theme.reset();
         compare(Theme.dark, true);
         compare(Theme.seedColor.toString(), "#669cb1");
+        compare(Theme.colorSpec, 2025);
+        compare(Theme.effectiveColorSpec, Theme.dynamicColor ? 2025 : 2021);
     }
 
     function test_managedPalette() {
+        const original = Theme.colors.primary;
         Theme.colors.primary = "#abcdef";
         compare(ColorScheme.resetToDefaults(false), false);
         compare(Theme.dark, true);
         compare(ColorScheme.dark, true);
         compare(Theme.colors.primary.toString(), "#abcdef");
         Theme.reset();
-        compare(Theme.colors.primary.toString(), "#88d0ec");
+        compare(Theme.colors.primary, original);
     }
 
     function test_spacingAndRounding() {

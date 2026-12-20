@@ -153,7 +153,8 @@ Item {
             keyClick(Qt.Key_Tab);
             tryCompare(popup, "opened", true);
             verify(action(0).visualFocus);
-            compare(action(0).elevation, 6);
+            verify(findChild(action(0), "buttonFocus").visible);
+            verify(!findChild(action(0), "buttonShadow").visible);
             keyClick(Qt.Key_Down);
             verify(action(2).activeFocus);
             keyClick(Qt.Key_Tab);
@@ -181,10 +182,16 @@ Item {
             verify(menu.expanded);
             mouseMove(action(2), 20, 20);
             tryCompare(action(2), "hovered", true);
-            compare(action(2).elevation, 8);
+            const shadow = findChild(action(2), "buttonShadow");
+            const layer = findChild(action(2), "buttonState");
+            verify(!shadow.visible);
+            compare(layer.activeState, "hovered");
+            compare(layer.activeOpacity, Appearance.interaction.hoverStateLayerOpacity);
+            verify(findChild(trigger, "fabShadow").visible);
             mousePress(action(2));
             verify(findChild(action(2), "buttonRipple").active);
-            compare(action(2).elevation, 6);
+            verify(!shadow.visible);
+            verify(!layer.visible);
             mouseRelease(action(2));
             tryCompare(popup, "visible", false);
             compare(selected, [2]);

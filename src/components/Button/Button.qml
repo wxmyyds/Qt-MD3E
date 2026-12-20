@@ -9,6 +9,9 @@ T.Button {
     id: root
 
     required text
+    property bool _iconOnly: false
+    property real _iconRotation: 0
+    property alias _surface: surface
     property string variant: "filled"
     property string size: "small"
     property string shape: "round"
@@ -38,10 +41,11 @@ T.Button {
     property real elevation: {
         if (!enabled)
             return 0;
-        const lifted = hovered && !down && !visualFocus;
+        const lifted = !surface.group && hovered && !down && !visualFocus;
         if (isElevated)
             return lifted ? Appearance.button.hoveredElevation : Appearance.button.restingElevation;
-        return lifted && (isFilled || isTonal) ? Appearance.button.restingElevation : 0;
+        // Only the toggle variant of filled has a visible hover shadow in the state diagrams.
+        return lifted && (isTonal || (isFilled && checkable)) ? Appearance.button.restingElevation : 0;
     }
     readonly property real effectiveFontSize: !sizeToken ? 0 : fontSize > 0 ? fontSize : sizeToken.font.pixelSize
     readonly property real effectiveIconSize: !sizeToken ? 0 : iconSize > 0 ? iconSize : sizeToken.icon
@@ -124,8 +128,9 @@ T.Button {
     }
 
     contentItem: Item {
-        implicitWidth: label.implicitWidth + (root.showIcon ? root.effectiveIconSize + root.contentSpacing : 0)
-        implicitHeight: Math.max(label.implicitHeight, root.showIcon ? root.effectiveIconSize : 0)
+        implicitWidth: root._iconOnly ? root.effectiveIconSize
+            : label.implicitWidth + (root.showIcon ? root.effectiveIconSize + root.contentSpacing : 0)
+        implicitHeight: Math.max(root._iconOnly ? 0 : label.implicitHeight, root.showIcon ? root.effectiveIconSize : 0)
 
         RowLayout {
             anchors.centerIn: parent
@@ -134,6 +139,7 @@ T.Button {
             MaterialSymbol {
                 objectName: "buttonIcon"
                 visible: root.showIcon
+                rotation: root._iconRotation
                 Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: root.effectiveIconSize
                 text: root.showIcon ? root.iconName : ""
@@ -145,6 +151,7 @@ T.Button {
 
             Text {
                 id: label
+                visible: !root._iconOnly
                 objectName: "buttonLabel"
                 Layout.alignment: Qt.AlignVCenter
                 text: root.text

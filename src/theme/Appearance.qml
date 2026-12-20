@@ -210,12 +210,24 @@ QtObject {
         property real closeIcon: 20
         property real closeGap: 8
         property real itemGap: 4
-        property real activeElevation: root.fab.restingElevation
-        property real hoveredElevation: root.fab.hoveredElevation
         property real edgePadding: 8
         property QtObject staggerMotion: root.slowEffects
         property QtObject itemMotion: root.fastSpatial
         property QtObject effectsMotion: root.fastEffects
+    }
+
+    readonly property QtObject splitButton: QtObject {
+        property real spacing: 2
+        property int rotationDuration: 350
+        property var rotationCurve: [0.27, 1.06, 0.18, 1, 1, 1]
+        // Unexpanded arrows are optically shifted toward the inner seam.
+        property var sizes: ({
+            extraSmall: { inner: 4, active: 8, endPadding: 10, arrow: 22, width: 48, shift: 1 },
+            small: { inner: 4, active: 12, endPadding: 12, arrow: 22, width: 48, shift: 1 },
+            medium: { inner: 4, active: 12, endPadding: 24, arrow: 26, width: 56, shift: 2 },
+            large: { inner: 8, active: 20, endPadding: 48, arrow: 38, width: 96, shift: 3 },
+            extraLarge: { inner: 12, active: 20, endPadding: 64, arrow: 50, width: 136, shift: 6 }
+        })
     }
 
     readonly property QtObject buttonGroup: QtObject {

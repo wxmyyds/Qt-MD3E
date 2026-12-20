@@ -6,6 +6,8 @@ Item {
     id: root
 
     required property Item target
+    // Composite controls may anchor to the painted area inside their touch target.
+    property Item _anchor: null
     required property var items
     property string variant: "standard"
     property string selectionMode: "action"
@@ -60,7 +62,7 @@ Item {
         overlay.selection = initial;
     }
 
-    function open() { overlay.show(opener.pressAnchor); }
+    function open() { overlay.show(_anchor ? null : opener.pressAnchor); }
     function popup(x, y) {
         if (Number.isFinite(x) && Number.isFinite(y))
             overlay.show(Qt.point(x, y));
@@ -71,6 +73,7 @@ Item {
     // position through clicked(), but never reuse it on a later keyboard open.
     PointHandler {
         id: opener
+        enabled: !root._anchor
         parent: root.target
         target: null
         acceptedButtons: Qt.AllButtons
@@ -107,7 +110,7 @@ Item {
             onTriggered: if (overlay.pendingHover) overlay.activate(overlay.pendingHover, true)
         }
         readonly property bool rtl: root.rtl
-        readonly property Item anchor: root.target
+        readonly property Item anchor: point ? root.target : root._anchor ?? root.target
         readonly property var menu: root
 
         function show(position) {

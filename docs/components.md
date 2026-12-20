@@ -8,9 +8,10 @@
 
 | 组件 | 用途 | 变体与配置 |
 | --- | --- | --- |
-| [Button](components/Button.md) | 带文字的普通或切换按钮，可带前置图标 | `elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；圆形或方形，五档尺寸 |
+| [Button](components/Button.md) | 带文字的普通或切换按钮，可带前置图标；普通 `filled` 悬停只显示状态层 | `elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；圆形或方形，五档尺寸 |
 | [IconButton](components/IconButton.md) | 仅显示图标的普通或切换按钮，`text` 提供无障碍名称与提示 | `filled`、`tonal`、`outlined`、`standard`；五档尺寸，`narrow`、`default`、`wide` 三档宽度 |
-| [ButtonGroup](components/ButtonGroup.md) | 单行组合文字按钮和图标按钮，支持方向键导航 | `standard` 支持独立、单选、多选；`connected` 支持单选、多选，可要求保留选择 |
+| [ButtonGroup](components/ButtonGroup.md) | 单行组合文字按钮和图标按钮，支持方向键导航，悬停不额外抬升 | `standard` 支持独立、单选、多选；`connected` 支持单选、多选，可要求保留选择 |
+| [SplitButton](components/SplitButton.md) | 主段执行操作，尾段打开相关菜单，支持键盘和 RTL | 五档尺寸，四种配色；主段支持文字、图文或仅图标；菜单支持操作、单选、多选及级联 |
 
 ## 悬浮操作
 
@@ -18,7 +19,7 @@
 | --- | --- | --- |
 | [FloatingActionButton](components/FloatingActionButton.md) | 用图标突出页面主操作，内置简短提示 | `fab`、`medium`、`large`；`primary`、`secondary`、`tertiary` 及对应的三种容器配色 |
 | [ExtendedFloatingActionButton](components/ExtendedFloatingActionButton.md) | 单行文字，可带图标；有图标时支持收展 | `small`、`medium`、`large`；沿用普通 FAB 的六种配色，收起后显示提示 |
-| [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md) | 从普通 FAB 错峰展开 2～6 个相关操作 | 三档入口尺寸、六种入口配色，短窗口中列表在固定关闭按钮后方滚动 |
+| [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md) | 从普通 FAB 错峰展开 2～6 个相关操作，操作项无阴影 | 三档入口尺寸、六种入口配色，短窗口中列表在固定关闭按钮后方滚动 |
 
 ## 菜单与提示
 

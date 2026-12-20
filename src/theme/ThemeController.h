@@ -112,7 +112,7 @@ class ThemeController : public QObject {
         QString themeMode = QStringLiteral("dark");
         QString themeScheme = QStringLiteral("scheme-tonal-spot");
         QColor seedColor = QColor(QStringLiteral("#669cb1"));
-        int colorSpec = 2021;
+        int colorSpec = 2025;
         int effectiveSpec = 2021;
         qreal contrastLevel = 0.0;
         bool dynamicColor = false;

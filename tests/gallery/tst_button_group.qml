@@ -35,6 +35,11 @@ Item {
             for (const group of [standard, connected]) {
                 compare(group.buttons.length, 3);
                 compare(group.size, "medium");
+                const button = group.buttons[0];
+                mouseMove(button, button.width / 2, button.height / 2);
+                tryCompare(button, "hovered", true);
+                compare(findChild(button, "buttonState").activeState, "hovered");
+                verify(!findChild(button, "buttonShadow").visible);
                 compare(group.width, group.implicitWidth);
                 verify(group.width < bottom.width);
                 fuzzyCompare(2 * group.x + group.width, bottom.width, 0.01);

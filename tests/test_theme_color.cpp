@@ -62,16 +62,28 @@ class ThemeColorTest : public QObject {
     void defaultPaletteForDefaultSeed()
     {
         md3e::ThemeController *theme = md3e::ThemeController::instance();
-        theme->setThemeMode(QStringLiteral("dark"));
-        QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
-                 QStringLiteral("#88d0ec"));
-        QCOMPARE(theme->color(QStringLiteral("surfaceContainer")).name(QColor::HexRgb),
-                 QStringLiteral("#1b2023"));
+        QCOMPARE(theme->colorSpec(), 2025);
+        const bool dynamic = theme->dynamicColor();
+        QCOMPARE(theme->effectiveColorSpec(), dynamic ? 2025 : 2021);
+        QCOMPARE(theme->color("primary"), QColor(dynamic ? "#a0cde0" : "#88d0ec"));
+        QCOMPARE(theme->color("surfaceContainer"), QColor(dynamic ? "#141b1d" : "#1b2023"));
         theme->setThemeMode(QStringLiteral("light"));
-        QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
-                 QStringLiteral("#09677f"));
-        QCOMPARE(theme->color(QStringLiteral("surfaceContainer")).name(QColor::HexRgb),
-                 QStringLiteral("#eaeef2"));
+        QCOMPARE(theme->color("primary"), QColor(dynamic ? "#25667c" : "#09677f"));
+        QCOMPARE(theme->color("surfaceContainer"), QColor(dynamic ? "#e8eff3" : "#eaeef2"));
+        theme->setColorSpec(2021);
+        QCOMPARE(theme->effectiveColorSpec(), 2021);
+        QCOMPARE(theme->color("primary"), QColor("#09677f"));
+        theme->setColorEngineName("static");
+        QCOMPARE(theme->effectiveColorSpec(), 2021);
+#ifdef MD3E_HAS_MCU
+        QVERIFY(theme->setColorEngineName("mcu"));
+        QCOMPARE(theme->effectiveColorSpec(), 2021);
+        theme->setColorSpec(2025);
+        QCOMPARE(theme->effectiveColorSpec(), 2025);
+#else
+        theme->setColorSpec(2025);
+        QCOMPARE(theme->effectiveColorSpec(), 2021);
+#endif
     }
 
     void engineSelectionMatchesBuild()
@@ -100,9 +112,9 @@ class ThemeColorTest : public QObject {
         theme->setSeedColor(QColor(QStringLiteral("#6750a4")));
         // Reference values from tests/data/mcu_reference.json.
         QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
-                 QStringLiteral("#cfbdfe"));
+                 QStringLiteral("#cdc0ec"));
         QCOMPARE(theme->color(QStringLiteral("surfaceContainer")).name(QColor::HexRgb),
-                 QStringLiteral("#211f24"));
+                 QStringLiteral("#1b181f"));
     }
 
     void seedKeepsStaticPaletteWithoutMcu()
@@ -256,6 +268,8 @@ class ThemeColorTest : public QObject {
     void resetPublishesOneCompletePalette()
     {
         auto *theme = md3e::ThemeController::instance();
+        const QColor original = theme->color("primary");
+        theme->setColorSpec(2021);
         theme->setDark(false);
         QVERIFY(theme->setRole("primary", QColor("#123456")));
         QSignalSpy colors(theme, &md3e::ThemeController::colorsChanged);
@@ -265,18 +279,19 @@ class ThemeColorTest : public QObject {
         QCOMPARE(overrides.count(), 1);
         QVERIFY(theme->roleOverrides().isEmpty());
         QVERIFY(theme->dark());
-        QCOMPARE(theme->color("primary").name(), QStringLiteral("#88d0ec"));
+        QCOMPARE(theme->colorSpec(), 2025);
+        QCOMPARE(theme->color("primary"), original);
     }
 
     void manualOverridesWinOverEngine()
     {
         md3e::ThemeController *theme = md3e::ThemeController::instance();
+        const QColor original = theme->color("primary");
         QVERIFY(theme->setRole(QStringLiteral("primary"), QColor(QStringLiteral("#123456"))));
         QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
                  QStringLiteral("#123456"));
         theme->clearRoleOverrides();
-        QCOMPARE(theme->color(QStringLiteral("primary")).name(QColor::HexRgb),
-                 QStringLiteral("#88d0ec"));
+        QCOMPARE(theme->color("primary"), original);
     }
 };
 

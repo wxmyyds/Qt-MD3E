@@ -62,7 +62,9 @@ M.Button {
 | `outlined` | 透明 / `onSurfaceVariant` | 同普通 | `inverseSurface` / `inverseOnSurface`，无描边 |
 | `text` | 透明 / `primary` | 不支持 | 不支持 |
 
-- `containerColor`、`contentColor`、`outlineColor` 可覆盖启用态，默认描边为 `outlineVariant`。`stateLayerColor`、`rippleColor` 默认跟随实际 `contentColor`，也可独立覆盖。`shadowColor` 默认 `shadow`。`elevation` 可覆盖标高（逻辑像素）。`elevated` 静止、聚焦和按下为 1，悬停升至 3；`filled` 和 `tonal` 仅悬停时为 1；其余为 0。数值来自 `Appearance.button.restingElevation` 和 `hoveredElevation`，分别对应系统层级 1、2。
+- `containerColor`、`contentColor`、`outlineColor` 可覆盖启用态，默认描边为 `outlineVariant`。`stateLayerColor`、`rippleColor` 默认跟随实际 `contentColor`，也可独立覆盖。`shadowColor` 默认 `shadow`。
+- `elevation` 可覆盖投影使用的标高（逻辑像素）。独立 `elevated` 按钮静止、聚焦和按下为 1，悬停升至 3；`tonal` 和切换式 `filled` 仅悬停时为 1。数值 1 和 3 分别取自 `Appearance.button.restingElevation` 和 `hoveredElevation`。[ButtonGroup](ButtonGroup.md) 内的按钮悬停不额外抬升。
+- 普通 `filled`、`outlined` 和 `text` 默认不绘制阴影。虽然 `filled` 悬停令牌为系统层级 1，本库按[普通与切换按钮的状态图](https://m3.material.io/components/buttons/specs)区分两者：普通 `filled` 只显示悬停状态层。这是本库的[标高表现](https://m3.material.io/styles/elevation)选择，不是所有平台的强制规则。
 - 禁用时不响应输入，无阴影、状态层、焦点环和涟漪。内容为 `onSurface` 38%，普通或未选中的 `outlined` 保留透明底和 `outlineVariant` 描边，其余容器（包括 `text`）为 `onSurface` 10%。百分比分别来自 `Appearance.button.disabledContentOpacity`、`disabledContainerOpacity`。
 
 ## 交互与无障碍

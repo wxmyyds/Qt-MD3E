@@ -119,6 +119,39 @@ Item {
             verify(control("effectiveColorSpec").text.indexOf("请求 2025 · 生效 2021") !== -1);
         }
 
+        function test_resetReappliesWallpaperSeed() {
+            const originalSeed = gallery.wallpaperSeed;
+            try {
+                gallery.wallpaperSeed = "#123abc";
+                control("seedColorField").text = "#abcdef";
+                control("seedColorField").editingFinished();
+                compare(Theme.seedColor.toString(), "#abcdef");
+                Theme.reset();
+                compare(Theme.seedColor.toString(), "#123abc");
+                compare(control("seedColorField").text, "#123abc");
+            } finally {
+                gallery.wallpaperSeed = originalSeed;
+                Theme.reset();
+            }
+        }
+
+        function test_galleryBackgroundAndSampleCard() {
+            gallery.currentId = "Menu";
+            const list = control("componentListSurface");
+            const showcase = control("componentPreviewSurface");
+            for (const dark of [true, false]) {
+                Theme.setDark(dark);
+                verify(waitForRendering(gallery));
+                const image = grabImage(gallery);
+                for (const area of [list, showcase]) {
+                    const point = area.mapToItem(gallery, 4, 80);
+                    compare(image.pixel(point.x, point.y), Theme.colors.surfaceContainer);
+                }
+                compare(control("menuArea").color, Theme.colors.surfaceBright);
+                compare(control("currentMenu").containerColor, Theme.colors.surfaceContainerLow);
+            }
+        }
+
         function cleanup() {
             Theme.reset();
             if (!gallery.inspectorOpen) {

@@ -199,8 +199,6 @@ Item {
                                 LayoutMirroring.childrenInherit: true
                                 size: "medium"
                                 variant: "filled"
-                                elevation: !enabled ? 0 : down || visualFocus ? Appearance.fabMenu.activeElevation
-                                    : hovered ? Appearance.fabMenu.hoveredElevation : 0
                                 text: row.modelData.text
                                 iconName: row.modelData.iconName ?? ""
                                 enabled: row.modelData.enabled !== false
