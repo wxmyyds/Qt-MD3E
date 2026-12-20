@@ -5,6 +5,8 @@ set(component_files
     Button/Button.qml
     Button/ButtonSurface.qml
     ButtonGroup/ButtonGroup.qml
+    ExtendedFloatingActionButton/ExtendedFloatingActionButton.qml
+    FloatingActionButton/FabBase.qml
     FloatingActionButton/FloatingActionButton.qml
     IconButton/IconButton.qml
     RippleEffect/RippleEffect.qml

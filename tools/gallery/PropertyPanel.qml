@@ -15,6 +15,7 @@ ColumnLayout {
     required property QtObject iconButton
     required property QtObject buttonGroup
     required property QtObject floatingActionButton
+    required property QtObject extendedFab
     required property QtObject tooltip
     required property QtObject badge
 
@@ -267,19 +268,34 @@ ColumnLayout {
     }
 
     ColumnLayout {
-        visible: root.pageId === "FloatingActionButton"
+        id: fabPanel
+        readonly property bool extended: root.pageId === "ExtendedFloatingActionButton"
+        readonly property QtObject settings: extended ? root.extendedFab : root.floatingActionButton
+        visible: extended || root.pageId === "FloatingActionButton"
         Layout.fillWidth: true
         spacing: 6
 
         Repeater {
-            model: ["fab", "medium", "large"]
+            model: fabPanel.extended ? [{key: "withIcon", label: "显示图标"}, {key: "rtl", label: "从右向左"}] : []
+            delegate: MD3EComponents.Button {
+                required property var modelData
+                Layout.fillWidth: true
+                objectName: "extendedFab-" + modelData.key
+                text: modelData.label
+                checkable: true
+                checked: root.extendedFab[modelData.key]
+                onToggled: root.extendedFab[modelData.key] = checked
+            }
+        }
+        Repeater {
+            model: fabPanel.extended ? ["small", "medium", "large"] : ["fab", "medium", "large"]
             delegate: MD3EComponents.Button {
                 required property string modelData
                 Layout.fillWidth: true
                 objectName: "fab-size-" + modelData
                 text: "尺寸 · " + modelData
-                variant: root.floatingActionButton.size === modelData ? "tonal" : "text"
-                onClicked: root.floatingActionButton.size = modelData
+                variant: fabPanel.settings.size === modelData ? "tonal" : "text"
+                onClicked: fabPanel.settings.size = modelData
             }
         }
         Repeater {
@@ -289,8 +305,8 @@ ColumnLayout {
                 Layout.fillWidth: true
                 objectName: "fab-variant-" + modelData
                 text: "配色 · " + modelData
-                variant: root.floatingActionButton.variant === modelData ? "tonal" : "text"
-                onClicked: root.floatingActionButton.variant = modelData
+                variant: fabPanel.settings.variant === modelData ? "tonal" : "text"
+                onClicked: fabPanel.settings.variant = modelData
             }
         }
         MD3EComponents.Button {
@@ -298,8 +314,8 @@ ColumnLayout {
             Layout.fillWidth: true
             text: "启用 FAB"
             checkable: true
-            checked: root.floatingActionButton.enabled
-            onToggled: root.floatingActionButton.enabled = checked
+            checked: fabPanel.settings.enabled
+            onToggled: fabPanel.settings.enabled = checked
         }
     }
 
