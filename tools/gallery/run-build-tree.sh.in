@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "@CMAKE_SOURCE_DIR@/tools/run-gallery-preview.sh" --build-tree "@CMAKE_BINARY_DIR@" "@MD3E_QML_IMPORT_PATH@" "$@"

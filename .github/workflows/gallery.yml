@@ -33,20 +33,28 @@ jobs:
             -DMD3E_QML_INSTALL_DIR=modules \
             -DMD3E_WITH_MCU=ON \
             -DMD3E_BUILD_GALLERY=ON \
+            -DMD3E_BUILD_COMPONENTS=OFF \
+            -DMD3E_BUILD_ICONS=OFF \
+            -DMD3E_BUILD_ANIMATION=OFF \
             -DBUILD_TESTING=OFF
 
       - name: Build
         run: cmake --build build
+
+      - name: Verify the build-tree launcher
+        run: |
+          status=0
+          timeout --kill-after=2s 5s build/bin/Qt-MD3E-Gallery || status=$?
+          test "$status" = 124
+          tools/component-qmldir.sh build/gallery-preview/qml/MD3E/Components/qmldir
 
       - name: Package disk-loaded preview
         run: |
           stage="$RUNNER_TEMP/installed"
           bundle="$RUNNER_TEMP/preview"
           cmake --install build --prefix "$stage"
-          tools/component-qmldir.sh "$stage/modules/MD3E/Components/qmldir"
-          mkdir -p "$bundle"/{bin,lib,modules/QtMD3E/Gallery}
-          cp build/bin/Qt-MD3E-Gallery "$bundle/bin/"
-          cp build/qml/QtMD3E/Gallery/{qmldir,*.qmltypes} "$bundle/modules/QtMD3E/Gallery/"
+          mkdir -p "$bundle"/{bin,lib,modules}
+          cp build/libexec/Qt-MD3E-Gallery "$bundle/bin/"
           cp -a "$stage"/lib/libmd3e_*.so* "$bundle/lib/"
           (cd "$stage/modules" && cp --parents MD3E/*/qmldir MD3E/*/*.qmltypes MD3E/*/*.so "$bundle/modules/")
           cp -a "$stage/share/licenses/Qt-MD3E" "$bundle/licenses"
