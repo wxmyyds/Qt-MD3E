@@ -55,7 +55,9 @@ M.FloatingActionButtonMenu {
 
 可分别覆盖 `itemContainerColor`、`itemContentColor`、`closeContainerColor`、`closeContentColor`。尺寸与动画由 `Appearance.fabMenu`、普通 FAB 和中号 Button 的令牌控制，无需可选 `MD3E.Animation` 模块。
 
-菜单项静止时标高为 0，聚焦和按下为 6，悬停为 8，分别对应系统层级 0、3、4。`Appearance.fabMenu.activeElevation` 和 `hoveredElevation` 默认沿用 FAB 标高。悬停和聚焦分别使用 8%、10% 状态层，键盘聚焦显示焦点环，按下仅显示 10% 有界涟漪；禁用项使用按钮的禁用颜色，不响应激活。
+入口与关闭按钮保留 FAB 阴影，展开的操作项在所有状态下均不绘制阴影。官方菜单项令牌指定悬停层级 4、聚焦和按下层级 3；本库依据[标高说明](https://m3.material.io/styles/elevation)和[菜单项状态图](https://m3.material.io/components/fab-menu/specs)，不将这些层级直接转换为外投影。
+
+悬停和聚焦分别使用 8%、10% 状态层，键盘聚焦显示焦点环，按下仅显示 10% 有界涟漪；禁用项使用按钮的禁用颜色，不响应激活。
 
 ## 交互与无障碍
 

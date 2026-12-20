@@ -210,8 +210,6 @@ QtObject {
         property real closeIcon: 20
         property real closeGap: 8
         property real itemGap: 4
-        property real activeElevation: root.fab.restingElevation
-        property real hoveredElevation: root.fab.hoveredElevation
         property real edgePadding: 8
         property QtObject staggerMotion: root.slowEffects
         property QtObject itemMotion: root.fastSpatial

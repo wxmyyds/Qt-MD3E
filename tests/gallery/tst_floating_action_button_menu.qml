@@ -35,7 +35,12 @@ Item {
             mouseClick(trigger);
             tryCompare(popup, "opened", true);
             verify(!findChild(popup.contentItem, "fabMenuAction1").enabled);
-            mouseClick(findChild(popup.contentItem, "fabMenuAction2"));
+            const action = findChild(popup.contentItem, "fabMenuAction2");
+            mouseMove(action, 20, 20);
+            tryCompare(action, "hovered", true);
+            verify(!findChild(action, "buttonShadow").visible);
+            verify(findChild(trigger, "fabShadow").visible);
+            mouseClick(action);
             tryCompare(popup, "visible", false);
             compare(control("fabMenuStatus").text, "新建 · 演示文稿");
             control("fabMenu-count-2").click();

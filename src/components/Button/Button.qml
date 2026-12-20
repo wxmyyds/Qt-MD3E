@@ -41,7 +41,8 @@ T.Button {
         const lifted = !surface.group && hovered && !down && !visualFocus;
         if (isElevated)
             return lifted ? Appearance.button.hoveredElevation : Appearance.button.restingElevation;
-        return lifted && (isFilled || isTonal) ? Appearance.button.restingElevation : 0;
+        // Only the toggle variant of filled has a visible hover shadow in the state diagrams.
+        return lifted && (isTonal || (isFilled && checkable)) ? Appearance.button.restingElevation : 0;
     }
     readonly property real effectiveFontSize: !sizeToken ? 0 : fontSize > 0 ? fontSize : sizeToken.font.pixelSize
     readonly property real effectiveIconSize: !sizeToken ? 0 : iconSize > 0 ? iconSize : sizeToken.icon
