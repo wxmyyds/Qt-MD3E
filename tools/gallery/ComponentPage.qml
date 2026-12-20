@@ -66,10 +66,18 @@ ScrollView {
         property bool enabled: true
     }
 
-    readonly property QtObject floatingActionButton: QtObject {
+    component FabSettings: QtObject {
         property string size: "medium"
         property string variant: "primaryContainer"
         property bool enabled: true
+    }
+
+    readonly property FabSettings floatingActionButton: FabSettings {}
+    readonly property FabSettings extendedFab: FabSettings {
+        property bool withIcon: true
+        property bool expanded: true
+        property bool rtl: false
+        property int clicks: 0
     }
 
     readonly property QtObject tooltip: QtObject {
@@ -602,6 +610,65 @@ ScrollView {
                 color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodySmall.family
                 font.pixelSize: Typography.bodySmall.pixelSize
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "ExtendedFloatingActionButton"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                Layout.fillWidth: true
+                text: "Extended FAB 扩展悬浮操作按钮"
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Text {
+                Layout.fillWidth: true
+                text: extended.size + " · " + extended.variant + " · 标高 " + extended.fabElevation
+                    + " · 已激活 " + root.extendedFab.clicks + " 次"
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 240
+                radius: Appearance.rounding.large
+                color: Theme.colors.surfaceContainer
+                MD3EComponents.ExtendedFloatingActionButton {
+                    id: extended
+                    objectName: "currentExtendedFab"
+                    anchors.centerIn: parent
+                    text: "新建文档"
+                    iconName: root.extendedFab.withIcon ? "add" : ""
+                    size: root.extendedFab.size
+                    variant: root.extendedFab.variant
+                    enabled: root.extendedFab.enabled
+                    expanded: root.extendedFab.expanded
+                    LayoutMirroring.enabled: root.extendedFab.rtl
+                    onClicked: root.extendedFab.clicks++
+                }
+            }
+            MD3EComponents.Button {
+                objectName: "extendedFab-expand"
+                Layout.alignment: Qt.AlignHCenter
+                variant: "tonal"
+                enabled: extended.hasIcon
+                text: extended.effectiveExpanded ? "收起为图标" : "展开文字"
+                onClicked: root.extendedFab.expanded = !root.extendedFab.expanded
+            }
+            Text {
+                Layout.fillWidth: true
+                text: "Small 56　·　Medium 80　·　Large 96\n仅收起时显示操作提示。移除图标后始终显示文字。"
+                wrapMode: Text.Wrap
+                color: Theme.colors.onSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
             }
         }
 

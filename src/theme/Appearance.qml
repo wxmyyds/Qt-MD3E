@@ -122,6 +122,11 @@ QtObject {
             medium: { height: 80, icon: 28, radius: 20 },
             large: { height: 96, icon: 36, radius: 28 }
         })
+        property var extendedSizes: ({
+            small: Object.assign({}, sizes.fab, { padding: 16, gap: 8, font: Typography.titleMedium }),
+            medium: Object.assign({}, sizes.medium, { padding: 26, gap: 12, font: Typography.titleLarge }),
+            large: Object.assign({}, sizes.large, { padding: 28, gap: 16, font: Typography.headlineSmall })
+        })
     }
 
     readonly property QtObject buttonGroup: QtObject {

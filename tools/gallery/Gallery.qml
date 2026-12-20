@@ -15,7 +15,8 @@ Rectangle {
         { id: "Button", label: "Button 按钮", category: "组件" },
         { id: "IconButton", label: "IconButton 图标按钮", category: "组件" },
         { id: "ButtonGroup", label: "ButtonGroup 按钮组", category: "组件" },
-        { id: "FloatingActionButton", label: "FloatingActionButton 悬浮操作按钮", category: "组件" },
+        { id: "FloatingActionButton", label: "FAB 悬浮操作按钮", category: "组件" },
+        { id: "ExtendedFloatingActionButton", label: "Extended FAB 扩展悬浮按钮", category: "组件" },
         { id: "Tooltip", label: "Tooltip 提示", category: "组件" },
         { id: "Badge", label: "Badge 徽标", category: "组件" },
     ]
@@ -200,6 +201,7 @@ Rectangle {
                         iconButton: componentPage.iconButton
                         buttonGroup: componentPage.buttonGroup
                         floatingActionButton: componentPage.floatingActionButton
+                        extendedFab: componentPage.extendedFab
                         tooltip: componentPage.tooltip
                         badge: componentPage.badge
                     }
