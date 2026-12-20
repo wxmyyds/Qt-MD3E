@@ -108,6 +108,45 @@ ScrollView {
         property var value: 12
     }
 
+    readonly property QtObject menu: QtObject {
+        property string variant: "standard"
+        property bool rtl: false
+        property int exampleIndex: 0
+        readonly property var example: examples[exampleIndex]
+        readonly property var examples: [
+            { key: "action", label: "标准操作", title: "文件操作", mode: "action", items: [
+                { text: "预览", iconName: "visibility" },
+                { text: "分享", iconName: "share" },
+                { text: "复制链接", iconName: "link" },
+                { text: "下载", iconName: "download", groupBreak: "divider" },
+                { text: "移至回收站", iconName: "delete" }
+            ] },
+            { key: "grouped", label: "分组操作", title: "编辑操作", mode: "action", items: [
+                { text: "撤销", iconName: "undo", trailingText: "Ctrl+Z" },
+                { text: "重做", iconName: "redo", trailingText: "Ctrl+Y", enabled: false },
+                { text: "剪切", iconName: "content_cut", trailingText: "Ctrl+X", groupBreak: "gap" },
+                { text: "复制", iconName: "content_copy", trailingText: "Ctrl+C" },
+                { text: "粘贴", iconName: "content_paste", trailingText: "Ctrl+V" },
+                { text: "更多操作", iconName: "more_horiz", children: [
+                    { text: "查看评论", iconName: "comment", badge: 3 },
+                    { text: "导出", iconName: "download", children: [
+                        { text: "PDF 文档", supportingText: "适合打印" },
+                        { text: "PNG 图片", supportingText: "保留透明背景" }
+                    ] }
+                ] }
+            ] },
+            { key: "single", label: "单选", title: "排序方式", mode: "single", items: [
+                { text: "名称" }, { text: "修改时间", selected: true }, { text: "文件大小" }
+            ] },
+            { key: "multiple", label: "多选", title: "显示栏目", mode: "multiple", items: [
+                { text: "所有者", selected: true }, { text: "修改时间", selected: true },
+                { text: "文件类型" }, { text: "文件大小" }
+            ] },
+            { key: "long", label: "长列表", title: "跳转到页面", mode: "action",
+              items: Array.from({ length: 30 }, (_, i) => ({ text: "第 " + (i + 1) + " 页" })) }
+        ]
+    }
+
     Column {
         width: root.availableWidth
 
@@ -913,6 +952,107 @@ ScrollView {
                         }
                     }
                 }
+            }
+        }
+
+        ColumnLayout {
+            visible: root.pageId === "Menu"
+            width: parent.width
+            spacing: 16
+
+            Text {
+                text: "Menu 菜单"
+                color: Theme.colors.onSurface
+                font.family: Typography.headlineSmall.family
+                font.pixelSize: Typography.headlineSmall.pixelSize
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 8
+                Repeater {
+                    model: root.menu.examples
+                    delegate: MD3EComponents.Button {
+                        required property var modelData
+                        required property int index
+                        objectName: "menu-example-" + modelData.key
+                        text: modelData.label
+                        size: "extraSmall"
+                        variant: root.menu.exampleIndex === index ? "tonal" : "text"
+                        onClicked: root.menu.exampleIndex = index
+                    }
+                }
+            }
+            Rectangle {
+                id: menuArea
+                objectName: "menuArea"
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.max(168, Math.min(320, root.availableHeight - 208))
+                radius: Appearance.rounding.large
+                color: Theme.colors.surfaceContainerLow
+
+                MD3EComponents.Button {
+                    id: menuTrigger
+                    objectName: "menuTrigger"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    anchors.topMargin: 20
+                    LayoutMirroring.enabled: root.menu.rtl
+                    text: root.menu.example.title
+                    iconName: "arrow_drop_down"
+                    down: pressed || currentMenu.visible
+                    onClicked: currentMenu.open()
+                    Keys.onDownPressed: currentMenu.open()
+                    Keys.onUpPressed: currentMenu.open()
+
+                    MD3EComponents.Menu {
+                        id: currentMenu
+                        objectName: "currentMenu"
+                        target: menuTrigger
+                        variant: root.menu.variant
+                        selectionMode: root.menu.example.mode
+                        items: root.menu.example.items
+                        onTriggered: path => {
+                            let entries = items;
+                            const labels = [];
+                            for (const index of path) {
+                                const entry = entries[index];
+                                labels.push(entry.text);
+                                entries = entry.children;
+                            }
+                            menuStatus.text = "最近操作 · " + labels.join(" › ");
+                        }
+                    }
+                }
+                Text {
+                    anchors.top: menuTrigger.bottom
+                    anchors.topMargin: 12
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width - 32
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    visible: !currentMenu.visible
+                    text: "点击按钮的不同位置，或在此区域右键打开菜单"
+                    color: Theme.colors.onSurfaceVariant
+                    font.family: Typography.bodyMedium.family
+                    font.pixelSize: Typography.bodyMedium.pixelSize
+                }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: point => {
+                        const pos = menuArea.mapToItem(menuTrigger, point.position);
+                        currentMenu.popup(pos.x, pos.y);
+                    }
+                }
+            }
+            Text {
+                id: menuStatus
+                objectName: "menuStatus"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: "尚未选择"
+                color: Theme.colors.onSurface
+                font.family: Typography.titleMedium.family
+                font.pixelSize: Typography.titleMedium.pixelSize
             }
         }
 

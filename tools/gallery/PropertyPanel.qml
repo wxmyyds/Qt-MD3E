@@ -19,6 +19,7 @@ ColumnLayout {
     required property QtObject fabMenu
     required property QtObject tooltip
     required property QtObject badge
+    required property QtObject menu
 
     spacing: 10
 
@@ -382,6 +383,35 @@ ColumnLayout {
             checkable: true
             checked: root.badge.rtl
             onToggled: root.badge.rtl = checked
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Menu"
+        Layout.fillWidth: true
+        spacing: 6
+
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: ["standard", "vibrant"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    objectName: "menu-variant-" + modelData
+                    Layout.fillWidth: true
+                    text: modelData === "standard" ? "Standard" : "Vibrant"
+                    variant: root.menu.variant === modelData ? "tonal" : "text"
+                    onClicked: root.menu.variant = modelData
+                }
+            }
+        }
+        MD3EComponents.Button {
+            objectName: "menu-rtl"
+            Layout.fillWidth: true
+            text: "从右向左（RTL）"
+            checkable: true
+            checked: root.menu.rtl
+            onToggled: root.menu.rtl = checked
         }
     }
 

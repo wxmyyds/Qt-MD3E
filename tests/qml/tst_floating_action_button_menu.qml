@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import MD3E.Color
 import MD3E.Components
 import MD3E.Theme
 
@@ -25,6 +26,13 @@ Item {
                       {text: "Folder"}]
         }
     }
+    component LinearMotion: QtObject {
+        required property int duration
+        readonly property var curve: [0, 0, 1, 1, 1, 1]
+    }
+    LinearMotion { id: stagger; duration: 600 }
+    LinearMotion { id: spatial; duration: 500 }
+    LinearMotion { id: effects; duration: 200 }
     TestCase {
         name: "FloatingActionButtonMenu"
         when: windowShown
@@ -65,7 +73,7 @@ Item {
             compare(trigger.mapToItem(menu, 56, 0), Qt.point(data.side, 0));
             compare(action(0).height, 56);
             verify(action(0).width > action(2).width);
-            compare(action(1).y - action(0).y, 60);
+            compare(action(1).mapToItem(action(0), 0, 0).y, 60);
             compare(action(2).mapToItem(menu, action(2).width, 56), Qt.point(data.side, -8));
             compare(action(0).Accessible.name, "Document");
             compare(action(0).effectiveRadius, 28);
@@ -75,6 +83,64 @@ Item {
             compare(trigger.width, data.side);
             compare(trigger.iconName, "add");
             compare(selected.length, 0);
+        }
+        function test_motion_data() {
+            return [{tag: "ltr", rtl: false}, {tag: "rtl", rtl: true}];
+        }
+        function test_motion(data) {
+            // Linear test curves give each intermediate state a wide sampling window.
+            const style = Appearance.fabMenu;
+            const original = [style.staggerMotion, style.itemMotion, style.effectsMotion];
+            style.staggerMotion = stagger;
+            style.itemMotion = spatial;
+            style.effectsMotion = effects;
+            try {
+                menu.LayoutMirroring.enabled = data.rtl;
+                menu.x = data.rtl ? 20 : 400;
+                menu.actions = [{text: "Document", iconName: "description"},
+                                {text: "Folder", iconName: "add"}];
+                const end = data.rtl ? 0 : menu.width;
+                const top = action(0);
+                const bottom = action(1);
+                const icon = findChild(bottom, "buttonIcon");
+                const label = findChild(bottom, "buttonLabel");
+                menu.open();
+                tryVerify(() => bottom.opacity > 0 && bottom.opacity < 1);
+                verify(trigger.width < menu.width && trigger.width > 56);
+                verify(trigger.effectiveIconSize < 28 && trigger.effectiveIconSize > 20);
+                compare(trigger.background.color, ColorScheme.mix(menu.closeContainerColor,
+                    trigger.defaultContainerColor, popup.progress));
+                compare(trigger.contentColor, ColorScheme.mix(menu.closeContentColor,
+                    trigger.defaultContentColor, popup.progress));
+                compare(trigger.background.topLeftRadius, trigger.background.radius);
+                compare(trigger.mapToItem(menu, data.rtl ? 0 : trigger.width, 0), Qt.point(end, 0));
+                compare(top.opacity, 0);
+                compare(top.width, 0);
+                verify(bottom.width > 0 && bottom.width / bottom.implicitWidth < bottom.opacity);
+                compare(bottom.mapToItem(menu, data.rtl ? 0 : bottom.width, 56), Qt.point(end, -8));
+                compare(bottom.height, 56);
+                compare(bottom.scale, 1);
+                const iconFrame = icon.mapToItem(menu, 0, 0, icon.width, icon.height);
+                const labelFrame = label.mapToItem(menu, 0, 0, label.width, label.height);
+                tryCompare(top, "width", top.implicitWidth);
+                compare(icon.width, iconFrame.width);
+                compare(label.width, labelFrame.width);
+                // RowLayout rounds centered child positions to logical pixels.
+                fuzzyCompare(icon.mapToItem(menu, 0, 0).x, iconFrame.x, 1);
+                fuzzyCompare(label.mapToItem(menu, 0, 0).x, labelFrame.x, 1);
+                compare(bottom.opacity, 1);
+                menu.close();
+                tryVerify(() => top.opacity < 1 && top.opacity > 0);
+                verify(top.width < top.implicitWidth && top.width / top.implicitWidth > top.opacity);
+                compare(bottom.width, bottom.implicitWidth);
+                compare(bottom.opacity, 1);
+                tryCompare(popup, "visible", false);
+                compare(bottom.opacity, 0);
+            } finally {
+                style.staggerMotion = original[0];
+                style.itemMotion = original[1];
+                style.effectsMotion = original[2];
+            }
         }
         function test_keyboard() {
             trigger.forceActiveFocus(Qt.TabFocusReason);

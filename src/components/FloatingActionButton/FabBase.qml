@@ -11,6 +11,7 @@ T.AbstractButton {
     property string iconName
     property bool _showLabel: false
     property bool _tooltipEnabled: !_showLabel
+    property bool _animateSurface: true
     property real _surfaceRadius: effectiveRadius
     property var _sizes: Appearance.fab.sizes
     property string size: "medium"
@@ -97,6 +98,7 @@ T.AbstractButton {
         focusIndicatorColor: root.focusIndicatorColor
         stateLayerColor: root.stateLayerColor
         rippleColor: root.rippleColor
+        animateSurface: root._animateSurface
         radius: root._surfaceRadius
         color: root.effectiveContainerColor
 
@@ -137,6 +139,7 @@ T.AbstractButton {
     }
 
     Behavior on containerColor {
+        enabled: root._animateSurface
         ColorAnimation {
             duration: Appearance.animation.expressiveEffects.duration
             easing.type: Appearance.animation.expressiveEffects.type

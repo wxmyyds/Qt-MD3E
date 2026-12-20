@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
+import MD3E.Color
 import MD3E.Theme
 
 Item {
@@ -56,12 +57,14 @@ Item {
         size: root.size
         variant: root.variant
         text: root.text
-        iconName: root.expanded ? "close" : root.iconName
-        iconSize: root.expanded ? Appearance.fabMenu.closeIcon : -1
+        iconName: menu.progress >= 0.5 ? "close" : root.iconName
+        iconSize: sizeToken ? sizeToken.icon + (Appearance.fabMenu.closeIcon - sizeToken.icon) * menu.progress : -1
         _surfaceRadius: effectiveRadius + (Appearance.fabMenu.closeSize / 2 - effectiveRadius) * menu.progress
         _tooltipEnabled: !menu.visible
-        containerColor: root.expanded ? root.closeContainerColor : defaultContainerColor
-        contentColor: root.expanded ? root.closeContentColor : defaultContentColor
+        // The spring already drives each frame, including the surface corners.
+        _animateSurface: false
+        containerColor: ColorScheme.mix(root.closeContainerColor, defaultContainerColor, menu.progress)
+        contentColor: ColorScheme.mix(root.closeContentColor, defaultContentColor, menu.progress)
         enabled: root.valid && root.enabled && root.visible
         Accessible.name: root.expanded ? root.closeText : root.text
         Accessible.description: root.expanded ? qsTr("Expanded") : qsTr("Collapsed")
@@ -75,6 +78,8 @@ Item {
         property bool active: false
         property bool keyboard: false
         property real progress: 0
+        property real stagger: 0
+        readonly property int revealedCount: Math.round(buttons.count * stagger)
         readonly property bool rtl: root.LayoutMirroring.enabled
         readonly property real offset: viewport.height - inset + Appearance.fabMenu.closeGap
         readonly property real edge: Appearance.fabMenu.edgePadding
@@ -102,21 +107,15 @@ Item {
                 trigger.forceActiveFocus(keyboard ? Qt.TabFocusReason : Qt.MouseFocusReason);
         }
         enter: Transition {
-            NumberAnimation {
-                target: menu
-                property: "progress"
-                to: 1
-                duration: Appearance.fabMenu.motion.duration
-                easing.type: Appearance.fabMenu.motion.type
-                easing.bezierCurve: Appearance.fabMenu.motion.bezierCurve
-            }
+            MenuMotion { target: menu; property: "progress"; to: 1; spec: Appearance.fabMenu.itemMotion }
+            MenuMotion { target: menu; property: "stagger"; to: 1; spec: Appearance.fabMenu.staggerMotion }
         }
         exit: Transition {
-            NumberAnimation {
-                target: menu
-                property: "progress"
-                to: 0
-                duration: Appearance.animation.expressiveEffects.duration
+            MenuMotion { target: menu; property: "progress"; to: 0; spec: Appearance.fabMenu.itemMotion }
+            SequentialAnimation {
+                MenuMotion { target: menu; property: "stagger"; to: 0; spec: Appearance.fabMenu.staggerMotion }
+                // The last row can start fading on the final stagger frame.
+                PauseAnimation { duration: Appearance.fabMenu.effectsMotion.duration }
             }
         }
 
@@ -131,7 +130,7 @@ Item {
             const count = buttons.count + 1;
             for (let i = 1; i <= count; ++i) {
                 const next = (current + 1 + (forward ? i : -i) + count) % count - 1;
-                const button = next < 0 ? trigger : buttons.itemAt(next);
+                const button = next < 0 ? trigger : buttons.itemAt(next).button;
                 if (button.enabled) {
                     button.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
                     return;
@@ -165,38 +164,57 @@ Item {
                     Repeater {
                         id: buttons
                         model: root.valid ? root.actions : []
-                        delegate: Button {
+                        // Keep the full row in the column even when its button has zero width.
+                        delegate: Item {
+                            id: row
                             required property int index
                             required property var modelData
-                            objectName: "fabMenuAction" + index
-                            readonly property real delay: Math.min(0.95, (buttons.count - 1 - index) * Appearance.fabMenu.stagger)
-                            readonly property real reveal: Math.min(1, Math.max(0, (menu.progress - delay) / (1 - delay)))
+                            readonly property alias button: action
+                            // Reserve extra space for the spatial spring's overshoot.
+                            implicitWidth: action.implicitWidth
+                            width: Math.max(implicitWidth, action.width)
+                            height: action.implicitHeight
                             x: menu.rtl ? 0 : menu.width - width
-                            LayoutMirroring.enabled: menu.rtl
-                            LayoutMirroring.childrenInherit: true
-                            size: "medium"
-                            variant: "filled"
-                            text: modelData.text
-                            iconName: modelData.iconName ?? ""
-                            enabled: modelData.enabled !== false
-                            containerColor: root.itemContainerColor
-                            contentColor: root.itemContentColor
-                            opacity: reveal
-                            transformOrigin: menu.rtl ? Item.BottomLeft : Item.BottomRight
-                            scale: reveal
-                            Keys.onPressed: event => menu.navigate(event, index)
-                            onActiveFocusChanged: {
-                                if (activeFocus) {
-                                    const bottom = y + height + 2 * menu.inset;
-                                    viewport.contentY = Math.max(0, Math.min(y,
-                                        Math.max(viewport.contentY, bottom - viewport.height)));
+
+                            Button {
+                                id: action
+                                objectName: "fabMenuAction" + row.index
+                                readonly property bool revealed: row.index >= buttons.count - menu.revealedCount
+                                property real extent: revealed ? 1 : 0
+                                Behavior on extent { MenuMotion { spec: Appearance.fabMenu.itemMotion } }
+                                opacity: revealed ? 1 : 0
+                                Behavior on opacity { MenuMotion { spec: Appearance.fabMenu.effectsMotion } }
+                                width: opacity > 0 ? row.implicitWidth * Math.max(0, extent) : 0
+                                x: menu.rtl ? 0 : row.width - width
+                                clip: extent < 1
+                                // Keep the intrinsic icon/label row aligned to the trailing edge.
+                                contentItem.transform: Translate {
+                                    x: !action.opacity ? 0 : (action.contentItem.implicitWidth - action.availableWidth) / 2
+                                        + (menu.rtl ? 0 : action.width - row.implicitWidth)
                                 }
-                            }
-                            onClicked: {
-                                if (!menu.active)
-                                    return;
-                                root.close();
-                                root.triggered(index);
+                                LayoutMirroring.enabled: menu.rtl
+                                LayoutMirroring.childrenInherit: true
+                                size: "medium"
+                                variant: "filled"
+                                text: row.modelData.text
+                                iconName: row.modelData.iconName ?? ""
+                                enabled: row.modelData.enabled !== false
+                                containerColor: root.itemContainerColor
+                                contentColor: root.itemContentColor
+                                Keys.onPressed: event => menu.navigate(event, row.index)
+                                onActiveFocusChanged: {
+                                    if (activeFocus) {
+                                        const bottom = row.y + height + 2 * menu.inset;
+                                        viewport.contentY = Math.max(0, Math.min(row.y,
+                                            Math.max(viewport.contentY, bottom - viewport.height)));
+                                    }
+                                }
+                                onClicked: {
+                                    if (!menu.active)
+                                        return;
+                                    root.close();
+                                    root.triggered(row.index);
+                                }
                             }
                         }
                     }

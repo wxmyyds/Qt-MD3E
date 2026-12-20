@@ -20,6 +20,7 @@ Rectangle {
         { id: "FloatingActionButtonMenu", label: "FAB Menu 悬浮菜单", category: "组件" },
         { id: "Tooltip", label: "Tooltip 提示", category: "组件" },
         { id: "Badge", label: "Badge 徽标", category: "组件" },
+        { id: "Menu", label: "Menu 菜单", category: "组件" },
     ]
 
     property bool inspectorOpen: true
@@ -206,6 +207,7 @@ Rectangle {
                         fabMenu: componentPage.fabMenu
                         tooltip: componentPage.tooltip
                         badge: componentPage.badge
+                        menu: componentPage.menu
                     }
                 }
             }

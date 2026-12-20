@@ -6,7 +6,7 @@
 
 ## 规范与验收依据
 
-所有组件的设计与交互以 [Material Design 3 官方组件目录](https://m3.material.io/components) 为首要依据。有 Expressive 更新时采用更新后的规范。请从组件页面核对概览、使用指南、规格图及令牌和无障碍要求，不以第三方组件的外观代替官方行为说明。
+组件设计与交互以 [Material Design 3 官方组件目录](https://m3.material.io/components) 为依据，优先采用 Expressive 规范。验收时请核对官方概览、使用指南、规格图、设计令牌和无障碍要求。
 
 例如，[Button](https://m3.material.io/components/buttons/specs) 和 [IconButton](https://m3.material.io/components/icon-buttons/specs) 各有独立规格；状态层与涟漪则结合 [状态层](https://m3.material.io/foundations/interaction/states/state-layers)、[状态应用](https://m3.material.io/foundations/interaction/states/applying-states) 和宿主组件规格核对。
 
@@ -23,7 +23,8 @@
 | ButtonGroup | 单行组合 Button 和 IconButton，支持按压联动、等宽连接、键盘导航与 RTL | `standard`（独立、单选或多选）、`connected`（单选或多选）；可要求保留选择 | [ButtonGroup](components/ButtonGroup.md) |
 | FloatingActionButton | 执行屏幕主操作的悬浮图标按钮，内置 Plain Tooltip | 尺寸：`fab`、`medium`、`large`；配色：`primary`、`secondary`、`tertiary` 及三种对应的 `*Container` 样式 | [FloatingActionButton](components/FloatingActionButton.md) |
 | ExtendedFloatingActionButton | 带单行文字的悬浮主操作按钮，图标可选；有图标时支持收展 | 尺寸：`small`、`medium`、`large`；沿用 FAB 六种配色，收起后显示 Plain Tooltip | [ExtendedFloatingActionButton](components/ExtendedFloatingActionButton.md) |
-| FloatingActionButtonMenu | 普通 FAB 展开 2～6 个相关操作，支持键盘导航、短窗口滚动和 RTL | 三档入口尺寸、六种入口配色，对应三套菜单配色 | [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md) |
+| FloatingActionButtonMenu | 普通 FAB 错峰展开 2～6 个相关操作，支持键盘导航、短窗口滚动和 RTL | 三档入口尺寸、六种入口配色，对应三套菜单配色 | [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md) |
+| Menu | 从按下点、控件或指定坐标缩放展开，支持分组、级联和键盘导航，长列表仅在滚动时显示指示条 | `standard`、`vibrant` 两种配色；标准和分组布局；操作、单选、多选 | [Menu](components/Menu.md) |
 | Tooltip | 提供 Plain 操作标签与 Rich 补充说明，支持悬停、聚焦、长按与点击后常驻，最多两个文字操作 | `plain`、`rich` | [Tooltip](components/Tooltip.md) |
 | Badge | 在图标末端显示未读提示、数量或简短状态，支持 RTL 定位和显隐动效 | 小圆点、大徽标（数字计数、`999+`、短文本） | [Badge](components/Badge.md) |
 

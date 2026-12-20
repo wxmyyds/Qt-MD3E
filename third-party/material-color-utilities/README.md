@@ -4,11 +4,11 @@
 - 固定提交：`5b3618b16fdc3825e21d5679bafd144662088ea1`（2026-08-21）。`cpp/` 目录最后一次上游改动是 2024-10-01。
 - 许可：Apache License 2.0，见 `LICENSE`。
 - 范围：`cpp/` 下除 `*_test.cc` 以外的全部源码，目录结构保持不变（上游以 `cpp/...` 为包含路径根）。
-- 用途：Cirrus UI 主题系统的封面取色与 MD3 配色方案（`ui/theme/`），只被 UI 链接。
+- 用途：启用 `MD3E_WITH_MCU` 时，Qt-MD3E 的 `md3e_mcu` 模块私有链接 `cirrus_mcu`，用于从图片提取种子色和生成动态配色。
 
 ## 本地修改
 
-共五处修改，均在代码中以 `Cirrus:` 注释标出：
+以下五类修改均在源码中标有注释：
 
 1. `cpp/quantize/wsmeans.cc`：为不引入 Abseil，`absl::flat_hash_map<Argb, int>` 改为 `std::unordered_map<Argb, int>`，删除对应 include。上游注释给出的耗时差异约 10.2 ms 对 8.0 ms（112×112 像素、128 色），在后台线程中可以接受。
 2. `cpp/utils/utils.cc`：同上，`HexFromArgb` 由 `absl::StrCat(absl::Hex(argb))` 改为 `snprintf("%x")`，输出格式相同（小写、无前导零）。
@@ -28,13 +28,13 @@
 | `cirrus/dynamic_color.*` | `typescript/dynamiccolor/dynamic_color.ts`、`contrast_curve.ts`、`tone_delta_pair.ts` |
 | `cirrus/color_spec.h`、`color_spec_2021.cc`、`color_spec_2025.cc` | `typescript/dynamiccolor/color_spec_2021.ts`、`color_spec_2025.ts` |
 | `cirrus/temperature.*` | `typescript/temperature/temperature_cache.ts`、`typescript/dislike/dislike_analyzer.ts` |
-| `cirrus/spec_helpers.h` | Cirrus 自写的小工具 |
+| `cirrus/spec_helpers.h` | 移植版本的辅助函数 |
 
 - 只包含 2021 与 2025 规范（含 phone / watch 平台参数），不含 2026 规范与 CMF 变体。与 TS 相同，2025 规范只作用于 Neutral、TonalSpot、Expressive、Vibrant，其余变体回退到 2021。
 - 继续使用上游 C++ 的 `Hct`、`Cam16`、对比度、量化、评分等基础算法；`TemperatureCache` 与 `DislikeAnalyzer` 改用移植版本，因为上游 C++ 版本与 TS 结果不一致。
 - 每个方案的色调计算带缓存（TS 只缓存 HCT），复制出的方案缓存为空。
 - **验证**：164 个种子（150 个伪随机 + 14 个边界色）× 9 个变体 × 明暗 × 5 档对比度 × 2 个规范，共 1,649,840 个颜色与同一提交编译的 TS 逐一比较，84 个（0.005%）不同，均为某一通道相差 1 的浮点舍入。Release 下生成一套 55 个角色约 0.8 ms。
-- 上游 `cpp/dynamiccolor` 与 `cpp/scheme` 保留在仓库中并参与构建，但 Cirrus 不再使用。
+- 上游 `cpp/dynamiccolor` 与 `cpp/scheme` 仍参与构建。`McuColorEngine` 使用 `material_color_utilities::ts::DynamicScheme` 生成动态配色。
 
 ## 更新方法
 
