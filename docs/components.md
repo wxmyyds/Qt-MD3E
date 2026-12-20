@@ -6,7 +6,7 @@
 
 ## 规范与验收依据
 
-所有组件的设计与交互以 [Material Design 3 官方组件目录](https://m3.material.io/components) 为首要依据。有 Expressive 更新时采用更新后的规范。请从组件页面核对概览、使用指南、规格图及令牌和无障碍要求，不以第三方组件的外观代替官方行为说明。
+组件设计与交互以 [Material Design 3 官方组件目录](https://m3.material.io/components) 为依据，优先采用 Expressive 规范。验收时请核对官方概览、使用指南、规格图、设计令牌和无障碍要求。
 
 例如，[Button](https://m3.material.io/components/buttons/specs) 和 [IconButton](https://m3.material.io/components/icon-buttons/specs) 各有独立规格；状态层与涟漪则结合 [状态层](https://m3.material.io/foundations/interaction/states/state-layers)、[状态应用](https://m3.material.io/foundations/interaction/states/applying-states) 和宿主组件规格核对。
 
