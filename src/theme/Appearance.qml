@@ -73,6 +73,29 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject chip: QtObject {
+        property real height: 32
+        property real minimumTarget: 48
+        property real minimumSplitWidth: 88
+        property real radius: 12
+        property real pressedRadius: 8
+        property real iconSize: 18
+        property real avatarSize: 24
+        property real gap: 4
+        property real filterPadding: 16
+        property real inputPadding: 12
+        property real iconPadding: 8
+        property real avatarPadding: 4
+        property real outlineWidth: 1
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledContentOpacity: 0.38
+        property real disabledContainerOpacity: 0.10
+        property real restingElevation: 1
+        property real hoveredElevation: 3
+        property real draggedElevation: 8
+    }
+
     readonly property QtObject checkBox: QtObject {
         property real minimumTarget: 48
         property real stateLayerSize: 40
