@@ -128,6 +128,14 @@ ScrollView {
         property var value: 12
     }
 
+    readonly property QtObject datePicker: QtObject {
+        property string variant: "docked"
+        property bool range: false
+        property bool bounded: false
+        property bool english: false
+        property bool rtl: false
+        property bool enabled: true
+    }
     readonly property QtObject chip: QtObject {
         property string variant: "filter"
         property string trailingAction: "menu"
@@ -1105,6 +1113,13 @@ ScrollView {
                     }
                 }
             }
+        }
+
+        DatePickerExample {
+            width: parent.width
+            visible: root.pageId === "DatePicker"
+            settings: root.datePicker
+            backdrop: root.previewColor
         }
 
         ChipExample {
