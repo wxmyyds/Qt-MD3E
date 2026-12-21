@@ -73,6 +73,26 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject dialog: QtObject {
+        property real compactLimit: 600
+        property real minWidth: 280
+        property real maxWidth: 560
+        property real preferredWidth: 360
+        property real margin: 24
+        property real wideMargin: 56
+        property real padding: 24
+        property real gap: 16
+        property real actionGap: 8
+        property real radius: 28
+        property real icon: 24
+        property real headerHeight: 56
+        property real divider: 1
+        property real scrimOpacity: 0.32
+        property real enterScale: 0.9
+        property int spatialDuration: root.durations.expressiveFastSpatial
+        property int duration: root.durations.expressiveFastEffects
+    }
+
     readonly property QtObject timePicker: QtObject {
         property real fieldWidth: 100
         property real wideFieldWidth: 132

@@ -144,6 +144,18 @@ ScrollView {
         property bool rtl: false
         property bool enabled: true
     }
+    readonly property QtObject dialog: QtObject {
+        property string variant: "basic"
+        property bool alert: false
+        property bool withIcon: false
+        property bool confirmOnly: false
+        property bool longContent: false
+        property bool longActions: false
+        property bool dismissOnClickOutside: true
+        property bool confirmEnabled: true
+        property bool rtl: false
+        onConfirmEnabledChanged: if (!confirmEnabled) confirmOnly = false
+    }
     readonly property QtObject chip: QtObject {
         property string variant: "filter"
         property string trailingAction: "menu"
@@ -1134,6 +1146,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "TimePicker"
             settings: root.timePicker
+            backdrop: root.previewColor
+        }
+
+        DialogExample {
+            width: parent.width
+            visible: root.pageId === "Dialog"
+            settings: root.dialog
             backdrop: root.previewColor
         }
 

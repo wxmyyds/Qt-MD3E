@@ -27,6 +27,7 @@ ColumnLayout {
     required property QtObject chip
     required property QtObject datePicker
     required property QtObject timePicker
+    required property QtObject dialog
 
     spacing: 10
 
@@ -557,6 +558,45 @@ ColumnLayout {
                 checkable: true
                 checked: root.timePicker[modelData]
                 onToggled: root.timePicker[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Dialog"
+        Layout.fillWidth: true
+        spacing: 6
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: ["basic", "fullScreen"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    objectName: "dialog-" + modelData
+                    Layout.fillWidth: true
+                    text: modelData === "basic" ? "基础确认" : "全屏编辑"
+                    variant: root.dialog.variant === modelData ? "tonal" : "text"
+                    onClicked: root.dialog.variant = modelData
+                }
+            }
+        }
+        Repeater {
+            model: ["alert", "withIcon", "confirmOnly", "longActions", "longContent",
+                    "dismissOnClickOutside", "confirmEnabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "dialog-" + modelData
+                Layout.fillWidth: true
+                visible: root.dialog.variant === "basic"
+                    || !["alert", "withIcon", "confirmOnly", "longActions"].includes(modelData)
+                enabled: modelData === "confirmOnly" ? root.dialog.confirmEnabled
+                    : modelData !== "dismissOnClickOutside" || root.dialog.variant !== "basic" || !root.dialog.alert
+                text: ["警示对话框", "显示图标", "仅确认按钮", "长按钮文字", "长内容滚动",
+                       "点击外部关闭", "启用确认按钮", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.dialog[modelData]
+                onToggled: root.dialog[modelData] = checked
             }
         }
     }
