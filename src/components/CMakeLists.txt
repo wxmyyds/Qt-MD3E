@@ -10,6 +10,7 @@ set(component_files
     Carousel/Carousel.qml
     Carousel/CarouselLayout.qml
     Carousel/CarouselItem.qml
+    CheckBox/CheckBox.qml
     ExtendedFloatingActionButton/ExtendedFloatingActionButton.qml
     FloatingActionButton/FabBase.qml
     FloatingActionButton/FloatingActionButton.qml
