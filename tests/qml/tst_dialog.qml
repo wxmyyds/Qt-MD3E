@@ -136,7 +136,10 @@ Rectangle {
             compare(title.y, top); compare(actions.y, bottom);
             const last = findChild(dialog.content, "choice24");
             last.forceActiveFocus(Qt.TabFocusReason);
-            tryVerify(() => last.mapToItem(scroll, 0, last.height).y <= scroll.height);
+            tryVerify(() => last.activeFocus && !scroll.moving);
+            verify(last.mapToItem(scroll, 0, 0).y >= 0);
+            // Fractional wheel offsets can introduce round-off in the mapped bottom edge.
+            fuzzyCompare(last.mapToItem(scroll, 0, last.height).y, scroll.height, 0.000001);
             keyClick(Qt.Key_Tab); verify(get("Cancel").activeFocus);
         }
         function test_reading() {
