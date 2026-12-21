@@ -113,7 +113,7 @@ FocusScope {
         anchors.leftMargin: root.horizontal ? 0 : root.modal ? root.metrics.gap : root.metrics.gap / 2
         y: root.horizontal ? root.fieldsY + root.fieldHeight + 2 * root.metrics.gap - (height - size) / 2
             : root.padding + (afternoon ? (root.modal ? root.fieldHeight - height : (root.fieldHeight - height) / 2) : 0)
-        text: afternoon ? root.picker.locale.pmText : root.picker.locale.amText
+        text: afternoon ? "PM" : "AM"
         Accessible.role: Accessible.RadioButton
         Accessible.name: text; Accessible.checked: selected; Accessible.checkable: true
         function pick() {

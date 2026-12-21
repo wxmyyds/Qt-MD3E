@@ -64,6 +64,21 @@ Rectangle {
             picker.locale = Qt.locale("zh_CN"); verify(!picker.twelve && !get("PM").visible);
             picker.hourCycle = "h12"; verify(get("AM").visible);
         }
+        function test_periodLabels() {
+            picker.locale = Qt.locale("zh_CN");
+            picker.hourCycle = "h12";
+            for (const mode of ["scroll", "input", "dial"]) {
+                if (mode === "dial") open(mode);
+                else picker.variant = mode;
+                compare(get("Panel").mode, mode);
+                for (const label of ["AM", "PM"]) {
+                    const button = get(label);
+                    verify(button.visible);
+                    compare(button.contentItem.text, label);
+                    compare(button.Accessible.name, label);
+                }
+            }
+        }
         function test_scroll() {
             picker.hourCycle = "h24"; picker.time = "23:59";
             const h = get("Hour"), m = get("Minute");
