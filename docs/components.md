@@ -28,6 +28,8 @@
 | [Card](components/Card.md) | 将同一主题的内容和操作放入自由布局的卡片，可选整卡点击或卡内独立操作 | `filled`、`elevated`、`outlined`；支持拖动状态、键盘焦点和禁用配色 |
 | [Carousel](components/Carousel.md) | 按需加载自由内容委托，支持拖动、连续滚动、键盘和 RTL | 多项浏览、无边界、多宽高比无边界、主项、居中主项、全屏；支持减少动效 |
 | [Divider](components/Divider.md) | 用细线区分内容组或并排区域 | 水平、垂直；通栏、单端或双端缩进，支持 RTL 及线厚和颜色覆盖 |
+| [List](components/List.md) | 按需加载列表项，管理键盘导航、选择和展开 | 标准、分段；单操作、多操作、单选、多选、只读 |
+| [ListItem](components/ListItem.md) | 为列表展示文字、头像、图标和操作 | 前置、正文、尾部插槽，支持展开内容、禁用、拖动态和 RTL |
 
 ## 选择控件
 

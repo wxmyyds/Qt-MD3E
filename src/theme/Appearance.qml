@@ -73,6 +73,30 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject list: QtObject {
+        property real horizontalPadding: root.spacing.medium
+        property real verticalPadding: 10
+        property real gap: 12
+        property real segmentedGap: 2
+        property real innerRadius: 4
+        property real outerRadius: 16
+        property real hoverRadius: 12
+        property real iconSize: 20
+        property real avatarSize: 40
+        property real target: 48
+        property real labelHeight: 24
+        property real supportingHeight: 20
+        property real captionHeight: 16
+        property real disabledOpacity: 0.38
+        property real focusThickness: 3
+        property real draggedElevation: 8
+        property color containerColor: Theme.colors.surface
+        property color selectedColor: Theme.colors.secondaryContainer
+        property color labelColor: Theme.colors.onSurface
+        property color supportingColor: Theme.colors.onSurfaceVariant
+        property color selectedContentColor: Theme.colors.onSecondaryContainer
+    }
+
     readonly property QtObject divider: QtObject {
         property color color: Theme.colors.outlineVariant
         property real thickness: 1

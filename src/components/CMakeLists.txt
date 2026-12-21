@@ -28,6 +28,9 @@ set(component_files
     FloatingActionButton/FloatingActionButton.qml
     FloatingActionButtonMenu/FloatingActionButtonMenu.qml
     IconButton/IconButton.qml
+    List/List.qml
+    ListItem/ListItem.qml
+    ListItem/ListMotion.qml
     Menu/Menu.qml
     Menu/MenuMotion.qml
     Menu/MenuPanel.qml
