@@ -25,6 +25,7 @@ ColumnLayout {
     required property QtObject carousel
     required property QtObject checkBox
     required property QtObject chip
+    required property QtObject datePicker
 
     spacing: 10
 
@@ -477,6 +478,42 @@ ColumnLayout {
                 checkable: true
                 checked: root.card[modelData]
                 onToggled: root.card[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "DatePicker"
+        Layout.fillWidth: true
+        spacing: 6
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: ["docked", "modal", "input"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    required property int index
+                    objectName: "date-" + modelData
+                    text: ["停靠", "日历", "手输"][index]
+                    size: "extraSmall"
+                    variant: root.datePicker.variant === modelData ? "tonal" : "text"
+                    onClicked: root.datePicker.variant = modelData
+                }
+            }
+        }
+        Repeater {
+            model: ["range", "bounded", "english", "rtl", "enabled"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "date-" + modelData
+                Layout.fillWidth: true
+                visible: modelData !== "range" || root.datePicker.variant !== "docked"
+                text: ["选择日期范围", "限制在本年", "美国日期格式", "从右向左（RTL）", "启用"][index]
+                checkable: true
+                checked: root.datePicker[modelData]
+                onToggled: root.datePicker[modelData] = checked
             }
         }
     }

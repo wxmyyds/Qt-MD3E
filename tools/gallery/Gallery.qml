@@ -27,6 +27,7 @@ Rectangle {
         { id: "Carousel", label: "Carousel 轮播", category: "组件" },
         { id: "CheckBox", label: "CheckBox 复选框", category: "组件" },
         { id: "Chip", label: "Chips 标签", category: "组件" },
+        { id: "DatePicker", label: "Date pickers 日期选择器", category: "组件" },
     ]
 
     property bool inspectorOpen: true
@@ -220,6 +221,7 @@ Rectangle {
                         carousel: componentPage.carousel
                         checkBox: componentPage.checkBox
                         chip: componentPage.chip
+                        datePicker: componentPage.datePicker
                     }
                 }
             }

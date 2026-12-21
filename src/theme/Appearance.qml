@@ -73,6 +73,27 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject datePicker: QtObject {
+        property real cell: 48
+        property real indicator: 40
+        property real yearWidth: 72
+        property real yearHeight: 36
+        property real margin: 12
+        property real width: 7 * cell + 2 * margin
+        property real modalHeight: 524
+        property real header: 120
+        property real dockedHeader: 64
+        property real dockedRadius: 16
+        property real modalRadius: 28
+        property real fieldHeight: 56
+        property real fieldRadius: 4
+        property real outlineWidth: 1
+        property real focusThickness: 3
+        property real disabledOpacity: 0.38
+        property real scrimOpacity: 0.32
+        property int duration: root.durations.expressiveFastEffects
+    }
+
     readonly property QtObject chip: QtObject {
         property real height: 32
         property real minimumTarget: 48

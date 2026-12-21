@@ -12,6 +12,12 @@ set(component_files
     Carousel/CarouselItem.qml
     CheckBox/CheckBox.qml
     Chip/Chip.qml
+    DatePicker/DatePicker.qml
+    DatePicker/DateModel.qml
+    DatePicker/DateField.qml
+    DatePicker/DatePanel.qml
+    DatePicker/DateMonth.qml
+    DatePicker/DateCell.qml
     ExtendedFloatingActionButton/ExtendedFloatingActionButton.qml
     FloatingActionButton/FabBase.qml
     FloatingActionButton/FloatingActionButton.qml
