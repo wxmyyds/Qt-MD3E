@@ -73,6 +73,19 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject checkBox: QtObject {
+        property real minimumTarget: 48
+        property real stateLayerSize: 40
+        property real size: 18
+        property real radius: 2
+        property real outlineWidth: 2
+        property real markWidth: 2
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledOpacity: 0.38
+        property int transitionDuration: root.durations.expressiveFastEffects
+    }
+
     readonly property QtObject carousel: QtObject {
         property real preferredItemWidth: 280
         property real itemHeight: 200

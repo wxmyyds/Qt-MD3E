@@ -23,6 +23,7 @@ ColumnLayout {
     required property QtObject menu
     required property QtObject card
     required property QtObject carousel
+    required property QtObject checkBox
 
     spacing: 10
 
@@ -475,6 +476,41 @@ ColumnLayout {
                 checkable: true
                 checked: root.card[modelData]
                 onToggled: root.card[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "CheckBox"
+        Layout.fillWidth: true
+        spacing: 6
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: [Qt.Unchecked, Qt.PartiallyChecked, Qt.Checked]
+                delegate: MD3EComponents.Button {
+                    required property int index
+                    required property int modelData
+                    objectName: "checkBox-state-" + index
+                    text: ["未选", "半选", "选中"][index]
+                    size: "extraSmall"
+                    variant: root.checkBox.checkState === modelData ? "tonal" : "text"
+                    onClicked: root.checkBox.checkState = modelData
+                }
+            }
+        }
+        Repeater {
+            model: ["showLabel", "error", "enabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property int index
+                required property string modelData
+                objectName: "checkBox-" + modelData
+                Layout.fillWidth: true
+                text: ["显示标签", "错误状态", "启用", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.checkBox[modelData]
+                onToggled: root.checkBox[modelData] = checked
             }
         }
     }

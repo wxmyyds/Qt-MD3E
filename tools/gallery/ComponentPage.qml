@@ -128,6 +128,14 @@ ScrollView {
         property var value: 12
     }
 
+    readonly property QtObject checkBox: QtObject {
+        property int checkState: Qt.Unchecked
+        property bool showLabel: true
+        property bool error: false
+        property bool enabled: true
+        property bool rtl: false
+    }
+
     readonly property QtObject carousel: QtObject {
         property string layout: "multiBrowse"
         property real preferredItemWidth: 280
@@ -1082,6 +1090,13 @@ ScrollView {
                     }
                 }
             }
+        }
+
+        CheckBoxExample {
+            width: parent.width
+            visible: root.pageId === "CheckBox"
+            settings: root.checkBox
+            backdrop: root.previewColor
         }
 
         CarouselExample {

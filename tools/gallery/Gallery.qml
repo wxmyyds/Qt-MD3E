@@ -25,6 +25,7 @@ Rectangle {
         { id: "Menu", label: "Menu 菜单", category: "组件" },
         { id: "Card", label: "Card 卡片", category: "组件" },
         { id: "Carousel", label: "Carousel 轮播", category: "组件" },
+        { id: "CheckBox", label: "CheckBox 复选框", category: "组件" },
     ]
 
     property bool inspectorOpen: true
@@ -216,6 +217,7 @@ Rectangle {
                         menu: componentPage.menu
                         card: componentPage.card
                         carousel: componentPage.carousel
+                        checkBox: componentPage.checkBox
                     }
                 }
             }
