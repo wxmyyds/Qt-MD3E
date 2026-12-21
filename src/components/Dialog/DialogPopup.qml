@@ -98,9 +98,9 @@ T.Popup {
             readonly property real margin: popup.width < popup.spec.compactLimit ? popup.spec.margin : popup.spec.wideMargin
             readonly property real bodyWidth: Math.max(0, width - 2 * pad)
             readonly property bool hasBody: description.text.length > 0 || custom.height > 0
-            readonly property real bodyTop: popup.full ? popup.spec.headerHeight + pad : heading.y + heading.height
+            readonly property real bodyTop: popup.full ? popup.spec.headerHeight : heading.y + heading.height
                 + (hasBody && (heading.height || symbol.height) ? gap : 0)
-            readonly property real bodyBottom: popup.full ? pad : actions.height + pad + (hasBody ? pad : 0)
+            readonly property real bodyBottom: popup.full ? 0 : actions.height + pad + (hasBody ? pad : 0)
             anchors.centerIn: parent
             width: popup.full ? popup.width : Math.max(0, Math.min(popup.width - 2 * margin, popup.spec.maxWidth,
                 Math.max(popup.spec.minWidth, popup.owner.preferredWidth)))
@@ -113,10 +113,11 @@ T.Popup {
             Accessible.description: description.text
 
             Rectangle {
+                objectName: "dialogHeader"
                 anchors.top: parent.top
                 width: parent.width; height: popup.spec.headerHeight
                 visible: popup.full
-                color: scroll.contentY > 0 ? popup.owner.scrolledHeaderColor : popup.owner.fullScreenColor
+                color: !scroll.atYBeginning ? popup.owner.scrolledHeaderColor : popup.owner.fullScreenColor
                 Behavior on color { ColorAnimation { duration: popup.spec.duration } }
             }
             IconButton {
@@ -159,7 +160,8 @@ T.Popup {
                 objectName: "dialogScroll"
                 y: panel.bodyTop; width: panel.width
                 height: Math.max(0, panel.height - panel.bodyTop - panel.bodyBottom)
-                contentWidth: width; contentHeight: custom.y + custom.height
+                readonly property real verticalPadding: popup.full ? panel.pad : 0
+                contentWidth: width; contentHeight: custom.y + custom.height + verticalPadding
                 interactive: contentHeight > height
                 clip: true; boundsBehavior: Flickable.StopAtBounds
                 flickableDirection: Flickable.VerticalFlick
@@ -186,6 +188,7 @@ T.Popup {
                 Text {
                     id: description
                     objectName: "dialogDescription"
+                    y: scroll.verticalPadding
                     x: panel.pad; width: panel.bodyWidth
                     height: text.length ? implicitHeight : 0
                     text: popup.prompt ? "" : popup.owner.supportingText
@@ -198,7 +201,7 @@ T.Popup {
                 T.Control {
                     id: custom
                     x: panel.pad; width: panel.bodyWidth
-                    y: description.height + (description.height && height > 0 ? panel.gap : 0)
+                    y: description.y + description.height + (description.height && height > 0 ? panel.gap : 0)
                     height: implicitContentHeight
                     padding: 0; focusPolicy: Qt.NoFocus; Accessible.ignored: true
                 }

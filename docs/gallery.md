@@ -25,6 +25,8 @@ Gallery 直接运行仓库里的组件和示例。**准备一次原生运行环�
 
 启用 MCU 的 Gallery 在启动时从桌面个性化配置的全局 `wallpaper.path` 读取本地图片，直接调用 MCU 提取种子色。仅在 Gallery 预览程序中访问，不改变库本身的桌面依赖；不读取 per-mode 或 per-monitor 选择，也不处理多屏。设置来源优先级为 `CLAVIS_PERSONALIZATION_CONFIG`、`CLAVIS_CONFIG_HOME/config.json`、`$XDG_CONFIG_HOME/clavis/config.json`（未设置 XDG 时为 `$HOME/.config/clavis/config.json`）。没有有效图片或未启用 MCU 时保留内置种子色 `#669cb1`。手动输入种子色可临时覆盖壁纸色；重置主题会重新应用 Gallery 提供的壁纸种子色。
 
+侧栏和属性面板使用中文名称，页面标题同时标出英文名称。组件名与变体名按 Material 目录显示，示例用途不作为变体名；代码仍使用原有 QML 类型名和枚举值。
+
 Gallery 窗口使用 `surfaceContainer` 作为底色，左侧导航和中间页面透出同一背景。组件示例卡片使用 `surfaceBright`，标准菜单仍使用 `surfaceContainerLow`。动态主题默认请求规范 2025；静态引擎仍固定使用 2021。
 
 ## 首次准备

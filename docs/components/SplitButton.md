@@ -1,4 +1,4 @@
-# SplitButton 分段按钮
+# SplitButton 拆分按钮
 
 [返回组件总览](../components.md) · [SplitButton.qml](../../src/components/SplitButton/SplitButton.qml)
 
@@ -63,4 +63,4 @@ M.SplitButton {
 
 ## Gallery 与限制
 
-Gallery 的「SplitButton 分段按钮」页可更改尺寸、配色、内容、菜单样式、选择模式、启用和 RTL，并分别显示主操作和菜单结果。主段吸收额外宽度，不换行，建议使用一两个词的短标签；窗口过窄时由宿主提供横向滚动，Gallery 也可收起属性面板。图标依赖 Material Symbols Rounded 字体。尚未使用真实读屏软件验证播报。
+Gallery 的「拆分按钮」页可更改尺寸、配色、内容、菜单样式、选择模式、启用和 RTL，并分别显示主操作和菜单结果。主段吸收额外宽度，不换行，建议使用一两个词的短标签；窗口过窄时由宿主提供横向滚动，Gallery 也可收起属性面板。图标依赖 Material Symbols Rounded 字体。尚未使用真实读屏软件验证播报。

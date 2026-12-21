@@ -35,6 +35,9 @@ Item {
             verify(gallery.pages.some(page => page.id === "Dialog"));
             const dialog = get("currentDialog"), result = get("dialogResult");
             compare(dialog.variant, "basic");
+            compare(get("dialog-basic").text, "基本对话框");
+            compare(get("dialog-fullScreen").text, "全屏对话框");
+            compare(get("dialog-alert").text, "必须选择操作才能关闭");
             verify(!dialog.alert && !get("openCompactDialog").visible);
             openDialog();
             mouseClick(get("dialogConfirm"));
@@ -71,7 +74,9 @@ Item {
             compare(dialog.variant, "fullScreen");
             verify(!dialog.alert && !dialog.iconName && !get("dialog-alert").visible);
             const compact = get("openCompactDialog"), primary = get("openDialog");
-            tryVerify(() => compact.visible && compact.y >= primary.y + primary.height);
+            tryVerify(() => compact.visible && primary.y >= compact.y + compact.height);
+            compare(compact.text, "打开全屏对话框");
+            compare(primary.text, "预览宽窗适配");
             openDialog();
             const draft = get("dialogDraft");
             verify(!draft.checked && !dialog.dirty);
@@ -90,7 +95,9 @@ Item {
             tryCompare(dialog, "opened", true);
             const win = dialog.Window.window;
             verify(dialog.fullScreen && win !== gallery.Window.window);
-            compare(findChild(win.contentItem, "dialogPanel").width, win.width);
+            const panel = findChild(win.contentItem, "dialogPanel");
+            compare(panel.width, win.width); compare(panel.height, win.height);
+            compare(findChild(panel, "dialogScroll").y, Appearance.dialog.headerHeight);
             mouseClick(draft);
             verify(dialog.dirty);
             mouseClick(findChild(win.contentItem, "dialogClose"));

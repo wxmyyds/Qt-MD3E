@@ -14,12 +14,6 @@ ColumnLayout {
     onPortraitChanged: expanded = false
 
     Text {
-        text: "Carousel 轮播"
-        color: Theme.colors.onSurface
-        font.family: Typography.headlineSmall.family
-        font.pixelSize: Typography.headlineSmall.pixelSize
-    }
-    Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.colors.onSurfaceVariant

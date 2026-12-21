@@ -1,4 +1,4 @@
-# FloatingActionButtonMenu 悬浮操作菜单
+# FloatingActionButtonMenu 悬浮操作按钮菜单
 
 [返回组件总览](../components.md) · [FloatingActionButtonMenu.qml](../../src/components/FloatingActionButtonMenu/FloatingActionButtonMenu.qml)
 
@@ -68,6 +68,6 @@ M.FloatingActionButtonMenu {
 
 ## Gallery 与限制
 
-Gallery 的「FAB Menu 悬浮操作菜单」页可切换 2～6 项、禁用第二项、RTL、入口尺寸、配色与启用状态。选择操作后查看页面反馈，缩短窗口可检查滚动和焦点。
+Gallery 的「悬浮操作按钮菜单」页可切换 2～6 项、禁用第二项、RTL、入口尺寸、配色与启用状态。选择操作后查看页面反馈，缩短窗口可检查滚动和焦点。
 
 组件不负责页面跳转或目标页面的容器变换。

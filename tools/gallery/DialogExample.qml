@@ -26,14 +26,10 @@ ColumnLayout {
         Layout.fillWidth: true
     }
     Label {
-        text: "Dialogs 对话框"
-        font.pixelSize: Typography.headlineSmall.pixelSize
-    }
-    Label {
         color: Theme.colors.onSurfaceVariant
         text: example.editing
-            ? "主窗口自动适配为基础对话框。试试在紧凑窗口中全屏编辑，修改后关闭可查看放弃确认。"
-            : "打开对话框确认或取消操作。可在属性面板切换警示、图标和长内容。"
+            ? "全屏对话框覆盖整个紧凑窗口。宽窗口中，同一份内容以基本对话框显示。"
+            : "基本对话框可用于确认、警示或快速选择。启用“必须选择操作才能关闭”后，按 Esc 或点击遮罩不会关闭对话框。"
     }
     Rectangle {
         id: preview
@@ -45,22 +41,22 @@ ColumnLayout {
             anchors.centerIn: parent
             spacing: 8
             M.Button {
-                objectName: "openDialog"
-                Layout.alignment: Qt.AlignHCenter
-                text: example.editing ? "在主窗口编辑" : dialog.alert ? "打开警示" : "打开确认对话框"
-                onClicked: example.launch(preview)
-            }
-            M.Button {
                 objectName: "openCompactDialog"
                 Layout.alignment: Qt.AlignHCenter
                 visible: example.editing
-                text: "在紧凑窗口编辑"
-                variant: "tonal"
+                text: "打开全屏对话框"
                 onClicked: {
                     compact.active = true;
                     compact.item.show();
                     example.launch(compact.item.contentItem);
                 }
+            }
+            M.Button {
+                objectName: "openDialog"
+                Layout.alignment: Qt.AlignHCenter
+                text: example.editing ? "预览宽窗适配" : "打开基本对话框"
+                variant: example.editing ? "tonal" : "filled"
+                onClicked: example.launch(preview)
             }
         }
         M.Dialog {
@@ -138,7 +134,7 @@ ColumnLayout {
         sourceComponent: Window {
             objectName: "dialogCompactWindow"
             width: 400; height: 640
-            title: "全屏编辑 · 紧凑窗口"
+            title: "全屏对话框 · 紧凑窗口预览"
             color: Theme.colors.surface
             transientParent: example.Window.window
             modality: Qt.WindowModal

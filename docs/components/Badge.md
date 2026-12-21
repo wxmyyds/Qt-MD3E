@@ -69,6 +69,6 @@ M.IconButton {
 
 ## Gallery 与限制
 
-Gallery 的「Badge 徽标」页支持切换示例、点击通知图标标为已读、显示开关和 RTL 预览。
+Gallery 的「徽标」页支持切换示例、点击通知图标标为已读、显示开关和 RTL 预览。
 
 用 `shown` 或数字 0 控制显隐动效。直接隐藏祖先、覆盖 `visible` 或销毁组件不会等待退出动画。显隐动画不依赖可选的 `MD3E.Animation` 模块。

@@ -17,10 +17,6 @@ ColumnLayout {
         Layout.fillWidth: true
     }
     Label {
-        text: "Time pickers 时间选择器"
-        font.pixelSize: Typography.headlineSmall.pixelSize
-    }
-    Label {
         color: Theme.colors.onSurfaceVariant
         text: picker.modal
             ? (picker.variant === "dial" ? "表盘仅支持模态对话框。" : "打开对话框修改时间。") + "确定后提交，取消则保留原时间。"

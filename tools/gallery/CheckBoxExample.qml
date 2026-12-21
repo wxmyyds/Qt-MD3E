@@ -11,12 +11,6 @@ ColumnLayout {
     spacing: 16
 
     Text {
-        text: "CheckBox 复选框"
-        color: Theme.colors.onSurface
-        font.family: Typography.headlineSmall.family
-        font.pixelSize: Typography.headlineSmall.pixelSize
-    }
-    Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         text: "点击方框或标签切换，也可以聚焦后按空格或回车。"

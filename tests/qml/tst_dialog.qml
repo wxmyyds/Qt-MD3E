@@ -148,6 +148,27 @@ Rectangle {
             keyClick(Qt.Key_PageDown); compare(scroll.contentY, scroll.height);
             keyClick(Qt.Key_PageUp); compare(scroll.contentY, 0);
         }
+        function test_fullScreenScroll_data() { return test_style_data(); }
+        function test_fullScreenScroll(data) {
+            Theme.setThemeMode(data.tag);
+            win.width = 400; dialog.variant = "fullScreen"; dialog.rows = 25;
+            dialog.LayoutMirroring.enabled = data.rtl;
+            show();
+            const scroll = get("Scroll"), title = get("Title"), description = get("Description");
+            const top = title.y;
+            compare(scroll.y, Appearance.dialog.headerHeight);
+            compare(scroll.y + scroll.height, win.height);
+            compare(description.mapToItem(scroll, 0, 0).y, Appearance.dialog.padding);
+            const header = get("Header");
+            compare(header.height, scroll.y);
+            compare(header.color, Theme.colors.surface);
+            scroll.contentY = Appearance.dialog.padding;
+            tryCompare(header, "color", Theme.colors.surfaceContainer);
+            compare(title.color, Theme.colors.onSurface); compare(title.y, top);
+            compare(description.mapToItem(scroll, 0, 0).y, 0);
+            scroll.contentY = 0;
+            tryCompare(header, "color", Theme.colors.surface);
+        }
         function test_adaptive() {
             win.width = 599; dialog.variant = "fullScreen"; dialog.rows = 1; show();
             const panel = get("Panel"), check = findChild(dialog.content, "choice0");

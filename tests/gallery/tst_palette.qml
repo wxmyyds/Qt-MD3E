@@ -12,6 +12,7 @@ Item {
         id: page
         anchors.fill: parent
         pageId: "tokens"
+        pageTitle: "MD3E 设计令牌"
     }
 
     TestCase {
