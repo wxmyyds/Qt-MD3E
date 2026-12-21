@@ -128,6 +128,18 @@ ScrollView {
         property var value: 12
     }
 
+    readonly property QtObject carousel: QtObject {
+        property string layout: "multiBrowse"
+        property real preferredItemWidth: 280
+        property real itemSpacing: layout === "fullScreen" ? 16 : 8
+        property bool outlined: false
+        property bool reducedMotion: false
+        property bool disableSecond: false
+        property bool enabled: true
+        property bool rtl: false
+        onLayoutChanged: itemSpacing = layout === "fullScreen" ? 16 : 8
+    }
+
     readonly property QtObject card: QtObject {
         property string variant: "filled"
         property bool clickable: false
@@ -1070,6 +1082,13 @@ ScrollView {
                     }
                 }
             }
+        }
+
+        CarouselExample {
+            width: parent.width
+            visible: root.pageId === "Carousel"
+            settings: root.carousel
+            backdrop: root.previewColor
         }
 
         ColumnLayout {

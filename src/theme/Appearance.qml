@@ -73,6 +73,29 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject carousel: QtObject {
+        property real preferredItemWidth: 280
+        property real itemHeight: 200
+        property real smallWidth: 48
+        property real minimumSmallWidth: 40
+        property real maximumSmallWidth: 56
+        property real padding: 16
+        property real verticalPadding: 8
+        property real spacing: 8
+        property real pageSpacing: 16
+        property real radius: 28
+        property real pressedRadius: 24
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real outlineWidth: 1
+        property real disabledOpacity: 0.38
+        property real disabledOutlineOpacity: 0.12
+        property real hoveredElevation: 1
+        property real parallax: 0.12
+        property int snapDuration: root.durations.expressiveFastSpatial
+        property int wheelIdleDelay: 100
+    }
+
     readonly property QtObject card: QtObject {
         property real radius: 12
         property real padding: 16
