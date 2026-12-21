@@ -1,4 +1,4 @@
-# Tooltip 提示
+# Tooltip 工具提示
 
 [返回组件总览](../components.md) · [Tooltip.qml](../../src/components/Tooltip/Tooltip.qml)
 
@@ -113,6 +113,6 @@ Plain 使用 `Typography.bodySmall`，单行超宽省略。Rich 标题为 `Typog
 
 ## Gallery 与限制
 
-Gallery 的「Tooltip 提示」页可体验图标标签、点击常驻、键盘导航，并切换标题及 0 / 1 / 2 个操作。
+Gallery 的「工具提示」页可体验图标标签、点击常驻、键盘导航，并切换标题及 0 / 1 / 2 个操作。
 
 只支持纯文本和最多两个简短文字操作，不解析 HTML 或内嵌超链接。内容过长、两侧都放不下时无法保证避开宿主，应改用页面或对话框。

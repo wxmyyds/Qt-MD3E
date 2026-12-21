@@ -17,10 +17,6 @@ ColumnLayout {
         Layout.fillWidth: true
     }
     Label {
-        text: "Date pickers 日期选择器"
-        font.pixelSize: Typography.headlineSmall.pixelSize
-    }
-    Label {
         color: Theme.colors.onSurfaceVariant
         text: picker.docked ? "直接输入日期，或点击日历图标展开。按回车或移出焦点完成输入。"
             : picker.range ? "选择起止日期，或切换为手动输入。向下滚动可跨月选择。"

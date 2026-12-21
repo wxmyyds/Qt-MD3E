@@ -31,6 +31,20 @@ Item {
             return false;
         }
 
+        function test_pageNames() {
+            const heading = control("pageHeading"), label = control("inspectorPageLabel");
+            for (const page of gallery.pages) {
+                gallery.currentId = page.id;
+                compare(heading.text, page.name + " " + page.label);
+                compare(label.text, "页面：" + page.label);
+            }
+            gallery.currentId = "Button";
+            compare(control("date-modal").text, "模态日期选择器");
+            compare(control("time-input").text, "输入式时间选择器");
+            compare(control("chip-filter").text, "筛选标签");
+            compare(control("card-variant-filled").text, "填充卡片");
+        }
+
         function test_collapsedInspectorLeavesTabOrder() {
             const toggle = control("inspectorToggle");
             control("seedColorField").forceActiveFocus(Qt.TabFocusReason);

@@ -15,6 +15,15 @@ ScrollView {
     onPageIdChanged: contentItem.contentY = 0
 
     property string pageId: "tokens"
+    required property string pageTitle
+    readonly property var optionLabels: ({
+        filled: "填充", elevated: "抬升", tonal: "色调", outlined: "描边", text: "文字", standard: "标准", vibrant: "鲜明",
+        extraSmall: "超小", small: "小", medium: "中", large: "大", extraLarge: "超大", fab: "标准",
+        round: "圆形", square: "方形", narrow: "窄", default: "默认", wide: "宽",
+        independent: "独立", single: "单选", multiple: "多选",
+        primary: "主色", secondary: "次色", tertiary: "第三色",
+        primaryContainer: "主色容器", secondaryContainer: "次色容器", tertiaryContainer: "第三色容器"
+    })
     readonly property color previewColor: Theme.colors.surfaceBright
     readonly property QtObject stateLayer: QtObject {
         property bool hovered: false
@@ -144,6 +153,18 @@ ScrollView {
         property bool rtl: false
         property bool enabled: true
     }
+    readonly property QtObject dialog: QtObject {
+        property string variant: "basic"
+        property bool alert: false
+        property bool withIcon: false
+        property bool confirmOnly: false
+        property bool longContent: false
+        property bool longActions: false
+        property bool dismissOnClickOutside: true
+        property bool confirmEnabled: true
+        property bool rtl: false
+        onConfirmEnabledChanged: if (!confirmEnabled) confirmOnly = false
+    }
     readonly property QtObject chip: QtObject {
         property string variant: "filter"
         property string trailingAction: "menu"
@@ -233,18 +254,23 @@ ScrollView {
 
     Column {
         width: root.availableWidth
+        spacing: 16
+
+        Text {
+            objectName: "pageHeading"
+            width: parent.width
+            text: root.pageTitle
+            wrapMode: Text.Wrap
+            color: Theme.colors.onSurface
+            font.family: Typography.headlineSmall.family
+            font.pixelSize: Typography.headlineSmall.pixelSize
+        }
 
         ColumnLayout {
             visible: root.pageId === "tokens"
             width: parent.width
             spacing: 16
 
-            Text {
-                text: "MD3E 设计令牌"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
 
             // 实时调色板语义角色。
             Flow {
@@ -316,12 +342,6 @@ ScrollView {
             width: parent.width
             spacing: 16
 
-            Text {
-                text: "StateLayer 状态层"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
             Text {
                 text: "在色块上悬停、按下或拖动，或用 Tab 聚焦、空格按下。右侧开关可同时模拟多个状态。"
                 color: Theme.colors.onSurfaceVariant
@@ -416,12 +436,6 @@ ScrollView {
             spacing: 16
 
             Text {
-                text: "RippleEffect 涟漪"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
-            Text {
                 text: "在不同位置点按或长按，观察涟漪向中心扩散。用 Tab 聚焦后，按空格从中心触发。"
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
@@ -505,14 +519,9 @@ ScrollView {
             spacing: 16
 
             Text {
-                text: "Button 按钮"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
-            Text {
-                text: "当前组件 · " + root.button.variant + " / " + root.button.size + " / " + root.button.shape
-                    + (root.button.toggle ? (currentButton.checked ? " / 已选中" : " / 未选中") : " / 普通")
+                text: (root.button.toggle ? "切换按钮" : "默认按钮") + " · "
+                    + root.optionLabels[root.button.variant] + " / " + root.optionLabels[root.button.size] + " / " + root.optionLabels[root.button.shape]
+                    + (root.button.toggle ? (currentButton.checked ? " / 已选中" : " / 未选中") : "")
                     + (root.button.enabled ? "" : " / 禁用") + " · 已点击 " + currentButton.clickCount + " 次"
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
@@ -555,7 +564,7 @@ ScrollView {
                     delegate: MD3EComponents.Button {
                         required property var modelData
                         objectName: "variant-" + modelData
-                        text: modelData
+                        text: root.optionLabels[modelData]
                         iconName: root.button.withIcon ? "save" : ""
                         variant: modelData
                         shape: root.button.shape
@@ -593,14 +602,6 @@ ScrollView {
             visible: root.pageId === "SplitButton"
             width: parent.width
             spacing: 16
-            Text {
-                text: "SplitButton 分段按钮"
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
             Flickable {
                 id: splitViewport
                 objectName: "splitViewport"
@@ -678,12 +679,6 @@ ScrollView {
             width: parent.width
             spacing: 16
 
-            Text {
-                text: "ButtonGroup 按钮组"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
             Repeater {
                 model: ["standard", "connected"]
                 delegate: ColumnLayout {
@@ -693,8 +688,8 @@ ScrollView {
                     spacing: 8
 
                     Text {
-                        text: (currentButtonGroup.connected ? "连续布局" : "标准布局")
-                            + " · " + currentButtonGroup.selectionMode + " · 已选 " + currentButtonGroup.checkedButtons.length
+                        text: (currentButtonGroup.connected ? "连接按钮组" : "标准按钮组")
+                            + " · " + root.optionLabels[currentButtonGroup.selectionMode] + " · 已选 " + currentButtonGroup.checkedButtons.length
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                         color: Theme.colors.onSurface
@@ -789,14 +784,8 @@ ScrollView {
             spacing: 16
 
             Text {
-                text: "FloatingActionButton 悬浮操作按钮"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
-            Text {
                 objectName: "fabStatus"
-                text: currentFab.size + " · " + currentFab.variant + " · 标高 " + currentFab.fabElevation
+                text: root.optionLabels[currentFab.size] + " · " + root.optionLabels[currentFab.variant] + " · 标高 " + currentFab.fabElevation
                 color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
@@ -842,15 +831,7 @@ ScrollView {
 
             Text {
                 Layout.fillWidth: true
-                text: "Extended FAB 扩展悬浮操作按钮"
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
-            Text {
-                Layout.fillWidth: true
-                text: extended.size + " · " + extended.variant + " · 标高 " + extended.fabElevation
+                text: root.optionLabels[extended.size] + " · " + root.optionLabels[extended.variant] + " · 标高 " + extended.fabElevation
                     + " · 已激活 " + root.extendedFab.clicks + " 次"
                 wrapMode: Text.Wrap
                 color: Theme.colors.onSurfaceVariant
@@ -900,14 +881,6 @@ ScrollView {
             spacing: 16
 
             Text {
-                Layout.fillWidth: true
-                text: "FAB Menu 悬浮操作菜单"
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
-            Text {
                 objectName: "fabMenuStatus"
                 text: "新建 · " + root.fabMenu.result
                 color: Theme.colors.onSurfaceVariant
@@ -951,13 +924,7 @@ ScrollView {
             spacing: 16
 
             Text {
-                text: "Tooltip 提示"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
-            Text {
-                text: "Plain 用于补充无文字图标按钮的简短标签；Rich 可提供说明和最多两个操作。"
+                text: "普通工具提示用于补充图标按钮的简短标签；丰富工具提示可提供说明和最多两个操作。"
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 color: Theme.colors.onSurfaceVariant
@@ -1029,12 +996,6 @@ ScrollView {
             width: parent.width
             spacing: 16
 
-            Text {
-                text: "Badge 徽标"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
@@ -1137,6 +1098,13 @@ ScrollView {
             backdrop: root.previewColor
         }
 
+        DialogExample {
+            width: parent.width
+            visible: root.pageId === "Dialog"
+            settings: root.dialog
+            backdrop: root.previewColor
+        }
+
         ChipExample {
             width: parent.width
             visible: root.pageId === "Chip"
@@ -1163,12 +1131,6 @@ ScrollView {
             width: parent.width
             spacing: 16
 
-            Text {
-                text: "Card 卡片"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
@@ -1254,12 +1216,6 @@ ScrollView {
             width: parent.width
             spacing: 16
 
-            Text {
-                text: "Menu 菜单"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
             Flow {
                 Layout.fillWidth: true
                 spacing: 8
@@ -1356,15 +1312,10 @@ ScrollView {
             spacing: 16
 
             Text {
-                text: "IconButton 图标按钮"
-                color: Theme.colors.onSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-            }
-            Text {
-                text: "当前组件 · " + root.iconButton.variant + " / " + root.iconButton.size
-                    + " / " + root.iconButton.shape + " / " + root.iconButton.widthMode
-                    + (root.iconButton.toggle ? (currentIconButton.checked ? " / 已选中" : " / 未选中") : " / 普通")
+                text: (root.iconButton.toggle ? "切换图标按钮" : "默认图标按钮") + " · "
+                    + root.optionLabels[root.iconButton.variant] + " / " + root.optionLabels[root.iconButton.size]
+                    + " / " + root.optionLabels[root.iconButton.shape] + " / " + root.optionLabels[root.iconButton.widthMode]
+                    + (root.iconButton.toggle ? (currentIconButton.checked ? " / 已选中" : " / 未选中") : "")
                     + (root.iconButton.enabled ? "" : " / 禁用") + " · 已点击 " + currentIconButton.clickCount + " 次"
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
@@ -1425,7 +1376,7 @@ ScrollView {
                                 MD3EComponents.IconButton {
                                     objectName: "icon-" + sample.key + "-" + sample.modelData
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: "切换" + section.modelData.title + "为 " + sample.modelData
+                                    text: "切换" + section.modelData.title + "为 " + root.optionLabels[sample.modelData]
                                     iconName: root.iconButton.action.icon
                                     variant: sample.key === "variant" ? sample.modelData : root.iconButton.variant
                                     shape: root.iconButton.shape
@@ -1435,7 +1386,7 @@ ScrollView {
                                 }
                                 Text {
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: sample.modelData
+                                    text: root.optionLabels[sample.modelData]
                                     color: Theme.colors.onSurfaceVariant
                                     font.family: Typography.labelSmall.family
                                     font.pixelSize: Typography.labelSmall.pixelSize

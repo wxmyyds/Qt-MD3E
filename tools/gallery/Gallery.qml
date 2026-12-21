@@ -9,27 +9,29 @@ Rectangle {
 
     property alias wallpaperSeed: themeControls.wallpaperSeed
     property string currentId: "Button"
-    property var pages: [
-        { id: "tokens", label: "设计令牌", category: "主题" },
-        { id: "StateLayer", label: "StateLayer 状态层", category: "组件" },
-        { id: "RippleEffect", label: "RippleEffect 涟漪", category: "组件" },
-        { id: "Button", label: "Button 按钮", category: "组件" },
-        { id: "IconButton", label: "IconButton 图标按钮", category: "组件" },
-        { id: "ButtonGroup", label: "ButtonGroup 按钮组", category: "组件" },
-        { id: "SplitButton", label: "SplitButton 分段按钮", category: "组件" },
-        { id: "FloatingActionButton", label: "FAB 悬浮操作按钮", category: "组件" },
-        { id: "ExtendedFloatingActionButton", label: "Extended FAB 扩展悬浮按钮", category: "组件" },
-        { id: "FloatingActionButtonMenu", label: "FAB Menu 悬浮菜单", category: "组件" },
-        { id: "Tooltip", label: "Tooltip 提示", category: "组件" },
-        { id: "Badge", label: "Badge 徽标", category: "组件" },
-        { id: "Menu", label: "Menu 菜单", category: "组件" },
-        { id: "Card", label: "Card 卡片", category: "组件" },
-        { id: "Carousel", label: "Carousel 轮播", category: "组件" },
-        { id: "CheckBox", label: "CheckBox 复选框", category: "组件" },
-        { id: "Chip", label: "Chips 标签", category: "组件" },
-        { id: "DatePicker", label: "Date pickers 日期选择器", category: "组件" },
-        { id: "TimePicker", label: "Time pickers 时间选择器", category: "组件" },
+    readonly property var pages: [
+        { id: "tokens", name: "MD3E", label: "设计令牌" },
+        { id: "StateLayer", name: "State layers", label: "状态层" },
+        { id: "RippleEffect", name: "Ripple", label: "涟漪" },
+        { id: "Button", name: "Buttons", label: "按钮" },
+        { id: "IconButton", name: "Icon buttons", label: "图标按钮" },
+        { id: "ButtonGroup", name: "Button groups", label: "按钮组" },
+        { id: "SplitButton", name: "Split buttons", label: "拆分按钮" },
+        { id: "FloatingActionButton", name: "FABs", label: "悬浮操作按钮" },
+        { id: "ExtendedFloatingActionButton", name: "Extended FABs", label: "扩展悬浮操作按钮" },
+        { id: "FloatingActionButtonMenu", name: "FAB menu", label: "悬浮操作按钮菜单" },
+        { id: "Tooltip", name: "Tooltips", label: "工具提示" },
+        { id: "Badge", name: "Badges", label: "徽标" },
+        { id: "Menu", name: "Menus", label: "菜单" },
+        { id: "Card", name: "Cards", label: "卡片" },
+        { id: "Carousel", name: "Carousel", label: "轮播" },
+        { id: "CheckBox", name: "Checkbox", label: "复选框" },
+        { id: "Chip", name: "Chips", label: "标签" },
+        { id: "DatePicker", name: "Date pickers", label: "日期选择器" },
+        { id: "TimePicker", name: "Time pickers", label: "时间选择器" },
+        { id: "Dialog", name: "Dialogs", label: "对话框" }
     ]
+    readonly property var currentPage: pages.find(page => page.id === currentId)
 
     property bool inspectorOpen: true
 
@@ -154,6 +156,7 @@ Rectangle {
                     Layout.rightMargin: 24
                     Layout.bottomMargin: 24
                     pageId: root.currentId
+                    pageTitle: root.currentPage.name + " " + root.currentPage.label
                 }
             }
         }
@@ -206,6 +209,8 @@ Rectangle {
                     PropertyPanel {
                         Layout.fillWidth: true
                         pageId: root.currentId
+                        pageLabel: root.currentPage.label
+                        optionLabels: componentPage.optionLabels
                         stateLayer: componentPage.stateLayer
                         ripple: componentPage.ripple
                         button: componentPage.button
@@ -224,6 +229,7 @@ Rectangle {
                         chip: componentPage.chip
                         datePicker: componentPage.datePicker
                         timePicker: componentPage.timePicker
+                        dialog: componentPage.dialog
                     }
                 }
             }

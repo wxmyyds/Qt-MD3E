@@ -9,6 +9,8 @@ ColumnLayout {
     id: root
 
     property string pageId: "tokens"
+    required property string pageLabel
+    required property var optionLabels
     required property QtObject stateLayer
     required property QtObject ripple
     required property QtObject button
@@ -27,6 +29,7 @@ ColumnLayout {
     required property QtObject chip
     required property QtObject datePicker
     required property QtObject timePicker
+    required property QtObject dialog
 
     spacing: 10
 
@@ -38,7 +41,8 @@ ColumnLayout {
         font.weight: Font.DemiBold
     }
     Text {
-        text: "页面：" + root.pageId
+        objectName: "inspectorPageLabel"
+        text: "页面：" + root.pageLabel
         color: Theme.colors.onSurfaceVariant
         font.family: Typography.bodySmall.family
         font.pixelSize: Typography.bodySmall.pixelSize
@@ -231,7 +235,7 @@ ColumnLayout {
                 required property string modelData
                 objectName: "group-size-" + modelData
                 Layout.fillWidth: true
-                text: "尺寸 · " + modelData
+                text: "尺寸 · " + root.optionLabels[modelData]
                 variant: root.buttonGroup.size === modelData ? "tonal" : "text"
                 onClicked: root.buttonGroup.size = modelData
             }
@@ -242,7 +246,7 @@ ColumnLayout {
                 required property string modelData
                 objectName: "group-shape-" + modelData
                 Layout.fillWidth: true
-                text: "外形 · " + modelData
+                text: "外形 · " + root.optionLabels[modelData]
                 variant: root.buttonGroup.shape === modelData ? "tonal" : "text"
                 onClicked: root.buttonGroup.shape = modelData
             }
@@ -253,7 +257,7 @@ ColumnLayout {
                 required property string modelData
                 objectName: "group-selection-" + modelData
                 Layout.fillWidth: true
-                text: modelData === "default" ? "默认 · 标准独立 / 连续单选" : "选择 · " + modelData
+                text: modelData === "default" ? "默认 · 标准组独立 / 连接组单选" : "选择 · " + root.optionLabels[modelData]
                 variant: root.buttonGroup.selectionMode === modelData ? "tonal" : "text"
                 onClicked: root.buttonGroup.selectionMode = modelData
             }
@@ -308,7 +312,7 @@ ColumnLayout {
                             required property string modelData
                             required property int index
                             objectName: "split-" + section.modelData.key + "-" + modelData
-                            text: section.modelData.labels ? section.modelData.labels[index] : modelData
+                            text: section.modelData.labels ? section.modelData.labels[index] : root.optionLabels[modelData]
                             variant: root.splitButton[section.modelData.key] === modelData ? "tonal" : "text"
                             size: "extraSmall"
                             onClicked: root.splitButton[section.modelData.key] = modelData
@@ -323,7 +327,7 @@ ColumnLayout {
                 required property string modelData
                 objectName: "split-" + modelData
                 Layout.fillWidth: true
-                text: modelData === "rtl" ? "从右向左（RTL）" : "启用分段按钮"
+                text: modelData === "rtl" ? "从右向左（RTL）" : "启用拆分按钮"
                 checkable: true
                 checked: root.splitButton[modelData]
                 onToggled: root.splitButton[modelData] = checked
@@ -372,7 +376,7 @@ ColumnLayout {
                 required property string modelData
                 Layout.fillWidth: true
                 objectName: "fab-size-" + modelData
-                text: "尺寸 · " + modelData
+                text: "尺寸 · " + root.optionLabels[modelData]
                 variant: fabPanel.settings.size === modelData ? "tonal" : "text"
                 onClicked: fabPanel.settings.size = modelData
             }
@@ -383,7 +387,7 @@ ColumnLayout {
                 required property string modelData
                 Layout.fillWidth: true
                 objectName: "fab-variant-" + modelData
-                text: "配色 · " + modelData
+                text: "配色 · " + root.optionLabels[modelData]
                 variant: fabPanel.settings.variant === modelData ? "tonal" : "text"
                 onClicked: fabPanel.settings.variant = modelData
             }
@@ -406,7 +410,7 @@ ColumnLayout {
         MD3EComponents.Button {
             objectName: "tooltipHeadlineToggle"
             Layout.fillWidth: true
-            text: "显示 Rich 标题"
+            text: "显示丰富工具提示的标题"
             checkable: true
             checked: root.tooltip.showHeadline
             onToggled: root.tooltip.showHeadline = checked
@@ -461,7 +465,7 @@ ColumnLayout {
                 delegate: MD3EComponents.Button {
                     required property string modelData
                     objectName: "card-variant-" + modelData
-                    text: modelData
+                    text: root.optionLabels[modelData] + "卡片"
                     size: "extraSmall"
                     variant: root.card.variant === modelData ? "tonal" : "text"
                     onClicked: root.card.variant = modelData
@@ -496,7 +500,7 @@ ColumnLayout {
                     required property string modelData
                     required property int index
                     objectName: "date-" + modelData
-                    text: ["停靠", "日历", "手输"][index]
+                    text: ["停靠式日期选择器", "模态日期选择器", "模态日期输入框"][index]
                     size: "extraSmall"
                     variant: root.datePicker.variant === modelData ? "tonal" : "text"
                     onClicked: root.datePicker.variant = modelData
@@ -537,7 +541,7 @@ ColumnLayout {
                         required property string modelData
                         required property int index
                         objectName: "time-" + modelData
-                        text: timeChoice.isVariant ? ["滚动", "手输", "表盘"][index] : ["自动", "12 小时", "24 小时"][index]
+                        text: timeChoice.isVariant ? ["滚轮时间选择器", "输入式时间选择器", "表盘时间选择器"][index] : ["自动", "12 小时", "24 小时"][index]
                         size: "extraSmall"
                         variant: root.timePicker[timeChoice.modelData] === modelData ? "tonal" : "text"
                         onClicked: root.timePicker[timeChoice.modelData] = modelData
@@ -562,6 +566,45 @@ ColumnLayout {
     }
 
     ColumnLayout {
+        visible: root.pageId === "Dialog"
+        Layout.fillWidth: true
+        spacing: 6
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: ["basic", "fullScreen"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    objectName: "dialog-" + modelData
+                    Layout.fillWidth: true
+                    text: modelData === "basic" ? "基本对话框" : "全屏对话框"
+                    variant: root.dialog.variant === modelData ? "tonal" : "text"
+                    onClicked: root.dialog.variant = modelData
+                }
+            }
+        }
+        Repeater {
+            model: ["alert", "withIcon", "confirmOnly", "longActions", "longContent",
+                    "dismissOnClickOutside", "confirmEnabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "dialog-" + modelData
+                Layout.fillWidth: true
+                visible: root.dialog.variant === "basic"
+                    || ["longContent", "confirmEnabled", "rtl"].includes(modelData)
+                enabled: modelData === "confirmOnly" ? root.dialog.confirmEnabled
+                    : modelData !== "dismissOnClickOutside" || !root.dialog.alert
+                text: ["必须选择操作才能关闭", "显示图标", "仅确认按钮", "长按钮文字", "长内容滚动",
+                       "点击外部关闭", "启用确认按钮", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.dialog[modelData]
+                onToggled: root.dialog[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
         visible: root.pageId === "Chip"
         Layout.fillWidth: true
         spacing: 6
@@ -577,8 +620,9 @@ ColumnLayout {
                     model: chipChoice.modelData === "variant" ? ["filter", "input"] : ["none", "menu", "remove"]
                     delegate: MD3EComponents.Button {
                         required property string modelData
+                        required property int index
                         objectName: "chip-" + modelData
-                        text: modelData
+                        text: chipChoice.modelData === "variant" ? ["筛选标签", "输入标签"][index] : ["无", "菜单", "移除"][index]
                         size: "extraSmall"
                         variant: root.chip[chipChoice.modelData] === modelData ? "tonal" : "text"
                         onClicked: root.chip[chipChoice.modelData] = modelData
@@ -661,8 +705,9 @@ ColumnLayout {
                         "hero", "centerAlignedHero", "fullScreen"]
                 delegate: MD3EComponents.Button {
                     required property string modelData
+                    required property int index
                     objectName: "carousel-layout-" + modelData
-                    text: modelData
+                    text: ["多项浏览", "无边界", "多宽高比无边界", "主项", "居中主项", "全屏"][index]
                     size: "extraSmall"
                     variant: root.carousel.layout === modelData ? "tonal" : "text"
                     onClicked: root.carousel.layout = modelData
@@ -728,7 +773,7 @@ ColumnLayout {
                     required property string modelData
                     objectName: "menu-variant-" + modelData
                     Layout.fillWidth: true
-                    text: modelData === "standard" ? "Standard" : "Vibrant"
+                    text: root.optionLabels[modelData] + "配色"
                     variant: root.menu.variant === modelData ? "tonal" : "text"
                     onClicked: root.menu.variant = modelData
                 }

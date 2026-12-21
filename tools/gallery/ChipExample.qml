@@ -22,11 +22,6 @@ ColumnLayout {
         font.family: Typography.titleMedium.family
         font.pixelSize: Typography.titleMedium.pixelSize
     }
-    Heading {
-        text: "Chips 标签"
-        font.family: Typography.headlineSmall.family
-        font.pixelSize: Typography.headlineSmall.pixelSize
-    }
     Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
