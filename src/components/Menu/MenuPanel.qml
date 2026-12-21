@@ -273,13 +273,12 @@ Item {
                         viewport.contentY = Math.max(0, Math.min(y, Math.max(viewport.contentY,
                             y + height - viewport.height)));
                     }
-                    Rectangle {
+                    Divider {
                         visible: !!row.entry.groupBreak && !row.gap
-                        x: row.pad
-                        width: Math.max(0, parent.width - 2 * x)
+                        width: parent.width
+                        startInset: row.pad
+                        endInset: row.pad
                         y: Math.floor(row.before / 2)
-                        height: 1
-                        color: Theme.colors.outlineVariant
                     }
                     Rectangle {
                         id: surface

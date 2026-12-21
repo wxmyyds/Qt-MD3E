@@ -153,6 +153,14 @@ ScrollView {
         property bool rtl: false
         property bool enabled: true
     }
+    readonly property QtObject divider: QtObject {
+        property bool vertical: false
+        property bool startInset: false
+        property bool endInset: false
+        property bool thick: false
+        property bool accent: false
+        property bool rtl: false
+    }
     readonly property QtObject dialog: QtObject {
         property string variant: "basic"
         property bool alert: false
@@ -1095,6 +1103,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "TimePicker"
             settings: root.timePicker
+            backdrop: root.previewColor
+        }
+
+        DividerExample {
+            width: parent.width
+            visible: root.pageId === "Divider"
+            settings: root.divider
             backdrop: root.previewColor
         }
 

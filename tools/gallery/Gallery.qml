@@ -29,7 +29,8 @@ Rectangle {
         { id: "Chip", name: "Chips", label: "标签" },
         { id: "DatePicker", name: "Date pickers", label: "日期选择器" },
         { id: "TimePicker", name: "Time pickers", label: "时间选择器" },
-        { id: "Dialog", name: "Dialogs", label: "对话框" }
+        { id: "Dialog", name: "Dialogs", label: "对话框" },
+        { id: "Divider", name: "Divider", label: "分隔线" }
     ]
     readonly property var currentPage: pages.find(page => page.id === currentId)
 
@@ -230,6 +231,7 @@ Rectangle {
                         datePicker: componentPage.datePicker
                         timePicker: componentPage.timePicker
                         dialog: componentPage.dialog
+                        divider: componentPage.divider
                     }
                 }
             }

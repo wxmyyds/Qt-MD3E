@@ -30,6 +30,7 @@ ColumnLayout {
     required property QtObject datePicker
     required property QtObject timePicker
     required property QtObject dialog
+    required property QtObject divider
 
     spacing: 10
 
@@ -561,6 +562,26 @@ ColumnLayout {
                 checkable: true
                 checked: root.timePicker[modelData]
                 onToggled: root.timePicker[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Divider"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["vertical", "startInset", "endInset", "thick", "accent", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "divider-" + modelData
+                Layout.fillWidth: true
+                text: ["垂直分隔线", root.divider.vertical ? "顶部缩进" : "起始端缩进",
+                       root.divider.vertical ? "底部缩进" : "末端缩进", "线厚 2 dp", "使用主色", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.divider[modelData]
+                onToggled: root.divider[modelData] = checked
             }
         }
     }
