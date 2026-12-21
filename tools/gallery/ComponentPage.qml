@@ -128,6 +128,21 @@ ScrollView {
         property var value: 12
     }
 
+    readonly property QtObject chip: QtObject {
+        property string variant: "filter"
+        property string trailingAction: "menu"
+        property bool compactMenu: false
+        property bool elevated: false
+        property bool avatar: true
+        property bool withIcon: true
+        property bool showCheckmark: true
+        property bool checked: false
+        property bool enabled: true
+        property bool dragged: false
+        property bool rtl: false
+        property bool single: false
+    }
+
     readonly property QtObject checkBox: QtObject {
         property int checkState: Qt.Unchecked
         property bool showLabel: true
@@ -1090,6 +1105,13 @@ ScrollView {
                     }
                 }
             }
+        }
+
+        ChipExample {
+            width: parent.width
+            visible: root.pageId === "Chip"
+            settings: root.chip
+            backdrop: root.previewColor
         }
 
         CheckBoxExample {

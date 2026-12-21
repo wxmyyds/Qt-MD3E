@@ -24,6 +24,7 @@ ColumnLayout {
     required property QtObject card
     required property QtObject carousel
     required property QtObject checkBox
+    required property QtObject chip
 
     spacing: 10
 
@@ -476,6 +477,58 @@ ColumnLayout {
                 checkable: true
                 checked: root.card[modelData]
                 onToggled: root.card[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Chip"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["variant", "trailingAction"]
+            delegate: Flow {
+                id: chipChoice
+                required property string modelData
+                Layout.fillWidth: true
+                visible: modelData === "variant" || root.chip.variant === "filter"
+                spacing: 4
+                Repeater {
+                    model: chipChoice.modelData === "variant" ? ["filter", "input"] : ["none", "menu", "remove"]
+                    delegate: MD3EComponents.Button {
+                        required property string modelData
+                        objectName: "chip-" + modelData
+                        text: modelData
+                        size: "extraSmall"
+                        variant: root.chip[chipChoice.modelData] === modelData ? "tonal" : "text"
+                        onClicked: root.chip[chipChoice.modelData] = modelData
+                    }
+                }
+            }
+        }
+        Repeater {
+            model: ["checked", "withIcon", "avatar", "showCheckmark", "elevated", "compactMenu", "dragged", "enabled", "rtl", "single"]
+            delegate: MD3EComponents.Button {
+                required property int index
+                required property string modelData
+                objectName: "chip-" + modelData
+                Layout.fillWidth: true
+                text: ["选中", "前置图标", "人物头像", "选中勾号", "抬升样式", "整片打开菜单", "预览拖动状态", "启用", "从右向左（RTL）", "筛选组单选"][index]
+                visible: {
+                    const input = root.chip.variant === "input";
+                    switch (modelData) {
+                    case "avatar": return input;
+                    case "withIcon": return !input || !root.chip.avatar;
+                    case "compactMenu": return !input && root.chip.trailingAction === "menu";
+                    case "elevated": return !input;
+                    case "showCheckmark": return !input || root.chip.avatar || root.chip.withIcon;
+                    default: return true;
+                    }
+                }
+                size: "extraSmall"
+                checkable: true
+                checked: root.chip[modelData]
+                onToggled: root.chip[modelData] = checked
             }
         }
     }
