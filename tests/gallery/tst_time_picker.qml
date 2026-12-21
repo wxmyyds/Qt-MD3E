@@ -31,6 +31,14 @@ Item {
         function cleanup() {
             Theme.reset();
         }
+        function dragField(field, direction) {
+            const start = field.height / 2 + direction * 52;
+            mousePress(field, 50, start);
+            for (let i = 1; i <= 8; ++i)
+                mouseMove(field, 50, start - direction * i * 13, 16, Qt.LeftButton);
+            verify(field.moving);
+            mouseRelease(field, 50, start - direction * 104);
+        }
         function test_preview() {
             verify(gallery.pages.some(page => page.id === "TimePicker"));
             const picker = get("currentTimePicker"), result = get("timeResult");
@@ -48,6 +56,14 @@ Item {
                     && picker.mapToItem(page, picker.width, 0).x <= page.availableWidth + 1);
             }
 
+            // Exercise the real ScrollView: it must not take over a field drag.
+            const hour = get("timeHour"), minuteField = get("timeMinute");
+            dragField(hour, 1); tryCompare(picker, "time", "21:05");
+            dragField(minuteField, -1); tryCompare(picker, "time", "21:03");
+            mouseWheel(hour, 50, 74, 0, 240); tryCompare(picker, "time", "19:03");
+            mouseWheel(minuteField, 50, 74, 0, -240); tryCompare(picker, "time", "19:05");
+            compare(page.contentItem.contentY, 0);
+
             get("time-english").click();
             compare(picker.locale.name, "en_US");
             get("time-h24").click();
@@ -61,7 +77,8 @@ Item {
             keyClick(Qt.Key_3);
             keyClick(Qt.Key_0);
             tryCompare(picker, "time", "19:30");
-            verify(result.text.includes("19:30"));
+            keyClick(Qt.Key_Return);
+            verify(!minute.activeFocus && result.text.includes("19:30"));
 
             get("time-h12").click();
             get("time-modal").click();

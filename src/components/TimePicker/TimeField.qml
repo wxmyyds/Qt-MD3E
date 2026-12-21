@@ -53,6 +53,7 @@ T.Control {
         if (input) { edit.forceActiveFocus(reason); edit.selectAll(); }
         else forceActiveFocus(reason);
     }
+    function endEditing() { edit.focus = false; }
     function finish() {
         finished = true;
         if (invalid) return;
@@ -147,6 +148,7 @@ T.Control {
         MouseArea {
             id: drag
             anchors.fill: parent; enabled: !root.input
+            preventStealing: root.scroll
             property real origin
             property real start
             property bool dragging: false

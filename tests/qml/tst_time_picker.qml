@@ -108,6 +108,23 @@ Rectangle {
             mouseClick(get("Switch")); compare(get("Panel").mode, "scroll");
             compare(get("Hour").position, 8); compare(get("Minute").position, 30);
         }
+        function test_minuteReturn() {
+            picker.variant = "input";
+            const h = get("HourEdit"), m = get("MinuteEdit");
+            type(h, "08"); keyClick(Qt.Key_Return); verify(m.activeFocus);
+            type(m, "60"); keyClick(Qt.Key_Return);
+            verify(m.activeFocus && get("Error").visible);
+            type(m, "7"); compare(picker.time, "20:07");
+            const commits = picker.commits;
+            keyClick(Qt.Key_Return);
+            compare(m.text, "07"); verify(!m.activeFocus && !m.cursorVisible);
+            verify(!get("Minute").selected); compare(picker.commits, commits);
+            mouseClick(m); verify(m.activeFocus);
+
+            open("input");
+            type(get("MinuteEdit"), "23"); keyClick(Qt.Key_Enter);
+            closed(); compare(picker.time, "20:23"); compare(picker.commits, commits + 1);
+        }
         function test_invalidInput() {
             open("input"); const p = get("Panel"); compare(p.width, 304); compare(p.height, 200);
             const h = get("HourEdit"); type(h, "00");
@@ -120,6 +137,7 @@ Rectangle {
         function test_dial() {
             open("dial"); const p = get("Panel"), dial = get("Dial");
             compare(p.width, 304); compare(p.height, 472); compare(dial.width, 256);
+            verify(get("Track").antialiasing);
             verify(get("Hour").activeFocus && !get("Hour").visualFocus);
             mouseClick(dial, 230, 128); compare(p.hour, 15); verify(!p.hours);
             mouseClick(dial, 139, 26); compare(p.minute, 1); compare(picker.time, "19:05");

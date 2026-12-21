@@ -99,7 +99,10 @@ FocusScope {
         id: minuteField
         objectName: "timeMinute"; panel: root; isHour: false
         anchors.left: separator.right; y: root.fieldsY; width: root.fieldWidth; height: root.fieldHeight
-        onAdvance: if (root.modal) root.picker.accept()
+        onAdvance: {
+            if (root.modal) root.picker.accept();
+            else if (root.mode === "input" && root.ready) minuteField.endEditing();
+        }
     }
     component Period: T.AbstractButton {
         id: period

@@ -68,6 +68,8 @@ T.Control {
             }
             Behavior on length { enabled: !pointer.pressed; TimeMotion { spatial: true } }
             Rectangle {
+                objectName: "timeTrack"
+                antialiasing: true
                 width: root.metrics.track; height: hand.length; x: -width / 2; y: -height
                 color: root.picker.accentColor
             }
