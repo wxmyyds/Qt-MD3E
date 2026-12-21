@@ -26,6 +26,7 @@ ColumnLayout {
     required property QtObject checkBox
     required property QtObject chip
     required property QtObject datePicker
+    required property QtObject timePicker
 
     spacing: 10
 
@@ -514,6 +515,48 @@ ColumnLayout {
                 checkable: true
                 checked: root.datePicker[modelData]
                 onToggled: root.datePicker[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "TimePicker"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["variant", "hourCycle"]
+            delegate: Flow {
+                id: timeChoice
+                required property string modelData
+                readonly property bool isVariant: modelData === "variant"
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: timeChoice.isVariant ? ["scroll", "input", "dial"] : ["auto", "h12", "h24"]
+                    delegate: MD3EComponents.Button {
+                        required property string modelData
+                        required property int index
+                        objectName: "time-" + modelData
+                        text: timeChoice.isVariant ? ["滚动", "手输", "表盘"][index] : ["自动", "12 小时", "24 小时"][index]
+                        size: "extraSmall"
+                        variant: root.timePicker[timeChoice.modelData] === modelData ? "tonal" : "text"
+                        onClicked: root.timePicker[timeChoice.modelData] = modelData
+                    }
+                }
+            }
+        }
+        Repeater {
+            model: ["modal", "english", "rtl", "enabled"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "time-" + modelData
+                Layout.fillWidth: true
+                visible: modelData !== "modal" || root.timePicker.variant !== "dial"
+                text: ["模态对话框", "美国时间格式", "从右向左（RTL）", "启用"][index]
+                checkable: true
+                checked: root.timePicker[modelData]
+                onToggled: root.timePicker[modelData] = checked
             }
         }
     }

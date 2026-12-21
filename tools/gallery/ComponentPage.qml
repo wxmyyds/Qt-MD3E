@@ -136,6 +136,14 @@ ScrollView {
         property bool rtl: false
         property bool enabled: true
     }
+    readonly property QtObject timePicker: QtObject {
+        property string variant: "scroll"
+        property bool modal: false
+        property string hourCycle: "auto"
+        property bool english: false
+        property bool rtl: false
+        property bool enabled: true
+    }
     readonly property QtObject chip: QtObject {
         property string variant: "filter"
         property string trailingAction: "menu"
@@ -1119,6 +1127,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "DatePicker"
             settings: root.datePicker
+            backdrop: root.previewColor
+        }
+
+        TimePickerExample {
+            width: parent.width
+            visible: root.pageId === "TimePicker"
+            settings: root.timePicker
             backdrop: root.previewColor
         }
 
