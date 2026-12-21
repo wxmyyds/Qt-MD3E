@@ -153,6 +153,16 @@ ScrollView {
         property bool rtl: false
         property bool enabled: true
     }
+    readonly property QtObject listSettings: QtObject {
+        property string variant: "segmented"
+        property string selectionMode: "singleAction"
+        property bool expandable: true
+        property bool dividers: false
+        property bool disabled: false
+        property bool dragged: false
+        property bool rtl: false
+        property bool longList: false
+    }
     readonly property QtObject divider: QtObject {
         property bool vertical: false
         property bool startInset: false
@@ -1103,6 +1113,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "TimePicker"
             settings: root.timePicker
+            backdrop: root.previewColor
+        }
+
+        ListExample {
+            width: parent.width
+            visible: root.pageId === "List"
+            settings: root.listSettings
             backdrop: root.previewColor
         }
 

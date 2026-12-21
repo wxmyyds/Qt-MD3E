@@ -31,6 +31,7 @@ ColumnLayout {
     required property QtObject timePicker
     required property QtObject dialog
     required property QtObject divider
+    required property QtObject listSettings
 
     spacing: 10
 
@@ -562,6 +563,50 @@ ColumnLayout {
                 checkable: true
                 checked: root.timePicker[modelData]
                 onToggled: root.timePicker[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "List"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["variant", "selectionMode"]
+            delegate: Flow {
+                id: listOptions
+                required property string modelData
+                Layout.fillWidth: true
+                spacing: 4
+                readonly property bool style: modelData === "variant"
+                Repeater {
+                    model: listOptions.style ? ["standard", "segmented"]
+                        : ["singleAction", "multiAction", "singleSelect", "multiSelect", "readOnly"]
+                    delegate: MD3EComponents.Button {
+                        required property string modelData
+                        required property int index
+                        objectName: "list-" + modelData
+                        text: listOptions.style ? ["标准", "分段"][index]
+                            : ["单操作", "多操作", "单选", "多选", "只读"][index]
+                        variant: root.listSettings[listOptions.modelData] === modelData ? "tonal" : "text"
+                        onClicked: root.listSettings[listOptions.modelData] = modelData
+                    }
+                }
+            }
+        }
+        Repeater {
+            model: ["expandable", "dividers", "disabled", "dragged", "rtl", "longList"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "list-" + modelData
+                Layout.fillWidth: true
+                visible: (modelData !== "expandable" || root.listSettings.selectionMode === "singleAction")
+                    && (modelData !== "dividers" || root.listSettings.variant === "standard")
+                text: ["允许展开首项", "显示分隔线", "禁用第三项", "第二项拖动状态", "从右向左（RTL）", "长列表"][index]
+                checkable: true
+                checked: root.listSettings[modelData]
+                onToggled: root.listSettings[modelData] = checked
             }
         }
     }
