@@ -20,9 +20,18 @@ Item {
             verify(dialog.valid);
             mouseClick(get("openDialog"));
             tryCompare(dialog, "opened", true);
-            verify(!dialog.fullScreen);
-            const panel = get("dialogPanel"), win = gallery.Window.window.contentItem;
-            verify(panel.width > 0 && panel.width < win.width && panel.height <= win.height);
+            const panel = get("dialogPanel"), win = gallery.Window.window;
+            compare(dialog.Window.window, win);
+            compare(dialog.fullScreen, dialog.variant === "fullScreen");
+            if (dialog.fullScreen) {
+                compare(panel.width, win.width); compare(panel.height, win.height);
+                compare(panel.mapToItem(win.contentItem, 0, 0), Qt.point(0, 0));
+                verify(!get("dialogScrim").visible && get("dialogClose").visible);
+                compare(get("dialogScroll").y, Appearance.dialog.headerHeight);
+            } else {
+                verify(panel.width > 0 && panel.width < win.width && panel.height <= win.height);
+                verify(get("dialogScrim").visible);
+            }
         }
         function waitClosed() {
             tryVerify(() => !findChild(gallery.Window.window.contentItem, "dialogPanel")?.visible);
@@ -38,7 +47,8 @@ Item {
             compare(get("dialog-basic").text, "基本对话框");
             compare(get("dialog-fullScreen").text, "全屏对话框");
             compare(get("dialog-alert").text, "必须选择操作才能关闭");
-            verify(!dialog.alert && !get("openCompactDialog").visible);
+            verify(!dialog.alert);
+            compare(get("openDialog").text, "打开基本对话框");
             openDialog();
             mouseClick(get("dialogConfirm"));
             waitClosed();
@@ -73,10 +83,8 @@ Item {
             get("dialog-fullScreen").click();
             compare(dialog.variant, "fullScreen");
             verify(!dialog.alert && !dialog.iconName && !get("dialog-alert").visible);
-            const compact = get("openCompactDialog"), primary = get("openDialog");
-            tryVerify(() => compact.visible && primary.y >= compact.y + compact.height);
-            compare(compact.text, "打开全屏对话框");
-            compare(primary.text, "预览宽窗适配");
+            compare(get("openDialog").text, "打开全屏对话框");
+            verify(!get("dialog-dismissOnClickOutside").visible);
             openDialog();
             const draft = get("dialogDraft");
             verify(!draft.checked && !dialog.dirty);
@@ -87,20 +95,15 @@ Item {
             verify(result.text.includes("开启"));
             openDialog();
             verify(draft.checked && !dialog.dirty);
-            mouseClick(get("dialogCancel"));
+            mouseClick(get("dialogClose"));
             waitClosed();
             verify(result.text.includes("开启"));
 
-            mouseClick(compact);
-            tryCompare(dialog, "opened", true);
-            const win = dialog.Window.window;
-            verify(dialog.fullScreen && win !== gallery.Window.window);
-            const panel = findChild(win.contentItem, "dialogPanel");
-            compare(panel.width, win.width); compare(panel.height, win.height);
-            compare(findChild(panel, "dialogScroll").y, Appearance.dialog.headerHeight);
+            openDialog();
+            const win = gallery.Window.window;
             mouseClick(draft);
             verify(dialog.dirty);
-            mouseClick(findChild(win.contentItem, "dialogClose"));
+            mouseClick(get("dialogClose"));
             tryVerify(() => win.activeFocusItem?.text === "继续编辑");
             mouseClick(win.activeFocusItem);
             tryVerify(() => win.activeFocusItem?.objectName === "dialogClose");
@@ -110,8 +113,9 @@ Item {
             const discard = findChild(win.activeFocusItem.parent, "dialogConfirm");
             compare(discard.text, "放弃更改");
             mouseClick(discard);
-            tryVerify(() => !win.visible && !dialog.opened);
-            verify(result.text.includes("开启") && !dialog.dirty);
+            waitClosed();
+            verify(win.visible && result.text.includes("开启") && !dialog.dirty);
+            get("dialog-basic").click();
             openDialog();
             mouseClick(get("dialogCancel"));
             waitClosed();

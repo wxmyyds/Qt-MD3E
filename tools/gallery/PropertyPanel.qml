@@ -592,9 +592,9 @@ ColumnLayout {
                 objectName: "dialog-" + modelData
                 Layout.fillWidth: true
                 visible: root.dialog.variant === "basic"
-                    || !["alert", "withIcon", "confirmOnly", "longActions"].includes(modelData)
+                    || ["longContent", "confirmEnabled", "rtl"].includes(modelData)
                 enabled: modelData === "confirmOnly" ? root.dialog.confirmEnabled
-                    : modelData !== "dismissOnClickOutside" || root.dialog.variant !== "basic" || !root.dialog.alert
+                    : modelData !== "dismissOnClickOutside" || !root.dialog.alert
                 text: ["必须选择操作才能关闭", "显示图标", "仅确认按钮", "长按钮文字", "长内容滚动",
                        "点击外部关闭", "启用确认按钮", "从右向左（RTL）"][index]
                 checkable: true

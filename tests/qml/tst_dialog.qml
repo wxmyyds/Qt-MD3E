@@ -169,23 +169,26 @@ Rectangle {
             scroll.contentY = 0;
             tryCompare(header, "color", Theme.colors.surface);
         }
-        function test_adaptive() {
-            win.width = 599; dialog.variant = "fullScreen"; dialog.rows = 1; show();
+        function test_explicitFullScreen() {
+            dialog.variant = "fullScreen"; dialog.rows = 1; show();
             const panel = get("Panel"), check = findChild(dialog.content, "choice0");
             verify(dialog.fullScreen && get("Close").activeFocus);
-            compare(panel.width, 599); compare(panel.height, win.height); compare(panel.radius, 0);
-            compare(panel.color, Theme.colors.surface); verify(!get("Scrim").visible);
             mouseClick(check); verify(check.checked);
-            win.width = 600; tryVerify(() => !dialog.fullScreen);
-            compare(panel.width, 360); verify(check.checked && get("Cancel").visible);
-            win.width = 400; tryVerify(() => dialog.fullScreen);
-            verify(check.checked); mouseClick(get("Close")); tryCompare(dialog, "closes", 1);
+            for (const width of [400, 599, 600, 1280, 800]) {
+                win.width = width;
+                tryCompare(panel, "width", width);
+                compare(panel.height, win.height); compare(panel.radius, 0);
+                compare(panel.color, Theme.colors.surface);
+                verify(dialog.fullScreen && !get("Scrim").visible && !get("Cancel").visible);
+                verify(get("Close").visible && check.checked);
+            }
+            mouseClick(get("Close")); tryCompare(dialog, "closes", 1);
         }
         function test_dirty() {
             dialog.variant = "fullScreen"; dialog.dirty = true; show();
             keyClick(Qt.Key_Escape); tryVerify(() => win.activeFocusItem?.text === dialog.keepEditingText);
             dialog.accept(); compare(dialog.commits, 0);
-            keyClick(Qt.Key_Escape); tryVerify(() => get("Cancel").activeFocus);
+            keyClick(Qt.Key_Escape); tryVerify(() => get("Close").activeFocus);
             verify(dialog.opened); compare(dialog.cancels, 0);
             dialog.reject(); tryVerify(() => win.activeFocusItem?.text === dialog.keepEditingText);
             keyClick(Qt.Key_Tab); compare(win.activeFocusItem.text, dialog.discardText);

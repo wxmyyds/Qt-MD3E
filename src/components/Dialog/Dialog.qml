@@ -9,7 +9,7 @@ T.Control {
     property string title: ""
     property string supportingText: ""
     property string iconName: ""
-    property string confirmText: variant === "fullScreen" ? qsTr("Save") : qsTr("OK")
+    property string confirmText: fullScreen ? qsTr("Save") : qsTr("OK")
     property string cancelText: qsTr("Cancel")
     property string closeText: qsTr("Close")
     property bool alert: false
@@ -30,12 +30,12 @@ T.Control {
     property color actionColor: Theme.colors.primary
     property color dividerColor: Theme.colors.outline
     property color scrimColor: Theme.colors.scrim
-    readonly property bool fullScreen: variant === "fullScreen" && Window.width < Appearance.dialog.compactLimit
+    readonly property bool fullScreen: variant === "fullScreen"
     readonly property bool opened: main.opened
-    readonly property bool valid: (variant === "basic" || (variant === "fullScreen" && !alert && closeText.trim().length > 0))
+    readonly property bool valid: (variant === "basic" || (fullScreen && !alert && closeText.trim().length > 0))
         && (title.trim().length > 0 || supportingText.trim().length > 0 || Accessible.name.trim().length > 0)
         && main.labelsValid && (!alert || confirmEnabled || cancelText.length > 0)
-        && (variant !== "fullScreen" || (discardTitle.trim().length > 0 && discard.labelsValid))
+        && (!fullScreen || (discardTitle.trim().length > 0 && discard.labelsValid))
         && (validate === null || typeof validate === "function")
     signal accepted()
     signal rejected()
@@ -56,7 +56,7 @@ T.Control {
     }
     function reject() {
         if (!main.interactive || discard.visible) return;
-        if (variant === "fullScreen" && dirty) discard.present();
+        if (fullScreen && dirty) discard.present();
         else main.finish(false);
     }
     function dismiss() {
