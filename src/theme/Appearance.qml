@@ -73,6 +73,36 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject timePicker: QtObject {
+        property real fieldWidth: 100
+        property real wideFieldWidth: 132
+        property real fieldHeight: 120
+        property real fieldRadius: 16
+        property real separator: 16
+        property real target: 48
+        property real activeHeight: 52
+        property real scrollHeight: 2 * target + activeHeight
+        property real inlinePeriod: 40
+        property real modalPeriod: 56
+        property real periodRadius: 12
+        property real modalRadius: 28
+        property real gap: 8
+        property real padding: 12
+        property real horizontalGap: 52
+        property real dialSize: 256
+        property real handle: 48
+        property real center: 8
+        property real track: 2
+        property real outline: 2
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledOpacity: 0.38
+        property real scrimOpacity: 0.32
+        property real enterScale: 0.9
+        property int spatialDuration: root.durations.expressiveFastSpatial
+        property int duration: root.durations.expressiveFastEffects
+    }
+
     readonly property QtObject datePicker: QtObject {
         property real cell: 48
         property real indicator: 40

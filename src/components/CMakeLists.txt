@@ -30,6 +30,11 @@ set(component_files
     RippleEffect/RippleEffect.qml
     SplitButton/SplitButton.qml
     StateLayer/StateLayer.qml
+    TimePicker/TimePicker.qml
+    TimePicker/TimePanel.qml
+    TimePicker/TimeField.qml
+    TimePicker/TimeDial.qml
+    TimePicker/TimeMotion.qml
     Tooltip/Tooltip.qml
 )
 foreach(file IN LISTS component_files)

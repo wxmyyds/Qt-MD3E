@@ -28,6 +28,7 @@ Rectangle {
         { id: "CheckBox", label: "CheckBox 复选框", category: "组件" },
         { id: "Chip", label: "Chips 标签", category: "组件" },
         { id: "DatePicker", label: "Date pickers 日期选择器", category: "组件" },
+        { id: "TimePicker", label: "Time pickers 时间选择器", category: "组件" },
     ]
 
     property bool inspectorOpen: true
@@ -222,6 +223,7 @@ Rectangle {
                         checkBox: componentPage.checkBox
                         chip: componentPage.chip
                         datePicker: componentPage.datePicker
+                        timePicker: componentPage.timePicker
                     }
                 }
             }
