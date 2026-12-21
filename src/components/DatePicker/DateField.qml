@@ -8,6 +8,7 @@ Item {
     required property string label
     property string value
     property bool docked: false
+    readonly property bool keyboardOpen: trigger.activeFocus && trigger.keyboardActivation
     property bool dirty: false
     property bool failed: false
     readonly property string parsed: dirty || failed ? calendar.parse(field.text) : value
@@ -16,7 +17,7 @@ Item {
     signal finished(string result)
     signal submitted()
     implicitHeight: box.height + 24
-    function edit() { field.forceActiveFocus(Qt.TabFocusReason); }
+    function edit(keyboard) { field.forceActiveFocus(keyboard ? Qt.TabFocusReason : Qt.OtherFocusReason); }
     function reset() {
         dirty = false;
         failed = false;
@@ -79,7 +80,14 @@ Item {
             }
         }
         IconButton {
+            id: trigger
             objectName: "dateOpen"
+            // A restored button can receive Space/Return without a new Tab focus event.
+            property bool keyboardActivation: false
+            Keys.onShortcutOverride: event => {
+                keyboardActivation = [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key);
+            }
+            onActiveFocusChanged: if (!activeFocus) keyboardActivation = false
             visible: root.docked
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             variant: "standard"; iconName: "calendar_today"; text: qsTr("Open calendar")

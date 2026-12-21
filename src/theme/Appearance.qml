@@ -91,6 +91,9 @@ QtObject {
         property real focusThickness: 3
         property real disabledOpacity: 0.38
         property real scrimOpacity: 0.32
+        property real enterFraction: 0.72
+        property real monthOffset: cell
+        property int spatialDuration: root.durations.expressiveFastSpatial
         property int duration: root.durations.expressiveFastEffects
     }
 

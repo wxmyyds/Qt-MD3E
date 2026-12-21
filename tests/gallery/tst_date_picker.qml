@@ -18,6 +18,10 @@ Item {
             tryVerify(() => picker.visible && picker.docked);
             picker.date = "2025-03-31";
             mouseClick(get("dateOpen"));
+            const last = get("day-2025-03-31");
+            tryVerify(() => last.activeFocus && !picker.opened);
+            verify(!last.visualFocus);
+            verify(last.mapToItem(get("datePages"), 0, 48).y <= get("datePages").height + 1);
             tryCompare(picker, "opened", true);
             const panel = get("datePanel"), pages = get("datePages"), win = gallery.Window.window.contentItem;
             verify(panel.mapToItem(win, 0, 0).y >= picker.mapToItem(win, 0, picker.height).y - 1);

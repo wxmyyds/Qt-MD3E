@@ -20,6 +20,16 @@ FocusScope {
     property string listMode: ""
     readonly property bool years: listMode === "years"
     readonly property bool choosing: listMode !== ""
+    readonly property bool showingDays: !inputMode && !choosing
+    // Keep outgoing content alive for its fade, but remove it from input immediately.
+    property real inputProgress: inputMode ? 1 : 0
+    property real listProgress: choosing ? 1 : 0
+    Behavior on inputProgress { DateMotion {} }
+    Behavior on listProgress { DateMotion {} }
+    readonly property real inputOpacity: Math.max(0, 2 * inputProgress - 1)
+    readonly property real calendarOpacity: Math.max(0, 1 - 2 * inputProgress)
+    readonly property real listOpacity: calendarOpacity * Math.max(0, 2 * listProgress - 1)
+    readonly property real dayOpacity: calendarOpacity * Math.max(0, 1 - 2 * listProgress)
     readonly property bool reversed: range && startField.acceptable && endField.acceptable && startField.parsed > endField.parsed
     readonly property bool ready: inputMode ? startField.acceptable && (!range || (endField.acceptable && !reversed)) : calendar.complete
     readonly property int weeks: Math.ceil((calendar.firstDay(month) + calendar.days(month)) / 7)
@@ -32,7 +42,7 @@ FocusScope {
         if (inputMode) { startField.finish(); if (range) endField.finish(); }
         return ready;
     }
-    function switchMode() {
+    function switchMode(keyboard) {
         if (inputMode) {
             startField.finish(); endField.finish();
             if (startField.failed || (range && endField.failed) || reversed) return;
@@ -40,21 +50,21 @@ FocusScope {
         }
         listMode = "";
         inputMode = !inputMode;
-        Qt.callLater(focusCurrent);
+        Qt.callLater(focusCurrent, keyboard);
     }
-    function focusCurrent() {
+    function focusCurrent(keyboard) {
         if (!visible) return;
-        if (inputMode) { startField.edit(); return; }
+        if (inputMode) { startField.edit(keyboard); return; }
         if (choosing) {
             choices.currentIndex = years ? year - firstYear : month % 12;
             choices.positionViewAtIndex(choices.currentIndex, GridView.Center);
-            choices.forceActiveFocus(Qt.TabFocusReason);
+            choices.forceActiveFocus(keyboard ? Qt.TabFocusReason : Qt.OtherFocusReason);
             return;
         }
         reveal(true);
         const page = pages.itemAtIndex(docked ? 0 : month - calendar.firstMonth);
         if (!page) return;
-        page.focusDay();
+        page.focusDay(keyboard);
         if (docked || range) {
             const day = Window.window.activeFocusItem;
             if (!day || !page.activeFocus && !pages.activeFocus) return;
@@ -66,28 +76,39 @@ FocusScope {
     function reveal(focusDay) {
         if (docked || !pages.visible || pages.moving) return;
         const i = month - calendar.firstMonth;
-        if (range && pages.itemAtIndex(i) && !focusDay) return;
+        if (range && pages.itemAtIndex(i) && (!focusDay || pages.activeFocus)) return;
         pages.positionViewAtIndex(i, ListView.Beginning);
     }
-    function showList(mode) {
+    function showList(mode, keyboard) {
+        if (listMode !== mode) choices.yearList = mode === "years";
         listMode = listMode === mode ? "" : mode;
-        Qt.callLater(focusCurrent);
+        Qt.callLater(focusCurrent, keyboard);
     }
-    function moveTo(m) {
+    // Only explicit navigation animates; swipes have already moved the ListView.
+    function turn(previous) {
+        if (month === previous || !showingDays || range) return;
+        slide.stop();
+        pages.offset = Math.sign(month - previous) * (picker.mirrored ? -1 : 1) * metrics.monthOffset;
+        slide.start();
+        appear.restart();
+    }
+    function moveTo(m, keyboard) {
+        const previous = month;
         calendar.jump(m);
+        turn(previous);
         listMode = "";
-        Qt.callLater(focusCurrent);
+        Qt.callLater(focusCurrent, keyboard);
     }
     onMonthChanged: Qt.callLater(reveal)
     Keys.onPressed: event => {
         if (inputMode) return;
         const shift = event.modifiers & Qt.ShiftModifier;
         const key = event.key;
-        if (key === Qt.Key_Escape && choosing) showList(listMode);
-        else if (shift && key === Qt.Key_Y && !range) showList("years");
-        else if (shift && key === Qt.Key_M && docked) showList("months");
+        if (key === Qt.Key_Escape && choosing) showList(listMode, true);
+        else if (shift && key === Qt.Key_Y && !range) showList("years", true);
+        else if (shift && key === Qt.Key_M && docked) showList("months", true);
         else if (key === Qt.Key_PageUp || key === Qt.Key_PageDown)
-            moveTo(month + (key === Qt.Key_PageUp ? -1 : 1) * (shift ? 12 : 1));
+            moveTo(month + (key === Qt.Key_PageUp ? -1 : 1) * (shift ? 12 : 1), true);
         else if (choosing) return;
         else if (key === Qt.Key_Enter || key === Qt.Key_Return) {
             if (!event.isAutoRepeat) {
@@ -108,8 +129,10 @@ FocusScope {
             default: return;
             }
             const s = calendar.shift(month, next);
+            const previous = month;
             if (s) calendar.cursor = calendar.clamp(s);
-            Qt.callLater(focusCurrent);
+            turn(previous);
+            Qt.callLater(focusCurrent, true);
         }
         event.accepted = true;
     }
@@ -125,8 +148,12 @@ FocusScope {
         id: header
         visible: !root.docked
         width: parent.width
-        height: root.docked ? 0 : root.full ? 128 : root.inputMode ? root.metrics.header
-            : Math.min(root.metrics.header, root.height - footer.height - (root.weeks + 2) * root.cell)
+        // The heading, divider and navigation share one offset. Never animate
+        // into space reserved for the last week or the action buttons.
+        readonly property real limit: root.metrics.modalHeight - footer.height - (root.weeks + 2) * root.cell
+        property real extent: root.full ? 128 : root.inputMode ? root.metrics.header : Math.min(root.metrics.header, limit)
+        Behavior on extent { enabled: root.picker.opened; DateMotion { spatial: true } }
+        height: root.docked ? 0 : root.range || root.inputMode ? extent : Math.min(extent, limit)
         IconButton {
             visible: root.full
             anchors.left: parent.left; anchors.leftMargin: 8; variant: "standard"; iconName: "close"; text: root.picker.cancelText
@@ -145,6 +172,7 @@ FocusScope {
         }
         HeaderText {
             anchors.left: parent.left; anchors.leftMargin: 24; y: parent.height - 56; height: 48; width: parent.width - 92
+            opacity: root.calendarOpacity + root.inputOpacity
             style: root.range ? Typography.titleLarge : Typography.headlineLarge
             color: root.picker.contentColor
             text: root.inputMode ? (root.range ? qsTr("Enter dates") : qsTr("Enter date"))
@@ -157,13 +185,16 @@ FocusScope {
             y: parent.height - 56; variant: "standard"
             iconName: root.inputMode ? "calendar_today" : "edit"
             text: root.inputMode ? qsTr("Show calendar") : qsTr("Enter date")
-            onClicked: root.switchMode()
+            onClicked: root.switchMode(visualFocus)
         }
         Rectangle { width: parent.width; height: 1; y: parent.height - 1; color: Theme.colors.outlineVariant }
     }
     Row {
         id: fields
-        visible: root.inputMode
+        objectName: "dateFields"
+        enabled: root.inputMode
+        opacity: root.inputOpacity
+        visible: enabled || opacity > 0
         x: 24; y: header.height + 16; width: parent.width - 48; spacing: 8
         DateField {
             id: startField
@@ -172,7 +203,7 @@ FocusScope {
             calendar: root.calendar; label: root.range ? qsTr("Start date") : root.picker.label
             value: calendar.start
             onFinished: result => calendar.start = result
-            onSubmitted: root.range ? endField.edit() : root.picker.accept()
+            onSubmitted: root.range ? endField.edit(true) : root.picker.accept()
         }
         DateField {
             id: endField
@@ -194,13 +225,15 @@ FocusScope {
         variant: "standard"
         enabled: !root.choosing && (delta < 0 ? root.month + delta >= root.calendar.firstMonth : root.month + delta <= root.calendar.lastMonth)
         iconName: (delta < 0) !== root.picker.mirrored ? "chevron_left" : "chevron_right"
-        onClicked: root.moveTo(root.month + delta)
+        onClicked: root.moveTo(root.month + delta, visualFocus)
     }
     Row {
         id: nav
         anchors.horizontalCenter: parent.horizontalCenter
         y: header.height + (root.docked ? 8 : 0)
-        visible: !root.range && !root.inputMode
+        enabled: !root.range && !root.inputMode
+        opacity: root.calendarOpacity
+        visible: !root.range && (enabled || opacity > 0)
         Step { objectName: "datePrev"; delta: -1; text: qsTr("Previous month (Page Up)"); visible: root.docked }
         Button {
             id: monthMenu
@@ -210,7 +243,7 @@ FocusScope {
             text: root.docked ? root.picker.locale.monthName(root.month % 12, Locale.ShortFormat)
                 : root.calendar.describe(root.calendar.iso(root.month, 1), "MMMM yyyy")
             iconName: root.choosing && (!root.docked || !root.years) ? "arrow_drop_up" : "arrow_drop_down"
-            onClicked: root.showList(root.docked ? "months" : "years")
+            onClicked: root.showList(root.docked ? "months" : "years", visualFocus)
         }
         Item { width: root.docked ? 0 : Math.max(0, 5 * root.cell - monthMenu.width); height: 1 }
         Step { delta: -1; text: qsTr("Previous month (Page Up)"); visible: !root.docked }
@@ -221,13 +254,15 @@ FocusScope {
             enabled: !root.choosing || root.years
             variant: "text"; contentColor: Theme.colors.onSurfaceVariant
             text: String(root.year); iconName: root.years ? "arrow_drop_up" : "arrow_drop_down"
-            onClicked: root.showList("years")
+            onClicked: root.showList("years", visualFocus)
         }
         Step { delta: 12; text: qsTr("Next year (Shift+Page Down)"); visible: root.docked }
     }
     Row {
         id: week
-        visible: !root.choosing && !root.inputMode
+        enabled: root.showingDays
+        opacity: root.dayOpacity
+        visible: enabled || opacity > 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: header.height + (root.range ? 0 : root.docked ? root.metrics.dockedHeader : root.cell)
         Repeater {
@@ -252,8 +287,14 @@ FocusScope {
         objectName: "datePages"
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.cell * 7; y: week.y + root.cell
-        height: Math.max(0, root.height - y - footer.height)
-        visible: !root.inputMode && !root.choosing
+        height: Math.max(0, root.height - y - (root.full ? 0 : footer.height))
+        enabled: root.showingDays
+        visible: enabled || opacity > 0
+        property real offset: 0
+        property real arrival: 1
+        opacity: root.dayOpacity * arrival
+        DateMotion { id: slide; target: pages; property: "offset"; to: 0; spatial: true }
+        DateMotion { id: appear; target: pages; property: "arrival"; from: 0; to: 1 }
         clip: true
         // The panel moves by civil days; ListView would instead move by model index.
         keyNavigationEnabled: false
@@ -266,6 +307,7 @@ FocusScope {
             calendar: root.calendar
             monthIndex: root.docked ? root.month : root.calendar.firstMonth + index
             width: pages.width
+            transform: Translate { x: pages.offset }
         }
         onMovementStarted: if (activeFocus) {
             // FocusScope would immediately restore its focused child.
@@ -281,12 +323,15 @@ FocusScope {
     GridView {
         id: choices
         objectName: "dateChoices"
-        visible: root.choosing
+        enabled: root.choosing
+        visible: enabled || opacity > 0
+        opacity: root.listOpacity
+        property bool yearList: false
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.cell * 7; y: week.y
         height: Math.max(0, root.height - y - (root.docked ? 16 : footer.height))
         clip: true; cellHeight: root.cell; cellWidth: root.docked ? width : width / 3
-        model: visible ? root.years ? root.lastYear - root.firstYear + 1 : 12 : 0
+        model: visible ? yearList ? root.lastYear - root.firstYear + 1 : 12 : 0
         boundsBehavior: Flickable.StopAtBounds
         keyNavigationWraps: false
         delegate: DateCell {
@@ -294,14 +339,14 @@ FocusScope {
             listItem: root.docked
             required property int index
             calendar: root.calendar
-            readonly property int target: root.years ? (index + root.firstYear - 1) * 12 + root.month % 12 : (root.year - 1) * 12 + index
-            enabled: root.years || (target >= calendar.firstMonth && target <= calendar.lastMonth)
+            readonly property int target: choices.yearList ? (index + root.firstYear - 1) * 12 + root.month % 12 : (root.year - 1) * 12 + index
+            enabled: choices.yearList || (target >= calendar.firstMonth && target <= calendar.lastMonth)
             objectName: "dateOption-" + index
             width: choices.cellWidth; yearCell: true
             activeFocusOnTab: activeFocus || GridView.isCurrentItem
             selected: root.month === target
-            text: root.years ? String(index + root.firstYear) : root.picker.locale.monthName(index, Locale.LongFormat)
-            onClicked: root.moveTo(target)
+            text: choices.yearList ? String(index + root.firstYear) : root.picker.locale.monthName(index, Locale.LongFormat)
+            onClicked: root.moveTo(target, visualFocus)
             MaterialSymbol {
                 visible: root.docked && option.selected
                 anchors.left: parent.left; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter
@@ -314,10 +359,12 @@ FocusScope {
     }
     Row {
         id: footer
-        visible: !root.full && !(root.docked && root.choosing)
+        enabled: !root.full && !(root.docked && root.choosing)
+        opacity: root.range ? root.inputOpacity : root.docked ? root.dayOpacity : 1
+        visible: enabled || opacity > 0
         anchors.right: parent.right; anchors.rightMargin: root.metrics.margin
         anchors.bottom: parent.bottom
-        spacing: 8; height: root.full ? 0 : 60
+        spacing: 8; height: 60
         Button { objectName: "dateCancel"; variant: "text"; text: root.picker.cancelText; onClicked: root.picker.reject() }
         Button { objectName: "dateConfirm"; variant: "text"; text: root.picker.confirmText; enabled: root.ready; onClicked: root.picker.accept() }
     }

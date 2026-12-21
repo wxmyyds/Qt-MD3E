@@ -14,9 +14,12 @@ Item {
     implicitHeight: heading + rows * cell
     Accessible.role: Accessible.Table
     Accessible.name: caption.text
-    function focusDay() {
+    function focusDay(keyboard) {
         const day = dates.itemAt(first + Number(calendar.cursor.slice(8)) - 1);
-        if (day) day.control.forceActiveFocus(Qt.TabFocusReason);
+        if (!day) return;
+        const reason = keyboard ? Qt.TabFocusReason : Qt.OtherFocusReason;
+        if (day.control.activeFocus) day.control.focusReason = reason;
+        else day.control.forceActiveFocus(reason);
     }
     Text {
         id: caption
@@ -43,7 +46,10 @@ Item {
                 width: root.cell; height: root.cell
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: slot.between && root.calendar.start !== root.calendar.end
+                    objectName: "dateRangeBand"
+                    opacity: slot.between && root.calendar.start !== root.calendar.end ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { enabled: root.picker.opened; DateMotion {} }
                     height: Appearance.datePicker.indicator
                     width: button.selected ? slot.width / 2 : slot.width
                     x: button.selected && ((slot.iso === root.calendar.start) !== root.picker.mirrored) ? slot.width / 2 : 0

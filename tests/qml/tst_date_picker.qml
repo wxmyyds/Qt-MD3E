@@ -50,6 +50,106 @@ Item {
         function expectDay(s) {
             tryVerify(() => scene.Window.window.activeFocusItem?.objectName === "day-" + s, 1200);
         }
+        function test_focusSource() {
+            const trigger = get("dateOpen");
+            mouseClick(trigger);
+            tryCompare(picker, "opened", true);
+            const day = get("day-2024-02-29");
+            verify(day.selected && day.activeFocus && !day.visualFocus);
+            keyClick(Qt.Key_Left);
+            expectDay("2024-02-28");
+            verify(get("day-2024-02-28").visualFocus);
+            mouseClick(get("dateNext"));
+            expectDay("2024-03-28");
+            verify(!get("day-2024-03-28").visualFocus);
+            mouseClick(get("dateMonthMenu"));
+            const choices = get("dateChoices");
+            tryVerify(() => choices.activeFocus && choices.currentItem);
+            verify(!choices.currentItem.visualFocus);
+            mouseClick(choices.currentItem);
+            expectDay("2024-03-28");
+            verify(!get("day-2024-03-28").visualFocus);
+            picker.reject();
+            tryVerify(() => !findChild(scene.Window.window.contentItem, "datePanel"));
+            trigger.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+            tryCompare(picker, "opened", true);
+            const reopened = get("day-2024-02-29");
+            verify(reopened.visualFocus);
+            mouseClick(reopened);
+            verify(reopened.activeFocus && !reopened.visualFocus);
+            keyClick(Qt.Key_End);
+            tryVerify(() => reopened.visualFocus);
+            keyClick(Qt.Key_Left);
+            expectDay("2024-02-28");
+            verify(get("day-2024-02-28").visualFocus);
+            mouseClick(get("day-2024-02-20"));
+            verify(!get("day-2024-02-20").visualFocus);
+        }
+        function test_touchOpen() {
+            picker.date = "";
+            const button = get("dateOpen"), tap = touchEvent(button);
+            tap.press(0, button, 24, 24).commit();
+            tap.release(0, button, 24, 24).commit();
+            tryCompare(picker, "opened", true);
+            const today = scene.Window.window.activeFocusItem;
+            verify(today.today && !today.selected && !today.visualFocus);
+            verify(findChild(today, "dateFace").border.width > 0);
+            keyClick(Qt.Key_Left);
+            tryVerify(() => scene.Window.window.activeFocusItem.visualFocus);
+        }
+        function test_popupMotion() {
+            picker.variant = "modal";
+            picker.open();
+            const scrim = get("dateScrim"), panel = get("datePanel");
+            tryVerify(() => scrim.opacity > 0 && scrim.opacity < 1);
+            verify(!picker.opened && panel.mapToItem(scene, 0, 0).y > (scene.height - panel.height) / 2);
+            tryCompare(picker, "opened", true);
+            compare(scrim.opacity, 1);
+            picker.reject();
+            tryVerify(() => scrim.opacity > 0 && scrim.opacity < 1);
+        }
+        function test_motion() {
+            open("docked");
+            const panel = get("datePanel"), pages = get("datePages");
+            mouseClick(get("dateNext"));
+            tryVerify(() => panel.height > 412 && panel.height < 460 && pages.offset > 0);
+            mouseClick(get("datePrev"));
+            verify(pages.offset < 0);
+            mouseClick(get("dateNext"));
+            tryCompare(pages, "offset", 0);
+            compare(panel.height, 460);
+            compare(panel.calendar.cursor, "2024-03-29");
+            mouseClick(get("dateYearMenu"));
+            const list = get("dateChoices");
+            tryVerify(() => panel.listProgress > 0 && panel.listProgress < 1);
+            verify(list.opacity * pages.opacity === 0);
+            verify(!pages.enabled && list.enabled && list.yearList);
+            tryCompare(list, "opacity", 1);
+            mouseClick(get("dateYearMenu"));
+            tryCompare(list, "visible", false);
+            verify(pages.enabled && pages.visible);
+        }
+        function test_rangeMotion() {
+            picker.variant = "modal";
+            picker.selectionMode = "range";
+            open("modal");
+            const panel = get("datePanel"), day = get("day-2024-03-02");
+            const indicator = findChild(day, "dateSelection");
+            const band = findChild(get("day-2024-03-01").parent, "dateRangeBand");
+            mouseClick(day);
+            tryVerify(() => indicator.opacity > 0 && indicator.opacity < 1 && band.opacity > 0 && band.opacity < 1);
+            tryCompare(band, "opacity", 1);
+            mouseClick(get("dateSwitch"));
+            tryVerify(() => panel.width < 800 && panel.width > 360 && panel.height < 720 && panel.height > 280);
+            tryCompare(panel, "width", 360);
+            tryCompare(panel, "height", 280);
+            compare(get("dateEndEdit").text, "03/02/2024");
+            mouseClick(get("dateSwitch"));
+            tryCompare(panel, "width", 800);
+            tryCompare(panel, "height", 720);
+            verify(get("day-2024-03-02").selected);
+        }
         function test_valid() {
             for (const d of ["1900-02-29", "2024-04-31", "0000-01-01", "2024-1-01", "2024-00-15"]) {
                 picker.date = d;
@@ -204,9 +304,9 @@ Item {
             open("modal");
             const selected = get("day-2024-02-29"), other = get("day-2024-02-28");
             compare(selected.width, 48);
-            compare(findChild(selected, "dateFace").color, Theme.colors.primary);
+            compare(findChild(selected, "dateSelection").color, Theme.colors.primary);
             verify(selected.Accessible.name.includes("2024"));
-            verify(findChild(selected, "dateFocus").visible);
+            verify(selected.activeFocus && !findChild(selected, "dateFocus").visible);
             verify(!get("day-2024-02-19").enabled && !get("dateNext").enabled);
             compare(selected.mapToItem(scene, 0, 0).x < other.mapToItem(scene, 0, 0).x, data.dark);
             mouseMove(other, 20, 20);

@@ -17,6 +17,7 @@ set(component_files
     DatePicker/DateField.qml
     DatePicker/DatePanel.qml
     DatePicker/DateMonth.qml
+    DatePicker/DateMotion.qml
     DatePicker/DateCell.qml
     ExtendedFloatingActionButton/ExtendedFloatingActionButton.qml
     FloatingActionButton/FabBase.qml

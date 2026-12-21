@@ -45,10 +45,15 @@ T.Control {
     function open() {
         if (!valid || !enabled || !visible || popup.visible || !Window.window) return;
         if (docked) editor.finish();
+        // Capture the opener before Popup takes focus. A direct open has no keyboard trigger.
+        const opener = Window.window.activeFocusItem;
+        const keyboard = docked ? editor.keyboardOpen : opener instanceof T.AbstractButton && opener.visualFocus;
         dates.reset();
         popup.committed = false;
         panel.active = true;
         popup.open();
+        // Position the focused week before the first visible frame, not after enter.
+        Qt.callLater(panel.item.focusCurrent, keyboard);
     }
     function accept() {
         if (!popup.visible || popup.committed || !panel.item || !panel.item.prepare() || !dates.complete) return;
@@ -83,26 +88,44 @@ T.Control {
         readonly property Item overlay: root.T.Overlay.overlay
         readonly property real anchorTop: root.docked && overlay && panel.active ? root.mapToItem(overlay, 0, 0).y : 0
         readonly property real below: overlay ? overlay.height - anchorTop - root.height : 0
-        readonly property real preferred: panel.item ? panel.item.implicitHeight : 0
+        // Keep layout at its natural size while the viewport reveals it. Only
+        // changes within an open picker animate the layout itself.
+        property real reveal: 1
+        property real preferred: panel.item ? panel.item.implicitHeight : 0
+        property real expansion: full ? 1 : 0
+        Behavior on preferred { enabled: popup.opened; DateMotion { spatial: true } }
+        Behavior on expansion { enabled: popup.opened; DateMotion { spatial: true } }
+        readonly property real fraction: Math.min(1, Math.max(0, expansion))
+        readonly property real available: !overlay ? 0 : root.docked ? Math.max(anchorTop, below) : overlay.height
+        readonly property real layoutHeight: Math.min(available, preferred + (available - preferred) * fraction)
         readonly property bool above: root.docked && below < preferred && anchorTop > below
         parent: root.docked ? root : overlay
         x: root.docked ? (root.mirrored ? root.width - width : 0) : parent ? Math.round((parent.width - width) / 2) : 0
         y: root.docked ? (above ? -height : root.height) : parent ? Math.round((parent.height - height) / 2) : 0
-        width: full && overlay ? overlay.width : Math.min(Appearance.datePicker.width, overlay ? overlay.width : Infinity)
-        height: !overlay ? 0 : full ? overlay.height : Math.min(preferred, root.docked ? Math.max(anchorTop, below) : overlay.height)
+        width: overlay ? Math.min(overlay.width, Appearance.datePicker.width + fraction * (overlay.width - Appearance.datePicker.width)) : 0
+        height: Math.round(layoutHeight * Math.min(1, reveal))
         margins: 0; padding: 0
         modal: !root.docked; dim: modal; focus: true
         closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
-        T.Overlay.modal: Rectangle { color: ColorScheme.applyAlpha(Theme.colors.scrim, Appearance.datePicker.scrimOpacity) }
-        enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Appearance.datePicker.duration } }
-        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Appearance.datePicker.duration } }
+        T.Overlay.modal: Rectangle {
+            objectName: "dateScrim"
+            color: ColorScheme.applyAlpha(Theme.colors.scrim, Appearance.datePicker.scrimOpacity)
+            Behavior on opacity { DateMotion {} }
+        }
+        enter: Transition {
+            DateMotion { property: "opacity"; from: 0; to: 1 }
+            DateMotion { target: popup; property: "reveal"; from: Appearance.datePicker.enterFraction; to: 1; spatial: true }
+        }
+        exit: Transition {
+            DateMotion { property: "opacity"; to: 0 }
+            DateMotion { target: popup; property: "reveal"; to: Appearance.datePicker.enterFraction }
+        }
         onAboutToShow: { scroll.contentY = 0; scroll.contentX = 0; }
-        onOpened: if (panel.item) panel.item.focusCurrent()
         onAboutToHide: if (!committed) root.rejected()
         onClosed: panel.active = false
         background: Rectangle {
             color: root.containerColor
-            radius: popup.full ? 0 : root.docked ? Appearance.datePicker.dockedRadius : Appearance.datePicker.modalRadius
+            radius: root.docked ? Appearance.datePicker.dockedRadius : Appearance.datePicker.modalRadius * (1 - popup.fraction)
         }
         contentItem: Flickable {
             id: scroll
@@ -114,8 +137,8 @@ T.Control {
                 id: panel
                 active: false
                 width: Math.max(scroll.width, Appearance.datePicker.width)
-                height: root.docked ? Math.max(scroll.height, Appearance.datePicker.dockedHeader + 2 * Appearance.datePicker.cell + 60)
-                    : popup.full ? Math.max(scroll.height, 300) : popup.preferred
+                height: root.docked ? Math.max(popup.layoutHeight, Appearance.datePicker.dockedHeader + 2 * Appearance.datePicker.cell + 60)
+                    : Math.max(popup.layoutHeight, popup.preferred)
                 sourceComponent: DatePanel {
                     calendar: dates
                     LayoutMirroring.enabled: root.mirrored
