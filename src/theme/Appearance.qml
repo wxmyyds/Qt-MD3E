@@ -73,6 +73,14 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject divider: QtObject {
+        property color color: Theme.colors.outlineVariant
+        property real thickness: 1
+        property real inset: root.spacing.medium
+        property real margin: root.spacing.small
+        property real supportingTextGap: root.spacing.xSmall
+    }
+
     readonly property QtObject dialog: QtObject {
         property real compactLimit: 600
         property real minWidth: 280
@@ -86,7 +94,7 @@ QtObject {
         property real radius: 28
         property real icon: 24
         property real headerHeight: 56
-        property real divider: 1
+        property real divider: root.divider.thickness
         property real scrimOpacity: 0.32
         property real enterScale: 0.9
         property int spatialDuration: root.durations.expressiveFastSpatial

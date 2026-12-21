@@ -187,7 +187,7 @@ FocusScope {
             text: root.inputMode ? qsTr("Show calendar") : qsTr("Enter date")
             onClicked: root.switchMode(visualFocus)
         }
-        Rectangle { width: parent.width; height: 1; y: parent.height - 1; color: Theme.colors.outlineVariant }
+        Divider { width: parent.width; anchors.bottom: parent.bottom }
     }
     Row {
         id: fields

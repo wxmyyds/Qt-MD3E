@@ -208,11 +208,11 @@ T.Popup {
             }
             Repeater {
                 model: 2
-                Rectangle {
+                Divider {
                     required property int index
                     visible: scroll.interactive && (index ? !scroll.atYEnd : !scroll.atYBeginning)
                     y: scroll.y + (index ? scroll.height - height : 0)
-                    width: panel.width; height: popup.spec.divider; color: popup.owner.dividerColor
+                    width: panel.width; thickness: popup.spec.divider; color: popup.owner.dividerColor
                 }
             }
             Item {

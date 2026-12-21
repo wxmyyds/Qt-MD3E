@@ -91,7 +91,7 @@ Item {
 
 - 基本对话框默认居中，`preferredWidth` 默认 360，常规宽度限制为 280–560。宽窗左右留 56，紧凑窗口留 24，空间不足时按可用宽度缩小。圆角 28，内边距 24。可选图标 24，与标题间隔 16；有图标时标题居中，否则起始对齐。标题 headlineSmall，正文 bodyMedium，间隔 16；正文与操作区相隔 24。操作用 labelLarge，间距 8，确认靠尾端，RTL 镜像。空间不足时竖排且确认在上，单个长标签可换行。
 - 全屏对话框无圆角，顶部为关闭图标、titleLarge 标题和确认按钮。长标题单行省略，完整说明宜放在正文。官方尺寸图标 64，表格和标题栏令牌均为 56，项目采用 56。配色图说明与令牌有差异，采用全屏容器和标题栏令牌 surface，滚动后栏色 surfaceContainer，回到顶部恢复 surface。正文从标题栏下沿开始滚动，上下各 24 的内边距随正文滚动。560 的最大宽度只约束基本对话框。
-- 基本对话框容器使用 surfaceContainerHigh，遮罩用 32% scrim。`containerColor`、`fullScreenColor`、`scrolledHeaderColor`、`scrimColor` 可分别覆盖。标题与关闭图标 `titleColor` 为 onSurface，说明 `supportingColor` 为 onSurfaceVariant，装饰图标 `iconColor` 为 secondary，操作 `actionColor` 为 primary。正文滚动边界显示 1 像素分隔线；项目统一使用 `dividerColor`（默认 outline）。
+- 基本对话框容器使用 surfaceContainerHigh，遮罩用 32% scrim。`containerColor`、`fullScreenColor`、`scrolledHeaderColor`、`scrimColor` 可分别覆盖。标题与关闭图标 `titleColor` 为 onSurface，说明 `supportingColor` 为 onSurfaceVariant，装饰图标 `iconColor` 为 secondary，操作 `actionColor` 为 primary。正文滚动边界复用 [Divider](Divider.md)，`Appearance.dialog.divider` 默认引用公共线厚（1）。保留对话框的 `dividerColor`（默认 outline），不改为普通分隔线的 outlineVariant。
 - 面板入场从 90% 展开并淡入，退出淡出，遮罩随弹层淡入淡出。空间与效果时长沿用主题 350/150 ms，为项目映射，不要求宿主配置特定渲染后端。
 
 ## 键盘与无障碍

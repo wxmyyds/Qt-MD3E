@@ -68,6 +68,8 @@ Item {
 
 ## 默认外观与反馈
 
+标题区底部分隔线复用通栏 [Divider](Divider.md)，默认线厚 1、颜色 `outlineVariant`。
+
 尺寸令牌在 [Appearance.datePicker](../../src/theme/Appearance.qml)。停靠弹层宽 360、圆角 16，随周数调整高度；空间不足时取字段上下可用空间较大的一侧，日期区可滚动。单日模态日历 360×524、圆角 28；六周月份收紧标题留白以保留完整日期热区。手输面板高度随内容收紧。范围日历占满窗口，无圆角。面板不因标高令牌额外绘制阴影。日期和年份为 `bodyLarge`，单日标题 `headlineLarge`，范围标题 `titleLarge`。
 
 | 元素或状态 | 表现 |

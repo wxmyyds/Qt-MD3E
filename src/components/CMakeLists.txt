@@ -22,6 +22,7 @@ set(component_files
     Dialog/Dialog.qml
     Dialog/DialogPopup.qml
     Dialog/DialogMotion.qml
+    Divider/Divider.qml
     ExtendedFloatingActionButton/ExtendedFloatingActionButton.qml
     FloatingActionButton/FabBase.qml
     FloatingActionButton/FloatingActionButton.qml
