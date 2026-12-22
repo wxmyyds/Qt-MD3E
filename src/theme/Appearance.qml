@@ -73,6 +73,39 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject navigationBar: QtObject {
+        property real defaultWidth: 360
+        property real containerHeight: 64
+        property real minimumTarget: 48
+        property real iconSize: 24
+        property real verticalIndicatorWidth: 56
+        property real verticalIndicatorHeight: 32
+        property real verticalVerticalPadding: 6
+        property real verticalIconLabelSpace: 4
+        property real verticalHorizontalPadding: 8
+        property real horizontalIndicatorHeight: 40
+        property real horizontalLeadingSpace: 16
+        property real horizontalTrailingSpace: 16
+        property real horizontalIconLabelSpace: 4
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledOpacity: 0.38
+        property int minimumItems: 3
+        property int maximumVerticalItems: 5
+        property int maximumHorizontalItems: 6
+        property QtObject typography: Typography.labelMedium
+        property QtObject indicatorMotion: root.animation.expressiveDefaultSpatial
+        property QtObject effectsMotion: root.animation.expressiveFastEffects
+        property color containerColor: Theme.colors.surfaceContainer
+        property color activeIndicatorColor: Theme.colors.secondaryContainer
+        property color activeIconColor: Theme.colors.onSecondaryContainer
+        property color activeLabelColor: Theme.colors.secondary
+        property color inactiveIconColor: Theme.colors.onSurfaceVariant
+        property color inactiveLabelColor: Theme.colors.onSurfaceVariant
+        property color stateLayerColor: Theme.colors.onSecondaryContainer
+        property color focusIndicatorColor: Theme.colors.secondary
+    }
+
     readonly property QtObject progressIndicator: QtObject {
         property real linearDefaultWidth: 240
         property real minimumLinearWidth: 40
