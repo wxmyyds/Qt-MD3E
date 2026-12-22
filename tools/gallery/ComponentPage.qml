@@ -19,7 +19,7 @@ ScrollView {
     readonly property var optionLabels: ({
         filled: "填充", elevated: "抬升", tonal: "色调", outlined: "描边", text: "文字", standard: "标准", vibrant: "鲜明",
         extraSmall: "超小", small: "小", medium: "中", large: "大", extraLarge: "超大", fab: "标准",
-        round: "圆形", square: "方形", narrow: "窄", default: "默认", wide: "宽",
+        round: "圆形", square: "方形", narrow: "窄", uniform: "等宽", default: "默认", wide: "宽",
         independent: "独立", single: "单选", multiple: "多选",
         primary: "主色", secondary: "次色", tertiary: "第三色",
         primaryContainer: "主色容器", secondaryContainer: "次色容器", tertiaryContainer: "第三色容器"
@@ -34,6 +34,7 @@ ScrollView {
     }
 
     readonly property QtObject ripple: QtObject {
+        property bool bounded: true
         property bool enabled: true
         property bool round: false
         property bool slow: false
@@ -54,7 +55,7 @@ ScrollView {
         property string variant: "filled"
         property string size: "small"
         property string shape: "round"
-        property string widthMode: "default"
+        property string widthOption: "uniform"
         property bool enabled: true
         property bool toggle: false
         readonly property var actions: [
@@ -262,6 +263,7 @@ ScrollView {
     }
 
     readonly property QtObject carousel: QtObject {
+        property bool userScrollEnabled: true
         property string layout: "multiBrowse"
         property real preferredItemWidth: 280
         property real itemSpacing: layout === "fullScreen" ? 16 : 8
@@ -509,7 +511,7 @@ ScrollView {
             spacing: 16
 
             Text {
-                text: "在不同位置点按或长按，观察涟漪向中心扩散。用 Tab 聚焦后，按空格从中心触发。"
+                text: "有界涟漪从按下点扩散，无界涟漪从中心扩散。用 Tab 聚焦后，按空格触发。"
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 color: Theme.colors.onSurfaceVariant
@@ -547,6 +549,7 @@ ScrollView {
                     MD3EComponents.RippleEffect {
                         id: rippleDemo
                         objectName: "rippleDemo"
+                        bounded: root.ripple.bounded
                         anchors.fill: parent
                         color: Theme.colors.onPrimaryContainer
                         shapeRadius: parent.radius
@@ -567,7 +570,7 @@ ScrollView {
             Text {
                 objectName: "rippleStatus"
                 text: !rippleHost.enabled ? "已禁用" : !rippleDemo.active ? "等待按下"
-                    : "扩散 " + Math.round(rippleDemo.progress * 100) + "% · 半径 " + Math.round(rippleDemo.radius)
+                    : "扩散 " + Math.round(rippleDemo.progress * 100) + "% · 半径 " + Math.round(rippleDemo.currentRadius)
                         + " · 不透明度 " + (rippleDemo.alpha * rippleDemo.effectOpacity * 100).toFixed(1) + "%"
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
@@ -858,7 +861,7 @@ ScrollView {
 
             Text {
                 objectName: "fabStatus"
-                text: root.optionLabels[currentFab.size] + " · " + root.optionLabels[currentFab.variant] + " · 标高 " + currentFab.fabElevation
+                text: root.optionLabels[currentFab.size] + " · " + root.optionLabels[currentFab.variant] + " · 标高 " + currentFab.elevation
                 color: Theme.colors.onSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize
@@ -904,7 +907,7 @@ ScrollView {
 
             Text {
                 Layout.fillWidth: true
-                text: root.optionLabels[extended.size] + " · " + root.optionLabels[extended.variant] + " · 标高 " + extended.fabElevation
+                text: root.optionLabels[extended.size] + " · " + root.optionLabels[extended.variant] + " · 标高 " + extended.elevation
                     + " · 已激活 " + root.extendedFab.clicks + " 次"
                 wrapMode: Text.Wrap
                 color: Theme.colors.onSurfaceVariant
@@ -1430,7 +1433,7 @@ ScrollView {
             Text {
                 text: (root.iconButton.toggle ? "切换图标按钮" : "默认图标按钮") + " · "
                     + root.optionLabels[root.iconButton.variant] + " / " + root.optionLabels[root.iconButton.size]
-                    + " / " + root.optionLabels[root.iconButton.shape] + " / " + root.optionLabels[root.iconButton.widthMode]
+                    + " / " + root.optionLabels[root.iconButton.shape] + " / " + root.optionLabels[root.iconButton.widthOption]
                     + (root.iconButton.toggle ? (currentIconButton.checked ? " / 已选中" : " / 未选中") : "")
                     + (root.iconButton.enabled ? "" : " / 禁用") + " · 已点击 " + currentIconButton.clickCount + " 次"
                 Layout.fillWidth: true
@@ -1454,7 +1457,7 @@ ScrollView {
                     iconName: root.iconButton.action.icon
                     variant: root.iconButton.variant
                     size: root.iconButton.size
-                    widthMode: root.iconButton.widthMode
+                    widthOption: root.iconButton.widthOption
                     shape: root.iconButton.shape
                     checkable: root.iconButton.toggle
                     enabled: root.iconButton.enabled
@@ -1465,7 +1468,7 @@ ScrollView {
                 model: [
                     { key: "variant", title: "配色样式", options: ["filled", "tonal", "outlined", "standard"] },
                     { key: "size", title: "尺寸", options: ["extraSmall", "small", "medium", "large", "extraLarge"] },
-                    { key: "widthMode", title: "宽度", options: ["narrow", "default", "wide"] }
+                    { key: "widthOption", title: "宽度", options: ["narrow", "uniform", "wide"] }
                 ]
                 delegate: ColumnLayout {
                     id: section
@@ -1497,7 +1500,7 @@ ScrollView {
                                     variant: sample.key === "variant" ? sample.modelData : root.iconButton.variant
                                     shape: root.iconButton.shape
                                     size: sample.key === "size" ? sample.modelData : root.iconButton.size
-                                    widthMode: sample.key === "widthMode" ? sample.modelData : root.iconButton.widthMode
+                                    widthOption: sample.key === "widthOption" ? sample.modelData : root.iconButton.widthOption
                                     onClicked: root.iconButton[sample.key] = sample.modelData
                                 }
                                 Text {

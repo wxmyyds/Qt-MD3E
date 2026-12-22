@@ -140,7 +140,10 @@ Rectangle {
             verify(get("Track").antialiasing);
             verify(get("Hour").activeFocus && !get("Hour").visualFocus);
             mouseClick(dial, 230, 128); compare(p.hour, 15); verify(!p.hours);
-            mouseClick(dial, 139, 26); compare(p.minute, 1); compare(picker.time, "19:05");
+            mouseClick(dial, 139, 26); compare(p.minute, 0);
+            mouseClick(dial, 170, 35); compare(p.minute, 5);
+            mousePress(dial, 180, 39); mouseMove(dial, 139, 26); mouseRelease(dial, 139, 26);
+            compare(p.minute, 1); compare(picker.time, "19:05");
             mouseClick(get("Hour")); verify(p.hours);
             mouseClick(get("Switch")); tryVerify(() => p.height > 200 && p.height < 472);
             tryCompare(p, "height", 200); compare(get("HourEdit").text, "03");

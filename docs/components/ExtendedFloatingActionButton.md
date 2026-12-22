@@ -44,7 +44,7 @@ Item {
 | `fontSize`、`iconSize` | 默认 `-1`，正数覆盖字号、图标尺寸。覆盖时请确保内容放得下。 |
 | `containerColor`、`contentColor` | 默认使用下表角色，图标与文字共用内容色。 |
 | `stateLayerColor`、`rippleColor`、`focusIndicatorColor`、`shadowColor` | 默认分别跟随内容色、内容色、`secondary` 和 `shadow`，可以独立覆盖。 |
-| `valid`、`sizeToken`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`fabElevation` | 只读配置与视觉状态。 |
+| `valid`、`sizeToken`、`effectiveFontSize`、`effectiveIconSize`、`effectiveRadius`、`elevation` | 只读配置与视觉状态。 |
 | `clicked()` | 鼠标、触摸点按或键盘激活时执行一次主操作，不用于切换选中状态。 |
 
 ## 尺寸与布局

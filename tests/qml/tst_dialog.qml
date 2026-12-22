@@ -99,6 +99,19 @@ Rectangle {
             allow = true; mouseClick(button); dialog.accept(); dialog.reject();
             tryCompare(dialog, "closes", 1); compare(dialog.commits, 1); compare(dialog.cancels, 0);
         }
+        function test_fullScreenValidation() {
+            dialog.variant = "fullScreen";
+            dialog.confirmEnabled = false;
+            let valid = false;
+            dialog.validate = () => valid;
+            show();
+            verify(get("Confirm").enabled);
+            mouseClick(get("Confirm"));
+            verify(dialog.opened && !dialog.commits);
+            valid = true;
+            dialog.accept();
+            tryCompare(dialog, "commits", 1);
+        }
         function test_alert() {
             dialog.alert = true; dialog.dismissOnClickOutside = true; dialog.cancelText = "";
             show(); verify(!get("Cancel").visible);

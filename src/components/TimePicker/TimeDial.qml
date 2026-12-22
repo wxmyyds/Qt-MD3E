@@ -124,15 +124,28 @@ T.Control {
         }
         MouseArea {
             id: pointer
+            property point origin
+            property bool dragging: false
+            function minuteOrHour(x, y) {
+                const n = root.at(x, y);
+                return root.hours || dragging ? n : (Math.round(n / 5) * 5) % 60;
+            }
             anchors.fill: parent; hoverEnabled: true
             readonly property int hoverValue: containsMouse && Math.hypot(mouseX - width / 2, mouseY - height / 2) <= width / 2 ? root.at(mouseX, mouseY) : -1
             onPressed: mouse => {
                 const r = Math.hypot(mouse.x - width / 2, mouse.y - height / 2);
                 if (r > width / 2 || r < root.inner - root.metrics.handle / 2) { mouse.accepted = false; return; }
                 root.forceActiveFocus(Qt.MouseFocusReason); root.focusReason = Qt.MouseFocusReason;
-                root.preview = root.at(mouse.x, mouse.y);
+                origin = Qt.point(mouse.x, mouse.y);
+                dragging = false;
+                root.preview = minuteOrHour(mouse.x, mouse.y);
             }
-            onPositionChanged: mouse => { if (pressed) root.preview = root.at(mouse.x, mouse.y); }
+            onPositionChanged: mouse => {
+                if (!pressed) return;
+                if (Math.hypot(mouse.x - origin.x, mouse.y - origin.y) > Qt.styleHints.startDragDistance)
+                    dragging = true;
+                root.preview = minuteOrHour(mouse.x, mouse.y);
+            }
             onReleased: { root.choose(root.preview, false); root.preview = -1; }
             onCanceled: root.preview = -1
         }

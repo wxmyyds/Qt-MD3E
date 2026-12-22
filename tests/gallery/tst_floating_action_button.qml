@@ -46,7 +46,7 @@ Item {
             fab.forceActiveFocus(Qt.TabFocusReason);
             verify(fab.visualFocus);
             keyClick(Qt.Key_Space);
-            compare(fab.fabElevation, 6);
+            compare(fab.elevation, 6);
         }
     }
 }

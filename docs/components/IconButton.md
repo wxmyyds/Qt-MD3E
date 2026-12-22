@@ -16,7 +16,7 @@ M.IconButton {
     iconName: "favorite"
     variant: "tonal"
     checkable: true
-    widthMode: "wide"
+    widthOption: "wide"
 }
 ```
 
@@ -27,7 +27,7 @@ M.IconButton {
 | 属性 | 默认值与行为 |
 | --- | --- |
 | `iconName`、`text` | 均必填，分别为 Material Symbols Rounded 字形名称和动作说明。 |
-| `variant`、`size`、`shape`、`widthMode` | 默认 `filled`、`small`、`round`、`default`。尺寸和配色见下表。 |
+| `variant`、`size`、`shape`、`widthOption` | 默认 `filled`、`small`、`round`、`uniform`。尺寸和配色见下表。 |
 | `checkable`、`checked` | 默认是普通按钮，响应 `clicked()`。开启切换后用 `checked` 读写选择，用户切换时发出 `toggled()`，不要在 `onClicked` 中再次取反。 |
 | `selectedIconName`、`iconFill` | 未指定选中图标时沿用 `iconName`。普通和已选中图标默认填充，切换按钮未选中时为线框；可用 `iconFill` 覆盖。 |
 | `iconRotation`、`iconSize` | 旋转角度默认 0。尺寸默认 `-1`，正数覆盖图标大小，不改变容器。 |
@@ -37,7 +37,7 @@ M.IconButton {
 
 下表为视觉容器和图标的默认尺寸，单位为 Qt 逻辑像素。`Appearance.iconButton.sizes` 支持整体替换尺寸表，保留五档及其字段。`containerWidth`、`containerHeight` 表示设计尺寸，`effectiveIconSize` 和 `effectiveRadius` 表示当前图标尺寸和目标圆角。
 
-| `size` | 高 | `narrow` 宽 | `default` 宽 | `wide` 宽 | 图标 | 方形 / 按下圆角 | 描边 |
+| `size` | 高 | `narrow` 宽 | `uniform` 宽 | `wide` 宽 | 图标 | 方形 / 按下圆角 | 描边 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `extraSmall` | 32 | 28 | 32 | 40 | 20 | 12 / 8 | 1 |
 | `small` | 40 | 32 | 40 | 52 | 24 | 12 / 8 | 1 |
@@ -48,7 +48,7 @@ M.IconButton {
 - `round` 的圆角为容器短边的一半，`square` 采用表中方形圆角。切换选中后两者互换。按下时统一使用当前档位的按下圆角；释放或取消后恢复对应轮廓。
 - 隐式尺寸和布局最小尺寸按每个方向至少 48 计算（`Appearance.iconButton.minimumTarget`）。视觉容器居中，透明边缘也响应输入。例如 `small` 窄版显示 32 × 40，目标为 48 × 48；宽版显示 52 × 40，目标为 52 × 48。不要强制缩小布局或裁切外焦点环。
 
-作为 [ButtonGroup](ButtonGroup.md) 的直接子项时，由组管理尺寸、形状和布局。标准组按 `widthMode` 对应的宽度联动，连接组统一等宽。
+作为 [ButtonGroup](ButtonGroup.md) 的直接子项时，由组管理尺寸、形状和布局。标准组按 `widthOption` 对应的宽度联动，连接组统一等宽。
 
 ## 配色与状态
 

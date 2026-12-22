@@ -76,7 +76,7 @@ ColumnLayout {
 
 1. 仅实现当前官方推荐的 M3 Expressive Flexible navigation bar（64 dp），不提供官方已标注“Not recommended”的 80 dp Baseline 旧版及 3D 空间专属的 XR Orbiter。
 2. 选中项标签文字颜色在垂直与水平布局下统一遵循官方 M3 Expressive 规范与令牌表的 `secondary`，同时支持按需覆盖 `activeLabelColor`。
-3. 目的地合法数量校验按官方指南约束为垂直 3–5 项、水平 3–6 项。
+3. 官网通常建议 3–5 个目的地。项目在中等窗口的水平布局允许第 6 项，属于布局扩展，不是官网统一要求。
 4. 水平胶囊测量图尾部标为 20 dp，`md.comp.nav-bar.item.horizontal.active-indicator.trailing-space` 为 16 dp。按已确认的令牌优先原则，前后都使用 16 dp。
 5. 宿主需为每项提供至少 48 dp 触控宽度，并为图标、徽标和标签留出足够空间；宽度不足时应改用垂直项。字号放大时请保留导航栏隐式高度。
 6. 页面滚动联动隐藏导航栏及顶层转场动画属于宿主页面容器职责，不在导航栏组件内部耦合页面滚动视图；尚未使用真实读屏软件验证播报。

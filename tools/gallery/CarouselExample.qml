@@ -36,6 +36,7 @@ ColumnLayout {
         itemSpacing: example.settings.itemSpacing
         outlined: example.settings.outlined
         reducedMotion: example.settings.reducedMotion
+        userScrollEnabled: example.settings.userScrollEnabled
         readonly property var landscapes: [
             { prefix: "落日", place: "海湾", aspectRatio: 16/9, sky: "#ef916d", haze: "#ffdaa0", hill: "#ad515d", lake: "#4b314e" },
             { prefix: "松林", place: "晨雾", aspectRatio: 9/16, sky: "#65aaa2", haze: "#e1efca", hill: "#357477", lake: "#123d4d" },

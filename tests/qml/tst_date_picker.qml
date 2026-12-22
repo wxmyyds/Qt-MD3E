@@ -98,6 +98,18 @@ Item {
             keyClick(Qt.Key_Left);
             tryVerify(() => scene.Window.window.activeFocusItem.visualFocus);
         }
+        function test_currentYear() {
+            const year = new Date().getFullYear();
+            picker.date = (year - 1) + "-06-15";
+            open("modal");
+            const panel = get("datePanel");
+            panel.showList("years", true);
+            const grid = get("dateChoices");
+            tryVerify(() => !!grid.itemAtIndex(year - panel.firstYear));
+            const current = grid.itemAtIndex(year - panel.firstYear);
+            verify(current.today && !current.selected);
+            compare(findChild(current, "dateFace").border.width, Appearance.datePicker.outlineWidth);
+        }
         function test_popupMotion() {
             picker.variant = "modal";
             picker.open();

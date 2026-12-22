@@ -9,7 +9,7 @@ QtObject {
     readonly property bool vertical: view.layout === "fullScreen"
     readonly property bool mixed: view.layout === "uncontainedMultiAspectRatio"
     readonly property bool free: mixed || view.layout === "uncontained"
-    readonly property bool centered: view.layout === "centerAlignedHero"
+    readonly property bool centered: count >= 3 && view.layout === "centerAlignedHero"
     readonly property bool browse: view.layout === "multiBrowse"
     readonly property bool dynamic: !vertical && !free && !view.reducedMotion
     readonly property real gap: view.itemSpacing
@@ -17,8 +17,8 @@ QtObject {
     readonly property real extent: vertical ? view.height : view.width
     readonly property real available: Math.max(0, extent - 2 * inset)
     readonly property real itemHeight: Math.max(0, view.height - (vertical ? 0 : 2 * view.verticalPadding))
-    readonly property real small: Math.min(Appearance.carousel.maximumSmallWidth,
-        Math.max(Appearance.carousel.minimumSmallWidth, Appearance.carousel.smallWidth))
+    readonly property real small: Math.min(view.maxSmallItemWidth,
+        Math.max(view.minSmallItemWidth, Appearance.carousel.smallWidth))
     readonly property int slots: {
         if (count <= 1 || available < 2 * small + gap)
             return 1;

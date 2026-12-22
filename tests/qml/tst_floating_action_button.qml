@@ -54,7 +54,7 @@ Item {
             compare(fab.checked, false);
             compare(fab.Accessible.name, fab.text);
             verify(fab.enabled);
-            compare(fab.fabElevation, 6);
+            compare(fab.elevation, 6);
             verify(findChild(fab, "fabShadow") !== null);
             compare(findChild(fab, "fabIcon").text, "add");
             compare(findChild(fab, "fabIcon").fill, 1);
@@ -92,10 +92,10 @@ Item {
             fab.clicked.connect(() => ++clicks);
             mouseMove(scene, fab.x + fab.width / 2, fab.y + fab.height / 2);
             tryCompare(fab, "hovered", true);
-            tryCompare(fab, "fabElevation", 8);
+            tryCompare(fab, "elevation", 8);
             mousePress(fab);
             tryCompare(fab, "down", true);
-            tryCompare(fab, "fabElevation", 6);
+            tryCompare(fab, "elevation", 6);
             verify(findChild(fab, "fabSurfaceRipple").active);
             mouseRelease(fab);
             compare(clicks, 1);
@@ -106,7 +106,7 @@ Item {
             fab.forceActiveFocus(Qt.TabFocusReason);
             tryVerify(() => fab.activeFocus);
             verify(fab.visualFocus);
-            compare(fab.fabElevation, 6);
+            compare(fab.elevation, 6);
             mouseMove(fab, 20, 20);
             verify(fab.hovered && fab.visualFocus);
             tryCompare(findChild(fab, "fabShadow"), "elevation", 6);
@@ -151,7 +151,7 @@ Item {
             fab.variant = "tertiary";
             verify(fab.valid && fab.visible && fab.enabled);
             fab.enabled = false;
-            compare(fab.fabElevation, 0);
+            compare(fab.elevation, 0);
             verify(!findChild(fab, "fabSurfaceRipple").enabled);
         }
     }

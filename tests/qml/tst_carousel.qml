@@ -113,6 +113,23 @@ Item {
                 fuzzyCompare(end, view.width - view.padding, 0.01);
             }
         }
+        function test_twoItemHeroAndScrollControl() {
+            view.layout = "centerAlignedHero";
+            view.model = view.model.slice(0, 2);
+            view.minSmallItemWidth = 52;
+            view.userScrollEnabled = false;
+            settle();
+            compare(tile(0).x, view.padding);
+            compare(tile(1).width, 52);
+            mouseWheel(view, 90, 90, 0, -120);
+            mouseDrag(view, 305, 90, -240, 0, Qt.LeftButton, Qt.NoModifier, 14);
+            settle();
+            compare(view.offset, 0);
+            view.next();
+            settle();
+            compare(view.currentIndex, 1);
+            verify(view.offset > 0);
+        }
         function test_hero() {
             view.layout = "hero";
             compare(tile(1).width, 48);

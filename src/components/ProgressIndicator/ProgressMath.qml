@@ -42,8 +42,8 @@ QtObject {
     function circularIndeterminateState(cycleMs) {
         const t = ((cycleMs % 6000) + 6000) % 6000;
         const sweep = t < 3000
-            ? 0.10 + (0.87 - 0.10) * standard(t / 3000)
-            : 0.87 - (0.87 - 0.10) * (t - 3000) / 3000;
+            ? 0.10 + (0.87 - 0.10) * t / 3000
+            : 0.87 - (0.87 - 0.10) * standard((t - 3000) / 3000);
         const stepIdx = Math.floor(t / 1500);
         const stepLocal = t - stepIdx * 1500;
         const additional = stepIdx * 90 + 90 * Math.min(1, emphasizedDecel(Math.min(1, stepLocal / 300)));

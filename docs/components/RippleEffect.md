@@ -1,8 +1,8 @@
-# RippleEffect 有界涟漪
+# RippleEffect 涟漪
 
 [返回组件总览](../components.md) · [RippleEffect.qml](../../src/components/RippleEffect/RippleEffect.qml)
 
-在容器底色与内容之间绘制一次按下反馈。涟漪从按下点向表面中心扩散，长按时保持，释放后淡出。
+在容器底色与内容之间绘制一次按下反馈。默认从按下点向表面中心扩散，长按时保持，释放后淡出。
 
 官方依据（Material Design 3）：[状态概览](https://m3.material.io/foundations/interaction/states/overview) · [状态应用](https://m3.material.io/foundations/interaction/states/applying-states) · [状态层](https://m3.material.io/foundations/interaction/states/state-layers)
 
@@ -60,6 +60,8 @@ Button {
 | --- | --- | --- |
 | `color: color` | `Theme.colors.onSurface` | 通常传入文字或图标的实际颜色，例如 `primary` 容器上的 `onPrimary`。 |
 | `effectOpacity: real` | 0.10 | 峰值不透明度，绘制时再乘 `alpha` 和颜色自身的不透明度。 |
+| `bounded: bool` | `true` | 有界时按表面轮廓裁剪；无界时从中心扩散，不受本组件矩形限制，祖先的裁剪仍有效。 |
+| `radius: real` | 自动 | 目标半径，默认是对角线的一半，有界时再加 10 dp。可按实例指定非负有限值，区别于裁剪圆角。 |
 | `shapeRadius: real` | 0 | 裁剪圆角，限制在 0 到短边的一半之间。 |
 | `leftRadius: real`、`rightRadius: real` | `shapeRadius` | 分别覆盖左右两侧的裁剪圆角，限制同上。用于匹配 [连接按钮组](ButtonGroup.md) 的非对称轮廓。 |
 | `startRadiusFactor: real` | 0.30 | 初始半径为当前长边乘该系数。 |
@@ -74,8 +76,8 @@ Button {
 
 - `active: bool`：从开始到淡出结束（包括长按保持期间）为真。
 - `progress: real`：线性扩散进度，范围 0～1；`alpha: real`：当前淡入或淡出系数，范围 0～1。
-- `centerX`、`centerY`、`radius`（`real`）：当前圆心和半径。调整尺寸不会重启动画；计算保留原始按下点和当前进度，并使用新的表面中心、长边与对角线。
-- `targetDiameter: real`：活动时为 `hypot(width, height) + 2 × rippleRadiusPadding`，空闲时为 0。`Appearance.interaction.rippleRadiusPadding` 默认为 10 个 Qt 逻辑像素。
+- `centerX`、`centerY`、`currentRadius`（`real`）：当前圆心和半径。调整尺寸不会重启动画；计算保留原始按下点和当前进度，并使用新的表面中心、长边与对角线。
+- `targetDiameter: real`：活动时为目标半径 `radius` 的两倍，空闲时为 0。`Appearance.interaction.rippleRadiusPadding` 默认为 10 个 Qt 逻辑像素。
 
 ## 生命周期与动效
 
@@ -83,7 +85,7 @@ Button {
 | --- | --- |
 | 空闲 | 不绘制，`active` 为 `false`。 |
 | `startAt(x, y)` | 使用组件局部坐标。替换上一次反馈，淡入与扩散同时开始。 |
-| 扩散 | 圆心从按下点线性移向当前表面中心，半径按 FastOutSlowIn 曲线扩展。 |
+| 扩散 | 有界圆心从按下点线性移向当前表面中心，无界圆心始终在中心，半径按 FastOutSlowIn 曲线扩展。 |
 | 长按 | 淡入和扩散完成后保持当前画面，不再逐帧请求重绘。尺寸、圆角、颜色变化时仍更新。 |
 | `finish()` | 扩散完成后开始淡出；若已完成则立即淡出。即使淡入未结束，也从当前 `alpha` 开始，不跳到 1。重复调用无效。 |
 | `clear()` 或禁用 | 立即停止动画并复位。禁用期间不接受 `startAt()`，重新启用不会恢复旧反馈。 |
@@ -98,6 +100,6 @@ Button {
 
 ## Gallery 与限制
 
-Gallery 的「涟漪」页支持点按、长按、键盘触发、四倍慢放、胶囊圆角和禁用。可在扩散时调整窗口宽度，观察半径和不透明度。
+Gallery 的「涟漪」页支持点按、长按、键盘触发、四倍慢放、有界与无界、胶囊圆角和禁用。可在扩散时调整窗口宽度，观察半径和不透明度。
 
-只支持单个圆角矩形内的一圈涟漪，不提供无界涟漪、并发波纹或拖动反馈。使用 Qt Quick 原生动画和 Canvas 裁剪，几何变化仍需绘制画布；仅不透明度变化时由画布项合成。无需可选的 `MD3E.Animation` 模块。
+同一实例只处理一圈涟漪，不提供并发波纹或拖动反馈。使用 Qt Quick 原生动画和 Canvas 裁剪，几何变化仍需绘制画布；仅不透明度变化时由画布项合成。无需可选的 `MD3E.Animation` 模块。

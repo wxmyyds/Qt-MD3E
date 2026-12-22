@@ -154,7 +154,7 @@ Rectangle {
             const rail = createTemporaryObject(factory, scene, {dividerVisible: true});
             const fab = part(rail.surface, "navigationRailFab");
             compare(rail.containerColor, Theme.colors.surface);
-            compare(fab.fabElevation, 0);
+            compare(fab.elevation, 0);
             const point = fab.mapToItem(scene, fab.width / 2, fab.height + 2);
             for (const hover of [false, true]) {
                 mouseMove(hover ? fab : opener);

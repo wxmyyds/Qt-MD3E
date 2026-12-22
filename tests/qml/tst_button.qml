@@ -232,6 +232,15 @@ Item {
             verify(!layer.visible);
         }
 
+        function test_contentPadding() {
+            const b = createTemporaryObject(button, host, {text: "I", contentPadding: 0});
+            compare(b.width, 58);
+            b.contentPadding = 40;
+            compare(b.width, b.contentItem.implicitWidth + 80);
+            b.contentPadding = -1;
+            verify(!b.valid);
+        }
+
         function test_touchAndCancellation() {
             const b = createTemporaryObject(button, host, {size: "extraSmall", text: "I", checkable: true});
             compare(b.width, 48);

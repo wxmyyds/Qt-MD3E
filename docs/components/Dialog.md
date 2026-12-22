@@ -79,7 +79,7 @@ Item {
 | `content` | 默认属性，接受一个有隐式高度的 Item。多个子项可放入 Column；组件管理正文宽度和纵向滚动。 |
 | `confirmText`、`cancelText`、`closeText` | 基本对话框默认 OK，全屏对话框默认 Save；取消默认 Cancel，全屏关闭图标名称默认 Close。空取消文本表示仅保留确认，适合单纯告知。按钮文字应简短且不含换行。 |
 | `alert`、`dismissOnClickOutside` | 均默认 false。默认允许 Esc。基本对话框可显式开启点击遮罩关闭；全屏对话框没有遮罩。警示仅限基本对话框，必须选择操作，Esc 和遮罩不关闭。仅有确认的警示不能禁用该操作。 |
-| `confirmEnabled`、`validate` | 确认默认启用。可设置无参数同步校验函数，返回 true 才确认，失败保留表单。由调用方在字段附近显示错误。编辑任务宜保留可用的保存操作并在提交时校验。 |
+| `confirmEnabled`、`validate` | 基本对话框的确认默认启用。全屏保存按钮始终可用，不受 `confirmEnabled` 影响；只读 `canConfirm` 表示当前变体是否允许尝试提交。两种变体均可设置无参数同步校验函数，返回 true 才确认，失败保留表单。由调用方在字段附近显示错误。编辑任务宜保留可用的保存操作并在提交时校验。 |
 | `dirty`、`discardTitle`、`discardText`、`keepEditingText` | 全屏对话框有未保存的修改时，点击关闭图标、按 Esc 或调用 `reject()` 会打开基本对话框询问是否放弃修改。继续编辑或 Esc 只关闭上层确认，放弃才取消本次任务。 |
 | `valid`、`opened`、`fullScreen` | 只读，分别表示配置有效、主弹层已展开、当前使用全屏布局。关闭、隐藏或禁用宿主时应用应自行管理草稿生命周期。 |
 | `open()`、`accept()`、`reject()` | 在所属窗口打开、尝试确认、请求取消。重复调用不会重复提交。无效配置或宿主不可见、禁用时不打开。 |

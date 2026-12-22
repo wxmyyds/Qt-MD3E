@@ -36,7 +36,7 @@ M.FloatingActionButton {
 | `containerColor`、`contentColor` | 随 `variant` 和主题 | 覆盖容器和图标颜色。`stateLayerColor`、`rippleColor` 默认跟随内容色，可单独覆盖。 |
 | `embedded` | `false` | 内嵌模式下各状态标高为 0，不绘制投影，保留状态层、焦点环和涟漪。见[导航轨](NavigationRail.md)。 |
 | `focusIndicatorColor`、`shadowColor` | `secondary`、`shadow` | 覆盖焦点环和阴影颜色。 |
-| `valid`、`sizeToken`、`effectiveIconSize`、`effectiveRadius`、`fabElevation` | 只读 | 配置有效性和当前尺寸、圆角、标高。未知尺寸、颜色样式或无效名称会隐藏按钮并禁用输入。 |
+| `valid`、`sizeToken`、`effectiveIconSize`、`effectiveRadius`、`elevation` | 只读 | 配置有效性和当前尺寸、圆角、标高。未知尺寸、颜色样式或无效名称会隐藏按钮并禁用输入。 |
 
 ## 尺寸与布局
 

@@ -39,7 +39,7 @@ M.List {
 
 ## 视觉、输入与无障碍
 
-- `Appearance.list` 集中管理样式。左右内边距 16，上下 10，槽间距 12，图标 20，头像 40。按最高内容决定行高，至少 48；多行内容靠上对齐。不套用旧版 56/72/88 固定行高。主标签 `bodyLarge`、说明 `bodyMedium`、短标签及尾部文字 `labelSmall`。默认 `onSurface` 和 `onSurfaceVariant`。
+- `Appearance.list` 集中管理样式。左右内边距 16，上下 10，槽间距 12，图标 20，头像 40。按一、二、三行内容分别以 56、72、88 dp 为最小高度（`oneLineHeight`、`twoLineHeight`、`threeLineHeight`），不限制内容撑高。上方标签与说明同时出现或说明换行时按三行计算。默认达到 80 dp 后靠上对齐，尾部操作的点击区域填满主行高度。主标签 `bodyLarge`、说明 `bodyMedium`、短标签及尾部文字 `labelSmall`。默认 `onSurface` 和 `onSurfaceVariant`。
 - 标准行默认方角；分段组外角 16、内角 4，悬停内角 12。按下、主区键盘聚焦、选中、展开或拖动时圆角为 16。选中使用 `secondaryContainer/onSecondaryContainer` 并显示勾选或复选框；禁用文字采用 38% 的 `onSurface`。可覆盖 `containerColor`、`contentColor`、`supportingColor`、`stateLayerColor`、`focusIndicatorColor` 和 `shadowColor`。
 - 普通和悬停无投影。依据拖动状态图与重排令牌，拖动时使用 `tertiaryContainer/onTertiaryContainer` 和投影。复用状态层、涟漪和独立图标按钮，主区键盘焦点环为 3 的 `secondary` 内描边。圆角、展开高度和箭头使用主题快速空间动效，容器颜色使用快速效果动效。
 - 主区无障碍名称组合上方标签、主标签、说明及尾部文字。单选和多选整行分别使用单选按钮和复选框角色、选中状态；只读为列表项，操作为按钮。Qt 6.8 通过无障碍描述表示展开或收起。尾部按钮有独立名称。键盘操作见[列表](List.md)，未用真实读屏软件验证播报。

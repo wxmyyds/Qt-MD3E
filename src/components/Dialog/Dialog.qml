@@ -15,6 +15,7 @@ T.Control {
     property bool alert: false
     property bool dismissOnClickOutside: false
     property bool confirmEnabled: true
+    readonly property bool canConfirm: fullScreen || confirmEnabled
     property var validate: null
     property bool dirty: false
     property string discardTitle: qsTr("Discard changes?")
@@ -50,7 +51,7 @@ T.Control {
             main.present();
     }
     function accept() {
-        if (!main.interactive || discard.visible || !confirmEnabled) return;
+        if (!main.interactive || discard.visible || !canConfirm) return;
         if (validate !== null && !validate()) return;
         main.finish(true);
     }

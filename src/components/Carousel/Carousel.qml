@@ -8,6 +8,9 @@ Rectangle {
     required property Component delegate
     property string layout: "multiBrowse"
     property int currentIndex: 0
+    property bool userScrollEnabled: true
+    property real minSmallItemWidth: Appearance.carousel.minimumSmallWidth
+    property real maxSmallItemWidth: Appearance.carousel.maximumSmallWidth
     property real preferredItemWidth: Appearance.carousel.preferredItemWidth
     property real itemSpacing: geometry.vertical ? Appearance.carousel.pageSpacing : Appearance.carousel.spacing
     property real padding: Appearance.carousel.padding
@@ -23,6 +26,7 @@ Rectangle {
     readonly property bool rtl: LayoutMirroring.enabled || Qt.application.layoutDirection === Qt.RightToLeft
     readonly property int count: Array.isArray(model) ? model.length : 0
     readonly property bool valid: Array.isArray(model) && !!delegate && preferredItemWidth > 0 && itemSpacing >= 0
+        && minSmallItemWidth > 0 && maxSmallItemWidth >= minSmallItemWidth && Number.isFinite(maxSmallItemWidth)
         && padding >= 0 && verticalPadding >= 0
         && ["multiBrowse", "uncontained", "uncontainedMultiAspectRatio", "hero", "centerAlignedHero", "fullScreen"].includes(layout)
         && (!geometry.vertical || (height > width && width < 840))
@@ -129,7 +133,7 @@ Rectangle {
     function focusItem(index, direction) {
         for (let i = index; i >= 0 && i < items.count; i += direction) {
             const item = items.itemAt(i);
-            if (item.enabled) {
+            if (item.enabled && (userScrollEnabled || item.onScreen)) {
                 item.forceActiveFocus(direction > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason);
                 return;
             }
@@ -152,7 +156,7 @@ Rectangle {
             itemIndex: index
             entry: root.model[index]
             onVisualFocusChanged: {
-                if (visualFocus) {
+                if (visualFocus && root.userScrollEnabled) {
                     motion.select(index);
                     motion.align(false);
                 }
@@ -160,7 +164,7 @@ Rectangle {
             onClicked: {
                 if (drag.active)
                     return;
-                root.positionViewAtIndex(index);
+                if (root.userScrollEnabled) root.positionViewAtIndex(index);
                 root.activated(index);
             }
         }
@@ -168,7 +172,7 @@ Rectangle {
     DragHandler {
         id: drag
         target: null
-        enabled: root.visible && geometry.maximum > 0
+        enabled: root.userScrollEnabled && root.visible && geometry.maximum > 0
         xAxis.enabled: !geometry.vertical
         yAxis.enabled: geometry.vertical
         readonly property real sign: !geometry.vertical && root.rtl ? 1 : -1
@@ -194,7 +198,7 @@ Rectangle {
         anchors.fill: parent
         z: 3
         acceptedButtons: Qt.NoButton
-        enabled: geometry.maximum > 0
+        enabled: root.userScrollEnabled && geometry.maximum > 0
         Accessible.ignored: true
         onWheel: event => {
             const pixels = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0;
