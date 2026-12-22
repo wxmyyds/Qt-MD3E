@@ -31,6 +31,8 @@ set(component_files
     List/List.qml
     ListItem/ListItem.qml
     ListItem/ListMotion.qml
+    LoadingIndicator/LoadingIndicator.qml
+    LoadingIndicator/LoadingShapes.qml
     Menu/Menu.qml
     Menu/MenuMotion.qml
     Menu/MenuPanel.qml

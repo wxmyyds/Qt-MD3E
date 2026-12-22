@@ -32,6 +32,7 @@ ColumnLayout {
     required property QtObject dialog
     required property QtObject divider
     required property QtObject listSettings
+    required property QtObject loadingIndicator
 
     spacing: 10
 
@@ -563,6 +564,56 @@ ColumnLayout {
                 checkable: true
                 checked: root.timePicker[modelData]
                 onToggled: root.timePicker[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "LoadingIndicator"
+        Layout.fillWidth: true
+        spacing: 6
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: [false, true]
+                delegate: MD3EComponents.Button {
+                    required property bool modelData
+                    objectName: modelData ? "loading-contained" : "loading-default"
+                    Layout.fillWidth: true
+                    text: modelData ? "带容器" : "默认"
+                    variant: root.loadingIndicator.contained === modelData ? "tonal" : "text"
+                    onClicked: root.loadingIndicator.contained = modelData
+                }
+            }
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: ["24 dp", "48 dp", "96 dp", "144 dp"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    required property int index
+                    objectName: "loading-size-" + index
+                    size: "extraSmall"
+                    text: modelData
+                    variant: root.loadingIndicator.sizeIndex === index ? "tonal" : "text"
+                    onClicked: root.loadingIndicator.sizeIndex = index
+                }
+            }
+        }
+        Repeater {
+            model: ["determinate", "running", "delayed", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "loading-" + modelData
+                Layout.fillWidth: true
+                visible: (modelData !== "running" && modelData !== "delayed") || !root.loadingIndicator.determinate
+                text: ["进度驱动（0–100%）", "运行中", "延迟 200 ms 显示", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.loadingIndicator[modelData]
+                onToggled: root.loadingIndicator[modelData] = checked
             }
         }
     }

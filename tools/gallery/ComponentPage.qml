@@ -153,6 +153,16 @@ ScrollView {
         property bool rtl: false
         property bool enabled: true
     }
+    readonly property QtObject loadingIndicator: QtObject {
+        property bool contained: false
+        property bool determinate: false
+        property real progress: 0.65
+        property bool running: true
+        property bool delayed: false
+        property int delayMs: 200
+        property int sizeIndex: 1
+        property bool rtl: false
+    }
     readonly property QtObject listSettings: QtObject {
         property string variant: "segmented"
         property string selectionMode: "singleAction"
@@ -1113,6 +1123,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "TimePicker"
             settings: root.timePicker
+            backdrop: root.previewColor
+        }
+
+        LoadingIndicatorExample {
+            width: parent.width
+            visible: root.pageId === "LoadingIndicator"
+            settings: root.loadingIndicator
             backdrop: root.previewColor
         }
 
