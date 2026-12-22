@@ -75,12 +75,21 @@ Rectangle {
 
         function test_rippleFinishBeforeExpandFadesAfterExpand() {
             const ripple = createTemporaryObject(rippleComponent, surface);
+            // Observe the first fading frame rather than sampling the render clock with wait().
+            let previousAlpha = 0;
+            let firstFade = null;
+            ripple.alphaChanged.connect(() => {
+                if (!firstFade && ripple.alpha < previousAlpha)
+                    firstFade = { progress: ripple.progress, active: ripple.active, alpha: ripple.alpha };
+                previousAlpha = ripple.alpha;
+            });
             ripple.startAt(10, 10);
             ripple.finish();
-            wait(ripple.expandDuration + 40);
             verify(ripple.active);
-            wait(ripple.fadeOutDuration + 120);
-            compare(ripple.active, false);
+            tryVerify(() => firstFade !== null);
+            compare(firstFade.progress, 1);
+            verify(firstFade.active && firstFade.alpha > 0 && firstFade.alpha < 1);
+            tryCompare(ripple, "active", false);
         }
 
         function test_rippleDisabled() {
