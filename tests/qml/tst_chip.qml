@@ -147,7 +147,11 @@ Item {
             compare(chip.clicks, 1);
             chip.dragged = false;
             chip.enabled = false;
-            compare(bg.color, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.1));
+            compare(bg.color, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12));
+            chip.elevated = false;
+            compare(bg.color, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.10));
+            chip.checked = false;
+            compare(bg.border.color, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.10));
             compare(chip.effectiveContentColor, ColorScheme.applyAlpha(Theme.colors.onSurface, 0.38));
             verify(!shadow.visible && !state.active);
             mouseClick(chip);

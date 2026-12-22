@@ -12,8 +12,8 @@ T.AbstractButton {
     property bool yearCell: false
     readonly property Item picker: calendar.picker
     readonly property QtObject metrics: Appearance.datePicker
-    readonly property color ink: listItem ? picker.contentColor : selected ? picker.selectedContentColor : today ? picker.accentColor
-        : inRange ? picker.rangeContentColor : yearCell ? Theme.colors.onSurfaceVariant : picker.contentColor
+    readonly property color ink: listItem ? picker.contentColor : selected ? picker.selectedContentColor
+        : inRange ? picker.rangeContentColor : today ? picker.accentColor : yearCell ? Theme.colors.onSurfaceVariant : picker.contentColor
     readonly property color feedback: selected || today ? ink : inRange ? Theme.colors.onPrimaryContainer : Theme.colors.onSurfaceVariant
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus

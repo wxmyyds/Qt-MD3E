@@ -255,7 +255,7 @@ T.Popup {
                     id: confirm
                     objectName: "dialogConfirm"
                     anchors.right: parent.right
-                    enabled: popup.prompt || popup.owner.confirmEnabled
+                    enabled: popup.prompt || popup.owner.canConfirm
                     text: popup.prompt ? popup.owner.discardText : popup.owner.confirmText
                     onClicked: popup.confirmed()
                 }

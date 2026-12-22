@@ -17,6 +17,7 @@ T.Control {
     property color containerColor: Theme.colors.surfaceContainerHigh
     property color fieldBackgroundColor: Theme.colors.surface
     property color contentColor: Theme.colors.onSurface
+    property color headlineColor: Theme.colors.onSurfaceVariant
     property color accentColor: Theme.colors.primary
     property color selectedContentColor: Theme.colors.onPrimary
     property color rangeColor: Theme.colors.secondaryContainer

@@ -30,6 +30,7 @@ M.ButtonGroup {
 | `variant` | `standard` | `standard` 按内容排列；`connected` 等宽连接。 |
 | `size`、`shape` | `small`、`round` | 五档尺寸；外形可改为 `square`。 |
 | `selectionMode` | 随 `variant` | 标准组默认 `independent`，连接组默认 `single`；均支持 `single` 和 `multiple`。显式指定后不再随变体切换。 |
+| `expandedRatio: real` | `0.15` | 标准组按压扩展比例，非负有限值；设为 0 关闭相邻宽度联动。连接组始终等宽。 |
 | `selectionRequired` | `false` | 单选和多选时保留至少一个选择；独立模式不干预。 |
 | `mirrored` | 跟随布局镜像或应用 RTL | 反转排列、首尾圆角和左右键方向。按钮内部图文顺序由 Qt `LayoutMirroring` 及其子项继承设置控制。 |
 | `buttons`、`checkedButtons` | 只读 | 按子项顺序列出直接按钮、其中有效且可切换的已选按钮。通过子项 `checked` 读写选择，不直接修改数组。 |
@@ -51,7 +52,7 @@ M.ButtonGroup {
 | `large` | 96 | 8 | 16 | 12 |
 | `extraLarge` | 136 | 8 | 20 | 16 |
 
-- **标准组**：保留独立按钮轮廓。按住时目标扩宽自身基准宽度的 15%（`Appearance.buttonGroup.expansion`），由左右邻项分担，端点只向一侧扩展。受邻项内容和最小交互区域限制，余量不足时缩小扩展量。组的总宽度不变，释放或取消后复原。
+- **标准组**：保留独立按钮轮廓。按住时目标默认扩宽自身基准宽度的 15%（`Appearance.buttonGroup.expandedRatio`），由左右邻项分担，端点只向一侧扩展。受邻项内容和最小交互区域限制，余量不足时缩小扩展量。组的总宽度不变，释放或取消后复原。
 - **连接组**：间隔为 2（`Appearance.buttonGroup.connectedSpacing`）。本项目以最宽按钮的隐式宽度为每项下限，额外空间均分。`round` 保持组的两个外端为半圆；`square` 外端采用与内侧相同的规则。其余角未选中时取内侧圆角，选中后变圆，按住时取按下圆角。按下时宽度不变。
 
 **规格取舍：** 官网尺寸图与文字将 `extraSmall` 连接组内角标为 4，而 `md.comp.button-group.connected.xsmall.inner-corner.corner-size` 指向 8。采用图文一致的 4；为使按下仍有形变，按下角取 2 是项目选择。

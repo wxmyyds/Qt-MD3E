@@ -34,7 +34,8 @@ T.Button {
     readonly property bool isOutlined: variant === "outlined"
     readonly property bool isText: variant === "text"
     readonly property bool selected: checkable && checked
-    readonly property bool valid: text.trim().length > 0 && !/[\r\n\u2028\u2029]/.test(text) && !(isText && checkable)
+    readonly property bool valid: Number.isFinite(contentPadding) && contentPadding >= 0
+        && text.trim().length > 0 && !/[\r\n\u2028\u2029]/.test(text) && !(isText && checkable)
         && (isElevated || isFilled || isTonal || isOutlined || isText)
         && (shape === "round" || shape === "square") && !!sizeToken
     readonly property bool showIcon: valid && iconName.trim().length > 0
@@ -49,7 +50,7 @@ T.Button {
     }
     readonly property real effectiveFontSize: !sizeToken ? 0 : fontSize > 0 ? fontSize : sizeToken.font.pixelSize
     readonly property real effectiveIconSize: !sizeToken ? 0 : iconSize > 0 ? iconSize : sizeToken.icon
-    readonly property real contentPadding: sizeToken ? sizeToken.padding : 0
+    property real contentPadding: sizeToken ? sizeToken.padding : 0
     readonly property real contentSpacing: sizeToken ? sizeToken.gap : 0
     readonly property real containerHeight: sizeToken ? Math.max(sizeToken.height, contentItem.implicitHeight) : 0
     readonly property real effectiveRadius: !sizeToken ? 0 : enabled && down ? sizeToken.pressed
@@ -84,7 +85,8 @@ T.Button {
 
     visible: valid
     implicitHeight: Math.max(Appearance.button.minimumTarget, containerHeight)
-    implicitWidth: Math.max(Appearance.button.minimumTarget, contentItem.implicitWidth + leftPadding + rightPadding)
+    property real _minimumWidth: checkable ? Appearance.button.minimumTarget : Appearance.button.minWidth
+    implicitWidth: Math.max(Appearance.button.minimumTarget, _minimumWidth, contentItem.implicitWidth + leftPadding + rightPadding)
     width: implicitWidth
     Layout.minimumWidth: implicitWidth
     Layout.minimumHeight: implicitHeight

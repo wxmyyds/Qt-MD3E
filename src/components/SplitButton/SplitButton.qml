@@ -12,6 +12,7 @@ Item {
     property bool iconOnly: false
     property string variant: "filled"
     property string size: "small"
+    property real spacing: Appearance.splitButton.spacing
     property string menuVariant: "standard"
     property string selectionMode: "action"
     property alias containerColor: leading.containerColor
@@ -26,7 +27,7 @@ Item {
     readonly property bool rtl: LayoutMirroring.enabled || Qt.application.layoutDirection === Qt.RightToLeft
     readonly property var sizeToken: Object.prototype.hasOwnProperty.call(Appearance.splitButton.sizes, size)
         ? Appearance.splitButton.sizes[size] : null
-    readonly property bool valid: !!sizeToken && leading.valid && !leading.isText && trailing.valid
+    readonly property bool valid: Number.isFinite(spacing) && spacing >= 0 && !!sizeToken && leading.valid && !leading.isText && trailing.valid
         && (!iconOnly || leading.showIcon) && menu.valid
     signal clicked()
     signal triggered(var path)
@@ -35,12 +36,13 @@ Item {
     function close() { menu.close(); }
 
     visible: valid
-    implicitWidth: valid ? Math.ceil(leading.implicitWidth) + Appearance.splitButton.spacing + trailing.width : 0
+    implicitWidth: valid ? Math.ceil(leading.implicitWidth) + root.spacing + trailing.width : 0
     implicitHeight: valid ? Math.max(leading.implicitHeight, trailing.implicitHeight) : 0
     Layout.minimumWidth: implicitWidth
     Layout.minimumHeight: implicitHeight
 
     component Segment: Button {
+        _minimumWidth: Appearance.button.minimumTarget
         id: segment
         required property bool primary
         readonly property bool openSegment: !primary && root.expanded
@@ -76,8 +78,8 @@ Item {
         readonly property real endPadding: root.sizeToken ? root.sizeToken.endPadding : 0
         leftPadding: root.rtl ? endPadding : contentPadding
         rightPadding: root.rtl ? contentPadding : endPadding
-        width: Math.max(implicitWidth, root.width - trailing.width - Appearance.splitButton.spacing)
-        x: root.rtl ? trailing.width + Appearance.splitButton.spacing : 0
+        width: Math.max(implicitWidth, root.width - trailing.width - root.spacing)
+        x: root.rtl ? trailing.width + root.spacing : 0
         onClicked: root.clicked()
     }
 
@@ -90,7 +92,7 @@ Item {
         _iconOnly: true
         iconSize: root.sizeToken ? root.sizeToken.arrow : -1
         width: Math.max(Appearance.button.minimumTarget, root.sizeToken ? root.sizeToken.width : 0)
-        x: root.rtl ? 0 : leading.width + Appearance.splitButton.spacing
+        x: root.rtl ? 0 : leading.width + root.spacing
         readonly property real shift: root.sizeToken ? (root.rtl ? 1 : -1) * root.sizeToken.shift * (1 - progress) : 0
         leftPadding: Math.max(0, 2 * shift)
         rightPadding: Math.max(0, -2 * shift)

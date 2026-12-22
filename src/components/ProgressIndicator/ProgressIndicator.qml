@@ -11,21 +11,21 @@ Item {
     property bool trackVisible: true
     property bool stopIndicatorVisible: true
 
-    property real activeThickness: spec.activeThickness
+    property real strokeWidth: spec.activeThickness
     property real trackThickness: spec.trackThickness
     property real gapSize: spec.gapSize
     property real stopIndicatorSize: spec.stopSize
     property real waveAmplitude: isCircular ? spec.circularWaveAmplitude : spec.linearWaveAmplitude
     property real wavelength: isCircular
-        ? Math.max(spec.circularWavelength, activeThickness * 3)
+        ? Math.max(spec.circularWavelength, strokeWidth * 3)
         : (_playingIndeterminate
-            ? Math.max(spec.linearIndeterminateWavelength, activeThickness * 3.5)
+            ? Math.max(spec.linearIndeterminateWavelength, strokeWidth * 3.5)
             : spec.linearWavelength)
     property real waveSpeed: wavelength
 
-    property color indicatorColor: spec.indicatorColor
+    property color color: spec.indicatorColor
     property color trackColor: spec.trackColor
-    property color stopIndicatorColor: indicatorColor
+    property color stopIndicatorColor: color
 
     readonly property QtObject spec: Appearance.progressIndicator
     readonly property ProgressMath math: ProgressMath {}
@@ -34,7 +34,7 @@ Item {
     readonly property real clampedProgress: determinate ? Math.max(0, Math.min(1, progress)) : 0
     readonly property bool _playingIndeterminate: !determinate || _handoffStage === 1
     readonly property real _displayedProgress: _handoffStage === 2 ? clampedProgress * _handoffFraction : clampedProgress
-    readonly property real maxStroke: Math.max(activeThickness, trackVisible ? trackThickness : 0)
+    readonly property real maxStroke: Math.max(strokeWidth, trackVisible ? trackThickness : 0)
     readonly property real _circularNominalSize: {
         const strokeDelta = Math.max(0, maxStroke - spec.activeThickness);
         const centerDiameter = wavy
@@ -48,7 +48,7 @@ Item {
     readonly property bool valid: (variant === "linear" || variant === "circular")
         && (determinate || Number.isNaN(progress))
         && Number.isInteger(showDelay) && showDelay >= 0
-        && Number.isFinite(activeThickness) && activeThickness > 0
+        && Number.isFinite(strokeWidth) && strokeWidth > 0
         && Number.isFinite(trackThickness) && trackThickness >= 0
         && Number.isFinite(gapSize) && gapSize >= 0
         && Number.isFinite(stopIndicatorSize) && stopIndicatorSize >= 0
@@ -281,13 +281,13 @@ Item {
     }
     onTrackVisibleChanged: canvas.requestPaint()
     onStopIndicatorVisibleChanged: canvas.requestPaint()
-    onActiveThicknessChanged: canvas.requestPaint()
+    onStrokeWidthChanged: canvas.requestPaint()
     onTrackThicknessChanged: canvas.requestPaint()
     onGapSizeChanged: canvas.requestPaint()
     onStopIndicatorSizeChanged: canvas.requestPaint()
     onWaveAmplitudeChanged: { syncAmplitude(false); canvas.requestPaint(); }
     onWavelengthChanged: canvas.requestPaint()
-    onIndicatorColorChanged: canvas.requestPaint()
+    onColorChanged: canvas.requestPaint()
     onTrackColorChanged: canvas.requestPaint()
     onStopIndicatorColorChanged: canvas.requestPaint()
 
@@ -359,7 +359,7 @@ Item {
             const h = height;
             if (w <= 0 || h <= 0) return;
             const cy = h * 0.5;
-            const actStroke = Math.min(h, root.activeThickness);
+            const actStroke = Math.min(h, root.strokeWidth);
             const trkStroke = Math.min(h, root.trackThickness);
             const actCap = actStroke * 0.5;
             const trkCap = trkStroke * 0.5;
@@ -420,7 +420,7 @@ Item {
                     }
                 }
 
-                ctx.strokeStyle = root.indicatorColor;
+                ctx.strokeStyle = root.color;
                 ctx.lineWidth = actStroke;
                 for (let i = 0; i < bars.length; ++i) {
                     strokeLinearWave(ctx, bars[i][0], bars[i][1], cy, ampPx, wl, phaseShift);
@@ -447,7 +447,7 @@ Item {
 
                 // Active indicator: hidden at exact 0%, appears as a dot as soon as progress > 0.
                 if (hasActive) {
-                    ctx.strokeStyle = root.indicatorColor;
+                    ctx.strokeStyle = root.color;
                     ctx.lineWidth = actStroke;
                     strokeLinearWave(ctx, x0, x1, cy, ampPx, wl, phaseShift);
                 }
@@ -482,7 +482,7 @@ Item {
             const cy = height * 0.5;
             const nominalSize = root._circularNominalSize;
             const sizeScale = nominalSize > 0 ? side / nominalSize : 1;
-            const actStroke = Math.min(side * 0.45, root.activeThickness * sizeScale);
+            const actStroke = Math.min(side * 0.45, root.strokeWidth * sizeScale);
             const trkStroke = Math.min(side * 0.45, root.trackThickness * sizeScale);
             const actCap = actStroke * 0.5;
             const trkCap = trkStroke * 0.5;
@@ -541,13 +541,13 @@ Item {
 
             // Circular active indicator: hidden at 0%, appears as a dot at 12 o'clock as soon as progress > 0.
             if (hasActive) {
-                ctx.strokeStyle = root.indicatorColor;
+                ctx.strokeStyle = root.color;
                 ctx.lineWidth = actStroke;
                 if (sweepRad <= 0.002) {
                     const r0 = rMid + ampPx * Math.cos(root._wavePhase * Math.PI * 2);
                     const dx = cx + r0 * Math.cos(startRad);
                     const dy = cy + r0 * Math.sin(startRad);
-                    ctx.fillStyle = root.indicatorColor;
+                    ctx.fillStyle = root.color;
                     ctx.beginPath();
                     ctx.arc(dx, dy, actCap, 0, Math.PI * 2);
                     ctx.fill();

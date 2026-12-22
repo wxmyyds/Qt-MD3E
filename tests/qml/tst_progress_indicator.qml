@@ -50,13 +50,13 @@ Rectangle {
 
             indicator.wavy = true;
             compare(indicator.implicitHeight, 10);
-            indicator.activeThickness = 8;
+            indicator.strokeWidth = 8;
             indicator.trackThickness = 8;
             compare(indicator.implicitHeight, 14);
             indicator.wavy = false;
             compare(indicator.implicitHeight, 8);
 
-            indicator.activeThickness = Appearance.progressIndicator.activeThickness;
+            indicator.strokeWidth = Appearance.progressIndicator.activeThickness;
             indicator.trackThickness = Appearance.progressIndicator.trackThickness;
             indicator.variant = "circular";
             compare(indicator.implicitWidth, 40);
@@ -64,7 +64,7 @@ Rectangle {
             indicator.wavy = true;
             verify(Math.abs(indicator.implicitWidth - 48) < 0.01);
 
-            indicator.activeThickness = 8;
+            indicator.strokeWidth = 8;
             indicator.trackThickness = 8;
             verify(Math.abs(indicator.implicitWidth - 52) < 0.01);
             compare(indicator.wavelength, 24);
@@ -76,10 +76,10 @@ Rectangle {
         function test_themeAndPassThrough_data() { return [{ tag: "light" }, { tag: "dark" }]; }
         function test_themeAndPassThrough(data) {
             Theme.setThemeMode(data.tag);
-            compare(indicator.indicatorColor, Theme.colors.primary);
+            compare(indicator.color, Theme.colors.primary);
             compare(indicator.trackColor, Theme.colors.secondaryContainer);
             compare(indicator.stopIndicatorColor, Theme.colors.primary);
-            indicator.indicatorColor = Theme.colors.tertiary;
+            indicator.color = Theme.colors.tertiary;
             compare(indicator.stopIndicatorColor, Theme.colors.tertiary);
 
             const before = behind.clicks;
@@ -134,6 +134,11 @@ Rectangle {
             compare(indicator._handoffFraction, 1);
         }
 
+        function test_circularEasing() {
+            const math = indicator.math;
+            fuzzyCompare(math.circularIndeterminateState(1500).sweep, 0.485, 0.001);
+            fuzzyCompare(math.circularIndeterminateState(4500).sweep, 0.87 - 0.77 * math.standard(0.5), 0.001);
+        }
         function test_indeterminateAndHandoffCircular() {
             indicator.variant = "circular";
             indicator.wavy = true;
@@ -175,9 +180,9 @@ Rectangle {
             indicator.progress = 0.4;
             verify(indicator.valid);
 
-            indicator.activeThickness = 0;
+            indicator.strokeWidth = 0;
             verify(!indicator.valid);
-            indicator.activeThickness = 4;
+            indicator.strokeWidth = 4;
             verify(indicator.valid);
         }
 
@@ -185,7 +190,7 @@ Rectangle {
             Theme.setThemeMode("light");
             indicator.width = 200;
             indicator.height = 8;
-            indicator.activeThickness = 8;
+            indicator.strokeWidth = 8;
             indicator.trackThickness = 8;
             indicator.progress = 0;
             wait(40);

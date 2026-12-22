@@ -23,7 +23,7 @@ Item {
             const first = list.itemAtIndex(0);
             compare(list.variant, "segmented"); verify(first.expandable);
             const label = findChild(first, "listLabel");
-            tryVerify(() => label.visible && label.height > 0 && first.headerHeight === 64);
+            tryVerify(() => label.visible && label.height > 0 && first.headerHeight === 72);
             compare(label.text, "阅读计划");
             mouseClick(first); tryVerify(() => first.height > first.headerHeight);
             mouseClick(first, 20, 20); tryCompare(first, "height", first.headerHeight);

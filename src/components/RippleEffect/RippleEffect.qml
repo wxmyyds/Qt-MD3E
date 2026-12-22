@@ -12,6 +12,8 @@ Item {
     property int expandDuration: Appearance.interaction.rippleExpandDuration
     property int fadeOutDuration: Appearance.interaction.rippleFadeOutDuration
     property real startRadiusFactor: Appearance.interaction.rippleStartRadiusFactor
+    property bool bounded: true
+    property real radius: Math.hypot(width, height) / 2 + (bounded ? Appearance.interaction.rippleRadiusPadding : 0)
     property real shapeRadius: 0
     property real leftRadius: shapeRadius
     property real rightRadius: shapeRadius
@@ -19,10 +21,10 @@ Item {
     readonly property bool active: canvas.started
     readonly property real progress: canvas.travel
     readonly property real alpha: canvas.strength
-    readonly property real centerX: active ? canvas.origin.x + (width / 2 - canvas.origin.x) * progress : width / 2
-    readonly property real centerY: active ? canvas.origin.y + (height / 2 - canvas.origin.y) * progress : height / 2
-    readonly property real targetDiameter: active ? Math.hypot(width, height) + 2 * Appearance.interaction.rippleRadiusPadding : 0
-    readonly property real radius: active ? (1 - canvas.growth) * Math.max(width, height) * startRadiusFactor
+    readonly property real centerX: active && bounded ? canvas.origin.x + (width / 2 - canvas.origin.x) * progress : width / 2
+    readonly property real centerY: active && bounded ? canvas.origin.y + (height / 2 - canvas.origin.y) * progress : height / 2
+    readonly property real targetDiameter: active && Number.isFinite(radius) ? 2 * Math.max(0, radius) : 0
+    readonly property real currentRadius: active ? (1 - canvas.growth) * Math.min(targetDiameter / 2, Math.max(width, height) * startRadiusFactor)
         + canvas.growth * targetDiameter / 2 : 0
 
     function startAt(x, y) {
@@ -52,7 +54,8 @@ Item {
     onColorChanged: if (active) canvas.requestPaint()
     onLeftRadiusChanged: if (active) canvas.requestPaint()
     onRightRadiusChanged: if (active) canvas.requestPaint()
-    onRadiusChanged: if (active) canvas.requestPaint()
+    onCurrentRadiusChanged: if (active) canvas.requestPaint()
+    onBoundedChanged: if (active) canvas.requestPaint()
     onCenterXChanged: if (active) canvas.requestPaint()
     onCenterYChanged: if (active) canvas.requestPaint()
 
@@ -94,7 +97,9 @@ Item {
 
     Canvas {
         id: canvas
-        anchors.fill: parent
+        anchors.centerIn: parent
+        width: root.bounded ? root.width : Math.ceil(root.targetDiameter)
+        height: root.bounded ? root.height : width
         visible: root.active
         opacity: root.effectOpacity * root.alpha
         antialiasing: true
@@ -132,21 +137,23 @@ Item {
             if (!root.active || width <= 0 || height <= 0)
                 return;
 
-            const limit = Math.min(width, height) / 2;
-            const left = Math.max(0, Math.min(root.leftRadius, limit));
-            const right = Math.max(0, Math.min(root.rightRadius, limit));
-            ctx.beginPath();
-            ctx.moveTo(left, 0);
-            ctx.arcTo(width, 0, width, height, right);
-            ctx.arcTo(width, height, 0, height, right);
-            ctx.arcTo(0, height, 0, 0, left);
-            ctx.arcTo(0, 0, width, 0, left);
-            ctx.closePath();
-            ctx.clip();
+            if (root.bounded) {
+                const limit = Math.min(width, height) / 2;
+                const left = Math.max(0, Math.min(root.leftRadius, limit));
+                const right = Math.max(0, Math.min(root.rightRadius, limit));
+                ctx.beginPath();
+                ctx.moveTo(left, 0);
+                ctx.arcTo(width, 0, width, height, right);
+                ctx.arcTo(width, height, 0, height, right);
+                ctx.arcTo(0, height, 0, 0, left);
+                ctx.arcTo(0, 0, width, 0, left);
+                ctx.closePath();
+                ctx.clip();
+            }
 
             ctx.fillStyle = root.color;
             ctx.beginPath();
-            ctx.arc(root.centerX, root.centerY, Math.max(0, root.radius), 0, Math.PI * 2);
+            ctx.arc(root.centerX - x, root.centerY - y, Math.max(0, root.currentRadius), 0, Math.PI * 2);
             ctx.fill();
         }
     }

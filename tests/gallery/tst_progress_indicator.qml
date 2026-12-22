@@ -30,7 +30,7 @@ Item {
             compare(current.implicitHeight, 10);
 
             get("progress-thick").click();
-            compare(current.activeThickness, 8);
+            compare(current.strokeWidth, 8);
             compare(current.implicitHeight, 14);
             get("progress-thick").click();
 

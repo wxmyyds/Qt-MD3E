@@ -41,7 +41,7 @@ M.Carousel {
 | `uncontained` | 等宽，末端允许只显示下一项的一部分 | 自由滚动 |
 | `uncontainedMultiAspectRatio` | 等高，按每项的 `aspectRatio`（宽除以高）计算宽度 | 自由滚动 |
 | `hero` | 一个主项和一个预览项 | 一次最多切换一项 |
-| `centerAlignedHero` | 主项居中，两侧预览；首尾不循环补位 | 一次最多切换一项 |
+| `centerAlignedHero` | 至少三项时主项居中，两项时从起始侧排布；首尾不循环补位 | 一次最多切换一项 |
 | `fullScreen` | 纵向铺满竖屏视口，无外边距、无圆角，页间距 16 | 一次最多切换一页 |
 
 尺寸为 Qt 逻辑像素。横向默认项高 200，上下各留 8，起始留白 16，项间距 8；动态排布的末端也留 16。小项默认宽 48，主题范围 40～56，中项宽度取大小项的平均值。空间或项目数不足时减少预览项。全屏以组件视口判断紧凑或中等宽度竖屏：高大于宽且宽小于 840。宿主负责提供合适的视口。
@@ -59,6 +59,8 @@ M.Carousel {
 | `currentIndex`、只读 `count` | 当前定位索引和模型长度；空数组时索引为 -1。定位不等于激活 |
 | `previous()`、`next()`、`positionViewAtIndex(index)` | 定位相邻项或指定项；忽略越界调用。禁用项仍占据布局位置 |
 | `activated(index)` | 用户激活可用项目时发出；宿主据此执行操作 |
+| `userScrollEnabled: bool` | 默认 `true`。关闭后禁用拖动、滚轮和焦点引起的滚动，可见项仍可激活，程序仍可定位。 |
+| `minSmallItemWidth`、`maxSmallItemWidth` | `real`，默认 40、56 dp。小预览项的宽度范围，最小值须大于零且不大于最大值。 |
 | `preferredItemWidth`、`itemSpacing` | 首选宽度 280，影响多项排布和等宽布局；间距默认横向 8、全屏 16 |
 | `padding`、`verticalPadding` | 横向布局的水平留白和上下留白，默认 16、8 |
 | `outlined`、`reducedMotion` | 默认均为 `false`。减少动效时关闭视差、动态变宽和定位、圆角过渡，横向使用等宽项且不留水平边距；保留输入反馈 |

@@ -213,7 +213,9 @@ QtObject {
         property real hoverRadius: 12
         property real iconSize: 20
         property real avatarSize: 40
-        property real target: 48
+        property real oneLineHeight: 56
+        property real twoLineHeight: 72
+        property real threeLineHeight: 88
         property real labelHeight: 24
         property real supportingHeight: 20
         property real captionHeight: 16
@@ -310,6 +312,7 @@ QtObject {
     }
 
     readonly property QtObject chip: QtObject {
+        property real disabledElevatedContainerOpacity: 0.12
         property real height: 32
         property real minimumTarget: 48
         property real minimumSplitWidth: 88
@@ -544,7 +547,7 @@ QtObject {
 
     readonly property QtObject buttonGroup: QtObject {
         property real connectedSpacing: 2
-        property real expansion: 0.15
+        property real expandedRatio: 0.15
         property var sizes: ({
             extraSmall: { spacing: 18, inner: 4, pressed: 2 },
             small: { spacing: 12, inner: 8, pressed: 4 },
@@ -555,6 +558,7 @@ QtObject {
     }
 
     readonly property QtObject button: QtObject {
+        property real minWidth: 58
         property real restingElevation: 1
         property real hoveredElevation: 3
         property real minimumTarget: 48
@@ -578,11 +582,11 @@ QtObject {
         property real disabledContainerOpacity: 0.10
         property real disabledContentOpacity: 0.38
         property var sizes: ({
-            extraSmall: { height: 32, widths: { narrow: 28, default: 32, wide: 40 }, icon: 20, square: 12, pressed: 8, outline: 1 },
-            small: { height: 40, widths: { narrow: 32, default: 40, wide: 52 }, icon: 24, square: 12, pressed: 8, outline: 1 },
-            medium: { height: 56, widths: { narrow: 48, default: 56, wide: 72 }, icon: 24, square: 16, pressed: 12, outline: 1 },
-            large: { height: 96, widths: { narrow: 64, default: 96, wide: 128 }, icon: 32, square: 28, pressed: 16, outline: 2 },
-            extraLarge: { height: 136, widths: { narrow: 104, default: 136, wide: 184 }, icon: 40, square: 28, pressed: 16, outline: 3 }
+            extraSmall: { height: 32, widths: { narrow: 28, uniform: 32, wide: 40 }, icon: 20, square: 12, pressed: 8, outline: 1 },
+            small: { height: 40, widths: { narrow: 32, uniform: 40, wide: 52 }, icon: 24, square: 12, pressed: 8, outline: 1 },
+            medium: { height: 56, widths: { narrow: 48, uniform: 56, wide: 72 }, icon: 24, square: 16, pressed: 12, outline: 1 },
+            large: { height: 96, widths: { narrow: 64, uniform: 96, wide: 128 }, icon: 32, square: 28, pressed: 16, outline: 2 },
+            extraLarge: { height: 136, widths: { narrow: 104, uniform: 136, wide: 184 }, icon: 40, square: 28, pressed: 16, outline: 3 }
         })
     }
 

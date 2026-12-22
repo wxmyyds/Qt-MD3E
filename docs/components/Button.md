@@ -29,6 +29,7 @@ M.Button {
 | `text`、`iconName` | `text` 必填，须为非空单行纯文本，同时用作无障碍名称。`iconName` 默认为空，指定后显示前置图标。 |
 | `variant`、`size`、`shape` | 默认 `filled`、`small`、`round`。配色与尺寸见下表，形状也可选 `square`。 |
 | `checkable`、`checked` | 默认是普通按钮，响应 `clicked()`。设 `checkable: true` 后用 `checked` 读写选择，用户切换时发出 `toggled()`，不要在 `onClicked` 中再次取反。 |
+| `contentPadding: real` | 每侧水平内边距，默认取当前尺寸令牌。可设非负有限值；非对称布局用 Qt 的 `leftPadding`、`rightPadding`。 |
 | `fontSize`、`iconSize` | 默认均为 `-1`，正数覆盖字号或图标尺寸。只读 `effectiveFontSize`、`effectiveIconSize` 给出实际值。 |
 | `selected`、`valid` | 只读。`selected` 等于 `checkable && checked`。标签无效、样式或尺寸不受支持、形状未知，或在 `text` 配色下启用切换时，`valid` 为假。 |
 
@@ -46,7 +47,7 @@ M.Button {
 | `large` | 96 | 48 | 32 / 12 | 28 / 16 | 2 | `headlineSmall` |
 | `extraLarge` | 136 | 64 | 40 / 16 | 28 / 16 | 3 | `headlineLarge` |
 
-圆形轮廓的半径为容器高度的一半。`containerHeight` 允许随过大的内容增高。隐式尺寸和布局最小尺寸保证至少 48 × 48 的交互区域（`Appearance.button.minimumTarget`）；最小两档 的视觉容器在其中垂直居中，透明边缘也可点击。布局应预留焦点环空间，避免强制缩小控件或裁切过长的标签。
+圆形轮廓的半径为容器高度的一半。`containerHeight` 允许随过大的内容增高。隐式尺寸和布局最小尺寸保证至少 48 × 48 的交互区域（`Appearance.button.minimumTarget`）；普通按钮还遵循 `ButtonDefaults.MinWidth` 的 58 dp 最小宽度（`Appearance.button.minWidth`），切换按钮和拆分按钮各段不额外加宽。最小两档的视觉容器在其中垂直居中，透明边缘也可点击。布局应预留焦点环空间，避免强制缩小控件或裁切过长的标签。
 
 内容按实际宽度测量，加宽时整组居中。将 Qt 布局镜像传递给子项时，前置图标位于右侧。选中时 `round` 与 `square` 互换，按下时统一采用表中按下圆角，释放或取消后恢复。切换按钮未选中时用线框图标，选中及普通按钮用填充图标。
 

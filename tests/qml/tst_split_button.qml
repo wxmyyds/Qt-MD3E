@@ -83,6 +83,15 @@ Item {
             tryCompare(arrow, "rotation", 180);
             fuzzyCompare(arrow.mapToItem(tail, arrow.width / 2, 0).x, data.w / 2, 0.5);
         }
+        function test_spacing() {
+            const original = split.width;
+            split.spacing = 6;
+            compare(tail.x - main.width, 6);
+            compare(split.width, original + 4);
+            split.spacing = -1;
+            verify(!split.valid);
+        }
+
         function test_actions() {
             verify(split.valid);
             compare(split.size, "small");

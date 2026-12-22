@@ -8,6 +8,7 @@ Item {
     property string variant: "standard"
     property string size: "small"
     property string shape: "round"
+    property real expandedRatio: Appearance.buttonGroup.expandedRatio
     property string selectionMode: connected ? "single" : "independent"
     property bool selectionRequired: false
     property bool mirrored: LayoutMirroring.enabled || Qt.application.layoutDirection === Qt.RightToLeft
@@ -16,6 +17,7 @@ Item {
     readonly property var sizeToken: Object.prototype.hasOwnProperty.call(Appearance.buttonGroup.sizes, size)
         ? Appearance.buttonGroup.sizes[size] : null
     readonly property bool valid: (connected || variant === "standard") && !!sizeToken
+        && Number.isFinite(expandedRatio) && expandedRatio >= 0
         && (shape === "round" || shape === "square")
         && (selectionMode === "single" || selectionMode === "multiple" || (!connected && selectionMode === "independent"))
     readonly property real spacing: !valid ? 0 : connected ? Appearance.buttonGroup.connectedSpacing : sizeToken.spacing
@@ -105,7 +107,7 @@ Item {
         } else {
             // Exchange width only across shared edges. The outer bounds never animate.
             for (let i = 0; i < count; ++i) {
-                const amount = members[i].background.pressure * bases[i] * Appearance.buttonGroup.expansion;
+                const amount = members[i].background.pressure * bases[i] * expandedRatio;
                 if (amount <= 0)
                     continue;
                 const share = i === 0 || i === count - 1 ? amount : amount / 2;

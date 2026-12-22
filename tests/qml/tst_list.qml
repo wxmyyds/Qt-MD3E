@@ -13,6 +13,7 @@ Rectangle {
         model: 6
         property bool expand: false
         property bool custom: false
+        property bool showOverline: false
         property int disabledIndex: -1
         property int dragIndex: -1
         property int hits: 0
@@ -21,6 +22,7 @@ Rectangle {
         onActionTriggered: (i, action) => secondary = 10 * i + action
         delegate: M.ListItem {
             text: "Item " + index
+            overline: list.showOverline && index === 1 ? "Group" : ""
             enabled: index !== list.disabledIndex
             dragged: index === list.dragIndex
             iconName: list.custom ? "" : "folder"
@@ -59,7 +61,7 @@ Rectangle {
             before.forceActiveFocus(Qt.TabFocusReason);
             list.model = 6; list.variant = "standard"; list.selectionMode = "singleAction";
             list.disabledIndex = -1; list.dragIndex = -1;
-            list.expand = false; list.custom = false; list.dividers = false;
+            list.expand = false; list.custom = false; list.showOverline = false; list.dividers = false;
             list.expandedIndexes = []; list.selectedIndexes = [];
             list.hits = 0; list.secondary = -1; list.currentIndex = 0;
             list.positionViewAtBeginning(); list.forceLayout();
@@ -67,8 +69,8 @@ Rectangle {
         }
         function cleanup() { Theme.reset(); }
         function test_layout() {
-            compare(item(0).width, list.width); compare(item(0).height, 48);
-            compare(item(1).height, 64); list.variant = "segmented";
+            compare(item(0).width, list.width); compare(item(0).height, 56);
+            compare(item(1).height, 72); list.variant = "segmented";
             compare(list.spacing, 2); compare(item(0).topRadius, 16); compare(item(0).bottomRadius, 4);
             compare(item(5).bottomRadius, 16);
             list.dividers = true; verify(!list.valid); list.variant = "standard"; verify(list.valid);
@@ -81,12 +83,12 @@ Rectangle {
         }
         function test_restoreExpansion() {
             list.model = 200; list.expand = true; list.forceLayout();
-            mouseClick(main(1)); tryCompare(item(1), "height", 128);
+            mouseClick(main(1)); tryCompare(item(1), "height", 136);
             compare(main(1).Accessible.description, "Expanded");
             list.currentIndex = 199; list.positionViewAtEnd();
             tryVerify(() => !item(1));
             list.currentIndex = 1; list.positionViewAtBeginning();
-            tryVerify(() => item(1)?.expanded && item(1).height === 128);
+            tryVerify(() => item(1)?.expanded && item(1).height === 136);
         }
         function test_selection() {
             list.selectionMode = "singleSelect";
@@ -106,6 +108,19 @@ Rectangle {
             keyClick(Qt.Key_Tab, Qt.ShiftModifier); verify(main(3).activeFocus);
             mouseClick(main(3)); verify(main(3).activeFocus && !item(3).visualFocus);
         }
+        function test_actionHeight() {
+            list.selectionMode = "multiAction";
+            const row = item(1);
+            list.showOverline = true;
+            list.forceLayout();
+            const button = findChild(row, "listAction1");
+            compare(row.height, 88);
+            tryVerify(() => button.x > 0 && button.height === row.headerHeight);
+            mouseClick(button, 20, button.height - 2);
+            compare(list.secondary, 11);
+            compare(list.hits, 0);
+            list.showOverline = false;
+        }
         function test_actions() {
             list.selectionMode = "multiAction";
             tryVerify(() => findChild(item(1), "listAction1")?.x > 0);
@@ -121,7 +136,7 @@ Rectangle {
         }
         function test_expand() {
             list.expand = true; mouseClick(main(1)); compare(list.expandedIndexes, [1]);
-            tryCompare(item(1), "height", 128); mouseClick(main(1)); tryCompare(item(1), "height", 64);
+            tryCompare(item(1), "height", 136); mouseClick(main(1)); tryCompare(item(1), "height", 72);
             compare(list.expandedIndexes, []);
         }
         function test_scroll() {

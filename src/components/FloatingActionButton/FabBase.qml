@@ -32,7 +32,7 @@ T.AbstractButton {
         && !!_palette
     readonly property real effectiveIconSize: sizeToken ? (iconSize > 0 ? iconSize : sizeToken.icon) : 0
     readonly property real effectiveRadius: sizeToken ? sizeToken.radius : 0
-    readonly property real fabElevation: embedded || !enabled ? 0 : down ? Appearance.fab.pressedElevation
+    readonly property real elevation: embedded || !enabled ? 0 : down ? Appearance.fab.pressedElevation
         : visualFocus ? Appearance.fab.focusedElevation
         : hovered ? Appearance.fab.hoveredElevation : Appearance.fab.restingElevation
     readonly property var _palette: {
@@ -93,7 +93,7 @@ T.AbstractButton {
 
         SurfaceShadow {
             objectName: "fabShadow"
-            targetElevation: root.fabElevation
+            targetElevation: root.elevation
             leftCorner: surface.topLeftRadius
             tint: root.shadowColor
             blur: Appearance.fab.shadowBlur * elevation / Appearance.fab.restingElevation

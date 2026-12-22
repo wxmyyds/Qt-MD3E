@@ -31,7 +31,7 @@ T.Button {
     z: visualFocus ? 2 : lifted ? 1 : 0
     enabled: entry?.enabled !== false
     padding: 0
-    focusPolicy: Qt.StrongFocus
+    focusPolicy: view.userScrollEnabled || onScreen ? Qt.StrongFocus : Qt.NoFocus
     hoverEnabled: true
     Accessible.role: Accessible.Button
     Accessible.name: entry.text

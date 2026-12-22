@@ -21,6 +21,22 @@ Rectangle {
         name: "RippleEffect"
         when: windowShown
 
+        function test_unboundedAndRadius() {
+            const r = createTemporaryObject(rippleComponent, surface, {
+                x: 60, y: 26, bounded: false, color: "white", effectOpacity: 1,
+                fadeInDuration: 0, expandDuration: 0
+            });
+            r.startAt(0, 0);
+            compare(r.centerX, 60);
+            compare(r.centerY, 24);
+            compare(r.currentRadius, Math.hypot(120, 48) / 2);
+            tryVerify(() => grabImage(surface).red(120, 15) > 240);
+            r.radius = 12;
+            compare(r.currentRadius, 12);
+            tryVerify(() => grabImage(surface).red(120, 15) === 0);
+            verify(grabImage(surface).red(120, 50) > 240);
+            r.clear();
+        }
         function test_rippleLifecycle() {
             const ripple = createTemporaryObject(rippleComponent, surface);
             verify(ripple);
@@ -34,7 +50,7 @@ Rectangle {
             verify(ripple.active);
             compare(ripple.centerX, 30);
             compare(ripple.centerY, 20);
-            compare(ripple.radius, Math.max(ripple.width, ripple.height)
+            compare(ripple.currentRadius, Math.max(ripple.width, ripple.height)
                 * Appearance.interaction.rippleStartRadiusFactor);
             verify(ripple.targetDiameter > Math.hypot(ripple.width, ripple.height));
             ripple.finish();
@@ -49,7 +65,7 @@ Rectangle {
             compare(ripple.alpha, 1);
             compare(ripple.centerX, ripple.width / 2);
             compare(ripple.centerY, ripple.height / 2);
-            verify(ripple.radius > ripple.width / 2);
+            verify(ripple.currentRadius > ripple.width / 2);
             wait(150);
             verify(ripple.active);
             ripple.finish();
@@ -94,8 +110,8 @@ Rectangle {
             compare(paints, 0);
             r.width = 220;
             compare(r.centerX, 110);
-            compare(r.radius, Math.hypot(220, 40) / 2 + 10);
-            compare(r.targetDiameter, r.radius * 2);
+            compare(r.currentRadius, Math.hypot(220, 40) / 2 + 10);
+            compare(r.targetDiameter, r.currentRadius * 2);
             tryVerify(() => grabImage(surface).red(213, 20) > 245);
             compare(grabImage(surface).red(1, 1), 0);
             r.shapeRadius = 0;
@@ -127,7 +143,7 @@ Rectangle {
             r.width = 40;
             compare(r.alpha, alpha);
             compare(r.centerX, 20);
-            compare(r.radius, Math.hypot(40, 80) / 2 + 10);
+            compare(r.currentRadius, Math.hypot(40, 80) / 2 + 10);
             tryCompare(r, "active", false);
             compare(r.targetDiameter, 0);
         }
@@ -165,7 +181,7 @@ Rectangle {
             verify(!r.active);
             compare(r.alpha, 0);
             compare(r.progress, 0);
-            compare(r.radius, 0);
+            compare(r.currentRadius, 0);
             r.enabled = true;
             r.startAt(2, 4);
             r.clear();

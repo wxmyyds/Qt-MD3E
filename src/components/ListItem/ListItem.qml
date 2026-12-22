@@ -54,11 +54,13 @@ FocusScope {
     readonly property real bottomRadius: segmented && view && index === view.count - 1 ? spec.outerRadius : inner
     readonly property color ink: !enabled ? Theme.colors.onSurface : dragged ? Theme.colors.onTertiaryContainer : contentColor
     readonly property color detail: !enabled ? Theme.colors.onSurface : dragged ? Theme.colors.onTertiaryContainer : supportingColor
-    readonly property real headerHeight: Math.ceil(Math.max(spec.target,
+    readonly property real minimumHeight: content ? spec.oneLineHeight
+        : (overline && supportingText) || subtitle.lineCount > 1 ? spec.threeLineHeight
+        : overline || supportingText ? spec.twoLineHeight : spec.oneLineHeight
+    readonly property real headerHeight: Math.ceil(Math.max(minimumHeight,
         Math.max(start.height, middle.height, meta.height, endSlot.height) + 2 * spec.verticalPadding,
-        commands.height))
-    readonly property bool alignTop: headerHeight >= spec.verticalPadding * 2 + spec.labelHeight + 2 * spec.supportingHeight
-        || (!content && label.lineCount + (subtitle.visible ? subtitle.lineCount : 0) + Number(!!overline) >= 3)
+        actionCount ? Appearance.iconButton.minimumTarget : 0))
+    readonly property bool alignTop: headerHeight >= (spec.twoLineHeight + spec.threeLineHeight) / 2
 
     width: view ? view.width : 0
     implicitHeight: valid ? headerHeight + reveal.height : 0
@@ -280,7 +282,6 @@ FocusScope {
     Row {
         id: commands
         x: row.rtl ? row.spec.horizontalPadding : row.width - row.spec.horizontalPadding - width
-        y: row.offset(0, height)
         layoutDirection: row.rtl ? Qt.RightToLeft : Qt.LeftToRight
         LayoutMirroring.enabled: false
         Repeater {
@@ -288,6 +289,7 @@ FocusScope {
             model: row.valid ? row.actions : []
             IconButton {
                 id: command
+                height: row.headerHeight
                 objectName: "listAction" + index
                 required property int index
                 required property var modelData

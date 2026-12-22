@@ -42,12 +42,12 @@ ColumnLayout {
 | `progress: real` | 默认 `0`（确定模式 Determinate，按 `[0, 1]` 夹取）。设为 `NaN` 进入不确定模式（Indeterminate）；从 `NaN` 赋值为有限数值时自动执行平滑收尾过渡动效。`±Infinity` 视为无效输入。 |
 | `running: bool` | 默认 `true`。在不确定模式下控制动画运行与显示；设为 `false` 时停止并隐藏。 |
 | `showDelay: int` | 默认 `0`（单位 ms）。不确定模式启动前等待的非负整数毫秒数，避免瞬时任务闪烁。 |
-| `trackVisible: bool` | 默认 `true`。控制背景轨道显隐；将圆形指示器放入小尺寸按钮时，按规范应设为 `false` 并将 `indicatorColor` 设为按钮文字或图标色。 |
+| `trackVisible: bool` | 默认 `true`。控制背景轨道显隐；将圆形指示器放入小尺寸按钮时，按规范应设为 `false` 并将 `color` 设为按钮文字或图标色。 |
 | `stopIndicatorVisible: bool` | 默认 `true`。在线性确定模式下控制轨道末端的停止圆点显隐；仅当轨道与周围表面满足至少 3:1 视觉对比度时才可关闭。 |
-| `activeThickness`、`trackThickness` | 默认均为 4 dp，可按场景调大（例如 8 dp 加粗示例），容器高度或直径自动适配。 |
+| `strokeWidth`、`trackThickness` | 默认均为 4 dp，可按场景调大（例如 8 dp 加粗示例），容器高度或直径自动适配。 |
 | `gapSize`、`stopIndicatorSize` | 默认均为 4 dp，分别控制活动条与轨道之间的留白间隙，以及线性确定模式末端停止圆点直径。 |
 | `waveAmplitude`、`wavelength`、`waveSpeed` | 波浪振幅（线性默认 3 dp、圆形默认 1.6 dp）、波长（线性确定 40 dp / 不确定 20 dp、圆形 15 dp）与每秒推进速度（默认等于波长，即 1 波长/秒）。 |
-| `indicatorColor`、`trackColor`、`stopIndicatorColor` | 默认映射 `Theme.colors.primary`、`Theme.colors.secondaryContainer` 与 `indicatorColor`，支持按实例覆盖。 |
+| `color`、`trackColor`、`stopIndicatorColor` | 默认映射 `Theme.colors.primary`、`Theme.colors.secondaryContainer` 与 `color`，支持按实例覆盖。 |
 | `determinate`、`clampedProgress`、`valid`、`active` | 只读。分别表示是否为确定模式、夹取后的 `[0, 1]` 进度、参数是否合法及当前是否处于显示状态。 |
 
 ## 尺寸、配色与视觉细节
@@ -62,7 +62,7 @@ ColumnLayout {
 ## 动效与过渡
 
 - **确定波浪振幅收放**：当 `wavy: true` 处于确定模式时，进度 `≤ 10%` 或 `≥ 95%` 目标振幅自动归零，中间区间展开至满振幅，切换时以 500 ms 缓动平滑收放。
-- **不确定循环**：线性不确定模式以 1750 ms 为周期交替伸缩推进两段活动条；圆形不确定模式以 6000 ms 为周期在 10%–87% 弧长间呼吸伸缩，同时叠加连续顺时针旋转与每 1500 ms 一次的 90° 强调减速步进。
+- **不确定循环**：线性不确定模式以 1750 ms 为周期交替伸缩推进两段活动条；圆形不确定模式以 6000 ms 为周期在 10%–87% 弧长间伸缩（前 3000 ms 线性展开，后 3000 ms 按标准缓动收起），同时叠加连续顺时针旋转与每 1500 ms 一次的 90° 强调减速步进。
 - **不确定→确定平滑过渡**：当运行中的不确定指示器收到有限 `progress` 值时，线性变体先加速跑完当前周期残段再平滑填充至目标进度，圆形变体将当前弧长与旋转角平滑收拢回 12 点钟起点并对齐目标进度。
 
 ## 无障碍与已确认取舍

@@ -102,7 +102,7 @@ Item {
             fab.contentColor = "#123456";
             compare(label.color, "#123456");
             fab.enabled = false;
-            compare(fab.fabElevation, 0);
+            compare(fab.elevation, 0);
             verify(label.color !== fab.contentColor);
             verify(!findChild(fab, "fabSurfaceRipple").enabled);
         }
@@ -157,10 +157,10 @@ Item {
             let clicks = 0;
             fab.clicked.connect(() => ++clicks);
             mouseMove(fab, 30, 30);
-            tryCompare(fab, "fabElevation", 8);
+            tryCompare(fab, "elevation", 8);
             mousePress(fab);
             verify(fab.down && findChild(fab, "fabSurfaceRipple").active);
-            compare(fab.fabElevation, 6);
+            compare(fab.elevation, 6);
             mouseRelease(fab);
             compare(clicks, 1);
             mouseMove(scene, scene.width - 1, scene.height - 1);

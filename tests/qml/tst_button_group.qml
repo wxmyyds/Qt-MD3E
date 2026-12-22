@@ -181,6 +181,20 @@ Item {
             tryCompare(a.background, "topRightRadius", data.height / 2);
         }
 
+        function test_expandedRatio() {
+            const g = make({size: "medium", expandedRatio: 0});
+            const b = g.buttons[1];
+            const width = b.width;
+            mousePress(b);
+            tryCompare(b.background, "pressure", 1);
+            compare(b.width, width);
+            g.expandedRatio = 0.1;
+            fuzzyCompare(b.width, width * 1.1, 0.01);
+            mouseRelease(b);
+            g.expandedRatio = -1;
+            verify(!g.valid);
+        }
+
         function test_standardPress() {
             const g = make({size: "medium"});
             const [a, b, c] = g.buttons;

@@ -73,7 +73,7 @@ Item {
             touch.press(0, host, 50, 60).commit();
             tryVerify(() => demo.active);
             tryCompare(demo, "progress", 1);
-            compare(demo.radius, Math.hypot(host.width, host.height) / 2 + 10);
+            compare(demo.currentRadius, Math.hypot(host.width, host.height) / 2 + 10);
             touch.release(0, host, 50, 60).commit();
             tryCompare(demo, "active", false);
         }

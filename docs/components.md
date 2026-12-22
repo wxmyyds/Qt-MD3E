@@ -9,9 +9,9 @@
 | 组件 | 用途 | 变体与配置 |
 | --- | --- | --- |
 | [Button](components/Button.md) | 带文字的普通或切换按钮，可带前置图标；普通 `filled` 悬停只显示状态层 | `elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；圆形或方形，五档尺寸 |
-| [IconButton](components/IconButton.md) | 仅显示图标的普通或切换按钮，`text` 提供无障碍名称与提示 | `filled`、`tonal`、`outlined`、`standard`；五档尺寸，`narrow`、`default`、`wide` 三档宽度 |
-| [ButtonGroup](components/ButtonGroup.md) | 单行组合文字按钮和图标按钮，支持方向键导航，悬停不额外抬升 | `standard` 支持独立、单选、多选；`connected` 支持单选、多选，可要求保留选择 |
-| [SplitButton](components/SplitButton.md) | 主段执行操作，尾段打开相关菜单，支持键盘和 RTL | 五档尺寸，四种配色；主段支持文字、图文或仅图标；菜单支持操作、单选、多选及级联 |
+| [IconButton](components/IconButton.md) | 仅显示图标的普通或切换按钮，`text` 提供无障碍名称与提示 | `filled`、`tonal`、`outlined`、`standard`；五档尺寸，`widthOption` 支持 `narrow`、`uniform`、`wide` |
+| [ButtonGroup](components/ButtonGroup.md) | 单行组合文字按钮和图标按钮，支持方向键导航，悬停不额外抬升 | `standard` 支持独立、单选、多选及按压扩展比例 `expandedRatio`；`connected` 支持单选、多选，可要求保留选择 |
+| [SplitButton](components/SplitButton.md) | 主段执行操作，尾段打开相关菜单，支持键盘和 RTL | 五档尺寸，四种配色，段间距 `spacing` 默认 2 dp；主段支持文字、图文或仅图标；菜单支持操作、单选、多选及级联 |
 
 ## 悬浮操作
 
@@ -26,10 +26,10 @@
 | 组件 | 用途 | 变体与配置 |
 | --- | --- | --- |
 | [Card](components/Card.md) | 将同一主题的内容和操作放入自由布局的卡片，可选整卡点击或卡内独立操作 | `filled`、`elevated`、`outlined`；支持拖动状态、键盘焦点和禁用配色 |
-| [Carousel](components/Carousel.md) | 按需加载自由内容委托，支持拖动、连续滚动、键盘和 RTL | 多项浏览、无边界、多宽高比无边界、主项、居中主项、全屏；支持减少动效 |
+| [Carousel](components/Carousel.md) | 按需加载自由内容委托，支持拖动、连续滚动、键盘和 RTL | 多项浏览、无边界、多宽高比无边界、主项、居中主项、全屏；支持减少动效和独立控制用户滚动 |
 | [Divider](components/Divider.md) | 用细线区分内容组或并排区域 | 水平、垂直；通栏、单端或双端缩进，支持 RTL 及线厚和颜色覆盖 |
 | [List](components/List.md) | 按需加载列表项，管理键盘导航、选择和展开 | 标准、分段；单操作、多操作、单选、多选、只读 |
-| [ListItem](components/ListItem.md) | 为列表展示文字、头像、图标和操作 | 前置、正文、尾部插槽，支持展开内容、禁用、拖动态和 RTL |
+| [ListItem](components/ListItem.md) | 为列表展示文字、头像、图标和操作 | 前置、正文、尾部插槽；按内容采用 56、72、88 dp 最小行高，尾部操作覆盖主行高度 |
 
 ## 选择控件
 
@@ -38,13 +38,13 @@
 | [CheckBox](components/CheckBox.md) | 在相关选项中多选，或用父项汇总、全选和清空 | 二态、半选、错误和禁用；可点击标签、独立方框、键盘和 RTL |
 | [Chip](components/Chip.md) | 筛选内容或表示用户输入，主操作与尾部操作独立 | 筛选标签支持描边、抬升、菜单和移除；输入标签支持图标、头像和移除 |
 | [DatePicker](components/DatePicker.md) | 选择或键入公历日期，支持键盘导航、滑动切月与日期上下限校验 | 停靠式日期选择器、模态日期选择器、模态日期输入框；两种模态支持单日与范围，可互相切换 |
-| [TimePicker](components/TimePicker.md) | 拖动滚轮、点选表盘或键入时分，支持键盘操作和 12/24 小时制，时段固定显示 AM/PM | 滚轮时间选择器和输入式时间选择器可内联或模态；表盘时间选择器仅模态，可切换手输并保留草稿 |
+| [TimePicker](components/TimePicker.md) | 拖动滚轮、点选表盘或键入时分，支持键盘操作和 12/24 小时制，时段固定显示 AM/PM | 滚轮时间选择器和输入式时间选择器可内联或模态；表盘仅模态，点按吸附至 5 分钟，拖动精确到分钟 |
 
 ## 导航
 
 | 组件 | 用途 | 变体与配置 |
 | --- | --- | --- |
-| [NavigationBar](components/NavigationBar.md) | 固定在紧凑或中等窗口底部切换 3–6 个顶层目的地，无阴影 | 垂直堆叠（平分宽度）或水平并排（固定等宽居中）；支持数据数组与子组件声明、徽标、字号缩放和 RTL |
+| [NavigationBar](components/NavigationBar.md) | 底部导航，垂直布局 3–5 项，水平布局最多 6 项，无阴影 | 垂直堆叠（平分宽度）或水平并排（固定等宽居中）；支持数据数组与子组件声明、徽标、字号缩放和 RTL |
 | [NavigationBarItem](components/NavigationBarItem.md) | 声明导航栏中的单个目的地，承载图标、标签、胶囊指示器与可选徽标 | 选中时胶囊从图标中心水平展开，图标填充、标签加粗；状态层、涟漪和键盘焦点环收敛于胶囊区域 |
 | [NavigationRail](components/NavigationRail.md) | 在窗口起始侧切换 3–7 个主目的地 | 收起、标准展开与模态展开，支持隐藏、菜单、内嵌 FAB、次级目的地及 RTL |
 | [NavigationRailItem](components/NavigationRailItem.md) | 声明可整行激活的导航轨目的地 | 收起时上下排列，展开时图文并排，支持徽标、分组标题和预选 |
@@ -53,19 +53,19 @@
 
 | 组件 | 用途 | 变体与配置 |
 | --- | --- | --- |
-| [Dialog](components/Dialog.md) | 阻断背景交互，提示重要信息、确认操作或编辑表单 | 显式选择基本对话框或全屏对话框，后者始终覆盖当前窗口；支持自定义正文、校验和未保存修改确认 |
+| [Dialog](components/Dialog.md) | 阻断背景交互，提示重要信息、确认操作或编辑表单 | 显式选择基本对话框或全屏对话框，后者覆盖当前窗口，保存操作始终可用并在提交时校验 |
 | [Menu](components/Menu.md) | 从按下点、控件或指定坐标展开，支持分组、级联和键盘导航 | `standard`、`vibrant` 两种配色；操作、单选、多选；可滚动时指示条常驻 |
 | [Tooltip](components/Tooltip.md) | 提供操作标签或补充说明 | `plain` 显示简短文字；`rich` 支持标题、正文、最多两个文字操作和常驻显示 |
 | [Badge](components/Badge.md) | 在宿主图标末端提示未读、数量或状态 | 小圆点、大徽标（数字、`999+` 或短文本），支持从右向左布局（RTL） |
 | [LoadingIndicator](components/LoadingIndicator.md) | 用 7 种 M3 形状循环形变旋转提示短时加载，也支持 0..1 进度驱动 | 默认无容器、带圆形容器；支持 24–240 dp 等比缩放与延迟显示防闪烁 |
-| [ProgressIndicator](components/ProgressIndicator.md) | 实时显示较长任务进度，支持从不确定平滑过渡为确定进度 | `linear`、`circular`；平直或波浪形状，可配置线宽、波长、轨道与停止点 |
+| [ProgressIndicator](components/ProgressIndicator.md) | 实时显示较长任务进度，支持从不确定平滑过渡为确定进度 | `linear`、`circular`；平直或波浪形状，可配置 `color`、`strokeWidth`、波长、轨道与停止点 |
 
 ## 交互反馈
 
 | 组件 | 用途 | 变体与配置 |
 | --- | --- | --- |
 | [StateLayer](components/StateLayer.md) | 绘制一个生效的交互状态层，禁用时立即隐藏 | `hovered`、`focused`、`pressed`、`dragged`；`activeState` 表示当前状态 |
-| [RippleEffect](components/RippleEffect.md) | 从按下点扩散到表面中心，长按保持，释放后淡出 | 有界涟漪；可配置颜色、圆角、强度、初始半径系数和时长 |
+| [RippleEffect](components/RippleEffect.md) | 按下时扩散，长按保持，释放后淡出 | `bounded` 默认有界，无界时从中心扩散；可指定目标 `radius`，读取 `currentRadius` |
 
 ## 共用规则
 

@@ -45,9 +45,9 @@ Item {
             compare(b.height, Math.max(48, data.h));
             compare(b.background.height, data.h);
             compare(b.contentItem.iconSize, data.icon);
-            const widths = ["narrow", "default", "wide"];
+            const widths = ["narrow", "uniform", "wide"];
             for (let i = 0; i < widths.length; ++i) {
-                b.widthMode = widths[i];
+                b.widthOption = widths[i];
                 compare(b.width, Math.max(48, data.widths[i]));
                 compare(b.background.width, data.widths[i]);
                 compare(b.background.x + b.background.width / 2, b.width / 2);
@@ -73,7 +73,7 @@ Item {
             const b = createTemporaryObject(button, host);
             compare(b.variant, "filled");
             compare(b.size, "small");
-            compare(b.widthMode, "default");
+            compare(b.widthOption, "uniform");
             compare(b.shape, "round");
             compare(b.checkable, false);
             compare(b.Accessible.checkable, false);
@@ -90,7 +90,7 @@ Item {
             compare(b.contentItem.iconSize, 28);
             compare(b.contentItem.rotation, 90);
             compare(b.contentItem.fill, 0.5);
-            for (const [key, value] of [["size", "unknown"], ["widthMode", "toString"], ["shape", "circle"],
+            for (const [key, value] of [["size", "unknown"], ["widthOption", "toString"], ["shape", "circle"],
                     ["variant", "text"], ["text", " "], ["iconName", ""]]) {
                 const original = b[key];
                 b[key] = value;
@@ -242,7 +242,7 @@ Item {
         }
 
         function test_pointerAndTouch() {
-            const b = createTemporaryObject(button, host, {size: "extraSmall", widthMode: "narrow", checkable: true});
+            const b = createTemporaryObject(button, host, {size: "extraSmall", widthOption: "narrow", checkable: true});
             const state = findChild(b, "iconButtonState");
             const ripple = findChild(b, "iconButtonRipple");
             mouseMove(b, 14, 15);

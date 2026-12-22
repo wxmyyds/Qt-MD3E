@@ -74,7 +74,7 @@ ColumnLayout {
             anchors.centerIn: parent
             variant: example.settings.variant
             wavy: example.settings.wavy
-            activeThickness: example.selectedThickness
+            strokeWidth: example.selectedThickness
             trackThickness: example.selectedThickness
             trackVisible: example.settings.trackVisible
             stopIndicatorVisible: example.settings.stopIndicatorVisible
@@ -235,7 +235,7 @@ ColumnLayout {
                                 height: 20
                                 wavy: false
                                 trackVisible: false
-                                indicatorColor: Theme.colors.onPrimary
+                                color: Theme.colors.onPrimary
                                 progress: NaN
                                 Accessible.name: "正在提交表单"
                             }

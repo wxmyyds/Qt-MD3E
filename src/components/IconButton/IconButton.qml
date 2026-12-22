@@ -14,7 +14,7 @@ T.AbstractButton {
     property string variant: "filled"
     property string shape: "round"
     property string size: "small"
-    property string widthMode: "default"
+    property string widthOption: "uniform"
     property real iconSize: -1
     property real iconFill: checkable && !checked ? 0 : 1
     property real iconRotation: 0
@@ -34,8 +34,8 @@ T.AbstractButton {
     readonly property bool hasOutline: isOutlined && !selected
     readonly property var sizeToken: Object.prototype.hasOwnProperty.call(Appearance.iconButton.sizes, size)
         ? Appearance.iconButton.sizes[size] : null
-    readonly property real containerWidth: sizeToken && Object.prototype.hasOwnProperty.call(sizeToken.widths, widthMode)
-        ? sizeToken.widths[widthMode] : 0
+    readonly property real containerWidth: sizeToken && Object.prototype.hasOwnProperty.call(sizeToken.widths, widthOption)
+        ? sizeToken.widths[widthOption] : 0
     readonly property real containerHeight: sizeToken ? sizeToken.height : 0
     readonly property bool valid: text.trim().length > 0 && iconName.trim().length > 0 && effectiveIconName.trim().length > 0
         && (isFilled || isTonal || isOutlined || isStandard) && (shape === "round" || shape === "square")

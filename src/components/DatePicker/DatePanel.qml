@@ -174,7 +174,7 @@ FocusScope {
             anchors.left: parent.left; anchors.leftMargin: 24; y: parent.height - 56; height: 48; width: parent.width - 92
             opacity: root.calendarOpacity + root.inputOpacity
             style: root.range ? Typography.titleLarge : Typography.headlineLarge
-            color: root.picker.contentColor
+            color: root.picker.headlineColor
             text: root.inputMode ? (root.range ? qsTr("Enter dates") : qsTr("Enter date"))
                 : root.range ? (root.calendar.format(root.calendar.start) || qsTr("Start")) + " – " + (root.calendar.format(root.calendar.end) || qsTr("End"))
                 : root.calendar.start ? root.calendar.describe(root.calendar.start, "ddd, MMM d") : qsTr("Select date")
@@ -345,6 +345,7 @@ FocusScope {
             width: choices.cellWidth; yearCell: true
             activeFocusOnTab: activeFocus || GridView.isCurrentItem
             selected: root.month === target
+            today: !root.docked && choices.yearList && index + root.firstYear === calendar.year(calendar.monthOf(calendar.today))
             text: choices.yearList ? String(index + root.firstYear) : root.picker.locale.monthName(index, Locale.LongFormat)
             onClicked: root.moveTo(target, visualFocus)
             MaterialSymbol {

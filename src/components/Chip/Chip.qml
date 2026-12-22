@@ -48,7 +48,8 @@ T.AbstractButton {
     readonly property real minimumWidth: split ? 2 * tokens.minimumTarget : tokens.minimumTarget
     readonly property real naturalWidth: startSpace + endSpace + Math.ceil(label.implicitWidth)
         + (leading ? leadingSize + tokens.gap : 0) + (hasTrailing ? tokens.iconSize + tokens.gap : 0)
-    readonly property color disabledSurface: ColorScheme.applyAlpha(Theme.colors.onSurface, tokens.disabledContainerOpacity)
+    readonly property color disabledSurface: ColorScheme.applyAlpha(Theme.colors.onSurface,
+        elevated ? tokens.disabledElevatedContainerOpacity : tokens.disabledContainerOpacity)
     readonly property color effectiveContentColor: enabled ? contentColor
         : ColorScheme.applyAlpha(Theme.colors.onSurface, tokens.disabledContentOpacity)
     readonly property bool interactive: enabled && visible && valid && !dragged
