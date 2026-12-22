@@ -115,6 +115,17 @@ Item {
                 waitForState(controller, M.SheetState.Hidden);
         }
 
+        function test_keyboardDismiss() {
+            choose("modal");
+            const opener = get("openBottomSheet"), loader = get("modalBottomSheetLoader");
+            opener.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+            waitForState(loader.item.sheetState, M.SheetState.PartiallyExpanded);
+            verify(get("sheetHandle", scene.Overlay.overlay).visualFocus);
+            keyClick(Qt.Key_Escape);
+            tryCompare(loader, "active", false);
+            verify(opener.activeFocus && opener.visualFocus);
+        }
         function test_modalDismissAndReopen() {
             choose("modal");
             const loader = get("modalBottomSheetLoader");
@@ -130,6 +141,7 @@ Item {
             mouseClick(get("bottomSheetNext"));
             tryCompare(loader, "active", false);
             compare(destination.text, previous);
+            verify(get("openBottomSheet").activeFocus && !get("openBottomSheet").visualFocus);
             mouseClick(get("openBottomSheet"));
             waitForState(loader.item.sheetState, M.SheetState.PartiallyExpanded);
             const panel = get("sheetPanel", overlay);

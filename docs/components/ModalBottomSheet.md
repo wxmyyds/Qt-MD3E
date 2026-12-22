@@ -29,5 +29,5 @@ Item {
 - `sheetMaxWidth` 默认 640 dp；`sheetGesturesEnabled` 默认 true。必填 `content`、可空 `dragHandle`、`contentWindowInsets`、`shape`、`containerColor`、`contentColor` 与[标准款](BottomSheet.md)相同。默认顶角 28 dp，底色 `surfaceContainerLow`，内容色 `onSurface`，排版由内容提供。模态款 `tonalElevation` 默认 0，不绘制投影。
 - `scrimColor` 默认 32% 的 `scrim`，使用主题 DefaultEffects（200 ms）改变透明度，弹层随面板隐藏结束而关闭。遮罩颜色不决定是否拦截输入。
 - `properties.shouldDismissOnClickOutside` 默认 true。点击遮罩直接请求隐藏，不经过半展开。`properties.shouldDismissOnBackPress` 默认 true，Esc / 返回优先收起一级。请求均受允许状态和 `confirmValueChange` 约束。
-- 打开时优先聚焦[手柄](BottomSheetDefaults.md)，没有手柄时定位首个可聚焦内容。关闭后恢复仍可用的原焦点，鼠标打开不会模拟键盘焦点环。移除手柄时应提供可聚焦的高度切换及关闭按钮。
+- 打开时优先聚焦[手柄](BottomSheetDefaults.md)，没有手柄时定位首个可聚焦内容。收起面板时保持当前焦点项可见。仅持有焦点的弹层关闭时恢复可用的原焦点，避免抢走上层弹窗的焦点。键盘打开时保留焦点环，鼠标打开时不模拟键盘反馈。移除手柄时应提供可聚焦的高度切换及关闭按钮。
 - Qt 用 `onDismissRequest` 信号处理器表达 Compose 的必传回调；QML 不强制声明信号处理器，使用 Loader 时请显式接入。Qt 版本覆盖当前窗口，不改变系统窗口状态，不模拟 Android 预测性返回手势。

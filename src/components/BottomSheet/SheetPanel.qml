@@ -145,6 +145,10 @@ Item {
                 interactive: !root._gestures
                 clip: true
                 function moveTo(pos) { contentY = Math.max(0, Math.min(contentHeight - height, pos)); }
+                onHeightChanged: {
+                    if (panel.visible && !panel.controller._dragging && panel.controller.targetValue !== SheetState.Hidden)
+                        reveal();
+                }
                 function reveal() {
                     const item = Window.window?.activeFocusItem;
                     let ancestor = item;

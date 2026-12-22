@@ -24,7 +24,7 @@ SheetPanel {
     readonly property bool _show: _available && sheetState._present
     on_ShowChanged: {
         if (_show) popup.present();
-        else popup.close();
+        else popup.dismiss();
     }
     T.Popup {
         id: popup
@@ -43,13 +43,20 @@ SheetPanel {
             open();
         }
         function activate() {
-            if (!opened || !root._available || root.sheetState.targetValue === SheetState.Hidden) return;
+            if (!opened || !activeFocus || !root._available || root.sheetState.targetValue === SheetState.Hidden) return;
             root._focusFirst(keyboard ? Qt.TabFocusReason : Qt.OtherFocusReason);
         }
         onOpened: Qt.callLater(activate)
-        onClosed: {
-            if (opener && opener.visible && opener.enabled && opener.Window.window === root.Window.window)
-                opener.forceActiveFocus(keyboard ? Qt.TabFocusReason : Qt.OtherFocusReason);
+        function dismiss() {
+            // A newer modal may already own focus when a lower sheet closes.
+            const restore = activeFocus && opener && opener.visible && opener.enabled && opener.Window.window === root.Window.window;
+            close();
+            if (restore && opener) {
+                const reason = keyboard ? Qt.TabFocusReason : Qt.OtherFocusReason;
+                // Popup may already have restored this control with OtherFocusReason.
+                if (!opener.activeFocus) opener.forceActiveFocus(reason);
+                else if (opener instanceof T.Control) opener.focusReason = reason;
+            }
             opener = null;
         }
         contentItem: Item {

@@ -27,6 +27,7 @@ QtObject {
     property int _target: SheetState.Hidden
     property bool _ready: false
     property bool _dragging: false
+    property int _dragOrigin: SheetState.Hidden
     property bool _dismiss: false
     property real _position: 0
     readonly property real _maximum: _host ? _host.maximum : 0
@@ -68,8 +69,8 @@ QtObject {
             return;
         }
         if (!_dragging && value === _target) return;
-        if ((!_dragging || value !== _current) && !confirmValueChange(value)) {
-            if (_dragging) _move(_current, false, true);
+        if ((!_dragging || value !== _dragOrigin) && !confirmValueChange(value)) {
+            _cancelDrag();
             return;
         }
         _move(value, user, _dragging || spatial);
@@ -83,6 +84,8 @@ QtObject {
         else if (_distinct) partialExpand();
     }
     function _begin() {
+        // During entry, Hidden is still current, but the approved open anchor is the return point.
+        _dragOrigin = _current === SheetState.Hidden ? _target : _current;
         _motion.stop();
         _dismiss = false;
         _dragging = true;
@@ -111,7 +114,7 @@ QtObject {
         _target = _candidate(0);
     }
     function _cancelDrag() {
-        if (_dragging) _move(_current, false, true);
+        if (_dragging) _move(_dragOrigin, false, true);
     }
     function _settle(velocity) {
         if (_dragging) _request(_candidate(velocity), true);
@@ -124,6 +127,7 @@ QtObject {
             if (_motion.to !== _anchor(_target)) _move(_target, _dismiss, _target !== SheetState.Hidden);
         } else _position = _anchor(_current);
     }
+    on_HostChanged: if (!_host) _cancelDrag()
     on_MaximumChanged: _measure()
     on_PartialChanged: _measure()
     onEnabledValuesChanged: _measure()

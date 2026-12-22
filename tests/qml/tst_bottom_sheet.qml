@@ -181,6 +181,37 @@ Item {
             mouseDrag(sheet, 150, 200, 0, 290); settled(state, partial); compare(scroll.contentY, 0);
             mouseDrag(sheet, 150, 342, 0, 180); settled(state, hidden); compare(scene.dismissals, 1);
         }
+        function test_rejectDismissDuringShow() {
+            const sheet = create(standard), state = sheet.state;
+            let dismissChecks = 0;
+            state.confirmValueChange = value => {
+                if (value !== hidden) return true;
+                ++dismissChecks;
+                return false;
+            };
+            state.show();
+            tryVerify(() => state.isAnimationRunning && state.requireOffset() < 460);
+            mouseDrag(sheet, 150, state.requireOffset() + 22, 0, 150);
+            compare(dismissChecks, 1);
+            settled(state, partial);
+            compare(state.requireOffset(), 320);
+            compare(scene.dismissals, 0);
+        }
+        function test_changeStateDuringDrag() {
+            const first = create(controller), second = create(controller);
+            const sheet = create(standard, { state: first });
+            first.show(); settled(first, partial);
+            mousePress(sheet, 150, 342);
+            mouseMove(sheet, 150, 280, 20); mouseMove(sheet, 150, 170, 20);
+            verify(first.requireOffset() < 240);
+            sheet.state = second;
+            mouseRelease(sheet, 150, 170);
+            settled(second, hidden);
+            sheet.state = first;
+            settled(first, partial);
+            compare(first.requireOffset(), 320);
+            compare(scene.dismissals, 0);
+        }
         function test_quickTouch() {
             const sheet = create(standard), state = sheet.state;
             state.show(); settled(state, partial);
@@ -209,12 +240,27 @@ Item {
             sheet.properties.shouldDismissOnBackPress = true;
             state.expand(); settled(state, expanded);
             keyClick(Qt.Key_Escape); settled(state, partial);
+            const last = findChild(overlay, "last"), scroll = findChild(overlay, "sheetScroll");
+            verify(last.activeFocus);
+            verify(last.mapToItem(scroll, 0, last.height).y <= scroll.height);
             sheet.properties.shouldDismissOnClickOutside = true;
             state.expand(); settled(state, expanded);
             mouseClick(opener); settled(state, hidden);
             compare(scene.dismissals, 1); verify(!scrim.visible && opener.activeFocus);
             state.show(); settled(state, partial); verify(handle.activeFocus);
             state.hide(); settled(state, hidden); compare(scene.dismissals, 1);
+        }
+        function test_backgroundModalCloses() {
+            opener.forceActiveFocus(Qt.TabFocusReason);
+            const lower = create(modal);
+            settled(lower.sheetState, partial);
+            const upper = create(modal);
+            settled(upper.sheetState, partial);
+            lower.sheetState.hide(); settled(lower.sheetState, hidden);
+            verify(!opener.activeFocus);
+            keyClick(Qt.Key_Space);
+            compare(scene.clicks, 0);
+            settled(upper.sheetState, expanded);
         }
         function test_modalInterrupt() {
             const sheet = create(modal, { dragHandle: null }), state = sheet.sheetState;

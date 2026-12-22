@@ -21,7 +21,7 @@ M.BottomSheet {
 ## 接口
 
 - `initialValue` 默认 `M.SheetState.Hidden`，只用于初始化。`enabledValues` 用枚举数组表示集合，默认包含 Hidden、PartiallyExpanded、Expanded，必须包含 Expanded 和初始值。禁止隐藏时应选择非隐藏初始值。
-- `confirmValueChange` 接收目标枚举，默认返回 true。返回 false 拒绝变更，拖动后回到已提交位置，不触发关闭通知。
+- `confirmValueChange` 接收目标枚举，默认返回 true。返回 false 拒绝变更，拖动后回到已提交位置，不触发关闭通知。若在首次入场期间下拖且关闭被拒绝，则继续到达已获准的显示档位。拖动中更换状态对象会取消原对象的拖动，不会把手势交给新对象。
 - `show()` 优先半展开，不允许半展开时直接展开。`expand()`、`partialExpand()`、`hide()` 指定目标档位，程序请求禁用的档位会抛错。Qt 调用不阻塞；用状态变化信号观察完成，不返回协程。
 - 只读 `currentValue` 为最近完成的状态，`targetValue` 为拖动候选或动画目标。`isVisible` 表示当前状态不是 Hidden，不等同于动画中已绘制的面积。`isAnimationRunning` 表示正在执行动画。
 - 只读 `hasExpandedState`、`hasPartiallyExpandedState` 表示布局后是否有对应锚点。半展开高度为宿主高度的一半与实际展开高度中的较小值；短内容两档可同高，手柄和返回键跳过重复高度。`requireOffset()` 返回从可用区域顶部到面板上沿的实时距离，布局前调用会抛错。
