@@ -34,6 +34,7 @@ ColumnLayout {
     required property QtObject listSettings
     required property QtObject loadingIndicator
     required property QtObject progressIndicator
+    required property QtObject navigationBar
 
     spacing: 10
 
@@ -565,6 +566,85 @@ ColumnLayout {
                 checkable: true
                 checked: root.timePicker[modelData]
                 onToggled: root.timePicker[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "NavigationBar"
+        Layout.fillWidth: true
+        spacing: 6
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: [["vertical", "垂直导航项"], ["horizontal", "水平导航项"]]
+                delegate: MD3EComponents.Button {
+                    required property var modelData
+                    objectName: "navbar-orientation-" + modelData[0]
+                    Layout.fillWidth: true
+                    text: modelData[1]
+                    variant: root.navigationBar.itemOrientation === modelData[0] ? "tonal" : "text"
+                    onClicked: root.navigationBar.itemOrientation = modelData[0]
+                }
+            }
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: [["auto", "自动排布"], ["equalWeight", "等宽平分"], ["centered", "居中聚合"]]
+                delegate: MD3EComponents.Button {
+                    required property var modelData
+                    objectName: "navbar-arrangement-" + modelData[0]
+                    size: "extraSmall"
+                    text: modelData[1]
+                    variant: root.navigationBar.arrangement === modelData[0] ? "tonal" : "text"
+                    onClicked: root.navigationBar.arrangement = modelData[0]
+                }
+            }
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: root.navigationBar.itemOrientation === "horizontal" ? [3, 4, 5, 6] : [3, 4, 5]
+                delegate: MD3EComponents.Button {
+                    required property int modelData
+                    objectName: "navbar-count-" + modelData
+                    size: "extraSmall"
+                    text: modelData + " 项"
+                    variant: root.navigationBar.destinationCount === modelData ? "tonal" : "text"
+                    onClicked: root.navigationBar.destinationCount = modelData
+                }
+            }
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: [[1.0, "100% 字号"], [1.5, "150% 字号"], [2.0, "200% 字号"]]
+                delegate: MD3EComponents.Button {
+                    required property var modelData
+                    required property int index
+                    objectName: "navbar-scale-" + index
+                    size: "extraSmall"
+                    text: modelData[1]
+                    variant: Math.abs(root.navigationBar.textScale - modelData[0]) < 0.01 ? "tonal" : "text"
+                    onClicked: root.navigationBar.textScale = modelData[0]
+                }
+            }
+        }
+        Repeater {
+            model: ["showBadges", "showFab", "disableThird", "enabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "navbar-" + modelData
+                Layout.fillWidth: true
+                text: ["显示徽标（圆点与数字）", "显示上方右对齐 FAB", "禁用第 3 个目的地", "启用", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.navigationBar[modelData]
+                onToggled: root.navigationBar[modelData] = checked
             }
         }
     }

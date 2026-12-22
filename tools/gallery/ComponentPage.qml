@@ -153,6 +153,21 @@ ScrollView {
         property bool rtl: false
         property bool enabled: true
     }
+    readonly property QtObject navigationBar: QtObject {
+        property string itemOrientation: "vertical"
+        property string arrangement: "auto"
+        property int destinationCount: 4
+        property real textScale: 1.0
+        property bool showBadges: true
+        property bool showFab: false
+        property bool disableThird: false
+        property bool enabled: true
+        property bool rtl: false
+        onItemOrientationChanged: {
+            if (itemOrientation === "vertical" && destinationCount > 5)
+                destinationCount = 5;
+        }
+    }
     readonly property QtObject progressIndicator: QtObject {
         property string variant: "linear"
         property bool wavy: false
@@ -1136,6 +1151,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "TimePicker"
             settings: root.timePicker
+            backdrop: root.previewColor
+        }
+
+        NavigationBarExample {
+            width: parent.width
+            visible: root.pageId === "NavigationBar"
+            settings: root.navigationBar
             backdrop: root.previewColor
         }
 
