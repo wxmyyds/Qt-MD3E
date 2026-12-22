@@ -103,7 +103,7 @@ QtObject {
             if (_extent === high) return anchors[i];
             if (Math.abs(velocity) >= _spec.velocityThreshold) return velocity > 0 ? anchors[i] : anchors[i-1];
             const threshold = Math.min(_spec.positionalThreshold, (high - low) / 2);
-            const pivot = _anchor(_current) <= low ? low + threshold : high - threshold;
+            const pivot = _anchor(_dragOrigin) <= low ? low + threshold : high - threshold;
             return _extent >= pivot ? anchors[i] : anchors[i-1];
         }
         return SheetState.Expanded;

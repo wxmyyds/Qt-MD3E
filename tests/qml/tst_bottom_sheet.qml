@@ -190,8 +190,15 @@ Item {
                 return false;
             };
             state.show();
-            tryVerify(() => state.isAnimationRunning && state.requireOffset() < 460);
-            mouseDrag(sheet, 150, state.requireOffset() + 22, 0, 150);
+            tryVerify(() => state.isAnimationRunning && state.requireOffset() < 370);
+            const start = state.requireOffset() + 22;
+            mousePress(sheet, 150, start);
+            mouseMove(sheet, 150, start + 30, 10);
+            mouseMove(sheet, 150, start + 150, 10);
+            // The candidate must already be Hidden before velocity is used on release.
+            compare(state.currentValue, hidden);
+            compare(state.targetValue, hidden);
+            mouseRelease(sheet, 150, start + 150);
             compare(dismissChecks, 1);
             settled(state, partial);
             compare(state.requireOffset(), 320);
