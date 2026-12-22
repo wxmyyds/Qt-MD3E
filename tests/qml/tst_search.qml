@@ -115,9 +115,15 @@ Rectangle {
             keyClick(Qt.Key_Tab);
             tryVerify(() => editor.activeFocus);
             verify(findChild(editor, "searchFocus").visible);
+            compare(findChild(editor, "searchCursor").opacity, 0);
             keyClick(Qt.Key_Space); finish(M.SearchBarState.Expanded);
             const input = findChild(get("searchHeader"), "editor");
             tryVerify(() => input.activeFocus && interactions.focused);
+            const cursor = findChild(input, "searchCursor");
+            compare(cursor.color, Theme.colors.primary);
+            compare(cursor.opacity, 1);
+            scene.locked = true; compare(cursor.opacity, 0);
+            scene.locked = false; compare(cursor.opacity, 1);
             keyClick(Qt.Key_A); keyClick(Qt.Key_B); compare(query.text, "ab");
             keyClick(Qt.Key_Return); compare(scene.submitted, "ab");
             tryVerify(() => get("first").activeFocus);

@@ -53,6 +53,7 @@ set(component_files
     SearchBar/SearchSurface.qml
     SearchBar/SearchOverlay.qml
     SearchBarDefaults/SearchBarDefaults.qml
+    SearchBarDefaults/SearchInput.qml
     SearchBarState/SearchBarState.qml
     ExpandedFullScreenContainedSearchBar/ExpandedFullScreenContainedSearchBar.qml
     ExpandedDockedSearchBarWithGap/ExpandedDockedSearchBarWithGap.qml
