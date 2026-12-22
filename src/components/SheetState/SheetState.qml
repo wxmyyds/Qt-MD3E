@@ -12,12 +12,12 @@ QtObject {
     readonly property bool isVisible: currentValue !== SheetState.Hidden
     readonly property bool isAnimationRunning: _motion.running
     readonly property bool hasExpandedState: _maximum > 0
-    readonly property bool hasPartiallyExpandedState: hasExpandedState && enabledValues.includes(SheetState.PartiallyExpanded)
+    readonly property bool hasPartiallyExpandedState: hasExpandedState && _allowsPartial
     function requireOffset() {
-        if (!_host || !_host.height) throw new Error("SheetState has not been laid out");
-        return _host.height - _extent;
+        if (!_host || !_host.span) throw new Error("SheetState has not been laid out");
+        return _host.span - _extent;
     }
-    function show() { _request(enabledValues.includes(SheetState.PartiallyExpanded) ? SheetState.PartiallyExpanded : SheetState.Expanded, false, true); }
+    function show() { _request(_allowsPartial ? SheetState.PartiallyExpanded : SheetState.Expanded, false, true); }
     function expand() { _request(SheetState.Expanded, false); }
     function partialExpand() { _request(SheetState.PartiallyExpanded, false); }
     function hide() { _request(SheetState.Hidden, false); }
@@ -31,12 +31,14 @@ QtObject {
     property bool _dismiss: false
     property real _position: 0
     readonly property real _maximum: _host ? _host.maximum : 0
-    readonly property real _partial: _host ? Math.min(_maximum, _host.height / 2) : 0
+    readonly property bool _horizontal: !!_host && _host.horizontal
+    readonly property bool _allowsPartial: !_horizontal && enabledValues.includes(SheetState.PartiallyExpanded)
+    readonly property real _partial: _host && _allowsPartial ? Math.min(_maximum, _host.span / 2) : 0
     readonly property bool _distinct: hasPartiallyExpandedState && _partial < _maximum
     readonly property real _minimum: enabledValues.includes(SheetState.Hidden) ? 0 : hasPartiallyExpandedState ? _partial : _maximum
     readonly property real _extent: Math.min(_maximum, Math.max(0, _position))
     readonly property bool _present: _target !== SheetState.Hidden || isVisible || _dragging || _position > 0
-    readonly property QtObject _spec: Appearance.bottomSheet
+    readonly property QtObject _spec: _horizontal ? Appearance.sideSheet : Appearance.bottomSheet
     signal _dismissed()
     function _anchor(value) {
         return value === SheetState.Expanded ? _maximum : value === SheetState.PartiallyExpanded ? _partial : 0;
@@ -64,7 +66,7 @@ QtObject {
     }
     function _request(value, user, spatial = value === SheetState.Expanded) {
         if (!_ready) _initialize();
-        if (!enabledValues.includes(value)) {
+        if (!enabledValues.includes(value) || (value === SheetState.PartiallyExpanded && !_allowsPartial)) {
             if (!user) throw new Error("SheetValue is not enabled");
             return;
         }
@@ -127,7 +129,11 @@ QtObject {
             if (_motion.to !== _anchor(_target)) _move(_target, _dismiss, _target !== SheetState.Hidden);
         } else _position = _anchor(_current);
     }
-    on_HostChanged: if (!_host) _cancelDrag()
+    on_HostChanged: {
+        if (!_host) _cancelDrag();
+        else if (_host.horizontal && _target === SheetState.PartiallyExpanded)
+            throw new Error("Side sheets do not support PartiallyExpanded");
+    }
     on_MaximumChanged: _measure()
     on_PartialChanged: _measure()
     onEnabledValuesChanged: _measure()
@@ -138,6 +144,8 @@ QtObject {
     // A host may call show() in its own Component.onCompleted before this object completes.
     Component.onCompleted: if (!_ready) _initialize()
     function _initialize() {
+        if (_horizontal && initialValue === SheetState.PartiallyExpanded)
+            throw new Error("Side sheets do not support PartiallyExpanded");
         if (!enabledValues.includes(SheetState.Expanded) || !enabledValues.includes(initialValue))
             throw new Error("enabledValues must include Expanded and initialValue");
         _target = initialValue;

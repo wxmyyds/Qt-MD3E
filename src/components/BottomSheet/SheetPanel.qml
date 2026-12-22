@@ -21,12 +21,7 @@ Item {
     property real _shadow
     property Item _layer: root
     readonly property bool _rtl: LayoutMirroring.enabled
-    function _focusFirst(reason) {
-        const first = panel.nextItemInFocusChain(true);
-        let ancestor = first;
-        while (ancestor && ancestor !== panel) ancestor = ancestor.parent;
-        (ancestor ? first : panel).forceActiveFocus(reason);
-    }
+    readonly property Item _panel: panel
     Binding { target: root._controller; property: "_host"; value: viewport }
     Connections {
         target: root._controller
@@ -42,51 +37,24 @@ Item {
         clip: true
         LayoutMirroring.enabled: root._rtl
         LayoutMirroring.childrenInherit: true
+        readonly property bool horizontal: false
+        readonly property real span: height
         readonly property bool wide: width > root._spec.wideBreakpoint
         readonly property real maximum: Math.max(0, Math.min(height - (wide ? root._spec.wideMargin : root._spec.compactMargin),
-            handle.height + body.height + root.contentWindowInsets.y + root.contentWindowInsets.height))
-        SearchSurface {
+            handle.height + scroll.bodyHeight + root.contentWindowInsets.y + root.contentWindowInsets.height))
+        SheetSurface {
             id: panel
             objectName: "sheetPanel"
-            readonly property SheetState controller: root._controller
-            readonly property real extent: controller ? controller._extent : 0
-            visible: !!controller && controller._present
-            enabled: root.enabled
+            owner: root
+            bodyScroll: scroll
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.max(0, Math.min(root._maxWidth, viewport.width - (viewport.wide ? 2 * root._spec.wideMargin : 0)))
             height: viewport.maximum
             y: viewport.height - extent
             topLeftRadius: Math.max(0, Math.min(root.shape, width / 2, height / 2))
             topRightRadius: topLeftRadius
-            baseColor: root.containerColor
-            tonalElevation: root.tonalElevation
             shadowElevation: root._shadow
             shadowColor: root._spec.shadowColor
-            property Item previousFocus
-            onVisibleChanged: {
-                if (root._layer !== root || !Window.window) return;
-                if (visible) previousFocus = Window.window.activeFocusItem;
-                else {
-                    let item = Window.window.activeFocusItem;
-                    while (item && item !== panel) item = item.parent;
-                    if (item && previousFocus?.visible && previousFocus.enabled)
-                        previousFocus.forceActiveFocus(Qt.OtherFocusReason);
-                    previousFocus = null;
-                }
-            }
-            Shortcut {
-                sequences: ["Escape", "Back"]
-                enabled: panel.visible && panel.enabled && root._backEnabled
-                autoRepeat: false
-                onActivated: panel.controller._back()
-            }
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) {
-                    event.accepted = true;
-                    scroll.moveTo(scroll.contentY + (event.key === Qt.Key_PageDown ? scroll.height : -scroll.height));
-                }
-            }
-            MouseArea { anchors.fill: parent }
             T.AbstractButton {
                 id: handle
                 objectName: "sheetHandle"
@@ -132,42 +100,16 @@ Item {
                     color: "transparent"
                 }
             }
-            Flickable {
+            SheetScroll {
                 id: scroll
+                owner: root
+                panel: root._panel
                 objectName: "sheetScroll"
                 x: root.contentWindowInsets.x
                 y: handle.height + root.contentWindowInsets.y
                 width: Math.max(0, parent.width - x - root.contentWindowInsets.width)
                 height: Math.max(0, panel.extent - y - root.contentWindowInsets.height)
-                contentWidth: width
-                contentHeight: body.height
-                boundsBehavior: Flickable.StopAtBounds
                 interactive: !root._gestures
-                clip: true
-                function moveTo(pos) { contentY = Math.max(0, Math.min(contentHeight - height, pos)); }
-                onHeightChanged: {
-                    if (panel.visible && !panel.controller._dragging && panel.controller.targetValue !== SheetState.Hidden)
-                        reveal();
-                }
-                function reveal() {
-                    const item = Window.window?.activeFocusItem;
-                    let ancestor = item;
-                    while (ancestor && ancestor !== body) ancestor = ancestor.parent;
-                    if (!ancestor || !height) return;
-                    const top = item.mapToItem(body, 0, 0).y;
-                    if (top < contentY) moveTo(top);
-                    else if (top + item.height > contentY + height) moveTo(top + item.height - height);
-                }
-                Connections {
-                    target: scroll.Window.window
-                    function onActiveFocusItemChanged() { if (panel.visible) scroll.reveal(); }
-                }
-                Loader {
-                    id: body
-                    width: scroll.width
-                    sourceComponent: root.content
-                    onLoaded: if (item instanceof Text) item.color = Qt.binding(() => root.contentColor)
-                }
             }
             MouseArea {
                 anchors.fill: scroll

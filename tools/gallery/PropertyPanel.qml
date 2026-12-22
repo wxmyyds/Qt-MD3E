@@ -41,6 +41,7 @@ ColumnLayout {
     required property QtObject search
     required property QtObject appBar
     required property QtObject bottomSheet
+    required property QtObject sideSheet
 
     spacing: 10
 
@@ -975,6 +976,60 @@ ColumnLayout {
                 checkable: true
                 checked: root.chip[modelData]
                 onToggled: root.chip[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "SideSheet"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["auto", "standard", "modal"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "sidesheet-" + modelData
+                Layout.fillWidth: true
+                text: ["自动适配", "标准侧边面板", "模态侧边面板"][index]
+                size: "extraSmall"
+                variant: root.sideSheet.variant === modelData ? "tonal" : "text"
+                onClicked: root.sideSheet.variant = modelData
+            }
+        }
+        Repeater {
+            model: ["detached", "rtl", "withBack", "longContent", "showDivider"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "sidesheet-" + modelData
+                Layout.fillWidth: true
+                text: ["悬离边缘", "从右向左（RTL）", "子页与返回按钮", "长内容", "分隔线"][index]
+                size: "extraSmall"
+                checkable: true
+                checked: root.sideSheet[modelData]
+                onToggled: root.sideSheet[modelData] = checked
+            }
+        }
+        Text {
+            text: "面板宽度"
+            color: Theme.colors.onSurfaceVariant
+            font.family: Typography.bodyMedium.family
+            font.pixelSize: Typography.bodyMedium.pixelSize
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: [256, 320, 400]
+                delegate: MD3EComponents.Button {
+                    required property int modelData
+                    objectName: "sidesheet-width-" + modelData
+                    Layout.fillWidth: true
+                    text: String(modelData)
+                    size: "extraSmall"
+                    variant: root.sideSheet.sheetWidth === modelData ? "tonal" : "text"
+                    onClicked: root.sideSheet.sheetWidth = modelData
+                }
             }
         }
     }
