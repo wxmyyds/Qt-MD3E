@@ -31,7 +31,8 @@ Rectangle {
         { id: "TimePicker", name: "Time pickers", label: "时间选择器" },
         { id: "Dialog", name: "Dialogs", label: "对话框" },
         { id: "Divider", name: "Divider", label: "分隔线" },
-        { id: "List", name: "Lists", label: "列表" }
+        { id: "List", name: "Lists", label: "列表" },
+        { id: "LoadingIndicator", name: "Loading indicator", label: "加载指示器" }
     ]
     readonly property var currentPage: pages.find(page => page.id === currentId)
 
@@ -234,6 +235,7 @@ Rectangle {
                         dialog: componentPage.dialog
                         divider: componentPage.divider
                         listSettings: componentPage.listSettings
+                        loadingIndicator: componentPage.loadingIndicator
                     }
                 }
             }

@@ -73,6 +73,20 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject loadingIndicator: QtObject {
+        property real containerSize: 48
+        property real indicatorSize: 38
+        property real minimumSize: 24
+        property real maximumSize: 240
+        property int morphInterval: 650
+        property int rotationDuration: 4666
+        property real morphStiffness: 200
+        property real morphDamping: 0.6
+        property color indicatorColor: Theme.colors.primary
+        property color containedIndicatorColor: Theme.colors.onPrimaryContainer
+        property color containedContainerColor: Theme.colors.primaryContainer
+    }
+
     readonly property QtObject list: QtObject {
         property real horizontalPadding: root.spacing.medium
         property real verticalPadding: 10
