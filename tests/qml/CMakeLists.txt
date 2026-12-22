@@ -10,7 +10,11 @@ function(md3e_add_qml_test module name)
             COMMAND Qt6::qmltestrunner -input "${directory}/tst_${name}.qml"
                                        -import "${MD3E_QML_IMPORT_PATH}"
         )
-        set_tests_properties(qml_${name}_tests PROPERTIES TIMEOUT 30 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+        # Offscreen rendering alone still allows a desktop input method to take focus.
+        set_tests_properties(qml_${name}_tests PROPERTIES
+            TIMEOUT 30
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_IM_MODULE=compose;QT_IM_MODULES=compose"
+        )
     endif()
 endfunction()
 
@@ -32,6 +36,7 @@ md3e_add_qml_test(components carousel)
 md3e_add_qml_test(components check_box)
 md3e_add_qml_test(components radio_button)
 md3e_add_qml_test(components scroll_field)
+md3e_add_qml_test(components search)
 md3e_add_qml_test(components chip)
 md3e_add_qml_test(components date_picker)
 md3e_add_qml_test(components time_picker)

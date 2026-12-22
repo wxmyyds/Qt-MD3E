@@ -37,7 +37,8 @@ Rectangle {
         { id: "LoadingIndicator", name: "Loading indicator", label: "加载指示器" },
         { id: "ProgressIndicator", name: "Progress indicators", label: "进度指示器" },
         { id: "NavigationBar", name: "Navigation bar", label: "导航栏" },
-        { id: "NavigationRail", name: "Navigation rail", label: "导航轨" }
+        { id: "NavigationRail", name: "Navigation rail", label: "导航轨" },
+        { id: "Search", name: "Search", label: "搜索" }
     ]
     readonly property var currentPage: pages.find(page => page.id === currentId)
 
@@ -164,6 +165,7 @@ Rectangle {
                     Layout.rightMargin: 24
                     Layout.bottomMargin: 24
                     pageId: root.currentId
+                    pages: root.pages
                     pageTitle: root.currentPage.name + " " + root.currentPage.label
                 }
             }
@@ -246,6 +248,7 @@ Rectangle {
                         progressIndicator: componentPage.progressIndicator
                         navigationBar: componentPage.navigationBar
                         navigationRail: componentPage.navigationRail
+                        search: componentPage.search
                     }
                 }
             }

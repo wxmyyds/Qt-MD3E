@@ -257,6 +257,44 @@ QtObject {
         property int duration: root.durations.expressiveFastEffects
     }
 
+    readonly property QtObject search: QtObject {
+        property real barHeight: 56
+        property real minWidth: 360
+        property real maxWidth: 720
+        property real margin: 24
+        property real expandedMargin: 12
+        property real verticalPadding: 8
+        property real actionSize: 48
+        property real iconSize: 24
+        property real avatarSize: 30
+        property real actionPadding: 4
+        property real textPadding: 16
+        property real resultsRadius: 12
+        property real resultsGap: 2
+        property real minResultsHeight: 240
+        property real maxResultsRatio: 2 / 3
+        property real focusOffset: 2
+        property real focusThickness: 3
+        property real disabledOpacity: 0.38
+        property real scrimOpacity: 0.32
+        property color scrimColor: Theme.colors.scrim
+        property color containerColor: Theme.colors.surfaceContainerHigh
+        property color fullScreenColor: Theme.colors.surfaceContainerLow
+        property color inputColor: Theme.colors.onSurface
+        property color supportingColor: Theme.colors.onSurfaceVariant
+        property color leadingIconColor: Theme.colors.onSurface
+        property color trailingIconColor: Theme.colors.onSurfaceVariant
+        property color focusColor: Theme.colors.secondary
+        property color cursorColor: Theme.colors.primary
+        property color selectionColor: Theme.colors.primaryContainer
+        property color selectedTextColor: Theme.colors.onPrimaryContainer
+        property color shadowColor: Theme.colors.shadow
+        property QtObject textStyle: Typography.bodyLarge
+        property QtObject motion: root.animation.expressiveFastSpatial
+        property int contentFadeDuration: 100
+        property int contentFadeDelay: 50
+    }
+
     readonly property QtObject scrollField: QtObject {
         property var minWidths: [100, 120, 186]
         property var horizontalPadding: [16, 16, 24]

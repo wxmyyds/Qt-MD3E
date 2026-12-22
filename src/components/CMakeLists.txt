@@ -49,6 +49,14 @@ set(component_files
     ScrollField/ScrollField.qml
     ScrollField/ScrollWheel.qml
     ScrollFieldState/ScrollFieldState.qml
+    SearchBar/SearchBar.qml
+    SearchBar/SearchSurface.qml
+    SearchBar/SearchOverlay.qml
+    SearchBarDefaults/SearchBarDefaults.qml
+    SearchBarDefaults/SearchInput.qml
+    SearchBarState/SearchBarState.qml
+    ExpandedFullScreenContainedSearchBar/ExpandedFullScreenContainedSearchBar.qml
+    ExpandedDockedSearchBarWithGap/ExpandedDockedSearchBarWithGap.qml
     SplitButton/SplitButton.qml
     StateLayer/StateLayer.qml
     TimePicker/TimePicker.qml

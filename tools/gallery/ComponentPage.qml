@@ -16,6 +16,7 @@ ScrollView {
 
     property string pageId: "tokens"
     required property string pageTitle
+    property var pages: []
     readonly property var optionLabels: ({
         filled: "填充", elevated: "抬升", tonal: "色调", outlined: "描边", text: "文字", standard: "标准", vibrant: "鲜明",
         extraSmall: "超小", small: "小", medium: "中", large: "大", extraLarge: "超大", fab: "标准",
@@ -185,6 +186,11 @@ ScrollView {
         property real textScale: 1.0
 
         function toggle() { railExample.toggle() }
+    }
+    readonly property QtObject search: QtObject {
+        property string layout: "auto"
+        property bool enabled: true
+        property bool rtl: false
     }
     readonly property QtObject progressIndicator: QtObject {
         property string variant: "linear"
@@ -1200,6 +1206,13 @@ ScrollView {
             visible: root.pageId === "NavigationRail"
             settings: root.navigationRail
             backdrop: root.previewColor
+        }
+
+        SearchExample {
+            width: parent.width
+            visible: root.pageId === "Search"
+            settings: root.search
+            pages: root.pages
         }
 
         ProgressIndicatorExample {

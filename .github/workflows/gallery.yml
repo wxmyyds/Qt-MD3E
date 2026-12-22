@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       QT_QPA_PLATFORM: offscreen
+      QT_IM_MODULE: compose
+      QT_IM_MODULES: compose
       QT_QUICK_BACKEND: software
 
     steps:
