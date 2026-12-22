@@ -26,6 +26,7 @@ ColumnLayout {
     required property QtObject card
     required property QtObject carousel
     required property QtObject checkBox
+    required property QtObject radioButton
     required property QtObject chip
     required property QtObject datePicker
     required property QtObject timePicker
@@ -971,6 +972,33 @@ ColumnLayout {
                 checked: root.chip[modelData]
                 onToggled: root.chip[modelData] = checked
             }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "RadioButton"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["enabled", "disableSecond", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "radio-" + modelData
+                Layout.fillWidth: true
+                text: ["启用", "禁用第二项", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.radioButton[modelData]
+                onToggled: root.radioButton[modelData] = checked
+            }
+        }
+        MD3EComponents.Button {
+            objectName: "radio-clear"
+            Layout.fillWidth: true
+            text: "清空排序选择"
+            variant: "outlined"
+            enabled: root.radioButton.enabled && root.radioButton.choice !== -1
+            onClicked: root.radioButton.choice = -1
         }
     }
 

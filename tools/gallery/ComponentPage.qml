@@ -254,6 +254,13 @@ ScrollView {
         property bool single: false
     }
 
+    readonly property QtObject radioButton: QtObject {
+        property int choice: 0
+        property bool enabled: true
+        property bool disableSecond: false
+        property bool rtl: false
+    }
+
     readonly property QtObject checkBox: QtObject {
         property int checkState: Qt.Unchecked
         property bool showLabel: true
@@ -1228,6 +1235,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "Chip"
             settings: root.chip
+            backdrop: root.previewColor
+        }
+
+        RadioButtonExample {
+            width: parent.width
+            visible: root.pageId === "RadioButton"
+            settings: root.radioButton
             backdrop: root.previewColor
         }
 

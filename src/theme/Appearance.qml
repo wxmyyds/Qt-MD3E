@@ -335,6 +335,25 @@ QtObject {
         property real draggedElevation: 8
     }
 
+    readonly property QtObject radioButton: QtObject {
+        property real minimumTarget: 48
+        property real stateLayerSize: 40
+        property real iconSize: 20
+        property real iconPadding: 2
+        property real strokeWidth: 2
+        property real dotSize: 10
+        property real disabledOpacity: 0.38
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property color selectedColor: Theme.colors.primary
+        property color unselectedColor: Theme.colors.onSurfaceVariant
+        property color interactionColor: Theme.colors.onSurface
+        property color disabledColor: Theme.colors.onSurface
+        property color focusIndicatorColor: Theme.colors.secondary
+        property QtObject dotMotion: root.fastSpatial
+        property QtObject colorMotion: root.animation.expressiveDefaultEffects
+    }
+
     readonly property QtObject checkBox: QtObject {
         property real minimumTarget: 48
         property real stateLayerSize: 40
