@@ -39,6 +39,7 @@ ColumnLayout {
     required property QtObject navigationBar
     required property QtObject navigationRail
     required property QtObject search
+    required property QtObject appBar
 
     spacing: 10
 
@@ -973,6 +974,60 @@ ColumnLayout {
                 checkable: true
                 checked: root.chip[modelData]
                 onToggled: root.chip[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "AppBar"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["small", "medium", "large", "search"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "appbar-" + modelData
+                Layout.fillWidth: true
+                text: ["小型应用栏", "中型灵活应用栏", "大型灵活应用栏", "带搜索的应用栏"][index]
+                size: "extraSmall"
+                variant: root.appBar.variant === modelData ? "tonal" : "text"
+                onClicked: root.appBar.variant = modelData
+            }
+        }
+        Repeater {
+            model: ["centered", "subtitle", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "appbar-" + modelData
+                Layout.fillWidth: true
+                visible: !root.appBar.withSearch || modelData === "rtl"
+                text: ["标题居中", "显示副标题", "从右向左（RTL）"][index]
+                size: "extraSmall"
+                checkable: true
+                checked: root.appBar[modelData]
+                onToggled: root.appBar[modelData] = checked
+            }
+        }
+        Text {
+            text: root.appBar.withSearch ? "滚动行为 · 反向滚动即显示" : "滚动行为"
+            color: Theme.colors.onSurfaceVariant
+            font.family: Typography.labelMedium.family
+            font.pixelSize: Typography.labelMedium.pixelSize
+        }
+        Repeater {
+            model: ["pinned", "exitUntilCollapsed", "enterAlways"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "appbar-" + modelData
+                Layout.fillWidth: true
+                visible: !root.appBar.withSearch
+                text: ["固定", "滚回顶部时展开", "反向滚动即展开"][index]
+                size: "extraSmall"
+                variant: root.appBar.scrollMode === modelData ? "tonal" : "text"
+                onClicked: root.appBar.scrollMode = modelData
             }
         }
     }

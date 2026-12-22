@@ -2,7 +2,7 @@
 
 [组件总览](../components.md) · [Search 用法与交互](SearchBar.md) · [官方规格](https://m3.material.io/components/search/specs) · [无障碍](https://m3.material.io/components/search/accessibility) · [源码](../../src/components/SearchBarDefaults/SearchBarDefaults.qml)
 
-`M.SearchBarDefaults.InputField` 是 Compose Material 3 1.5.0 状态式输入框的 QML 内联类型，使用 Qt 单行文本编辑。放入搜索入口和展开布局的 `inputField` 插槽。`SearchBarDefaults` 是类型容器，本身不渲染。
+`M.SearchBarDefaults.InputField` 是 Compose Material 3 1.5.0 状态式输入框的 QML 内联类型，使用 Qt 单行文本编辑。放入搜索入口和展开布局的 `inputField` 插槽。`SearchBarDefaults` 是类型容器，本身不渲染。另提供 `M.SearchBarDefaults.EnterAlwaysSearchBarScrollBehavior`，用于[搜索应用栏](AppBarWithSearch.md)的反向滚动即显，配置见 [SearchBarScrollState](SearchBarScrollState.md)。
 
 | 参数 | 类型与行为 |
 | --- | --- |

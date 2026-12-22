@@ -17,6 +17,7 @@ ScrollView {
     property string pageId: "tokens"
     required property string pageTitle
     property var pages: []
+    signal pageRequested(string id)
     readonly property var optionLabels: ({
         filled: "填充", elevated: "抬升", tonal: "色调", outlined: "描边", text: "文字", standard: "标准", vibrant: "鲜明",
         extraSmall: "超小", small: "小", medium: "中", large: "大", extraLarge: "超大", fab: "标准",
@@ -186,6 +187,14 @@ ScrollView {
         property real textScale: 1.0
 
         function toggle() { railExample.toggle() }
+    }
+    readonly property QtObject appBar: QtObject {
+        property string variant: "medium"
+        readonly property bool withSearch: variant === "search"
+        property bool centered: false
+        property bool subtitle: false
+        property bool rtl: false
+        property string scrollMode: "exitUntilCollapsed"
     }
     readonly property QtObject search: QtObject {
         property string layout: "auto"
@@ -1206,6 +1215,14 @@ ScrollView {
             visible: root.pageId === "NavigationRail"
             settings: root.navigationRail
             backdrop: root.previewColor
+        }
+
+        AppBarExample {
+            width: parent.width
+            visible: root.pageId === "AppBar"
+            settings: root.appBar
+            pages: root.pages
+            onPageRequested: id => root.pageRequested(id)
         }
 
         SearchExample {

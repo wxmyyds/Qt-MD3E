@@ -8,4 +8,9 @@ QtObject {
 
     // Qt 6.8 crashes on focus when the cursor delegate is defined inside an inline type.
     component InputField: SearchInput {}
+
+    component EnterAlwaysSearchBarScrollBehavior: AppBarScrollBehavior {
+        property SearchBarScrollState scrollState: SearchBarScrollState {}
+        _barState: scrollState
+    }
 }
