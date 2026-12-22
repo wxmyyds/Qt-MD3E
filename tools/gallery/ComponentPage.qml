@@ -254,6 +254,12 @@ ScrollView {
         property bool single: false
     }
 
+    readonly property QtObject scrollField: QtObject {
+        property bool enabled: true
+        property bool compact: false
+        property bool rtl: false
+    }
+
     readonly property QtObject radioButton: QtObject {
         property int choice: 0
         property bool enabled: true
@@ -1235,6 +1241,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "Chip"
             settings: root.chip
+            backdrop: root.previewColor
+        }
+
+        ScrollFieldExample {
+            width: parent.width
+            visible: root.pageId === "ScrollField"
+            settings: root.scrollField
             backdrop: root.previewColor
         }
 

@@ -91,6 +91,27 @@ Rectangle {
             keyClick(Qt.Key_Right); verify(m.activeFocus); keyClick(Qt.Key_Down); tryCompare(picker, "time", "23:01");
             compare(picker.commits, 4);
         }
+        function test_interruptInlineScroll() {
+            const h = get("Hour"), m = get("Minute");
+            for (const prop of ["enabled", "visible"]) {
+                mouseClick(h, 50, 130);
+                mouseWheel(m, 50, 50, 0, -120);
+                verify(h.moving && m.moving);
+                picker[prop] = false;
+                if (prop === "enabled") h.Accessible.increaseAction();
+                verify(!h.moving && !m.moving);
+                picker[prop] = true;
+                compare(h.position, 7); compare(m.position, 5);
+                compare(picker.time, "19:05"); compare(picker.commits, 0);
+            }
+            mouseClick(h, 50, 130);
+            picker.variant = "input";
+            picker.variant = "scroll";
+            compare(h.position, 7); compare(picker.commits, 0);
+            mouseClick(h, 50, 130);
+            tryCompare(picker, "time", "20:05");
+            compare(picker.commits, 1);
+        }
         function test_touch() {
             const m = get("Minute"), touch = touchEvent(m);
             touch.press(0, m, 50, 120).commit();

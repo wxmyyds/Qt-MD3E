@@ -37,6 +37,8 @@
 | --- | --- | --- |
 | [CheckBox](components/CheckBox.md) | 在相关选项中多选，或用父项汇总、全选和清空 | 二态、半选、错误和禁用；可点击标签、独立方框、键盘和 RTL |
 | [RadioButton](components/RadioButton.md) | 从一组互斥选项中选择一项，由宿主管理选中值 | 可直接交互或由整行接管；支持方向键循环选择、禁用和 RTL |
+| [ScrollField](components/ScrollField.md) | 循环滚动选择数值或单位，居中吸附 | 数字或自定义内容，支持触摸、滚轮和键盘；手输由宿主提供 |
+| [ScrollFieldState](components/ScrollFieldState.md) | 观察滚轮当前值、目标值和滚动状态 | 初始索引、立即定位和动画定位 |
 | [Chip](components/Chip.md) | 筛选内容或表示用户输入，主操作与尾部操作独立 | 筛选标签支持描边、抬升、菜单和移除；输入标签支持图标、头像和移除 |
 | [DatePicker](components/DatePicker.md) | 选择或键入公历日期，支持键盘导航、滑动切月与日期上下限校验 | 停靠式日期选择器、模态日期选择器、模态日期输入框；两种模态支持单日与范围，可互相切换 |
 | [TimePicker](components/TimePicker.md) | 拖动滚轮、点选表盘或键入时分，支持键盘操作和 12/24 小时制，时段固定显示 AM/PM | 滚轮时间选择器和输入式时间选择器可内联或模态；表盘仅模态，点按吸附至 5 分钟，拖动精确到分钟 |

@@ -27,6 +27,7 @@ ColumnLayout {
     required property QtObject carousel
     required property QtObject checkBox
     required property QtObject radioButton
+    required property QtObject scrollField
     required property QtObject chip
     required property QtObject datePicker
     required property QtObject timePicker
@@ -971,6 +972,25 @@ ColumnLayout {
                 checkable: true
                 checked: root.chip[modelData]
                 onToggled: root.chip[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "ScrollField"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["enabled", "compact", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "scrollField-" + modelData
+                Layout.fillWidth: true
+                text: ["启用", "紧凑高度（120 dp）", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.scrollField[modelData]
+                onToggled: root.scrollField[modelData] = checked
             }
         }
     }
