@@ -31,6 +31,20 @@ Item {
             compare(current.itemOrientation, "horizontal");
             get("navbar-count-6").click();
             compare(current.count, 6);
+            get("navbar-scale-2").click();
+            const last = current.navItems[5];
+            const badge = findChild(last, "navItemBadge");
+            const label = findChild(last, "navItemLabel");
+            compare(badge.displayText, "999+");
+            for (const rtl of [false, true]) {
+                if (rtl) get("navbar-rtl").click();
+                compare(last.rtl, rtl);
+                const edge = badge.mapToItem(label, 0, 0).x;
+                verify(rtl ? edge >= label.width : edge + badge.width <= 0);
+                verify(!label.truncated && label.width >= label.font.pixelSize);
+            }
+            get("navbar-rtl").click();
+            get("navbar-scale-0").click();
 
             // Switching back to vertical clamps count from 6 to 5
             get("navbar-orientation-vertical").click();
@@ -38,6 +52,15 @@ Item {
 
             // Scroll content down, then re-click active nav item to scroll back to top
             const flick = get("navDemoFlickable");
+            const first = current.navItems[0];
+            const next = current.navItems[1];
+            mouseClick(next);
+            compare(current.currentIndex, 1);
+            tryVerify(() => flick.opacity < 1);
+            tryCompare(flick, "displayedIndex", 1);
+            tryCompare(flick, "opacity", 1);
+            tryVerify(() => !findChild(first, "navItemActiveIndicator").visible);
+            verify(findChild(next, "navItemActiveIndicator").visible);
             get("scrollDownDemoButton").click();
             tryVerify(() => flick.contentY > 10, 1000);
             mouseClick(current.navItems[current.currentIndex]);
@@ -53,6 +76,7 @@ Item {
             const decH = get("declarativeHorizontalBar");
             verify(decV.valid && decV.visible && decV.currentIndex === 2);
             verify(decH.valid && decH.visible && decH.currentIndex === 1);
+            verify(findChild(decH.navItems[1], "navItemActiveIndicator").visible);
         }
     }
 }

@@ -86,76 +86,36 @@ Item {
         return h;
     }
 
-    readonly property real naturalTotalWidth: {
-        if (!valid || !count) return 0;
-        let sum = 0;
-        let widest = 0;
-        for (let i = 0; i < count; ++i) {
-            const w = Math.ceil(navItems[i].naturalWidth);
-            sum += w;
-            widest = Math.max(widest, w);
-        }
-        if (effectiveArrangement === "centered") {
-            const ratio = count <= 6 ? (3 + count) * 0.10 : 1.0;
-            return Math.max(spec.defaultWidth, Math.ceil(sum / ratio));
-        }
-        return Math.max(spec.defaultWidth, widest * count);
-    }
-
+    // Measure independently of the selected destination and the window width.
+    readonly property real slotWidth: valid ? Math.max(...navItems.map(it => it.naturalWidth)) : 0
     readonly property var slots: {
-        if (!valid || !count) return [];
-        const baseW = implicitWidth;
-        const baseH = implicitHeight;
-        const span = Math.max(0, width > 0 ? width : baseW);
-        const h = Math.max(baseH, height);
-        const itemMaxW = span / count;
-        let pad = 0;
-        const widths = [];
-
-        if (effectiveArrangement === "centered") {
-            const sidePct = count <= 6 ? (100 - 10 * (count + 3)) / 200 : 0;
-            pad = Math.round(span * sidePct);
-            const itemMinW = (span - 2 * pad) / count;
-            for (let i = 0; i < count; ++i) {
-                let w = itemMinW;
-                const nw = navItems[i].naturalWidth;
-                if (w < nw) {
-                    w = Math.min(nw, itemMaxW);
-                    pad = Math.max(0, pad - (w - itemMinW) / 2);
-                }
-                widths.push(w);
-            }
-            const used = widths.reduce((a, b) => a + b, 0);
-            pad = Math.max(0, (span - used) / 2);
-        } else {
-            for (let i = 0; i < count; ++i) {
-                widths.push(itemMaxW);
-            }
-        }
-
-        const out = new Array(count);
-        let cursor = pad;
+        if (!valid) return [];
+        const span = Math.max(0, width);
+        const step = effectiveArrangement === "centered" ? Math.min(slotWidth, span / count) : span / count;
+        const margin = (span - count * step) / 2;
+        const result = [];
         for (let i = 0; i < count; ++i) {
-            const w = widths[i];
-            const xPos = mirrored ? (span - cursor - w) : cursor;
-            out[i] = { x: Math.round(xPos), y: 0, width: Math.round(w), height: h };
-            cursor += w;
+            const start = Math.round(margin + i * step);
+            const end = Math.round(margin + (i + 1) * step);
+            result.push({ x: mirrored ? span - end : start, width: end - start });
         }
-        return out;
+        return result;
     }
 
     visible: valid
-    implicitWidth: valid ? naturalTotalWidth : 0
+    implicitWidth: valid ? Math.max(spec.defaultWidth, count * slotWidth) : 0
     implicitHeight: valid ? resolvedHeight : 0
     Layout.fillWidth: true
     Layout.minimumHeight: implicitHeight
     Accessible.role: Accessible.PageTabList
 
-    property bool _syncingSelection: guard.syncing
+    readonly property bool _syncingSelection: guard.syncing
+    readonly property bool _ready: guard.initialized
 
     QtObject {
         id: guard
         property bool ready: false
+        property bool initialized: false
         property bool syncing: false
     }
 
@@ -166,40 +126,16 @@ Item {
         }
         guard.ready = true;
         reconcileSelection();
-        applyLayout();
+        guard.initialized = true;
     }
 
-    onNavItemsChanged: {
-        reconcileSelection();
-        applyLayout();
-    }
-    onSlotsChanged: applyLayout()
+    onNavItemsChanged: reconcileSelection()
     onCurrentIndexChanged: reconcileSelection()
-    onValidChanged: {
-        reconcileSelection();
-        applyLayout();
-    }
-    onEnabledChanged: reconcileSelection()
-
-    function applyLayout() {
-        if (!guard.ready || !valid || slots.length !== count) return;
-        for (let i = 0; i < count; ++i) {
-            const item = navItems[i];
-            const slot = slots[i];
-            if (!item || !slot) continue;
-            item.x = slot.x;
-            item.y = slot.y;
-            item.width = slot.width;
-            item.height = slot.height;
-        }
-    }
 
     function reconcileSelection() {
         if (!guard.ready || guard.syncing || !count) return;
         guard.syncing = true;
         try {
-            // If declared child items initially specified checked: true and currentIndex is default 0,
-            // honor the declared checked item on initial setup if currentIndex === 0 and item[0] wasn't checked.
             let target = currentIndex;
             if (!Number.isInteger(target) || target < 0 || target >= count) {
                 target = navItems.findIndex(it => it && it.enabled);
@@ -216,38 +152,14 @@ Item {
         }
     }
 
-    function _syncCheckedFromChild(item) {
-        if (!guard.ready || guard.syncing || !valid) return;
-        const idx = navItems.indexOf(item);
-        if (idx < 0 || !item.enabled) return;
-        guard.syncing = true;
-        try {
-            currentIndex = idx;
-            for (let i = 0; i < count; ++i) {
-                if (navItems[i]) navItems[i].checked = (i === idx);
-            }
-        } finally {
-            guard.syncing = false;
-        }
-    }
-
     function _activateItem(item) {
-        if (!valid || !enabled) return;
+        if (!valid || !enabled || !item.enabled) return;
         const idx = navItems.indexOf(item);
-        if (idx < 0 || !item.enabled) return;
-        const wasSelected = (idx === currentIndex);
-        guard.syncing = true;
-        try {
-            currentIndex = idx;
-            for (let i = 0; i < count; ++i) {
-                if (navItems[i]) navItems[i].checked = (i === idx);
-            }
-        } finally {
-            guard.syncing = false;
-        }
-        if (wasSelected) {
+        if (idx < 0) return;
+        if (idx === currentIndex) {
             reselected(idx);
         } else {
+            currentIndex = idx;
             activated(idx);
         }
     }
@@ -303,14 +215,7 @@ Item {
                 badge: modelData ? modelData.badge : null
                 enabled: modelData?.enabled === undefined ? true : Boolean(modelData.enabled)
                 accessibleText: typeof modelData?.accessibleText === "string" ? modelData.accessibleText : ""
-                checked: index === root.currentIndex
             }
         }
-    }
-
-    Connections {
-        target: root
-        function onWidthChanged() { root.applyLayout(); }
-        function onHeightChanged() { root.applyLayout(); }
     }
 }

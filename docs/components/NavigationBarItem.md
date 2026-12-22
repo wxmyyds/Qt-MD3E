@@ -32,11 +32,12 @@ M.NavigationBar {
 | `checked: bool` / `selected: bool` | 是否为当前活动目的地；位于 `NavigationBar` 内时与父栏 `currentIndex` 双向同步，重复点击已选项保持选中并触发父栏 `reselected`。 |
 | `enabled: bool` | 默认 `true`。禁用时图标与标签以 38% 不透明度显示，不响应点击、悬停和键盘聚焦。 |
 | `itemOrientation: string` | 默认继承所属 `NavigationBar.itemOrientation`（独立使用时默认 `"vertical"`），可选 `"horizontal"`。 |
-| `textScale: real` | 默认继承所属 `NavigationBar.textScale`（`1.0`）；大于 `1.0` 时允许标签换两行。 |
+| `textScale: real` | 默认继承所属 `NavigationBar.textScale`（`1.0`）；大于 `1.0` 时允许多行排版，放大至 `2.0` 时不截断。 |
 | `indicatorColor`、`activeIconColor`、`activeLabelColor`、`inactiveIconColor`、`inactiveLabelColor`、`stateLayerColor`、`focusIndicatorColor` | 默认继承所属 `NavigationBar`（或 `Appearance.navigationBar`）的对应颜色角色，支持按单项覆盖。 |
 | `valid: bool` | 只读。检查方向、标签、图标名、徽标值与文本缩放比例是否合法。 |
 
 ## 交互与无障碍
 
-- 整个导航项槽位（保证不小于 48×48 dp 触控目标）均可点击，而视觉状态层、涟漪与 3 dp 键盘焦点环精确收敛在活动指示器胶囊区域内。
+- 整个导航项槽位均可点击（宿主应保证不小于 48×48 dp 的触控目标），而视觉状态层、涟漪与 3 dp 键盘焦点环精确收敛在活动指示器胶囊区域内。
+- 选中时胶囊从图标中心水平展开，图标同步填充；取消选中时胶囊收起淡出。水平项按徽标实际伸出宽度为标签留位，RTL 下保持相同间隔。
 - 暴露 `Accessible.PageTab` 角色与 `Accessible.checked` 状态；关于容器布局、动效与规范取舍详见 [NavigationBar 文档](NavigationBar.md)。

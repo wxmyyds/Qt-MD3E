@@ -44,8 +44,8 @@
 
 | 组件 | 用途 | 变体与配置 |
 | --- | --- | --- |
-| [NavigationBar](components/NavigationBar.md) | 固定在紧凑或中等窗口底部切换 3–6 个顶层目的地，无阴影 | 垂直堆叠（等宽）或水平并排（居中）；支持数据数组与子组件声明、徽标、字号缩放和 RTL |
-| [NavigationBarItem](components/NavigationBarItem.md) | 声明导航栏中的单个目的地，承载图标、标签、胶囊指示器与可选徽标 | 选中态填充图标与加粗标签，状态层、涟漪和键盘焦点环收敛于胶囊区域 |
+| [NavigationBar](components/NavigationBar.md) | 固定在紧凑或中等窗口底部切换 3–6 个顶层目的地，无阴影 | 垂直堆叠（平分宽度）或水平并排（固定等宽居中）；支持数据数组与子组件声明、徽标、字号缩放和 RTL |
+| [NavigationBarItem](components/NavigationBarItem.md) | 声明导航栏中的单个目的地，承载图标、标签、胶囊指示器与可选徽标 | 选中时胶囊从图标中心水平展开，图标填充、标签加粗；状态层、涟漪和键盘焦点环收敛于胶囊区域 |
 
 ## 菜单与提示
 

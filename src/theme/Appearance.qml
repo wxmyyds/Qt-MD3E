@@ -84,6 +84,9 @@ QtObject {
         property real verticalIconLabelSpace: 4
         property real verticalHorizontalPadding: 8
         property real horizontalIndicatorHeight: 40
+        property real horizontalVerticalPadding: 12
+        property real labelLineHeight: 16
+        property real labelTracking: 0
         property real horizontalLeadingSpace: 16
         property real horizontalTrailingSpace: 16
         property real horizontalIconLabelSpace: 4
@@ -94,8 +97,8 @@ QtObject {
         property int maximumVerticalItems: 5
         property int maximumHorizontalItems: 6
         property QtObject typography: Typography.labelMedium
-        property QtObject indicatorMotion: root.animation.expressiveDefaultSpatial
-        property QtObject effectsMotion: root.animation.expressiveFastEffects
+        property QtObject indicatorMotion: root.fastSpatial
+        property QtObject effectsMotion: root.fastEffects
         property color containerColor: Theme.colors.surfaceContainer
         property color activeIndicatorColor: Theme.colors.secondaryContainer
         property color activeIconColor: Theme.colors.onSecondaryContainer

@@ -11,9 +11,7 @@ ColumnLayout {
     spacing: 16
 
     readonly property bool isHorizontal: settings.itemOrientation === "horizontal"
-    readonly property real frameWidth: isHorizontal
-        ? Math.min(width, 640)
-        : Math.min(width, 412)
+    readonly property real frameWidth: isHorizontal ? 640 : 412
     property string statusText: "当前目的地：首页 · 点击其它项切换页面，重复点击当前选中项可将内容滚动回顶部"
     property int reselectCount: 0
 
@@ -57,14 +55,15 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: deviceFrame.implicitHeight + 48
+        implicitHeight: deviceFrame.implicitHeight * deviceFrame.scale + 48
         radius: Appearance.rounding.large
         color: root.backdrop
 
         Rectangle {
             id: deviceFrame
             anchors.centerIn: parent
-            width: Math.max(280, Math.min(parent.width - 32, root.frameWidth))
+            width: root.frameWidth
+            scale: Math.max(0, Math.min(1, (parent.width - 32) / width))
             implicitHeight: pageViewport.height + currentBar.implicitHeight
             radius: Appearance.rounding.normal
             color: Theme.colors.surface
@@ -91,11 +90,37 @@ ColumnLayout {
                         contentHeight: pageColumn.implicitHeight + 28
                         boundsBehavior: Flickable.StopAtBounds
 
-                        Behavior on contentY {
-                            NumberAnimation {
-                                duration: Appearance.durations.expressiveDefaultSpatial
-                                easing.type: Easing.OutCubic
+                        property int displayedIndex: 0
+                        NumberAnimation {
+                            id: scrollPage
+                            target: pageFlick
+                            property: "contentY"
+                            duration: Appearance.durations.expressiveDefaultSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Appearance.curves.standard
+                        }
+                        NumberAnimation {
+                            id: fadeOut
+                            target: pageFlick
+                            property: "opacity"
+                            to: 0
+                            duration: Appearance.fastEffects.duration
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Appearance.fastEffects.curve
+                            onFinished: {
+                                pageFlick.displayedIndex = currentBar.currentIndex;
+                                pageFlick.contentY = 0;
+                                fadeIn.restart();
                             }
+                        }
+                        NumberAnimation {
+                            id: fadeIn
+                            target: pageFlick
+                            property: "opacity"
+                            to: 1
+                            duration: Appearance.slowEffects.duration
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Appearance.slowEffects.curve
                         }
 
                         ColumnLayout {
@@ -105,7 +130,7 @@ ColumnLayout {
                             width: pageFlick.width - 40
                             spacing: 10
 
-                            readonly property var dest: root.allDestinations[Math.max(0, Math.min(root.allDestinations.length - 1, currentBar.currentIndex))]
+                            readonly property var dest: root.allDestinations[pageFlick.displayedIndex]
 
                             RowLayout {
                                 Layout.fillWidth: true
@@ -191,13 +216,18 @@ ColumnLayout {
                     textScale: root.settings.textScale
                     enabled: root.settings.enabled
                     items: root.activeDestinations
+                    onCurrentIndexChanged: {
+                        scrollPage.stop();
+                        fadeIn.stop();
+                        fadeOut.restart();
+                    }
                     onActivated: index => {
-                        pageFlick.contentY = 0;
                         root.statusText = "已切换至「" + root.activeDestinations[index].text + "」（索引 " + index + "）";
                     }
                     onReselected: index => {
                         ++root.reselectCount;
-                        pageFlick.contentY = 0;
+                        scrollPage.to = 0;
+                        scrollPage.restart();
                         root.statusText = "重复点击当前目的地「" + root.activeDestinations[index].text + "」× " + root.reselectCount + " · 已将页面内容滚回顶部";
                     }
                 }
@@ -222,7 +252,10 @@ ColumnLayout {
             size: "extraSmall"
             variant: "tonal"
             text: "向下滚动内容"
-            onClicked: pageFlick.contentY = Math.max(0, pageFlick.contentHeight - pageFlick.height)
+            onClicked: {
+                scrollPage.to = Math.max(0, pageFlick.contentHeight - pageFlick.height);
+                scrollPage.restart();
+            }
         }
     }
 

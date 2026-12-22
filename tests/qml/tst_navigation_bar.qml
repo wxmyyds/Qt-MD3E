@@ -87,18 +87,76 @@ Rectangle {
             compare(bar.currentIndex, 1);
             compare(bar.implicitHeight, 64);
 
-            // 4 items in 560dp centered bar -> 15% side padding (84dp) on each side, 392dp / 4 = 98dp per item.
             const item0 = bar.navItems[0];
             const item1 = bar.navItems[1];
             const item2 = bar.navItems[2];
             const item3 = bar.navItems[3];
-            verify(item0.x >= 70 && item0.x <= 90);
-            compare(Math.round(item0.x + bar.width - (item3.x + item3.width)), Math.round(item0.x * 2));
+            const step = item0.width;
+            const margin = item0.x;
+            verify(margin > 0);
+            compare(bar.width - item3.x - item3.width, margin);
+            bar.width += 80;
+            compare(item0.x, margin + 40);
+            for (const item of bar.navItems) compare(item.width, step);
             verify(!item0.selected && item1.selected && !item2.selected && !item3.selected);
 
             const pill1 = findChild(item1, "navItemActiveIndicator");
             compare(pill1.height, 40);
             verify(pill1.width > 64);
+        }
+
+        function test_transition_data() {
+            return [{tag: "vertical"}, {tag: "horizontal"}, {tag: "horizontal-rtl"}];
+        }
+        function test_transition(data) {
+            const horizontal = data.tag !== "vertical";
+            const bar = createTemporaryObject(modelBarFactory, scene, {
+                itemOrientation: horizontal ? "horizontal" : "vertical",
+                mirrored: data.tag === "horizontal-rtl", width: 580
+            });
+            const old = findChild(bar.navItems[0], "navItemActiveIndicator");
+            const target = bar.navItems[1];
+            const bounds = findChild(target, "navItemIndicatorBounds");
+            const pill = findChild(target, "navItemActiveIndicator");
+            const host = findChild(target, "navItemIconHost");
+            const icon = findChild(target, "navItemIcon");
+            const origin = host.x + host.width / 2 - bounds.x;
+            compare(origin, horizontal && bar.mirrored ? bounds.width - 28 : 28);
+            compare(pill.x, origin);
+            verify(old.visible && !pill.visible);
+            bar.visible = false;
+            bar.visible = true;
+            bar.enabled = false;
+            bar.enabled = true;
+            mousePress(target);
+            verify(target.down && findChild(target, "navItemRipple").active);
+            compare(bar.currentIndex, 0);
+            mouseRelease(target);
+            compare(bar.currentIndex, 1);
+            tryVerify(() => pill.width > 0 && pill.width < bounds.width && pill.visible);
+            fuzzyCompare(pill.x, origin * (1 - pill.width / bounds.width), 0.01);
+            compare(pill.height, horizontal ? 40 : 32);
+            verify(icon.fill > 0 && icon.fill <= 1);
+            tryCompare(pill, "width", bounds.width);
+            tryCompare(old, "width", 0);
+            compare(pill.x, 0);
+            compare(icon.fill, 1);
+            verify(!old.visible && pill.visible);
+            mouseClick(target);
+            compare(pill.width, bounds.width);
+        }
+
+        function test_rapidSwitchAndPreselection() {
+            const bar = createTemporaryObject(declarativeBarFactory, scene, {currentIndex: 3});
+            const pills = bar.navItems.map(item => findChild(item, "navItemActiveIndicator"));
+            verify(pills[3].visible && !pills[1].visible);
+            bar.currentIndex = 0;
+            tryVerify(() => pills[0].visible);
+            bar.navItems[1].checked = true;
+            compare(bar.currentIndex, 1);
+            bar.currentIndex = 3;
+            tryVerify(() => pills.every((p, i) => i === 3 ? p.width === p.parent.width : !p.visible));
+            verify(bar.navItems.every((it, i) => it.checked === (i === 3)));
         }
 
         function test_selectionReselectionAndDisabled() {
@@ -195,7 +253,8 @@ Rectangle {
             wait(20);
             verify(bar.implicitHeight >= 64);
             const label0 = findChild(bar.navItems[0], "navItemLabel");
-            compare(label0.maximumLineCount, 2);
+            verify(label0.lineCount >= 2 && !label0.truncated);
+            verify(bar.height > 64 && label0.y + label0.height <= bar.height - 6);
             verify(label0.font.pixelSize >= 22);
         }
 
