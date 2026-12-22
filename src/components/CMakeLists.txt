@@ -44,6 +44,7 @@ set(component_files
     NavigationBarItem/NavigationDestination.qml
     NavigationRail/NavigationRail.qml
     NavigationRailItem/NavigationRailItem.qml
+    RadioButton/RadioButton.qml
     RippleEffect/RippleEffect.qml
     SplitButton/SplitButton.qml
     StateLayer/StateLayer.qml

@@ -26,6 +26,7 @@ Rectangle {
         { id: "Card", name: "Cards", label: "卡片" },
         { id: "Carousel", name: "Carousel", label: "轮播" },
         { id: "CheckBox", name: "Checkbox", label: "复选框" },
+        { id: "RadioButton", name: "Radio buttons", label: "单选按钮" },
         { id: "Chip", name: "Chips", label: "标签" },
         { id: "DatePicker", name: "Date pickers", label: "日期选择器" },
         { id: "TimePicker", name: "Time pickers", label: "时间选择器" },
@@ -232,6 +233,7 @@ Rectangle {
                         card: componentPage.card
                         carousel: componentPage.carousel
                         checkBox: componentPage.checkBox
+                        radioButton: componentPage.radioButton
                         chip: componentPage.chip
                         datePicker: componentPage.datePicker
                         timePicker: componentPage.timePicker
