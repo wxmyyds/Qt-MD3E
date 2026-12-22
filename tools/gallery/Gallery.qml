@@ -34,7 +34,8 @@ Rectangle {
         { id: "List", name: "Lists", label: "列表" },
         { id: "LoadingIndicator", name: "Loading indicator", label: "加载指示器" },
         { id: "ProgressIndicator", name: "Progress indicators", label: "进度指示器" },
-        { id: "NavigationBar", name: "Navigation bar", label: "导航栏" }
+        { id: "NavigationBar", name: "Navigation bar", label: "导航栏" },
+        { id: "NavigationRail", name: "Navigation rail", label: "导航轨" }
     ]
     readonly property var currentPage: pages.find(page => page.id === currentId)
 
@@ -240,6 +241,7 @@ Rectangle {
                         loadingIndicator: componentPage.loadingIndicator
                         progressIndicator: componentPage.progressIndicator
                         navigationBar: componentPage.navigationBar
+                        navigationRail: componentPage.navigationRail
                     }
                 }
             }

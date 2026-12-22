@@ -38,6 +38,7 @@ Item {
 | `text` | 必填，非空单行文字。同时提供按钮无障碍名称和收起后的提示。 |
 | `iconName` | 默认 `""`。可指定 Material Symbols Rounded 字形名称，图标依赖系统字体。 |
 | `expanded` | 默认 `true`。有图标时设为 `false` 收起；纯文字始终展开，不改写宿主绑定。 |
+| `embedded` | 默认 `false`。用于[导航轨](NavigationRail.md)内的主操作，设为 `true` 后所有状态均不绘制投影，其他输入反馈不变。 |
 | `hasIcon`、`effectiveExpanded` | 只读，表示是否有图标和实际目标展开状态。 |
 | `size`、`variant` | 默认 `medium`、`primaryContainer`。非法尺寸、配色或文字使 `valid` 为假，按钮隐藏并禁用输入。 |
 | `fontSize`、`iconSize` | 默认 `-1`，正数覆盖字号、图标尺寸。覆盖时请确保内容放得下。 |

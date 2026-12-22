@@ -35,6 +35,7 @@ ColumnLayout {
     required property QtObject loadingIndicator
     required property QtObject progressIndicator
     required property QtObject navigationBar
+    required property QtObject navigationRail
 
     spacing: 10
 
@@ -645,6 +646,57 @@ ColumnLayout {
                 checkable: true
                 checked: root.navigationBar[modelData]
                 onToggled: root.navigationBar[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "NavigationRail"
+        Layout.fillWidth: true
+        spacing: 6
+        MD3EComponents.Button {
+            objectName: "navrail-expanded"
+            Layout.fillWidth: true
+            text: root.navigationRail.expanded ? "收起导航轨" : "展开导航轨"
+            onClicked: root.navigationRail.toggle()
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: [1, 1.5, 2]
+                delegate: MD3EComponents.Button {
+                    required property real modelData
+                    required property int index
+                    objectName: "navrail-scale-" + index
+                    text: (modelData * 100) + "% 字号"
+                    size: "extraSmall"
+                    variant: root.navigationRail.textScale === modelData ? "tonal" : "text"
+                    onClicked: root.navigationRail.textScale = modelData
+                }
+            }
+        }
+        Repeater {
+            model: [
+                ["modal", "模态展开"], ["hideOnCollapse", "收起时隐藏"],
+                ["narrow", "窄导航轨（80 dp）"], ["centered", "目的地垂直居中"],
+                ["showMenu", "内嵌菜单按钮"], ["dividerVisible", "显示分隔线"],
+                ["fullWidthIndicator", "展开时使用全宽指示器"], ["showFab", "内嵌新建歌单 FAB"],
+                ["showBadges", "显示圆点和数字徽标"], ["showSecondary", "展开时显示次级目的地"],
+                ["rtl", "从右向左（RTL）"]
+            ]
+            delegate: MD3EComponents.Button {
+                required property var modelData
+                objectName: "navrail-" + modelData[0]
+                Layout.fillWidth: true
+                text: modelData[1]
+                checkable: true
+                checked: root.navigationRail[modelData[0]]
+                onToggled: {
+                    if (modelData[0] === "modal" && root.navigationRail.expanded)
+                        root.navigationRail.toggle();
+                    root.navigationRail[modelData[0]] = checked;
+                }
             }
         }
     }

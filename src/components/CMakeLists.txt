@@ -39,7 +39,11 @@ set(component_files
     Menu/MenuMotion.qml
     Menu/MenuPanel.qml
     NavigationBar/NavigationBar.qml
+    NavigationBar/NavigationGroup.qml
     NavigationBarItem/NavigationBarItem.qml
+    NavigationBarItem/NavigationDestination.qml
+    NavigationRail/NavigationRail.qml
+    NavigationRailItem/NavigationRailItem.qml
     RippleEffect/RippleEffect.qml
     SplitButton/SplitButton.qml
     StateLayer/StateLayer.qml

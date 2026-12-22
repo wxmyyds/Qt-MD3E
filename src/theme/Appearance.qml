@@ -73,6 +73,61 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject navigationRail: QtObject {
+        property real collapsedWidth: 96
+        property real narrowWidth: 80
+        property real minimumWidth: 220
+        property real maximumWidth: 360
+        property real expandedWidth: 256
+        property real topSpace: 44
+        property real headerSpace: 40
+        property real headerGap: 8
+        property real itemSpacing: 4
+        property real edgeInset: 20
+        property real fullWidthInset: 16
+        property real modalRadius: 16
+        property real scrimOpacity: 0.32
+        property real sectionTop: 12
+        property real sectionBottom: 8
+        property int minimumItems: 3
+        property int maximumItems: 7
+        property real minimumTarget: 48
+        property real containerHeight: 64
+        property real shortHeight: 56
+        property real iconSize: 24
+        property real verticalIndicatorWidth: 56
+        property real verticalIndicatorHeight: 32
+        property real verticalVerticalPadding: 6
+        property real verticalIconLabelSpace: 4
+        property real verticalHorizontalPadding: 8
+        property real horizontalIndicatorHeight: 56
+        property real horizontalVerticalPadding: 0
+        property real horizontalLeadingSpace: 16
+        property real horizontalTrailingSpace: 16
+        property real horizontalIconLabelSpace: 8
+        property real labelLineHeight: 16
+        property real expandedLabelHeight: 20
+        property real labelTracking: 0
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledOpacity: 0.38
+        property QtObject typography: Typography.labelMedium
+        property QtObject expandedTypography: Typography.labelLarge
+        property QtObject indicatorMotion: root.fastSpatial
+        property QtObject effectsMotion: root.fastEffects
+        property QtObject expansionMotion: root.animation.expressiveDefaultSpatial
+        property color containerColor: Theme.colors.surface
+        property color modalColor: Theme.colors.surfaceContainer
+        property color scrimColor: Theme.colors.scrim
+        property color activeIndicatorColor: Theme.colors.secondaryContainer
+        property color activeIconColor: Theme.colors.onSecondaryContainer
+        property color activeLabelColor: Theme.colors.secondary
+        property color inactiveIconColor: Theme.colors.onSurfaceVariant
+        property color inactiveLabelColor: Theme.colors.onSurfaceVariant
+        property color stateLayerColor: Theme.colors.onSecondaryContainer
+        property color focusIndicatorColor: Theme.colors.secondary
+    }
+
     readonly property QtObject navigationBar: QtObject {
         property real defaultWidth: 360
         property real containerHeight: 64
