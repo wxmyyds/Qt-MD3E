@@ -46,6 +46,8 @@
 | --- | --- | --- |
 | [NavigationBar](components/NavigationBar.md) | 固定在紧凑或中等窗口底部切换 3–6 个顶层目的地，无阴影 | 垂直堆叠（平分宽度）或水平并排（固定等宽居中）；支持数据数组与子组件声明、徽标、字号缩放和 RTL |
 | [NavigationBarItem](components/NavigationBarItem.md) | 声明导航栏中的单个目的地，承载图标、标签、胶囊指示器与可选徽标 | 选中时胶囊从图标中心水平展开，图标填充、标签加粗；状态层、涟漪和键盘焦点环收敛于胶囊区域 |
+| [NavigationRail](components/NavigationRail.md) | 在窗口起始侧切换 3–7 个主目的地 | 收起、标准展开与模态展开，支持隐藏、菜单、内嵌 FAB、次级目的地及 RTL |
+| [NavigationRailItem](components/NavigationRailItem.md) | 声明可整行激活的导航轨目的地 | 收起时上下排列，展开时图文并排，支持徽标、分组标题和预选 |
 
 ## 菜单与提示
 

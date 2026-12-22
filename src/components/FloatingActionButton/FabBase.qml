@@ -23,6 +23,7 @@ T.AbstractButton {
     property color rippleColor: contentColor
     property color focusIndicatorColor: Theme.colors.secondary
     property color shadowColor: Theme.colors.shadow
+    property bool embedded: false
 
     readonly property var sizeToken: Object.prototype.hasOwnProperty.call(_sizes, size)
         ? _sizes[size] : null
@@ -31,7 +32,7 @@ T.AbstractButton {
         && !!_palette
     readonly property real effectiveIconSize: sizeToken ? (iconSize > 0 ? iconSize : sizeToken.icon) : 0
     readonly property real effectiveRadius: sizeToken ? sizeToken.radius : 0
-    readonly property real fabElevation: !enabled ? 0 : down ? Appearance.fab.pressedElevation
+    readonly property real fabElevation: embedded || !enabled ? 0 : down ? Appearance.fab.pressedElevation
         : visualFocus ? Appearance.fab.focusedElevation
         : hovered ? Appearance.fab.hoveredElevation : Appearance.fab.restingElevation
     readonly property var _palette: {

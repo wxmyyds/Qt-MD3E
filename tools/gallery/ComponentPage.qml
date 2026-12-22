@@ -168,6 +168,23 @@ ScrollView {
                 destinationCount = 5;
         }
     }
+    readonly property QtObject navigationRail: QtObject {
+        readonly property bool expanded: railExample.expanded
+        property bool modal: false
+        property bool hideOnCollapse: false
+        property bool narrow: false
+        property bool centered: false
+        property bool showMenu: true
+        property bool dividerVisible: false
+        property bool fullWidthIndicator: false
+        property bool showFab: true
+        property bool showBadges: true
+        property bool showSecondary: true
+        property bool rtl: false
+        property real textScale: 1.0
+
+        function toggle() { railExample.toggle() }
+    }
     readonly property QtObject progressIndicator: QtObject {
         property string variant: "linear"
         property bool wavy: false
@@ -1158,6 +1175,14 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "NavigationBar"
             settings: root.navigationBar
+            backdrop: root.previewColor
+        }
+
+        NavigationRailExample {
+            id: railExample
+            width: parent.width
+            visible: root.pageId === "NavigationRail"
+            settings: root.navigationRail
             backdrop: root.previewColor
         }
 
