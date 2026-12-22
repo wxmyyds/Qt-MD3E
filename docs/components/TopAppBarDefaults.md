@@ -38,6 +38,6 @@ Item {
 
 ## 滚动接入与平台差异
 
-- `flickable` 指向 Qt 原生纵向 Flickable 或 ListView，默认 null。把栏覆盖在视口上，正文起始处预留完整展开高度（含换行和安全区），不要随收起过程修改滚动原点。`state` 默认创建，可替换。`canScroll` 用布尔绑定表达是否可滚动，默认 true；`reverseLayout` 默认 false，设为 true 从底端计算距离。
+- `flickable` 指向 Qt 原生纵向 Flickable 或 ListView，默认 null。把栏覆盖在视口上，正文起始处预留完整展开高度（含换行和安全区），不要随收起过程修改滚动原点。换行或切换副标题引起高度变化时保留收起比例；完全隐藏的小型栏和搜索栏不保留上下内边距或安全区占位。`state` 默认创建，可替换。`canScroll` 用布尔绑定表达是否可滚动，默认 true；`reverseLayout` 默认 false，设为 true 从底端计算距离。
 - Qt 观察视口实际位移并排除边界回弹，不提供 Compose 嵌套滚动的事件消费链。惯性和减速由 Flickable 控制，不另设 `flingAnimationSpec`。可收起的栏也能直接上下拖动；释放时按半程吸附，不另启动一轮列表惯性。
 - `snapAnimationSpec` 默认为主题 DefaultEffects（200 ms），使用含 `duration`、`type`、`bezierCurve` 的动效对象；null 关闭吸附。固定栏不吸附。非交互状态对象不增加焦点或朗读节点，外观和无障碍见 [TopAppBar](TopAppBar.md)。

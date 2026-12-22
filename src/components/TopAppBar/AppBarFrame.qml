@@ -17,7 +17,8 @@ Item {
     property Component _middle
     property real _tonalElevation
     property real _shadowElevation
-    readonly property real _limit: Math.min(0, _minimumHeight - _fullHeight)
+    readonly property real _outerHeight: windowInsets.y + windowInsets.height + _padding.y + _padding.height + _fullHeight
+    readonly property real _limit: _minimumHeight > 0 ? Math.min(0, _minimumHeight - _fullHeight) : -_outerHeight
     readonly property real _offset: scrollBehavior ? Math.max(_limit, Math.min(0, scrollBehavior._offset)) : 0
     readonly property bool _scrolled: !!scrollBehavior && scrollBehavior._scrolled
     readonly property bool _rtl: LayoutMirroring.enabled
@@ -29,7 +30,7 @@ Item {
     readonly property real _start: nav.item ? nav.width + _spec.edge : 0
     readonly property real _end: tail.item ? tail.width + _spec.edge : 0
     implicitWidth: Appearance.search.minWidth + _left + _right + _start + _end
-    implicitHeight: windowInsets.y + windowInsets.height + _padding.y + _padding.height + _fullHeight + _offset
+    implicitHeight: _outerHeight + _offset
     clip: _offset < 0
     Accessible.role: Accessible.ToolBar
     Binding {
@@ -84,7 +85,7 @@ Item {
         x: frame._left + (frame._rtl ? frame._room - width - frame._spec.edge : frame._spec.edge)
         y: frame._rowY + (frame._rowHeight - height) / 2
         sourceComponent: frame.navigationIcon
-        visible: frame._fullHeight + frame._offset > 0
+        visible: frame.implicitHeight > 0
         onLoaded: frame._styleIcons(item, true)
     }
     Loader {
@@ -93,14 +94,14 @@ Item {
         width: Math.max(0, frame._room - frame._start - frame._end)
         height: frame._rowHeight
         sourceComponent: frame._middle
-        visible: frame._fullHeight + frame._offset > 0
+        visible: frame.implicitHeight > 0
     }
     Loader {
         id: tail
         x: frame._left + (frame._rtl ? frame._spec.edge : frame._room - width - frame._spec.edge)
         y: frame._rowY + (frame._rowHeight - height) / 2
         sourceComponent: frame.actions
-        visible: frame._fullHeight + frame._offset > 0
+        visible: frame.implicitHeight > 0
         onLoaded: frame._styleIcons(item, false)
     }
 }

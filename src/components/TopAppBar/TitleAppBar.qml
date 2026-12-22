@@ -23,8 +23,7 @@ AppBarFrame {
     readonly property real _fraction: _limit < 0 ? _offset / _limit : 0
     readonly property real _leading: Math.max(_spec.titleInset, _start + _spec.edge)
     readonly property real _trailing: Math.max(_spec.titleInset, _end + _spec.edge)
-    readonly property real _reserve: Math.max(_leading, _trailing)
-    readonly property bool _symmetric: _center && _room > 2 * _reserve
+    readonly property real _available: Math.max(0, _room - _leading - _trailing)
     _background: _scrolled ? colors.scrolledContainerColor : colors.containerColor
     _navigationColor: colors.navigationIconContentColor
     _actionColor: colors.actionIconContentColor
@@ -32,12 +31,18 @@ AppBarFrame {
     Column {
         id: compact
         objectName: "appBarCompact"
-        x: bar._left + (bar._symmetric ? bar._reserve : bar._rtl ? bar._trailing : bar._leading)
-        width: Math.max(0, bar._room - (bar._symmetric ? 2 * bar._reserve : bar._leading + bar._trailing))
+        // Center on the bar unless the measured title would overlap a side action.
+        readonly property real desiredWidth: Math.ceil(Math.max(compactTitle.item?.implicitWidth ?? 0,
+                                                              compactSubtitle.item?.implicitWidth ?? 0))
+        readonly property real start: bar._rtl ? bar._trailing : bar._leading
+        x: bar._left + (bar._center ? Math.max(start, Math.min((bar._room - width) / 2,
+            start + bar._available - width)) : start)
+        width: bar._center ? Math.min(desiredWidth, bar._available) : bar._available
         y: bar._rowY + (bar._rowHeight - height) / 2
         opacity: bar._flexible ? bar._fraction : 1
-        visible: opacity > 0 && bar._fullHeight + bar._offset > 0
+        visible: opacity > 0 && bar.implicitHeight > 0
         AppBarLabel {
+            id: compactTitle
             width: parent.width; sourceComponent: bar.title
             headline: true; centered: bar._center; multiline: false
             style: bar._spec.smallTitle; ink: bar.colors.titleContentColor
@@ -45,6 +50,7 @@ AppBarFrame {
             exposed: compact.opacity >= 0.5
         }
         AppBarLabel {
+            id: compactSubtitle
             width: parent.width; sourceComponent: bar.subtitle
             centered: bar._center; multiline: false
             style: bar._spec.smallSubtitle; ink: bar.colors.subtitleContentColor

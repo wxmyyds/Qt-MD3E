@@ -27,7 +27,10 @@ Loader {
             item.maximumLineCount = 1;
             item.elide = Text.ElideRight;
         }
-        if (headline) item.Accessible.role = Accessible.Heading;
+        if (headline) {
+            item.Accessible.role = Accessible.Heading;
+            if (!item.Accessible.name) item.Accessible.name = Qt.binding(() => slot.item.text);
+        }
         item.Accessible.ignored = Qt.binding(() => !slot.exposed);
     }
 }

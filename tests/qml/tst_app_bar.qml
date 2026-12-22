@@ -71,6 +71,8 @@ Rectangle {
             searchState.snapTo(0); query.text = ""; scene.rtl = false; scene.extra = false;
             scene.heading = "My files"; scene.presses = 0; list.contentY = 0; search.width = 440;
             small.titleHorizontalAlignment = Qt.AlignLeft; small.enabled = true;
+            small.width = Qt.binding(() => scene.width);
+            search.windowInsets = Qt.rect(0,0,0,0); search.contentPadding = Qt.rect(0,0,0,0);
             small.windowInsets = Qt.rect(0,0,0,0); small.contentPadding = Qt.rect(0,0,0,0);
             Theme.reset(); scene.forceActiveFocus(); mouseMove(scene, 605, 515); wait(20);
         }
@@ -81,6 +83,7 @@ Rectangle {
             const title = findChild(findChild(medium, "appBarExpanded"), "heading");
             compare(title.font.pixelSize, 28); compare(title.Accessible.role, Accessible.Heading);
             compare(title.mapToItem(medium, 0, 0).x, 16);
+            compare(title.Accessible.name, scene.heading);
             compare(findChild(findChild(large, "appBarExpanded"), "heading").font.pixelSize, 36);
             scene.extra = true; wait(30);
             compare(small.height, 64); compare(medium.height, 136); compare(large.height, 152);
@@ -101,6 +104,41 @@ Rectangle {
             compare(label.effectiveHorizontalAlignment, Text.AlignRight);
             small.titleHorizontalAlignment = Qt.AlignHCenter;
             compare(label.mapToItem(small,label.width/2,0).x, small.width/2);
+        }
+        function test_narrowCentered() {
+            small.titleHorizontalAlignment = Qt.AlignHCenter;
+            small.width = 211;
+            scene.heading = "A title that must be elided";
+            const label = findChild(small, "heading");
+            compare(label.width, 51);
+            compare(label.mapToItem(small,0,0).x, 56);
+            scene.rtl = true;
+            compare(label.mapToItem(small,0,0).x, 104);
+            scene.heading = "Hi";
+            verify(!label.truncated);
+            compare(label.Accessible.name, scene.heading);
+        }
+        function test_remeasure() {
+            list.contentY = 290; list.contentY = 200;
+            compare(large.height, 120);
+            scene.extra = true;
+            compare(large.height, 152);
+            compare(medium.height, 64);
+            list.contentY = 244;
+            compare(large.height, 108);
+            scene.extra = false;
+            compare(large.height, 92);
+            compare(large.scrollBehavior.state.collapsedFraction, 0.5);
+        }
+        function test_hidePaddedBar() {
+            search.windowInsets = Qt.rect(2,16,2,0);
+            search.contentPadding = Qt.rect(0,4,0,4);
+            compare(search.height, 88);
+            list.contentY = 100;
+            compare(search.height, 0);
+            list.contentY = 80;
+            compare(search.height, 20);
+            verify(findChild(search,"appBarSearch").visible);
         }
         function test_scroll_data() { return [{tag:"light"},{tag:"dark"}]; }
         function test_scroll(data) {

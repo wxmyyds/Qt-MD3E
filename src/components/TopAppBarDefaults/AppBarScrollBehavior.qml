@@ -27,7 +27,8 @@ QtObject {
         if (!_ready) return;
         _snap.stop();
         // Zero means the owner has not supplied its measured travel yet.
-        if (!_barState || _limit >= 0) return;
+        _measured = !!_barState && _limit < 0;
+        if (!_measured) return;
         _barState._barLimit = _limit;
         if (!canScroll || !flickable) return;
         const distance = _distance();
@@ -61,7 +62,20 @@ QtObject {
     onFlickableChanged: _attach()
     onCanScrollChanged: _attach()
     on_BarStateChanged: _attach()
-    on_LimitChanged: _attach()
+    property bool _measured: false
+    on_LimitChanged: {
+        if (!_ready || !_barState || _limit >= 0 || !_measured) {
+            _attach();
+            return;
+        }
+        // Remeasurement is not a scroll: preserve a reversed or partial expansion.
+        const fraction = _barState._fraction;
+        const settling = _snap.running;
+        _snap.stop();
+        _barState._barLimit = _limit;
+        _barState._barOffset = fraction * _limit;
+        if (settling) _settle();
+    }
     Component.onCompleted: {
         _ready = true;
         _attach();
