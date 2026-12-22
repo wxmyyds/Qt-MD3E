@@ -6,6 +6,7 @@ Rectangle {
     required property color baseColor
     required property real tonalElevation
     required property real shadowElevation
+    property color shadowColor: Appearance.search.shadowColor
     color: {
         if (tonalElevation <= 0 || !Qt.colorEqual(baseColor, Theme.colors.surface)) return baseColor;
         const tint = Theme.colors.surfaceTint;
@@ -13,7 +14,7 @@ Rectangle {
     }
     SurfaceShadow {
         targetElevation: surface.shadowElevation
-        leftCorner: surface.radius
-        tint: Appearance.search.shadowColor
+        leftCorner: surface.topLeftRadius
+        tint: surface.shadowColor
     }
 }

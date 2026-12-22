@@ -196,6 +196,13 @@ ScrollView {
         property bool rtl: false
         property string scrollMode: "exitUntilCollapsed"
     }
+    readonly property QtObject bottomSheet: QtObject {
+        property string variant: "standard"
+        property bool longContent: false
+        property bool withHandle: true
+        property bool gesturesEnabled: true
+        property bool rtl: false
+    }
     readonly property QtObject search: QtObject {
         property string layout: "auto"
         property bool enabled: true
@@ -1223,6 +1230,12 @@ ScrollView {
             settings: root.appBar
             pages: root.pages
             onPageRequested: id => root.pageRequested(id)
+        }
+
+        BottomSheetExample {
+            width: parent.width
+            visible: root.pageId === "BottomSheet"
+            settings: root.bottomSheet
         }
 
         SearchExample {

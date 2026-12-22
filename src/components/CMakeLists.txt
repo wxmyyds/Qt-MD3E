@@ -1,6 +1,11 @@
 qt_add_library(md3e_components SHARED)
 
 set(component_files
+    SheetState/SheetState.qml
+    BottomSheetDefaults/BottomSheetDefaults.qml
+    BottomSheet/BottomSheet.qml
+    BottomSheet/SheetPanel.qml
+    ModalBottomSheet/ModalBottomSheet.qml
     TopAppBar/AppBarFrame.qml
     TopAppBar/AppBarLabel.qml
     TopAppBar/TitleAppBar.qml
