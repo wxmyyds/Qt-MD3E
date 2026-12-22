@@ -33,6 +33,8 @@ set(component_files
     ListItem/ListMotion.qml
     LoadingIndicator/LoadingIndicator.qml
     LoadingIndicator/LoadingShapes.qml
+    ProgressIndicator/ProgressIndicator.qml
+    ProgressIndicator/ProgressMath.qml
     Menu/Menu.qml
     Menu/MenuMotion.qml
     Menu/MenuPanel.qml

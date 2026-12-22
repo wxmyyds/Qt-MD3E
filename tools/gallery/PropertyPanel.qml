@@ -33,6 +33,7 @@ ColumnLayout {
     required property QtObject divider
     required property QtObject listSettings
     required property QtObject loadingIndicator
+    required property QtObject progressIndicator
 
     spacing: 10
 
@@ -564,6 +565,72 @@ ColumnLayout {
                 checkable: true
                 checked: root.timePicker[modelData]
                 onToggled: root.timePicker[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "ProgressIndicator"
+        Layout.fillWidth: true
+        spacing: 6
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: [["linear", "线性"], ["circular", "圆形"]]
+                delegate: MD3EComponents.Button {
+                    required property var modelData
+                    objectName: "progress-variant-" + modelData[0]
+                    Layout.fillWidth: true
+                    text: modelData[1]
+                    variant: root.progressIndicator.variant === modelData[0] ? "tonal" : "text"
+                    onClicked: root.progressIndicator.variant = modelData[0]
+                }
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: [[false, "平直"], [true, "波浪"]]
+                delegate: MD3EComponents.Button {
+                    required property var modelData
+                    objectName: modelData[0] ? "progress-wavy" : "progress-flat"
+                    Layout.fillWidth: true
+                    text: modelData[1]
+                    variant: root.progressIndicator.wavy === modelData[0] ? "tonal" : "text"
+                    onClicked: root.progressIndicator.wavy = modelData[0]
+                }
+            }
+        }
+        Flow {
+            visible: root.progressIndicator.variant === "circular"
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: ["紧凑", "默认", "大尺寸"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    required property int index
+                    objectName: "progress-size-" + index
+                    size: "extraSmall"
+                    text: modelData
+                    variant: root.progressIndicator.sizeIndex === index ? "tonal" : "text"
+                    onClicked: root.progressIndicator.sizeIndex = index
+                }
+            }
+        }
+        Repeater {
+            model: ["indeterminate", "thick", "trackVisible", "stopIndicatorVisible", "running", "delayed", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "progress-" + modelData
+                Layout.fillWidth: true
+                visible: (modelData !== "stopIndicatorVisible" || (root.progressIndicator.variant === "linear" && !root.progressIndicator.indeterminate))
+                    && ((modelData !== "running" && modelData !== "delayed") || root.progressIndicator.indeterminate)
+                text: ["不确定模式（Indeterminate）", "加粗线宽示例（8 dp）", "显示背景轨道", "显示末端停止点", "运行中", "延迟 200 ms 显示", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.progressIndicator[modelData]
+                onToggled: root.progressIndicator[modelData] = checked
             }
         }
     }

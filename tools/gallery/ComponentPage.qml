@@ -153,6 +153,19 @@ ScrollView {
         property bool rtl: false
         property bool enabled: true
     }
+    readonly property QtObject progressIndicator: QtObject {
+        property string variant: "linear"
+        property bool wavy: false
+        property bool indeterminate: false
+        property real progress: 0.65
+        property bool thick: false
+        property int sizeIndex: 1
+        property bool trackVisible: true
+        property bool stopIndicatorVisible: true
+        property bool running: true
+        property bool delayed: false
+        property bool rtl: false
+    }
     readonly property QtObject loadingIndicator: QtObject {
         property bool contained: false
         property bool determinate: false
@@ -1123,6 +1136,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "TimePicker"
             settings: root.timePicker
+            backdrop: root.previewColor
+        }
+
+        ProgressIndicatorExample {
+            width: parent.width
+            visible: root.pageId === "ProgressIndicator"
+            settings: root.progressIndicator
             backdrop: root.previewColor
         }
 
