@@ -49,6 +49,7 @@
 | [Tooltip](components/Tooltip.md) | 提供操作标签或补充说明 | `plain` 显示简短文字；`rich` 支持标题、正文、最多两个文字操作和常驻显示 |
 | [Badge](components/Badge.md) | 在宿主图标末端提示未读、数量或状态 | 小圆点、大徽标（数字、`999+` 或短文本），支持从右向左布局（RTL） |
 | [LoadingIndicator](components/LoadingIndicator.md) | 用 7 种 M3 形状循环形变旋转提示短时加载，也支持 0..1 进度驱动 | 默认无容器、带圆形容器；支持 24–240 dp 等比缩放与延迟显示防闪烁 |
+| [ProgressIndicator](components/ProgressIndicator.md) | 实时显示较长任务进度，支持从不确定平滑过渡为确定进度 | `linear`、`circular`；平直或波浪形状，可配置线宽、波长、轨道与停止点 |
 
 ## 交互反馈
 

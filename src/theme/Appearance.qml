@@ -73,6 +73,30 @@ QtObject {
         readonly property real draggedStateLayerOpacity: 0.16
     }
 
+    readonly property QtObject progressIndicator: QtObject {
+        property real linearDefaultWidth: 240
+        property real minimumLinearWidth: 40
+        property real linearEdgeInset: 4
+        property real activeThickness: 4
+        property real trackThickness: 4
+        property real gapSize: 4
+        property real stopSize: 4
+        property real linearWaveAmplitude: 3
+        property real linearWavelength: 40
+        property real linearIndeterminateWavelength: 20
+        property real circularBaseDiameter: 36
+        property real minimumCircularSize: 24
+        property real maximumCircularSize: 240
+        property real circularWaveAmplitude: 1.6
+        property real circularWavelength: 15
+        property int linearCycleDuration: 1750
+        property int circularCycleDuration: 6000
+        property int amplitudeDuration: 500
+        property int progressDuration: 500
+        property color indicatorColor: Theme.colors.primary
+        property color trackColor: Theme.colors.secondaryContainer
+    }
+
     readonly property QtObject loadingIndicator: QtObject {
         property real containerSize: 48
         property real indicatorSize: 38

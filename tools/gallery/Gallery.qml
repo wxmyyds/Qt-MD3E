@@ -32,7 +32,8 @@ Rectangle {
         { id: "Dialog", name: "Dialogs", label: "对话框" },
         { id: "Divider", name: "Divider", label: "分隔线" },
         { id: "List", name: "Lists", label: "列表" },
-        { id: "LoadingIndicator", name: "Loading indicator", label: "加载指示器" }
+        { id: "LoadingIndicator", name: "Loading indicator", label: "加载指示器" },
+        { id: "ProgressIndicator", name: "Progress indicators", label: "进度指示器" }
     ]
     readonly property var currentPage: pages.find(page => page.id === currentId)
 
@@ -236,6 +237,7 @@ Rectangle {
                         divider: componentPage.divider
                         listSettings: componentPage.listSettings
                         loadingIndicator: componentPage.loadingIndicator
+                        progressIndicator: componentPage.progressIndicator
                     }
                 }
             }
