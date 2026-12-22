@@ -52,6 +52,16 @@
 | [NavigationRail](components/NavigationRail.md) | 在窗口起始侧切换 3–7 个主目的地 | 收起、标准展开与模态展开，支持隐藏、菜单、内嵌 FAB、次级目的地及 RTL |
 | [NavigationRailItem](components/NavigationRailItem.md) | 声明可整行激活的导航轨目的地 | 收起时上下排列，展开时图文并排，支持徽标、分组标题和预选 |
 
+## 搜索
+
+| 组件 | 用途 | 变体与配置 |
+| --- | --- | --- |
+| [SearchBar](components/SearchBar.md) | 当前视图的包含式搜索入口 | 与停靠或全屏展开布局共享输入模板 |
+| [SearchBarDefaults.InputField](components/SearchBarDefaults.md) | 单行查询输入和提交 | 提示、前后图标、前后缀、只读和禁用 |
+| [SearchBarState](components/SearchBarState.md) | 管理展开和收起 | 观察进度、动画切换和立即定位 |
+| [ExpandedDockedSearchBarWithGap](components/ExpandedDockedSearchBarWithGap.md) | 在搜索条下方显示建议和结果 | 带间隙的圆角面板和遮罩 |
+| [ExpandedFullScreenContainedSearchBar](components/ExpandedFullScreenContainedSearchBar.md) | 在紧凑窗口内全屏搜索 | 胶囊输入框、结果插槽和安全边距 |
+
 ## 菜单与提示
 
 | 组件 | 用途 | 变体与配置 |

@@ -38,6 +38,7 @@ ColumnLayout {
     required property QtObject progressIndicator
     required property QtObject navigationBar
     required property QtObject navigationRail
+    required property QtObject search
 
     spacing: 10
 
@@ -972,6 +973,46 @@ ColumnLayout {
                 checkable: true
                 checked: root.chip[modelData]
                 onToggled: root.chip[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Search"
+        Layout.fillWidth: true
+        spacing: 6
+        Text {
+            text: "展开布局"
+            color: Theme.colors.onSurfaceVariant
+            font.family: Typography.labelMedium.family
+            font.pixelSize: Typography.labelMedium.pixelSize
+        }
+        RowLayout {
+            spacing: 4
+            Repeater {
+                model: ["auto", "fullScreen", "docked"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    required property int index
+                    objectName: "search-" + modelData
+                    text: ["自动", "全屏", "停靠"][index]
+                    size: "extraSmall"
+                    variant: root.search.layout === modelData ? "tonal" : "text"
+                    onClicked: root.search.layout = modelData
+                }
+            }
+        }
+        Repeater {
+            model: ["enabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "search-" + modelData
+                Layout.fillWidth: true
+                text: ["启用", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.search[modelData]
+                onToggled: root.search[modelData] = checked
             }
         }
     }
