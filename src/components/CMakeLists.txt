@@ -1,6 +1,19 @@
 qt_add_library(md3e_components SHARED)
 
 set(component_files
+    TopAppBar/AppBarFrame.qml
+    TopAppBar/AppBarLabel.qml
+    TopAppBar/TitleAppBar.qml
+    TopAppBar/TopAppBar.qml
+    SearchBarScrollState/SearchBarScrollState.qml
+    TopAppBarState/TopAppBarState.qml
+    TopAppBarDefaults/TopAppBarDefaults.qml
+    TopAppBarDefaults/AppBarScrollBehavior.qml
+    TopAppBarDefaults/AppBarScrollState.qml
+    TopAppBarDefaults/TopAppBarScrollBehavior.qml
+    AppBarWithSearch/AppBarWithSearch.qml
+    MediumFlexibleTopAppBar/MediumFlexibleTopAppBar.qml
+    LargeFlexibleTopAppBar/LargeFlexibleTopAppBar.qml
     Badge/Badge.qml
     Button/Button.qml
     Button/ButtonSurface.qml

@@ -52,6 +52,18 @@
 | [NavigationRail](components/NavigationRail.md) | 在窗口起始侧切换 3–7 个主目的地 | 收起、标准展开与模态展开，支持隐藏、菜单、内嵌 FAB、次级目的地及 RTL |
 | [NavigationRailItem](components/NavigationRailItem.md) | 声明可整行激活的导航轨目的地 | 收起时上下排列，展开时图文并排，支持徽标、分组标题和预选 |
 
+## 应用栏
+
+| 组件 | 用途 | 变体与配置 |
+| --- | --- | --- |
+| [TopAppBar](components/TopAppBar.md) | 小型页面标题栏 | 起始或居中标题、可选副标题、导航和操作 |
+| [MediumFlexibleTopAppBar](components/MediumFlexibleTopAppBar.md) | 中型灵活标题栏 | 112 / 136 dp，可换行并折叠到小型栏 |
+| [LargeFlexibleTopAppBar](components/LargeFlexibleTopAppBar.md) | 大型灵活标题栏 | 120 / 152 dp，可换行并折叠到小型栏 |
+| [AppBarWithSearch](components/AppBarWithSearch.md) | 带搜索框的应用栏 | 复用停靠或全屏搜索，支持框外操作 |
+| [TopAppBarDefaults](components/TopAppBarDefaults.md) | 对接 Flickable | 固定、反向即显、回顶展开 |
+| [TopAppBarState](components/TopAppBarState.md) | 标题栏滚动状态 | 偏移、收起和重叠比例 |
+| [SearchBarScrollState](components/SearchBarScrollState.md) | 搜索栏滚动状态 | 配合 [SearchBarDefaults](components/SearchBarDefaults.md) 反向即显 |
+
 ## 搜索
 
 | 组件 | 用途 | 变体与配置 |

@@ -257,6 +257,41 @@ QtObject {
         property int duration: root.durations.expressiveFastEffects
     }
 
+    readonly property QtObject appBar: QtObject {
+        property int smallHeight: 64
+        property int mediumHeight: 112
+        property int mediumWithSubtitleHeight: 136
+        property int largeHeight: 120
+        property int largeWithSubtitleHeight: 152
+        property int edge: 4
+        property int titleInset: 16
+        property int titleBottom: 12
+        property int searchGap: 8
+        property int searchBreakpoint: 312
+        property real searchWidthFraction: 0.5
+        property int smallTitleLineHeight: 28
+        property int smallSubtitleLineHeight: 16
+        property int mediumTitleLineHeight: 36
+        property int mediumSubtitleLineHeight: 20
+        property int largeTitleLineHeight: 44
+        property int largeSubtitleLineHeight: 24
+        property QtObject smallTitle: Typography.titleLarge
+        property QtObject smallSubtitle: Typography.labelMedium
+        property QtObject mediumTitle: Typography.headlineMedium
+        property QtObject mediumSubtitle: Typography.labelLarge
+        property QtObject largeTitle: Typography.displaySmall
+        property QtObject largeSubtitle: Typography.titleMedium
+        property color containerColor: Theme.colors.surface
+        property color scrolledContainerColor: Theme.colors.surfaceContainer
+        property color navigationIconColor: Theme.colors.onSurface
+        property color actionIconColor: Theme.colors.onSurfaceVariant
+        property color titleColor: Theme.colors.onSurface
+        property color subtitleColor: Theme.colors.onSurfaceVariant
+        property color searchContainerColor: Theme.colors.surfaceContainer
+        property color scrolledSearchContainerColor: Theme.colors.surfaceContainerHighest
+        property QtObject motion: root.animation.expressiveEffects
+    }
+
     readonly property QtObject search: QtObject {
         property real barHeight: 56
         property real minWidth: 360
