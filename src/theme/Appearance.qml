@@ -237,6 +237,34 @@ QtObject {
         property real supportingTextGap: root.spacing.xSmall
     }
 
+    readonly property QtObject bottomSheet: QtObject {
+        property real maxWidth: 640
+        property real wideBreakpoint: 640
+        property real compactMargin: 72
+        property real wideMargin: 56
+        property real corner: 28
+        property real handleWidth: 32
+        property real handleHeight: 4
+        property real handlePadding: 16
+        property real handleTarget: 48
+        property real handleOpacity: 0.4
+        property real focusOffset: 2
+        property real focusThickness: 3
+        property real scrimOpacity: 0.32
+        property real tonalElevation: 1
+        property real positionalThreshold: 56
+        property real velocityThreshold: 125
+        property color containerColor: Theme.colors.surfaceContainerLow
+        property color contentColor: Theme.colors.onSurface
+        property color handleColor: Theme.colors.onSurfaceVariant
+        property color focusColor: Theme.colors.secondary
+        property color scrimColor: Theme.colors.scrim
+        property color shadowColor: Theme.colors.shadow
+        property QtObject showMotion: root.animation.expressiveDefaultSpatial
+        property QtObject hideMotion: root.animation.expressiveFastEffects
+        property QtObject scrimMotion: root.animation.expressiveEffects
+    }
+
     readonly property QtObject dialog: QtObject {
         property real compactLimit: 600
         property real minWidth: 280

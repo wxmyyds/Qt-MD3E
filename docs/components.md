@@ -31,6 +31,15 @@
 | [List](components/List.md) | 按需加载列表项，管理键盘导航、选择和展开 | 标准、分段；单操作、多操作、单选、多选、只读 |
 | [ListItem](components/ListItem.md) | 为列表展示文字、头像、图标和操作 | 前置、正文、尾部插槽；按内容采用 56、72、88 dp 最小行高，尾部操作覆盖主行高度 |
 
+## 底部面板
+
+| 组件 | 用途 | 变体与配置 |
+| --- | --- | --- |
+| [BottomSheet](components/BottomSheet.md) | 在宿主底部展示补充内容，保留背景交互 | 标准面板、可选手柄、拖动和内容滚动 |
+| [ModalBottomSheet](components/ModalBottomSheet.md) | 在当前窗口上方展示操作，阻止背景交互 | 模态面板、遮罩、返回与焦点管理 |
+| [SheetState](components/SheetState.md) | 管理显示、隐藏和高度切换 | 允许状态集合、变更确认、半展开与展开 |
+| [BottomSheetDefaults.DragHandle](components/BottomSheetDefaults.md) | 两款面板共用的手柄标记 | 可调整尺寸、圆角和颜色 |
+
 ## 选择控件
 
 | 组件 | 用途 | 变体与配置 |

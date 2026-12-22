@@ -40,6 +40,7 @@ ColumnLayout {
     required property QtObject navigationRail
     required property QtObject search
     required property QtObject appBar
+    required property QtObject bottomSheet
 
     spacing: 10
 
@@ -974,6 +975,38 @@ ColumnLayout {
                 checkable: true
                 checked: root.chip[modelData]
                 onToggled: root.chip[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "BottomSheet"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["standard", "modal"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                objectName: "bottomsheet-" + modelData
+                Layout.fillWidth: true
+                text: modelData === "standard" ? "标准底部面板" : "模态底部面板"
+                size: "extraSmall"
+                variant: root.bottomSheet.variant === modelData ? "tonal" : "text"
+                onClicked: root.bottomSheet.variant = modelData
+            }
+        }
+        Repeater {
+            model: ["longContent", "withHandle", "gesturesEnabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "bottomsheet-" + modelData
+                Layout.fillWidth: true
+                text: ["长内容", "显示拖动手柄", "启用拖动手势", "从右向左（RTL）"][index]
+                size: "extraSmall"
+                checkable: true
+                checked: root.bottomSheet[modelData]
+                onToggled: root.bottomSheet[modelData] = checked
             }
         }
     }

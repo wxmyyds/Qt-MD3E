@@ -1,0 +1,227 @@
+import QtQuick
+import QtQuick.Controls
+import QtTest
+import MD3E.Theme
+import MD3E.Components as M
+
+Item {
+    id: scene
+    width: 840; height: 640
+    property int dismissals: 0
+    property int clicks: 0
+    M.Button { id: opener; text: "Open"; onClicked: scene.clicks++ }
+    Component {
+        id: standard
+        M.BottomSheet {
+            width: 420; height: 640
+            property real bodyHeight: 960
+            content: Text { objectName: "body"; text: "Example"; height: bodyHeight }
+            onDismissRequest: scene.dismissals++
+        }
+    }
+    Component {
+        id: modal
+        M.ModalBottomSheet {
+            content: Item {
+                implicitHeight: 960
+                M.Button { objectName: "first"; text: "First" }
+                M.Button { objectName: "last"; text: "Last"; anchors.bottom: parent.bottom }
+            }
+            onDismissRequest: scene.dismissals++
+        }
+    }
+    Component { id: controller; M.SheetState {} }
+    Component {
+        id: immediate
+        M.BottomSheet {
+            anchors.fill: parent
+            content: Text { text: "Example" }
+            Component.onCompleted: state.show()
+        }
+    }
+    TestCase {
+        name: "BottomSheet"
+        when: windowShown
+        readonly property int hidden: M.SheetState.Hidden
+        readonly property int partial: M.SheetState.PartiallyExpanded
+        readonly property int expanded: M.SheetState.Expanded
+        function create(template, args = {}) {
+            const obj = createTemporaryObject(template, scene, args);
+            verify(!!obj);
+            return obj;
+        }
+        function settled(state, value) {
+            tryCompare(state, "currentValue", value);
+            tryCompare(state, "isAnimationRunning", false);
+            compare(state.targetValue, value);
+            compare(state.isVisible, value !== hidden);
+        }
+        function cleanup() {
+            Theme.reset();
+            scene.dismissals = 0;
+            scene.clicks = 0;
+        }
+        function test_initialShow() {
+            opener.forceActiveFocus();
+            const sheet = create(immediate);
+            settled(sheet.state, partial);
+            keyClick(Qt.Key_Tab);
+            verify(findChild(sheet, "sheetHandle").activeFocus);
+            keyClick(Qt.Key_Space);
+            settled(sheet.state, hidden);
+            verify(opener.activeFocus);
+        }
+        function test_layout() {
+            const sheet = create(standard);
+            const panel = findChild(sheet, "sheetPanel"), state = sheet.state;
+            verify(!panel.visible && state.hasExpandedState && state.hasPartiallyExpandedState);
+            compare(state.requireOffset(), 640);
+            state.show();
+            compare(state.targetValue, partial);
+            compare(state.currentValue, hidden);
+            tryVerify(() => state.isAnimationRunning && panel.y < 640);
+            verify(!state.isVisible);
+            settled(state, partial);
+            compare(panel.y, 320); compare(panel.width, 420);
+            compare(panel.topLeftRadius, 28); compare(panel.bottomRightRadius, 0);
+            compare(panel.color, Theme.colors.surfaceContainerLow);
+            const handle = findChild(panel, "sheetHandle"), marker = findChild(handle, "sheetMarker");
+            compare(handle.height, 48); compare(marker.y, 16);
+            compare(marker.width, 32); compare(marker.height, 4);
+            fuzzyCompare(marker.item.color.a, 0.4, 0.01);
+            compare(findChild(panel, "body").color.toString(), Theme.colors.onSurface.toString());
+            Theme.setDark(true);
+            tryCompare(panel, "color", Theme.colors.surfaceContainerLow);
+            state.expand(); settled(state, expanded);
+            compare(panel.y, 72);
+            sheet.width = 640; compare(panel.width, 640);
+            sheet.width = 700; compare(panel.width, 588); compare(panel.x, 56); compare(panel.y, 56);
+            sheet.width = 840; compare(panel.width, 640); compare(panel.x, 100);
+            sheet.maxWidth = 500; compare(panel.width, 500);
+            sheet.bodyHeight = 80; compare(panel.y, 512);
+            sheet.contentWindowInsets = Qt.rect(12, 8, 24, 16);
+            compare(panel.y, 488); compare(findChild(panel, "sheetScroll").width, 464);
+            sheet.dragHandle = null; compare(panel.y, 536);
+            state.partialExpand(); settled(state, partial); compare(panel.y, 536);
+            state.hide(); settled(state, hidden); compare(scene.dismissals, 0);
+        }
+        function test_keyboard() {
+            const sheet = create(standard), state = sheet.state;
+            state.show(); settled(state, partial);
+            const handle = findChild(sheet, "sheetHandle");
+            opener.forceActiveFocus(); keyClick(Qt.Key_Tab);
+            verify(handle.activeFocus && findChild(handle, "sheetFocus").visible);
+            compare(handle.Accessible.role, Accessible.Button);
+            keyClick(Qt.Key_Space); settled(state, expanded);
+            keyClick(Qt.Key_PageDown); verify(findChild(sheet, "sheetScroll").contentY > 0);
+            keyClick(Qt.Key_Escape); settled(state, partial);
+            keyClick(Qt.Key_Return); settled(state, expanded);
+            mouseClick(handle); settled(state, hidden); compare(scene.dismissals, 1);
+        }
+        function test_background() {
+            const sheet = create(standard), state = sheet.state;
+            state.show(); settled(state, partial);
+            mouseClick(opener); compare(scene.clicks, 1);
+            sheet.backHandlerEnabled = false; keyClick(Qt.Key_Escape); compare(state.targetValue, partial);
+            sheet.backHandlerEnabled = true; keyClick(Qt.Key_Escape); settled(state, hidden);
+            compare(scene.dismissals, 1);
+        }
+        function test_allowedValues() {
+            const state = create(controller, { initialValue: expanded, enabledValues: [partial, expanded] });
+            const next = create(controller, { enabledValues: [hidden, expanded] });
+            const sheet = create(standard, { state });
+            compare(state.requireOffset(), 72);
+            mouseClick(findChild(sheet, "sheetHandle")); settled(state, partial);
+            let rejected = false;
+            try { state.hide(); } catch (e) { rejected = true; }
+            verify(rejected); compare(scene.dismissals, 0);
+            sheet.state = next;
+            verify(!state.hasExpandedState && !next.hasPartiallyExpandedState);
+            next.show(); settled(next, expanded);
+            next.confirmValueChange = value => value !== hidden;
+            next.hide(); settled(next, expanded);
+        }
+        function test_interrupt() {
+            const sheet = create(standard), state = sheet.state;
+            state.show(); tryVerify(() => state.requireOffset() < 600);
+            state.hide(); compare(state.targetValue, hidden);
+            state.expand(); sheet.height = 570; settled(state, expanded);
+            compare(state.requireOffset(), 72);
+            mouseClick(findChild(sheet, "sheetHandle")); compare(state.targetValue, hidden);
+            state.show(); settled(state, partial); compare(scene.dismissals, 0);
+            sheet.height = 520; compare(state.requireOffset(), 260);
+            sheet.bodyHeight = 50; compare(state.requireOffset(), 422);
+            mouseClick(findChild(sheet, "sheetHandle")); settled(state, hidden); compare(scene.dismissals, 1);
+        }
+        function test_drag() {
+            const sheet = create(standard), state = sheet.state;
+            const scroll = findChild(sheet, "sheetScroll");
+            state.show(); settled(state, partial);
+            findChild(sheet, "sheetHandle").forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_PageDown); compare(scroll.contentY, scroll.height);
+            mouseDrag(sheet, 150, 413, 0, 145); settled(state, partial);
+            verify(scroll.contentY > 0 && scroll.contentY < scroll.height);
+            keyClick(Qt.Key_PageUp); compare(scroll.contentY, 0);
+            sheet.gesturesEnabled = false;
+            mouseDrag(sheet, 150, 342, 0, -180); settled(state, partial);
+            sheet.gesturesEnabled = true;
+            mousePress(sheet, 150, 342);
+            mouseMove(sheet, 150, 285, 20); mouseMove(sheet, 150, 185, 20);
+            verify(state.requireOffset() < 240);
+            sheet.enabled = false;
+            mouseRelease(sheet, 150, 185);
+            settled(state, partial); compare(state.requireOffset(), 320);
+            sheet.enabled = true;
+            state.confirmValueChange = value => value !== expanded;
+            mouseDrag(sheet, 150, 342, 0, -180); settled(state, partial);
+            compare(state.requireOffset(), 320);
+            state.confirmValueChange = value => true;
+            mouseDrag(sheet, 150, 342, 0, -180); settled(state, expanded);
+            mouseDrag(sheet, 150, 490, 0, -160); verify(scroll.contentY > 100);
+            mouseDrag(sheet, 150, 200, 0, 290); settled(state, partial); compare(scroll.contentY, 0);
+            mouseDrag(sheet, 150, 342, 0, 180); settled(state, hidden); compare(scene.dismissals, 1);
+        }
+        function test_quickTouch() {
+            const sheet = create(standard), state = sheet.state;
+            state.show(); settled(state, partial);
+            const touch = touchEvent(sheet);
+            touch.press(0, sheet, 175, 342).commit();
+            touch.move(0, sheet, 175, 122).commit();
+            tryVerify(() => state.requireOffset() < 220);
+            touch.release(0, sheet, 175, 122).commit();
+            settled(state, expanded);
+        }
+        function test_modal() {
+            opener.forceActiveFocus(Qt.TabFocusReason);
+            const sheet = create(modal), state = sheet.sheetState, overlay = scene.Overlay.overlay;
+            settled(state, partial);
+            const scrim = findChild(overlay, "sheetScrim"), handle = findChild(overlay, "sheetHandle");
+            verify(handle.activeFocus); fuzzyCompare(scrim.color.a, 0.32, 0.01);
+            keyClick(Qt.Key_Tab); verify(findChild(overlay, "first").activeFocus);
+            keyClick(Qt.Key_Tab); verify(findChild(overlay, "last").activeFocus);
+            verify(findChild(overlay, "sheetScroll").contentY > 0);
+            keyClick(Qt.Key_Tab); verify(handle.activeFocus);
+            keyClick(Qt.Key_Backtab, Qt.ShiftModifier); verify(findChild(overlay, "last").activeFocus);
+            sheet.properties.shouldDismissOnClickOutside = false;
+            mouseClick(opener); compare(scene.clicks, 0); compare(state.targetValue, partial);
+            sheet.properties.shouldDismissOnBackPress = false;
+            keyClick(Qt.Key_Escape); compare(state.targetValue, partial);
+            sheet.properties.shouldDismissOnBackPress = true;
+            state.expand(); settled(state, expanded);
+            keyClick(Qt.Key_Escape); settled(state, partial);
+            sheet.properties.shouldDismissOnClickOutside = true;
+            state.expand(); settled(state, expanded);
+            mouseClick(opener); settled(state, hidden);
+            compare(scene.dismissals, 1); verify(!scrim.visible && opener.activeFocus);
+            state.show(); settled(state, partial); verify(handle.activeFocus);
+            state.hide(); settled(state, hidden); compare(scene.dismissals, 1);
+        }
+        function test_modalInterrupt() {
+            const sheet = create(modal, { dragHandle: null }), state = sheet.sheetState;
+            tryVerify(() => state.isAnimationRunning && state.requireOffset() < 500);
+            verify(findChild(scene.Overlay.overlay, "first").activeFocus);
+            mouseClick(opener); settled(state, hidden);
+            compare(scene.dismissals, 1); verify(!findChild(scene.Overlay.overlay, "sheetPanel")?.visible);
+        }
+    }
+}
