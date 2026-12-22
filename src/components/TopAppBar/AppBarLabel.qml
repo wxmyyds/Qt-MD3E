@@ -10,7 +10,9 @@ Loader {
     property bool exposed: true
     required property real lineHeight
     // Text.implicitHeight includes the font's last-line descent, even with FixedHeight.
-    height: !item ? 0 : item instanceof Text ? item.lineCount * lineHeight : implicitHeight
+    // A single-line label may be measured while its parent is still collapsed.
+    height: !item ? 0 : !(item instanceof Text) ? implicitHeight
+        : multiline ? item.lineCount * lineHeight : item.text.length ? lineHeight : 0
     onLoaded: {
         if (!(item instanceof Text)) return;
         item.font.family = Qt.binding(() => slot.style.family);
@@ -29,7 +31,8 @@ Loader {
         }
         if (headline) {
             item.Accessible.role = Accessible.Heading;
-            if (!item.Accessible.name) item.Accessible.name = Qt.binding(() => slot.item.text);
+            const label = item;
+            if (!label.Accessible.name) label.Accessible.name = Qt.binding(() => label.text);
         }
         item.Accessible.ignored = Qt.binding(() => !slot.exposed);
     }

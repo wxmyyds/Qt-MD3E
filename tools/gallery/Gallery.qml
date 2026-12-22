@@ -40,7 +40,8 @@ Rectangle {
         { id: "NavigationRail", name: "Navigation rail", label: "导航轨" },
         { id: "Search", name: "Search", label: "搜索" },
         { id: "AppBar", name: "App bars", label: "应用栏" },
-        { id: "BottomSheet", name: "Bottom sheets", label: "底部面板" }
+        { id: "BottomSheet", name: "Bottom sheets", label: "底部面板" },
+        { id: "SideSheet", name: "Side sheets", label: "侧边面板" }
     ]
     readonly property var currentPage: pages.find(page => page.id === currentId)
 
@@ -254,6 +255,7 @@ Rectangle {
                         search: componentPage.search
                         appBar: componentPage.appBar
                         bottomSheet: componentPage.bottomSheet
+                        sideSheet: componentPage.sideSheet
                     }
                 }
             }

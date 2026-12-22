@@ -196,6 +196,15 @@ ScrollView {
         property bool rtl: false
         property string scrollMode: "exitUntilCollapsed"
     }
+    readonly property QtObject sideSheet: QtObject {
+        property string variant: "auto"
+        property bool detached: false
+        property bool rtl: false
+        property bool withBack: true
+        property bool longContent: false
+        property bool showDivider: true
+        property int sheetWidth: 256
+    }
     readonly property QtObject bottomSheet: QtObject {
         property string variant: "standard"
         property bool longContent: false
@@ -1230,6 +1239,12 @@ ScrollView {
             settings: root.appBar
             pages: root.pages
             onPageRequested: id => root.pageRequested(id)
+        }
+
+        SideSheetExample {
+            width: parent.width
+            visible: root.pageId === "SideSheet"
+            settings: root.sideSheet
         }
 
         BottomSheetExample {

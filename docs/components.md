@@ -31,6 +31,13 @@
 | [List](components/List.md) | 按需加载列表项，管理键盘导航、选择和展开 | 标准、分段；单操作、多操作、单选、多选、只读 |
 | [ListItem](components/ListItem.md) | 为列表展示文字、头像、图标和操作 | 前置、正文、尾部插槽；按内容采用 56、72、88 dp 最小行高，尾部操作覆盖主行高度 |
 
+## 侧边面板
+
+| 组件 | 用途 | 变体与配置 |
+| --- | --- | --- |
+| [SideSheet](components/SideSheet.md) | 在正文末端显示筛选、详情等补充信息，为面板预留空间 | 标准、贴边或悬离、可选返回与固定操作区 |
+| [ModalSideSheet](components/ModalSideSheet.md) | 在窗口上方显示侧边操作，遮罩阻止背景交互 | 模态、贴边或悬离、RTL，与标准款共用 [SheetState](components/SheetState.md) |
+
 ## 底部面板
 
 | 组件 | 用途 | 变体与配置 |

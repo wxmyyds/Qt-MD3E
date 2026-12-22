@@ -237,6 +237,34 @@ QtObject {
         property real supportingTextGap: root.spacing.xSmall
     }
 
+    readonly property QtObject sideSheet: QtObject {
+        property real width: 256
+        property real maxWidth: 400
+        property real margin: 16
+        property real corner: 16
+        property real padding: 24
+        property real navigationPadding: 16
+        property real gap: 12
+        property real iconSize: 24
+        property real headerHeight: 72
+        property QtObject headline: Typography.titleLarge
+        property real headlineLineHeight: 28
+        property real actionsHeight: 72
+        property real actionsTop: 16
+        property real actionsBottom: 24
+        property color standardColor: Theme.colors.surface
+        property color modalColor: Theme.colors.surfaceContainerLow
+        property color contentColor: Theme.colors.onSurface
+        property color headlineColor: Theme.colors.onSurfaceVariant
+        property color iconColor: Theme.colors.onSurfaceVariant
+        property color dividerColor: Theme.colors.outline
+        property color scrimColor: Theme.colors.scrim
+        property real scrimOpacity: 0.32
+        property QtObject showMotion: root.animation.expressiveDefaultSpatial
+        property QtObject hideMotion: root.animation.expressiveFastSpatial
+        property QtObject scrimMotion: root.animation.expressiveEffects
+    }
+
     readonly property QtObject bottomSheet: QtObject {
         property real maxWidth: 640
         property real wideBreakpoint: 640
