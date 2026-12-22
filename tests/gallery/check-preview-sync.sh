@@ -9,6 +9,7 @@ mkdir gallery-preview
 cp -a "$root/gallery-preview/"{bin,lib,modules} gallery-preview/
 export LD_LIBRARY_PATH="$work/gallery-preview/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1
+export QT_IM_MODULE=compose QT_IM_MODULES=compose
 qml="$work/gallery-preview/qml"
 components="$qml/MD3E/Components"
 sync=tools/gallery/sync-preview-qml.sh

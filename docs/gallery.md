@@ -69,4 +69,12 @@ cmake --build build-gallery --target Qt-MD3E-Gallery
 - **类型不可用**：检查终端中最早的 QML 报错、路径、文件名大小写和导入。删除后仍有引用会明确报错，不会加载旧包中的同名实现。
 - **组件没有显示在侧栏**：类型注册不等于页面注册，检查导航和示例是否已接入。
 - **缺少原生模块**：检查 `modules/MD3E/Color`、`modules/MD3E/Theme` 和 `lib/`，确认解压完整且 Qt 版本匹配。纯 QML 模块不需要预编译插件。
+- **离屏输入隔离**：仅设 `QT_QPA_PLATFORM=offscreen` 仍可能连接桌面输入法，导致其他应用丢失输入焦点。CTest 的 QML 测试和预览同步脚本会为测试进程指定 Qt 本地 Compose 插件。Linux 下手动运行 `qmltestrunner` 时请使用下面的独立 D-Bus 会话（从仓库根目录运行，替换最后的路径可测单个文件）。不要把这些变量写入桌面或 Shell 的全局配置，正常交互预览沿用系统输入法。
+
+  ```bash
+  QT_QPA_PLATFORM=offscreen QT_IM_MODULE=compose QT_IM_MODULES=compose \
+    LD_LIBRARY_PATH="$PWD/gallery-preview/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+    dbus-run-session -- qmltestrunner -import "$PWD/gallery-preview/qml" -input tests/gallery
+  ```
+
 - **回归测试**：使用解压包并将相应 Qt 的 `qmltestrunner` 加入 `PATH` 后，运行 `tests/gallery/check-preview-sync.sh`。测试在仓库内的临时副本中启动同一程序，验证新增、修改、删除、错误提示和运行文件校验值，结束后清理副本。
