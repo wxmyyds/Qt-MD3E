@@ -27,7 +27,7 @@ Rectangle {
         M.NavigationRail {
             height: scene.height
             M.NavigationRailItem { text: "首页"; iconName: "home" }
-            M.NavigationRailItem { text: "资料库"; iconName: "library_music"; checked: true }
+            M.NavigationRailItem { text: "My files"; iconName: "library_music"; checked: true }
             M.NavigationRailItem { text: "电台"; iconName: "radio"; enabled: false }
         }
     }
@@ -78,6 +78,7 @@ Rectangle {
             verify(downloads.visible && downloads.sectionHeight > 0);
             const label = part(inbox, "navItemLabel");
             compare(label.font.pixelSize, 14);
+            compare(label.lineCount, 1);
             compare(badge.mapToItem(label, 0, 0).x, label.width + 8);
             mouseClick(downloads, 250, 28);
             compare(rail.currentIndex, 3);
@@ -91,6 +92,8 @@ Rectangle {
             compare(rail.width, 80);
             compare(rail.currentIndex, 1);
             const [first, second, disabled] = rail.navItems;
+            const label = part(second, "navItemLabel");
+            compare(label.lineCount, 1);
             first.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Down);
             verify(second.activeFocus && part(second, "navItemFocusRing").visible);
@@ -99,7 +102,7 @@ Rectangle {
             keyClick(Qt.Key_Space);
             compare(rail.currentIndex, 0);
             rail.textScale = 2;
-            const label = part(second, "navItemLabel");
+            verify(label.implicitWidth > label.maxAvailableWidth);
             verify(label.lineCount >= 2 && !label.truncated && second.height > 64);
             rail.centered = true;
             verify(first.mapToItem(rail, 0, 0).y > 100);

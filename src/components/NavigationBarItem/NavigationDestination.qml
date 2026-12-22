@@ -91,8 +91,12 @@ T.AbstractButton {
     readonly property real fullPillHeight: spec.verticalIndicatorHeight + layoutProgress
         * (spec.horizontalIndicatorHeight + Math.max(0, labelText.height - spec.iconSize) - spec.verticalIndicatorHeight)
 
-    TextMetrics {
+    // Measure the bold layout, including glyph overhang, without changing slots on selection.
+    Text {
         id: labelMetrics
+        visible: false
+        Accessible.ignored: true
+        textFormat: Text.PlainText
         font.family: labelText.font.family
         font.pixelSize: labelText.font.pixelSize
         font.letterSpacing: labelText.font.letterSpacing
@@ -100,7 +104,7 @@ T.AbstractButton {
         text: root.text
     }
 
-    readonly property real unelidedLabelWidth: Math.ceil(labelMetrics.advanceWidth)
+    readonly property real unelidedLabelWidth: Math.ceil(labelMetrics.implicitWidth)
     readonly property real naturalWidth: Math.max(spec.minimumTarget, isHorizontal
         ? horizontalInsets + unelidedLabelWidth
         : Math.max(spec.verticalIndicatorWidth, unelidedLabelWidth) + 2 * spec.verticalHorizontalPadding)
