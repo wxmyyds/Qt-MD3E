@@ -13,7 +13,10 @@ T.Popup {
     property bool ready: false
     readonly property bool available: ready && !!owner.sheetState && owner.sheetState._ready && owner.visible && owner.enabled && !!owner.Window.window
     Component.onCompleted: ready = true
-    onAvailableChanged: if (available && !owner.sheetState._present) owner.sheetState.show()
+    onAvailableChanged: {
+        if (available && owner.sheetState.targetValue === SheetState.Hidden && !owner.sheetState._present)
+            owner.sheetState.show();
+    }
     readonly property bool showing: available && owner.sheetState._present
     onShowingChanged: {
         if (showing) present();

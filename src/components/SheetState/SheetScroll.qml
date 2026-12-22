@@ -12,6 +12,7 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
     clip: true
     function moveTo(pos) { contentY = Math.max(0, Math.min(contentHeight - height, pos)); }
+    onContentHeightChanged: Qt.callLater(reveal)
     onHeightChanged: {
         if (panel.visible && !panel.controller._dragging && panel.controller.targetValue !== SheetState.Hidden)
             reveal();
@@ -20,7 +21,11 @@ Flickable {
         const item = Window.window?.activeFocusItem;
         let ancestor = item;
         while (ancestor && ancestor !== body) ancestor = ancestor.parent;
-        if (!ancestor || !height) return;
+        if (!ancestor) return;
+        if (!height) {
+            panel._focusFirst(Qt.TabFocusReason);
+            return;
+        }
         const top = item.mapToItem(body, 0, 0).y;
         if (top < contentY) moveTo(top);
         else if (top + item.height > contentY + height) moveTo(top + item.height - height);

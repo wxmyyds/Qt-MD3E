@@ -4,7 +4,7 @@
 
 [Compose Material 3 1.5.0 的 SheetState](https://developer.android.com/reference/kotlin/androidx/compose/material3/SheetState) 是非可视状态对象。传给 [BottomSheet.state](BottomSheet.md) 或 [ModalBottomSheet.sheetState](ModalBottomSheet.md)，同一实例同一时间只连接一个面板。它不单独绘制、获取焦点或播报。
 
-[SideSheet](SideSheet.md) 和 [ModalSideSheet](ModalSideSheet.md) 也复用这个对象，这是项目的横向适配。侧面板只使用 Hidden 和 Expanded，建议显式设置 `enabledValues: [M.SheetState.Hidden, M.SheetState.Expanded]`。连接侧面板后 `hasPartiallyExpandedState` 恒为 false，`show()` 直接展开，不接受半展开初始值或 `partialExpand()`。`requireOffset()` 表示距完全展开还需移动的水平距离，展开为 0，隐藏为包含悬离边距的占位宽度，RTL 也用正距离。侧面板没有拖动吸附，退出用 FastSpatial 350 ms。以下半展开、垂直偏移与拖动说明仅适用于底部面板。
+[SideSheet](SideSheet.md) 和 [ModalSideSheet](ModalSideSheet.md) 也复用这个对象，这是项目的横向适配。侧面板只使用 Hidden 和 Expanded，建议显式设置 `enabledValues: [M.SheetState.Hidden, M.SheetState.Expanded]`。连接侧面板后 `hasPartiallyExpandedState` 恒为 false，`show()` 直接展开，不接受半展开初始值或 `partialExpand()`。若外部状态以半展开目标接入，组件会报错，不显示面板或遮罩。`requireOffset()` 表示距完全展开还需移动的水平距离，展开为 0，隐藏为包含悬离边距的占位宽度，RTL 也用正距离。侧面板没有拖动吸附，退出用 FastSpatial 350 ms。以下半展开、垂直偏移与拖动说明仅适用于底部面板。
 
 ```qml
 import QtQuick

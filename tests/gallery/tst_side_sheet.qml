@@ -154,6 +154,54 @@ Item {
             tryCompare(loader, "active", false);
         }
 
+        function test_cancelDuringExit() {
+            choose("modal");
+            const loader = get("modalSideSheetLoader"), filter = get("sideSheetFilter");
+            const previous = filter.text;
+            mouseClick(get("openSideSheet"));
+            const panel = modalPanel();
+            selectCity(panel, previous === "苏州" ? 0 : 1);
+            const apply = get("sideSheetApply", panel);
+            apply.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Escape);
+            compare(loader.item.sheetState.targetValue, M.SheetState.Hidden);
+            verify(loader.item.sheetState.isAnimationRunning);
+            keyClick(Qt.Key_Space);
+            mouseClick(apply);
+            tryCompare(loader, "active", false);
+            compare(filter.text, previous);
+        }
+        function test_keyboardHandoff() {
+            const sheet = get("standardSideSheet"), open = get("openSideSheet");
+            const close = get("sideSheetClose", sheet);
+            open.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+            settled(sheet.state, M.SheetState.Expanded);
+            verify(close.visualFocus);
+            gallery.width = 920;
+            const panel = modalPanel();
+            get("sideSheetClose", panel).forceActiveFocus(Qt.TabFocusReason);
+            gallery.width = scene.width;
+            tryCompare(get("modalSideSheetLoader"), "active", false);
+            settled(sheet.state, M.SheetState.Expanded);
+            verify(close.visualFocus);
+            keyClick(Qt.Key_Return);
+            settled(sheet.state, M.SheetState.Hidden);
+            verify(open.visualFocus);
+        }
+        function test_focusMovedDuringExit() {
+            choose("standard");
+            const sheet = get("standardSideSheet"), open = get("openSideSheet");
+            open.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+            settled(sheet.state, M.SheetState.Expanded);
+            keyClick(Qt.Key_Return);
+            compare(sheet.state.targetValue, M.SheetState.Hidden);
+            const next = get("sideSheetNext");
+            next.forceActiveFocus(Qt.TabFocusReason);
+            settled(sheet.state, M.SheetState.Hidden);
+            verify(next.visualFocus);
+        }
         function test_autoKeepsDraft() {
             const sheet = get("standardSideSheet"), loader = get("modalSideSheetLoader");
             const preview = get("sideSheetPreview");

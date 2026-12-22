@@ -110,6 +110,7 @@ Item {
                 objectName: "sideSheetScroll"
                 owner: root
                 panel: root._panel
+                visible: height > 0
                 horizontalPadding: panel.pad
                 y: panel.header
                 width: parent.width

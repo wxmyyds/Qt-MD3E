@@ -27,11 +27,22 @@ ColumnLayout {
     readonly property string title: settings.withBack && !editing ? "筛选" : "城市"
     spacing: 16
 
+    property bool keyboardEntry: false
+    function focusStandard() {
+        if (!modal && standard.visible && standard.state.targetValue === M.SheetState.Expanded)
+            standard.nextItemInFocusChain(true).forceActiveFocus(keyboardEntry ? Qt.TabFocusReason : Qt.OtherFocusReason);
+    }
+    function showStandard() {
+        standard.state.show();
+        Qt.callLater(focusStandard);
+    }
+
     function open() {
         draft = city;
         editing = false;
+        keyboardEntry = openButton.visualFocus;
         if (modal) modalLoader.active = true;
-        else standard.state.show();
+        else showStandard();
     }
 
     function apply() {
@@ -50,8 +61,12 @@ ColumnLayout {
             modalLoader.active = opened;
         } else if (modalLoader.active) {
             const opened = modalLoader.item.sheetState.targetValue === M.SheetState.Expanded;
+            keyboardEntry = keyboardEntry || !!Window.window.activeFocusItem?.visualFocus;
             modalLoader.active = false;
-            if (opened) standard.state.show();
+            if (opened) {
+                openButton.forceActiveFocus(keyboardEntry ? Qt.TabFocusReason : Qt.OtherFocusReason);
+                showStandard();
+            }
         }
     }
 
@@ -103,10 +118,11 @@ ColumnLayout {
                     font.pixelSize: Typography.titleLarge.pixelSize
                 }
                 M.Button {
+                    id: openButton
                     objectName: "openSideSheet"
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "筛选城市"
-                    enabled: example.modal || standard.state.targetValue === M.SheetState.Hidden
+                    enabled: example.modal || !standard.state.isVisible || standard.state.targetValue === M.SheetState.Hidden
                     onClicked: example.open()
                 }
                 M.Button {

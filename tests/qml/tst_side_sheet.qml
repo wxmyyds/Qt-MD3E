@@ -28,7 +28,7 @@ Item {
     Component {
         id: body
         Item {
-            implicitHeight: 960
+            implicitHeight: width < 180 ? 1450 : 960
             M.Button { objectName: "first"; text: "First" }
             M.Button { objectName: "last"; text: "Last"; anchors.bottom: parent.bottom }
         }
@@ -164,6 +164,33 @@ Item {
             verify(last.activeFocus && last.mapToItem(scroll,0,last.height).y <= scroll.height);
             keyClick(Qt.Key_Tab); verify(findChild(sheet,"apply").activeFocus);
             keyClick(Qt.Key_Escape); settled(sheet.state,hidden); compare(scene.dismissed,1);
+        }
+        function test_reflow() {
+            const sheet = make(standard);
+            sheet.state.show(); settled(sheet.state, expanded);
+            const scroll = findChild(sheet, "sideSheetScroll"), last = findChild(sheet, "last");
+            last.forceActiveFocus(Qt.TabFocusReason);
+            sheet.sheetWidth = 180;
+            tryVerify(() => last.mapToItem(scroll, 0, last.height).y <= scroll.height);
+            verify(last.activeFocus);
+            sheet.height = 130;
+            compare(scroll.height, 0);
+            verify(!last.activeFocus);
+            sheet.height = 620;
+            keyClick(Qt.Key_Tab);
+            verify(findChild(sheet, "first").activeFocus);
+        }
+        function test_incompatibleState() {
+            const state = make(stateObject, {initialValue: M.SheetState.PartiallyExpanded});
+            ignoreWarning(/Side sheets do not support PartiallyExpanded/);
+            const sheet = make(modal, {sheetState: state});
+            mouseClick(opener);
+            compare(scene.clicks, 1);
+            state.expand(); settled(state, expanded);
+            const panel = findChild(scene.Overlay.overlay, "sideSheetPanel");
+            tryVerify(() => panel.visible);
+            compare(state.requireOffset(), 0);
+            state.hide(); settled(state, hidden);
         }
         function test_modalExternalState() {
             const state = make(stateObject), sheet = make(modal, {sheetState: state, navigationIcon: back});

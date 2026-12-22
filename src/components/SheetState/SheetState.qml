@@ -37,7 +37,9 @@ QtObject {
     readonly property bool _distinct: hasPartiallyExpandedState && _partial < _maximum
     readonly property real _minimum: enabledValues.includes(SheetState.Hidden) ? 0 : hasPartiallyExpandedState ? _partial : _maximum
     readonly property real _extent: Math.min(_maximum, Math.max(0, _position))
-    readonly property bool _present: _target !== SheetState.Hidden || isVisible || _dragging || _position > 0
+    // An external state may already have a bottom-only target when attached.
+    readonly property bool _present: !(_horizontal && _target === SheetState.PartiallyExpanded)
+        && (_target !== SheetState.Hidden || isVisible || _dragging || _position > 0)
     readonly property QtObject _spec: _horizontal ? Appearance.sideSheet : Appearance.bottomSheet
     signal _dismissed()
     function _anchor(value) {

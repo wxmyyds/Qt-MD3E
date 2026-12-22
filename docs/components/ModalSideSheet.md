@@ -29,4 +29,4 @@ Item {
 - `properties.shouldDismissOnClickOutside` 和 `properties.shouldDismissOnBackPress` 默认 true，分别控制遮罩点击和 Esc / 返回。关闭这些选项不会取消遮罩对背景交互的拦截。`scrimColor` 默认 32% 的 `scrim`，透明度过渡使用 DefaultEffects 200 ms。
 - `sheetWidth` 默认 256 dp、上限 400 dp。默认全高贴右，RTL 贴左。`shape` 默认 16 dp，仅靠正文的两角圆润；`detached: true` 时四角圆润，四周留 16 dp。默认 `containerColor` 为 `surfaceContainerLow`，`tonalElevation` 为 0。官网模态标高为 level 1，按已确认的视觉方案以容器色和遮罩区分层次，不额外绘制阴影。
 - `headline`、`navigationIcon`、`content`、`actions`、`contentColor`、`headlineColor`、`iconColor`、`dividerColor` 和 `showDivider` 与[标准款](SideSheet.md)一致，但不画正文侧竖线。标题使用 Title Large 22/28，正文独立纵向滚动。入场 500 ms、退出 350 ms，不支持水平滚动、侧滑或 Android 预测返回。
-- 容器为 Dialog，始终提供可访问的关闭按钮。打开后聚焦首个可用操作，Tab / Shift+Tab 在弹层内循环；空格、Enter 激活按钮。悬停、按压、焦点和禁用反馈复用标准图标按钮。关闭时仅当前持有焦点的弹层恢复原入口，避免抢走上层窗口的焦点。键盘与鼠标反馈分开处理。
+- 容器为 Dialog，始终提供可访问的关闭按钮。打开后聚焦首个可用操作，Tab / Shift+Tab 在弹层内循环；空格、Enter 激活按钮。悬停、按压、焦点和禁用反馈复用标准图标按钮。确认关闭后面板内的操作立即停用，遮罩继续拦截背景输入直到退出结束。关闭时仅当前持有焦点的弹层恢复原入口，避免抢走上层窗口的焦点。键盘与鼠标反馈分开处理。
