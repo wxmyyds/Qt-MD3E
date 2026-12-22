@@ -64,7 +64,7 @@ ColumnLayout {
         }
         const wheel = unitEdit.activeFocus ? unitWheel : valueWheel;
         editing = false;
-        wheel.forceActiveFocus(Qt.TabFocusReason);
+        wheel.forceActiveFocus(Qt.OtherFocusReason);
     }
 
     component Label: Text {

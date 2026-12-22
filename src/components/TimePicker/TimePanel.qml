@@ -50,6 +50,10 @@ FocusScope {
         minute = Number(picker.time.slice(3));
         hourField.reset(); minuteField.reset();
     }
+    readonly property bool inlineScrollActive: !modal && mode === "scroll" && picker.enabled && picker.visible
+    onInlineScrollActiveChanged: {
+        if (!inlineScrollActive && (hourField.moving || minuteField.moving)) reset();
+    }
     function publish() {
         if (modal || !ready || picker.time === result) return;
         picker.time = result;

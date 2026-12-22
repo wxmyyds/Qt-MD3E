@@ -26,8 +26,16 @@ Item {
             compare(value.state.selectedOption, 7);
             compare(unit.fieldAccessibilityDescription(unit.state.selectedOption), "minutes");
             compare(unit.width, Appearance.scrollField.minWidths[2]);
+            toggle.click();
+            tryVerify(() => number.activeFocus);
+            keyClick(Qt.Key_8); keyClick(Qt.Key_Enter);
+            tryVerify(() => value.activeFocus && !number.visible);
+            compare(value.state.selectedOption, 8);
+            const valueRing = findChild(value, "scrollFocus");
+            verify(!valueRing.visible && !value.visualFocus);
+            keyClick(Qt.Key_Down);
+            tryVerify(() => valueRing.visible && value.state.selectedOption === 9 && !value.state.isScrollInProgress);
             value.state.scrollToOption(59);
-            value.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Down);
             tryVerify(() => value.state.selectedOption === 0 && !value.state.isScrollInProgress);
             compare(value.state.targetOption, 0);
@@ -62,6 +70,7 @@ Item {
             compare(word.selectedText, "urs");
             keyClick(Qt.Key_Return);
             tryVerify(() => unit.activeFocus && !word.visible);
+            verify(!findChild(unit, "scrollFocus").visible && !unit.visualFocus);
             compare(value.state.selectedOption, 42);
             compare(unit.state.selectedOption, 2);
             verify(get("scrollFieldResult").text.endsWith(" hours"));

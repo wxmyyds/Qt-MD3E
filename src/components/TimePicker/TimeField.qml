@@ -46,8 +46,8 @@ T.Control {
     Accessible.role: scroll ? Accessible.SpinBox : Accessible.Button
     Accessible.name: label + " " + panel.digits(value)
     Accessible.checkable: !scroll; Accessible.checked: selected
-    Accessible.onIncreaseAction: if (scroll) step(1)
-    Accessible.onDecreaseAction: if (scroll) step(-1)
+    Accessible.onIncreaseAction: if (enabled && scroll) step(1)
+    Accessible.onDecreaseAction: if (enabled && scroll) step(-1)
     Accessible.onPressAction: if (!scroll) panel.activate(isHour, true)
     function reset() {
         wheelState.scrollToOption(value - first);
