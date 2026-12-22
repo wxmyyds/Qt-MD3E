@@ -17,7 +17,7 @@ T.Control {
     readonly property string label: isHour ? qsTr("Hour") : qsTr("Minute")
     readonly property bool invalid: input && (parsed < first || parsed >= first + count)
     readonly property bool failed: invalid && (!edit.activeFocus || edit.text.length === 2 || finished)
-    readonly property bool moving: scroll && (drag.dragging || snap.running)
+    readonly property bool moving: scroll && wheelState.isScrollInProgress
     property int parsed: 0
     function parse(text) {
         let n = 0;
@@ -30,7 +30,13 @@ T.Control {
         return n;
     }
     property bool finished: false
-    property real position: 0
+    readonly property real position: wheelState._position + first
+    ScrollFieldState {
+        id: wheelState
+        itemCount: root.count
+        index: root.value - root.first
+        on_Settled: option => root.panel.setValue(root.isHour, option + root.first)
+    }
     signal advance()
     // Keep the current tab stop until focus has transferred to the editor.
     focusPolicy: input && !activeFocus ? Qt.NoFocus : Qt.StrongFocus
@@ -43,9 +49,8 @@ T.Control {
     Accessible.onIncreaseAction: if (scroll) step(1)
     Accessible.onDecreaseAction: if (scroll) step(-1)
     Accessible.onPressAction: if (!scroll) panel.activate(isHour, true)
-    function wrap(n) { return ((n - first) % count + count) % count + first; }
     function reset() {
-        snap.stop(); position = value;
+        wheelState.scrollToOption(value - first);
         parsed = value; edit.text = panel.digits(value); finished = false;
     }
     function takeFocus(keyboard) {
@@ -60,12 +65,7 @@ T.Control {
         panel.setValue(isHour, parsed);
         edit.text = panel.digits(value);
     }
-    function settle(target) {
-        snap.stop(); snap.to = target;
-        if (position === target) { position = wrap(target); panel.setValue(isHour, position); }
-        else snap.start();
-    }
-    function step(delta) { settle((snap.running ? snap.to : Math.round(position)) + delta); }
+    function step(delta) { wheelState._step(delta); }
     onValueChanged: if (!input || !edit.activeFocus) reset()
     onInputChanged: if (edit) reset()
     Keys.onPressed: event => {
@@ -87,10 +87,10 @@ T.Control {
         StateLayer {
             anchors.fill: parent; layerRadius: parent.radius
             color: root.picker.contentColor; hovered: root.hovered; focused: root.visualFocus
-            visible: !ripple.active
+            visible: !pressRipple.active
         }
         RippleEffect {
-            id: ripple
+            id: pressRipple
             anchors.fill: parent; shapeRadius: parent.radius; color: root.picker.contentColor
         }
         Rectangle {
@@ -102,28 +102,32 @@ T.Control {
     }
     contentItem: Item {
         clip: true
-        Item {
-            id: strip
+        ScrollWheel {
             anchors.fill: parent
-            visible: !root.input
-            Repeater {
-                model: root.scroll ? 5 : 1
-                delegate: Text {
-                    required property int index
-                    readonly property int slot: Math.round(root.position) + index - (root.scroll ? 2 : 0)
-                    readonly property real distance: slot - root.position
-                    width: strip.width; height: root.metrics.activeHeight
-                    y: (strip.height - height) / 2 + distance * height
-                    text: root.panel.digits(root.wrap(slot))
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    font: root.font
-                    scale: 1 - Math.min(1, Math.abs(distance)) * 0.18
-                    opacity: 1 - Math.min(1, Math.abs(distance)) * 0.45
-                    color: root.selected ? root.picker.accentColor : root.picker.contentColor
-                    Behavior on color { ColorAnimation { duration: root.metrics.duration } }
-                    Accessible.ignored: true
-                }
+            visible: root.scroll
+            host: root
+            model: wheelState
+            itemHeight: root.metrics.activeHeight
+            ripple: pressRipple
+            field: Text {
+                required property int index
+                required property bool selected
+                readonly property real distance: Math.min(1, Math.abs(parent.y + parent.height / 2 - root.height / 2) / parent.height)
+                text: root.panel.digits(index + root.first)
+                font: root.font
+                scale: 1 - distance * 0.18
+                opacity: 1 - distance * 0.45
+                color: root.picker.contentColor
             }
+        }
+        Text {
+            anchors.centerIn: parent
+            visible: !root.scroll && !root.input
+            text: root.panel.digits(root.value)
+            font: root.font
+            color: root.selected ? root.picker.accentColor : root.picker.contentColor
+            Behavior on color { ColorAnimation { duration: root.metrics.duration } }
+            Accessible.ignored: true
         }
         T.TextField {
             id: edit
@@ -146,47 +150,16 @@ T.Control {
             onAccepted: { root.finish(); if (!root.invalid) root.advance(); }
         }
         MouseArea {
-            id: drag
-            anchors.fill: parent; enabled: !root.input
-            preventStealing: root.scroll
-            property real origin
-            property real start
-            property bool dragging: false
-            property real remainder: 0
+            anchors.fill: parent
+            enabled: !root.input && !root.scroll
             onPressed: mouse => {
-                root.forceActiveFocus(Qt.MouseFocusReason); root.focusReason = Qt.MouseFocusReason;
-                snap.stop(); origin = root.position; start = mouse.y;
-                ripple.startAt(mouse.x, mouse.y);
+                root.forceActiveFocus(Qt.MouseFocusReason);
+                root.focusReason = Qt.MouseFocusReason;
+                pressRipple.startAt(mouse.x, mouse.y);
             }
-            onPositionChanged: mouse => {
-                if (!pressed || !root.scroll) return;
-                if (Math.abs(mouse.y - start) > Qt.styleHints.startDragDistance) dragging = true;
-                if (dragging) root.position = origin + (start - mouse.y) / root.metrics.activeHeight;
-            }
-            onReleased: mouse => {
-                ripple.finish();
-                if (root.scroll) {
-                    const offset = dragging ? 0 : Math.round((mouse.y - height / 2) / root.metrics.activeHeight);
-                    dragging = false;
-                    root.settle(Math.round(root.position) + offset);
-                } else if (containsMouse) root.panel.activate(root.isHour, false);
-            }
-            onCanceled: { dragging = false; ripple.finish(); root.reset(); }
-            onWheel: wheel => {
-                if (root.activeFocus) root.focusReason = Qt.MouseFocusReason;
-                if (!root.scroll) { wheel.accepted = false; return; }
-                remainder -= wheel.pixelDelta.y ? wheel.pixelDelta.y / root.metrics.activeHeight : wheel.angleDelta.y / 120;
-                const steps = Math.trunc(remainder);
-                if (steps) { root.step(steps); remainder -= steps; }
-            }
-        }
-    }
-    TimeMotion {
-        id: snap
-        target: root; property: "position"
-        onFinished: {
-            root.position = root.wrap(to);
-            root.panel.setValue(root.isHour, root.position);
+            onReleased: pressRipple.finish()
+            onCanceled: pressRipple.finish()
+            onClicked: root.panel.activate(root.isHour, false)
         }
     }
 }

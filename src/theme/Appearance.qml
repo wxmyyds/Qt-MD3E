@@ -257,6 +257,31 @@ QtObject {
         property int duration: root.durations.expressiveFastEffects
     }
 
+    readonly property QtObject scrollField: QtObject {
+        property var minWidths: [100, 120, 186]
+        property var horizontalPadding: [16, 16, 24]
+        property real minimumHeight: 120
+        property real containerHeight: 200
+        property real itemHeight: 52
+        property real minimumTarget: 48
+        property real radius: 16
+        property real outlineWidth: 2
+        property real focusOffset: 2
+        property real focusThickness: 3
+        property real disabledOpacity: 0.38
+        property color containerColor: Theme.colors.surfaceContainerLowest
+        property color contentColor: Theme.colors.outline
+        property color selectedContentColor: Theme.colors.onSurface
+        property color disabledColor: Theme.colors.onSurface
+        property color interactionColor: Theme.colors.onSurface
+        property color focusIndicatorColor: Theme.colors.secondary
+        property QtObject selectedStyle: Typography.displayLarge
+        property int selectedWeight: Font.Medium
+        property QtObject unselectedStyle: Typography.displayMedium
+        property QtObject selectionMotion: root.animation.expressiveFastSpatial
+        property QtObject snapMotion: root.animation.expressiveFastEffects
+    }
+
     readonly property QtObject timePicker: QtObject {
         property real fieldWidth: 100
         property real wideFieldWidth: 132

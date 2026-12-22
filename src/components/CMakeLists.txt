@@ -46,6 +46,9 @@ set(component_files
     NavigationRailItem/NavigationRailItem.qml
     RadioButton/RadioButton.qml
     RippleEffect/RippleEffect.qml
+    ScrollField/ScrollField.qml
+    ScrollField/ScrollWheel.qml
+    ScrollFieldState/ScrollFieldState.qml
     SplitButton/SplitButton.qml
     StateLayer/StateLayer.qml
     TimePicker/TimePicker.qml
