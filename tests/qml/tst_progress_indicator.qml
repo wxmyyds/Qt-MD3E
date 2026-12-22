@@ -62,12 +62,15 @@ Rectangle {
             compare(indicator.implicitWidth, 40);
             compare(indicator.implicitHeight, 40);
             indicator.wavy = true;
-            verify(Math.abs(indicator.implicitWidth - 43.2) < 0.01);
+            verify(Math.abs(indicator.implicitWidth - 48) < 0.01);
 
-            indicator.wavy = false;
             indicator.activeThickness = 8;
             indicator.trackThickness = 8;
-            compare(indicator.implicitWidth, 44);
+            verify(Math.abs(indicator.implicitWidth - 52) < 0.01);
+            compare(indicator.wavelength, 24);
+
+            indicator.wavy = false;
+            compare(indicator.implicitWidth, 48);
         }
 
         function test_themeAndPassThrough_data() { return [{ tag: "light" }, { tag: "dark" }]; }
@@ -118,11 +121,14 @@ Rectangle {
             compare(indicator._ampCurrent, 1);
             verify(indicator._cycleMs > 500);
 
-            // Transition from indeterminate -> determinate triggers smooth exit + fill handoff.
+            // Transition from indeterminate -> determinate keeps 20dp indeterminate wavelength during Stage 1 exit.
+            compare(indicator.wavelength, 20);
             indicator.progress = 0.7;
             verify(indicator.determinate);
-            verify(indicator._handoffStage > 0);
+            compare(indicator._handoffStage, 1);
+            compare(indicator.wavelength, 20);
             indicator.advance(800);
+            compare(indicator.wavelength, 40);
             indicator.advance(600);
             compare(indicator._handoffStage, 0);
             compare(indicator._handoffFraction, 1);
@@ -181,9 +187,24 @@ Rectangle {
             indicator.height = 8;
             indicator.activeThickness = 8;
             indicator.trackThickness = 8;
-            indicator.progress = 0.25;
+            indicator.progress = 0;
             wait(40);
             let shot = grabImage(scene);
+            // At exact 0%, no active dot is drawn; start cap at x=24+4 is trackColor, stop dot at right is primary.
+            compare(shot.pixel(24 + 4, 24 + 4), Theme.colors.secondaryContainer);
+            compare(shot.pixel(24 + 196, 24 + 4), Theme.colors.primary);
+
+            // At 1% (>0), active start dot appears at x=24+4 with a clean 4dp gap at x=24+10 before track at x=24+16.
+            indicator.progress = 0.01;
+            wait(40);
+            shot = grabImage(scene);
+            compare(shot.pixel(24 + 4, 24 + 4), Theme.colors.primary);
+            compare(shot.pixel(24 + 10, 24 + 4), Theme.colors.surface);
+            compare(shot.pixel(24 + 18, 24 + 4), Theme.colors.secondaryContainer);
+
+            indicator.progress = 0.25;
+            wait(40);
+            shot = grabImage(scene);
             // LTR: start cap at x=24+4=28 is primary, middle x=24+120=144 is secondaryContainer, stop dot at x=24+196=220 is primary.
             compare(shot.pixel(24 + 12, 24 + 4), Theme.colors.primary);
             compare(shot.pixel(24 + 120, 24 + 4), Theme.colors.secondaryContainer);

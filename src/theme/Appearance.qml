@@ -85,6 +85,7 @@ QtObject {
         property real linearWavelength: 40
         property real linearIndeterminateWavelength: 20
         property real circularBaseDiameter: 36
+        property real circularWavyBaseDiameter: 40.8
         property real minimumCircularSize: 24
         property real maximumCircularSize: 240
         property real circularWaveAmplitude: 1.6

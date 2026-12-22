@@ -34,8 +34,8 @@ Item {
             compare(current.implicitHeight, 14);
             get("progress-thick").click();
 
-            get("progress-step-3").click();
-            compare(current.clampedProgress, 0.65);
+            get("progress-step-4").click();
+            tryVerify(() => Math.abs(current.clampedProgress - 0.65) < 0.01, 1000);
 
             get("progress-variant-circular").click();
             compare(current.variant, "circular");

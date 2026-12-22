@@ -11,24 +11,33 @@ ColumnLayout {
     readonly property real selectedThickness: settings.thick ? 8 : spec.activeThickness
     readonly property var circularScales: [0.6, 1, 1.8]
     readonly property real selectedScale: circularScales[settings.sizeIndex] ?? 1
+    property real animatedProgress: settings.progress
     property bool uploadBusy: false
     property real uploadProgress: NaN
     spacing: 16
 
-    Timer {
-        id: uploadTimer
-        interval: 280
-        repeat: true
-        property int tick: 0
+    Behavior on animatedProgress {
+        NumberAnimation {
+            duration: example.spec.progressDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Appearance.curves.standard
+        }
+    }
+
+    FrameAnimation {
+        id: uploadAnim
+        running: example.uploadBusy
+        property real elapsed: 0
         onTriggered: {
-            tick++;
-            if (tick <= 3) {
+            elapsed += frameTime;
+            if (elapsed < 1.0) {
                 example.uploadProgress = NaN;
-            } else if (tick <= 8) {
-                example.uploadProgress = (tick - 3) * 0.2;
+            } else if (elapsed < 3.2) {
+                example.uploadProgress = Math.min(1, (elapsed - 1.0) / 2.0);
             } else {
-                stop();
+                example.uploadProgress = 1;
                 example.uploadBusy = false;
+                elapsed = 0;
             }
         }
     }
@@ -71,7 +80,7 @@ ColumnLayout {
             stopIndicatorVisible: example.settings.stopIndicatorVisible
             running: example.settings.running
             showDelay: example.settings.delayed ? 200 : 0
-            progress: example.settings.indeterminate ? NaN : example.settings.progress
+            progress: example.settings.indeterminate ? NaN : example.animatedProgress
             width: isCircular
                 ? Math.round(implicitWidth * example.selectedScale)
                 : Math.max(spec.minimumLinearWidth, parent.width - 64)
@@ -88,7 +97,7 @@ ColumnLayout {
         spacing: 8
 
         Text {
-            text: "切换确定进度（波浪形状在 ≤10% 与 ≥95% 时自动收平）"
+            text: "切换确定进度（0% 仅显示轨道，开始后先显示起点圆点；波浪形状在 ≤10% 与 ≥95% 时自动收平）"
             color: Theme.colors.onSurfaceVariant
             font.family: Typography.bodyMedium.family
             font.pixelSize: Typography.bodyMedium.pixelSize
@@ -98,7 +107,7 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 8
             Repeater {
-                model: [0, 0.08, 0.35, 0.65, 0.96, 1]
+                model: [0, 0.02, 0.08, 0.35, 0.65, 0.96, 1]
                 delegate: M.Button {
                     required property real modelData
                     required property int index
@@ -153,10 +162,9 @@ ColumnLayout {
                         text: example.uploadBusy ? "同步中…" : "模拟同步"
                         enabled: !example.uploadBusy
                         onClicked: {
-                            example.uploadBusy = true;
+                            uploadAnim.elapsed = 0;
                             example.uploadProgress = NaN;
-                            uploadTimer.tick = 0;
-                            uploadTimer.restart();
+                            example.uploadBusy = true;
                         }
                     }
                 }
