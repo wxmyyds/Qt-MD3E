@@ -237,6 +237,30 @@ QtObject {
         property real supportingTextGap: root.spacing.xSmall
     }
 
+    readonly property QtObject snackbar: QtObject {
+        property real singleLineHeight: 48
+        property real twoLineHeight: 68
+        property real maximumWidth: 600
+        property real margin: 12
+        property real padding: 16
+        property real actionPadding: 8
+        property real actionBottom: 4
+        property real lineHeight: 20
+        property real iconSize: 24
+        property real shape: 4
+        property real elevation: 6
+        property color shadowColor: Theme.colors.shadow
+        property color containerColor: Theme.colors.inverseSurface
+        property color contentColor: Theme.colors.inverseOnSurface
+        property color actionColor: Theme.colors.inversePrimary
+        property color dismissActionContentColor: Theme.colors.inverseOnSurface
+        property QtObject supportingText: Typography.bodyMedium
+        property QtObject actionLabel: Typography.labelLarge
+        property QtObject fade: root.animation.expressiveFastEffects
+        property QtObject scale: root.animation.expressiveFastSpatial
+        property real hiddenScale: 0.8
+    }
+
     readonly property QtObject slider: QtObject {
         property var trackHeights: [16, 24, 40, 56, 96]
         property var handleHeights: [44, 44, 52, 68, 108]

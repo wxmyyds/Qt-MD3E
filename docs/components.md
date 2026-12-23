@@ -100,6 +100,14 @@
 
 | 组件 | 用途 | 变体与配置 |
 | --- | --- | --- |
+| [Snackbar](components/Snackbar.md) | 显示不中断操作的简短反馈 | 单行、双行、可选文字操作、关闭按钮、操作另起一行 |
+| [SnackbarHost](components/SnackbarHost.md) | 依次呈现消息并管理计时、播报和键盘焦点 | 默认消息条或自定义委托，底部居中、支持 RTL |
+| [SnackbarHostState](components/SnackbarHostState.md) | 持有当前消息，按加入顺序返回各次操作结果 | showSnackbar 支持参数和 SnackbarVisuals，返回 Promise |
+| [SnackbarDefaults](components/SnackbarDefaults.md) | 提供主题驱动的形状和颜色 | 只读单例，支持组件级覆盖 |
+| [SnackbarData](components/SnackbarData.md) | 关联消息内容与完成操作 | performAction()、dismiss()，仅首次生效 |
+| [SnackbarVisuals](components/SnackbarVisuals.md) | 定义正文、操作、关闭选项和时长 | 可复用的声明式消息参数 |
+| [SnackbarDuration](components/SnackbarDuration.md) | 选择短时、长时或常驻消息 | Short、Long、Indefinite |
+| [SnackbarResult](components/SnackbarResult.md) | 区分用户执行操作与关闭提示 | Dismissed、ActionPerformed |
 | [Dialog](components/Dialog.md) | 阻断背景交互，提示重要信息、确认操作或编辑表单 | 显式选择基本对话框或全屏对话框，后者覆盖当前窗口，保存操作始终可用并在提交时校验 |
 | [Menu](components/Menu.md) | 从按下点、控件或指定坐标展开，支持分组、级联和键盘导航 | `standard`、`vibrant` 两种配色；操作、单选、多选；可滚动时指示条常驻 |
 | [Tooltip](components/Tooltip.md) | 提供操作标签或补充说明 | `plain` 显示简短文字；`rich` 支持标题、正文、最多两个文字操作和常驻显示 |

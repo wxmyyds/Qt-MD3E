@@ -43,6 +43,7 @@ ColumnLayout {
     required property QtObject bottomSheet
     required property QtObject sideSheet
     required property QtObject slider
+    required property QtObject snackbar
 
     spacing: 10
 
@@ -1019,6 +1020,48 @@ ColumnLayout {
                 checkable: true
                 checked: root.slider[modelData]
                 onToggled: root.slider[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Snackbar"
+        Layout.fillWidth: true
+        spacing: 6
+
+        Repeater {
+            model: ["none", "undo", "long"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "snackbar-action-" + modelData
+                Layout.fillWidth: true
+                text: ["无操作", "撤销", "长操作另起一行"][index]
+                variant: root.snackbar.action === modelData ? "tonal" : "text"
+                enabled: !root.snackbar.busy
+                onClicked: root.snackbar.action = modelData
+            }
+        }
+        Text {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            text: root.snackbar.busy ? "所有消息结束后可切换操作类型。"
+                : root.snackbar.action === "none" ? "消息将自动消失。" : "消息将保留至撤销或关闭。"
+            color: Theme.colors.onSurfaceVariant
+            font.family: Typography.bodySmall.family
+            font.pixelSize: Typography.bodySmall.pixelSize
+        }
+        Repeater {
+            model: ["twoLines", "withDismissAction", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "snackbar-" + modelData
+                Layout.fillWidth: true
+                text: ["双行消息", "显示关闭按钮", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.snackbar[modelData]
+                onToggled: root.snackbar[modelData] = checked
             }
         }
     }

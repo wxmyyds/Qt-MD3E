@@ -1,6 +1,15 @@
 qt_add_library(md3e_components SHARED)
 
+set_source_files_properties(SnackbarDefaults/SnackbarDefaults.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(component_files
+    Snackbar/Snackbar.qml
+    SnackbarDefaults/SnackbarDefaults.qml
+    SnackbarData/SnackbarData.qml
+    SnackbarDuration/SnackbarDuration.qml
+    SnackbarResult/SnackbarResult.qml
+    SnackbarVisuals/SnackbarVisuals.qml
+    SnackbarHost/SnackbarHost.qml
+    SnackbarHostState/SnackbarHostState.qml
     Slider/Slider.qml
     Slider/SliderControl.qml
     Slider/SliderGeometry.qml
