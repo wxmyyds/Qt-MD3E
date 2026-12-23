@@ -566,7 +566,7 @@ QtObject {
         property real supportingPadding: 16
         property real focusInset: 3
         property real focusThickness: 3
-        property real cursorWidth: 2
+        property real cursorWidth: 1
         property QtObject inputStyle: Typography.bodyLarge
         property QtObject labelStyle: Typography.labelSmall
         property real inputLineHeight: 24
@@ -581,6 +581,7 @@ QtObject {
         property color selectedTextColor: Theme.colors.onPrimaryContainer
         property color errorColor: Theme.colors.error
         property color errorContainerColor: Theme.colors.errorContainer
+        property color errorContentColor: Theme.colors.onErrorContainer
         property color stateLayerColor: Theme.colors.onSurface
         property color errorStateLayerColor: Theme.colors.onError
         property color disabledColor: Theme.colors.onSurface

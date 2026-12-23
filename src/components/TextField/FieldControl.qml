@@ -45,12 +45,29 @@ FocusScope {
     readonly property real _line: Math.max(_spec.inputLineHeight, metrics.height)
     readonly property real _lines: _single ? 1 : Math.max(lineLimits.minHeightInLines ?? 1,
         Math.min(lineLimits.maxHeightInLines ?? Infinity, _editor?.lineCount ?? 1))
-    readonly property real _inputHeight: _lines * _line
+    // TextArea uses native line spacing, including fallback fonts. Only pad the
+    // outside of the text block, never accumulate the first line's padding.
+    readonly property real _spacing: _single ? _line : _editor?.lineCount
+        ? _editor.contentHeight / _editor.lineCount : metrics.lineSpacing
+    readonly property real _viewportHeight: _lines * _spacing
+    readonly property real _inputHeight: _viewportHeight + Math.max(0, _line - _spacing)
     readonly property real _inputTop: contentPadding.top + _labelHeight
     readonly property real _before: prefix ? before.width + _spec.affixGap : 0
     readonly property real _after: suffix ? after.width + _spec.affixGap : 0
     readonly property font _small: _font(_spec.labelStyle)
     property color _ink: _color("Text")
+    // Reveal the input row only as the floating label clears the text area.
+    readonly property real _rowOpacity: !_inside ? 1 : Math.max(0, Math.min(1,
+        1 - (caption.y + caption.height * caption.scale - _inputTop) / Math.max(1, _inputTop - contentPadding.top) * 2))
+    property real _affixOpacity: _raised ? 1 : 0
+    Behavior on _affixOpacity {
+        enabled: root._ready
+        NumberAnimation {
+            duration: root._spec.effectsMotion.duration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._spec.effectsMotion.curve
+        }
+    }
     property bool _ready: false
     Component.onCompleted: _ready = true
     implicitWidth: _spec.minWidth
@@ -143,8 +160,7 @@ FocusScope {
             anchors.fill: parent
             layerRadius: root.shape
             color: root.isError ? root._spec.errorStateLayerColor : root._spec.stateLayerColor
-            hovered: hover.hovered
-            focused: root._focused
+            hovered: hover.hovered && !root._focused
         }
         Rectangle {
             objectName: "fieldOutline"
@@ -188,11 +204,14 @@ FocusScope {
             y: above ? -box.y : root.contentPadding.top + (1 - progress) * root._labelHeight / 2
                 + (root._line * (1 - progress) + root._labelHeight * progress - height * scale) / 2
             transformOrigin: Item.TopLeft
-            scale: 1 + (root._small.pixelSize / root.textStyle.pixelSize - 1) * progress
-            style: Qt.font({family: root.textStyle.family, pixelSize: root.textStyle.pixelSize,
-                weight: Math.round(root.textStyle.weight + (root._small.weight - root.textStyle.weight) * labelMinimizedProgress),
-                letterSpacing: root._small.letterSpacing})
-            height: root._line
+            function interpolate(start, end) { return start + (end - start) * labelMinimizedProgress; }
+            readonly property real size: interpolate(root.textStyle.pixelSize, root._small.pixelSize)
+            // Compensate for integer font sizes only between animation endpoints.
+            scale: size / style.pixelSize
+            style: Qt.font({family: labelMinimizedProgress === 1 ? root._small.family : root.textStyle.family,
+                pixelSize: Math.round(size), weight: Math.round(interpolate(root.textStyle.weight, root._small.weight)),
+                letterSpacing: interpolate(root.textStyle.letterSpacing, root._small.letterSpacing)})
+            height: interpolate(root._line, root._spec.labelLineHeight)
         }
         Slot {
             id: before
@@ -200,16 +219,17 @@ FocusScope {
             sourceComponent: root.prefix
             x: root._x(root._start, width)
             y: root._inputTop; height: root._line
-            opacity: caption.labelMinimizedProgress
+            opacity: root._affixOpacity * root._rowOpacity
         }
         Loader {
             id: editorHost
+            opacity: root._rowOpacity
             focus: true
             clip: true
             width: Math.max(0, root._available - root._before - root._after)
-            height: root._inputHeight
+            height: root._viewportHeight
             x: root._x(root._start + root._before, width)
-            y: root._inputTop
+            y: root._inputTop + (root._inputHeight - height) / 2
             sourceComponent: root._single ? single : multi
         }
         Slot {
@@ -217,11 +237,11 @@ FocusScope {
             objectName: "fieldHint"
             role: "Placeholder"
             sourceComponent: root.placeholder
-            x: editorHost.x; y: editorHost.y
+            x: editorHost.x; y: root._inputTop
             width: editorHost.width; height: root._line
             clip: true
             property real reveal: root._raised ? 1 : 0
-            opacity: root._empty ? reveal : 0
+            opacity: root._empty ? reveal * root._rowOpacity : 0
             Behavior on reveal {
                 enabled: root._ready
                 NumberAnimation {
@@ -238,7 +258,7 @@ FocusScope {
             sourceComponent: root.suffix
             x: root._x(root.width - root._end - width, width)
             y: root._inputTop; height: root._line
-            opacity: caption.labelMinimizedProgress
+            opacity: root._affixOpacity * root._rowOpacity
         }
         IconSlot {
             id: trailing
@@ -345,8 +365,6 @@ FocusScope {
                 implicitHeight: contentHeight + topPadding + bottomPadding
                 rightPadding: root._spec.cursorWidth
                 horizontalAlignment: root._rtl ? TextEdit.AlignRight : TextEdit.AlignLeft
-                topPadding: Math.max(0, (root._line - metrics.height) / 2)
-                bottomPadding: topPadding
                 text: root.state.text
                 // TextEdit.textEdited is not available until Qt 6.9.
                 onTextChanged: if (root._editor === area && root.state.text !== text) root.state.text = text

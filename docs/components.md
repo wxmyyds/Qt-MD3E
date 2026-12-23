@@ -100,7 +100,7 @@
 
 | 组件 | 用途 | 变体与配置 |
 | --- | --- | --- |
-| [TextField](components/TextField.md) | 填充式文本框 | 单行提交、多行编辑、浮动标签与校验反馈 |
+| [TextField](components/TextField.md) | 填充式文本框 | 框内浮动标签、单行提交、多行编辑与错误提示 |
 | [OutlinedTextField](components/OutlinedTextField.md) | 描边式文本框 | 透明容器、细描边与框内浮动标签 |
 | [TextFieldDefaults](components/TextFieldDefaults.md) | 填充式文本框默认值 | 尺寸、内距和主题配色工厂 |
 | [OutlinedTextFieldDefaults](components/OutlinedTextFieldDefaults.md) | 描边式文本框默认值 | 尺寸、内距和主题配色工厂 |

@@ -21,7 +21,19 @@ Item {
 
         function toggle(option) { get("textfield-" + option).click(); }
 
+        function reveal(field) {
+            const page = get("componentPage");
+            const view = page.contentItem;
+            const y = field.mapToItem(page, 0, 0).y + view.contentY;
+            view.contentY = Math.max(0, Math.min(y - 16, page.contentHeight - page.availableHeight));
+            tryVerify(() => {
+                const top = field.mapToItem(page, 0, 0).y;
+                return top >= 0 && top + field.height <= page.availableHeight;
+            });
+        }
+
         function cleanup() {
+            get("componentPage").contentItem.contentY = 0;
             const settings = get("componentPage").textField;
             settings.enabled = true;
             settings.readOnly = false;
@@ -33,11 +45,44 @@ Item {
             Theme.reset();
         }
 
+        function test_standard() {
+            for (const variant of ["filled", "outlined"]) {
+                const empty = get("textfield-" + variant + "-empty");
+                const input = get("textfield-" + variant + "-input");
+                for (const f of [empty, input]) {
+                    verify(variant === "filled" ? f instanceof M.TextField : f instanceof M.OutlinedTextField);
+                    compare(f.lineLimits, M.TextFieldLineLimits.SingleLine);
+                    compare(f.height, 56);
+                    compare(get("fieldLabel", f).x, 56);
+                }
+                compare(empty.state.text, "");
+                compare(input.state.text, "Input");
+                reveal(empty);
+                mouseClick(empty, 80, 28);
+                const clear = get("textfield-cancel", empty);
+                compare(clear.iconName, "cancel");
+                keyClick(Qt.Key_A);
+                compare(empty.state.text, "a");
+                mouseClick(clear);
+                compare(empty.state.text, "");
+                verify(get("fieldEditor", empty).activeFocus && !get("fieldFocus", empty).visible);
+                keyClick(Qt.Key_B);
+                compare(empty.state.text, "b");
+                empty.state.text = "";
+                toggle("isError");
+                verify(input.isError && empty.isError);
+                compare(get("textfield-error", input).text, "error");
+                tryVerify(() => !findChild(input, "textfield-cancel"));
+                toggle("isError");
+            }
+        }
+
         function test_singleLine() {
             Theme.setDark(false);
             compare(get("pageHeading").text, "Text fields 文本框");
             const field = get("textfield-filled");
             verify(field instanceof M.TextField);
+            reveal(field);
             const editor = get("fieldEditor", field);
             const help = get("textfield-budgetHelp");
             tryVerify(() => field.width > 0 && field.width <= get("componentPage").availableWidth);
@@ -73,6 +118,7 @@ Item {
             Theme.setDark(true);
             const field = get("textfield-outlined");
             verify(field instanceof M.OutlinedTextField);
+            reveal(field);
             const editor = get("fieldEditor", field);
             const counter = get("textfield-counter");
             compare(counter.text, "选填 · 0 / 80");
@@ -103,6 +149,7 @@ Item {
             toggle("readOnly");
             verify(!filled.trailingIcon);
             for (const field of [filled, outlined]) {
+                reveal(field);
                 verify(field.readOnly);
                 const editor = get("fieldEditor", field);
                 const before = field.state.text;
@@ -114,6 +161,7 @@ Item {
             toggle("readOnly");
             toggle("enabled");
             verify(!filled.enabled && !outlined.enabled && !get("textfield-clear").enabled);
+            reveal(filled);
             mouseClick(get("textfield-clear"));
             compare(filled.state.text, "120");
             toggle("enabled");

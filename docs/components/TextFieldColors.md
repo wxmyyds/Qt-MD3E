@@ -8,11 +8,14 @@
 | --- | --- | --- |
 | Text、Prefix、Suffix | onSurface | onSurface |
 | LeadingIcon、Placeholder | onSurfaceVariant | onSurfaceVariant |
-| Label、TrailingIcon、SupportingText | onSurfaceVariant | error |
+| Label、TrailingIcon | onSurfaceVariant | 填充式 onErrorContainer，描边式 error |
+| SupportingText | onSurfaceVariant | error |
 | Container | 填充式 surfaceContainer，描边式透明 | 填充式 errorContainer，描边式透明 |
 | Indicator | 填充式透明，描边式 outlineVariant | 填充式透明，描边式 error |
 
-禁用时填充底色为 onSurface 10%，文字、图标及描边为 onSurface 38%。cursorColor 为 primary，errorCursorColor 为 error。textSelectionColors 包含 backgroundColor 和 handleColor，默认 primaryContainer 和 primary；Qt 编辑器使用选区底色，选中文字取主题 onPrimaryContainer，不自绘选择手柄。常规状态层用 onSurface，错误状态层用 onError。
+填充式错误容器内的标签和尾图标采用 onErrorContainer，而不是令牌中的 error，以满足标签 4.5:1、图标 3:1 的对比度要求。框外的错误说明仍用 error。使用框外标签时可通过 errorLabelColor 单独指定 error。自定义配色需对实际背景重新核验对比度。
+
+禁用时填充底色为 onSurface 10%，文字、图标及描边为 onSurface 38%。cursorColor 为 primary，errorCursorColor 为 error。textSelectionColors 包含 backgroundColor 和 handleColor，默认 primaryContainer 和 primary；Qt 编辑器使用选区底色，选中文字取主题 onPrimaryContainer，不自绘选择手柄。常规悬停状态层用 onSurface，错误悬停状态层用 onError。
 
 ## 示例
 

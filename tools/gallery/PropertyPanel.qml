@@ -1202,7 +1202,7 @@ ColumnLayout {
                 required property int index
                 objectName: "textfield-" + modelData
                 Layout.fillWidth: true
-                text: ["显示预算前后缀", "显示预算错误", "只读", "启用", "从右向左（RTL）"][index]
+                text: ["显示预算前后缀", "显示错误状态", "只读", "启用", "从右向左（RTL）"][index]
                 checkable: true
                 checked: root.textField[modelData]
                 onToggled: root.textField[modelData] = checked

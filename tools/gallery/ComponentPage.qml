@@ -1278,10 +1278,16 @@ ScrollView {
             backdrop: root.previewColor
         }
 
-        TextFieldsExample {
+        Rectangle {
             width: parent.width
             visible: root.pageId === "TextField"
-            settings: root.textField
+            color: Theme.colors.surface
+            implicitHeight: fieldExamples.implicitHeight
+            TextFieldsExample {
+                id: fieldExamples
+                width: parent.width
+                settings: root.textField
+            }
         }
 
         AppBarExample {

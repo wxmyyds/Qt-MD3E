@@ -26,11 +26,11 @@ QtObject {
     property color focusedTrailingIconColor: Appearance.textField.supportingColor
     property color unfocusedTrailingIconColor: Appearance.textField.supportingColor
     property color disabledTrailingIconColor: _disabled
-    property color errorTrailingIconColor: Appearance.textField.errorColor
+    property color errorTrailingIconColor: _outlined ? Appearance.textField.errorColor : Appearance.textField.errorContentColor
     property color focusedLabelColor: Appearance.textField.supportingColor
     property color unfocusedLabelColor: Appearance.textField.supportingColor
     property color disabledLabelColor: _disabled
-    property color errorLabelColor: Appearance.textField.errorColor
+    property color errorLabelColor: _outlined ? Appearance.textField.errorColor : Appearance.textField.errorContentColor
     property color focusedPlaceholderColor: Appearance.textField.supportingColor
     property color unfocusedPlaceholderColor: Appearance.textField.supportingColor
     property color disabledPlaceholderColor: _disabled

@@ -2,7 +2,7 @@
 
 [TextField](TextField.md) 与 [OutlinedTextField](OutlinedTextField.md) 的非可视位置工厂。QML 使用小写函数表示 Compose 的 Inside 和 Above 构造器。
 
-- inside(isAlwaysMinimized = false, minimizedAlignment = Qt.AlignLeft, expandedAlignment = Qt.AlignLeft)：默认框内浮动。首参数为 true 时始终缩小。空框展开标签用 bodyLarge，缩小后为 labelSmall，位置和缩放在 350 ms 内过渡。
+- inside(isAlwaysMinimized = false, minimizedAlignment = Qt.AlignLeft, expandedAlignment = Qt.AlignLeft)：默认框内浮动。首参数为 true 时始终缩小。空框展开标签用 bodyLarge，缩小后为 labelSmall，位置、字号与字重在 350 ms 内过渡，静止时不缩放字形。
 - above(alignment = Qt.AlignLeft)：固定在容器上方，使用缩小标签。高度与间隔计入隐式高度。
 
 Qt.AlignLeft、Qt.AlignHCenter、Qt.AlignRight 分别对应逻辑起始、居中和末端，RTL 时自动镜像。标签插槽通过 parent.labelMinimizedProgress 读取 0 到 1 的缩小进度。标签应简短，并作为编辑器的无障碍名称。状态和键盘操作由文本框处理。

@@ -39,6 +39,7 @@ Rectangle {
             lineLimits: M.TextFieldLineLimits.SingleLine
         }
     }
+    Component { id: mark; Text { objectName: "fieldMark"; text: "!" } }
     Component { id: action; M.IconButton { text: "Action"; iconName: "close"; variant: "standard" } }
     Component { id: note; Text { text: "Details about this field. ".repeat(12) } }
     TestCase {
@@ -75,12 +76,31 @@ Rectangle {
             const image = grabImage(scene);
             compare(image.pixel(a.x + 150, a.y + 52).toString(), Theme.colors.surfaceContainer.toString());
             compare(image.pixel(b.x + 150, b.y + 52).toString(), Theme.colors.surface.toString());
+            for (const f of [a, b]) {
+                mouseMove(f, 80, 28);
+                tryCompare(get(f, "State"), "activeState", "hovered");
+                wait(220);
+                const x = f.x + 150, y = f.y + 44;
+                verify(grabImage(scene).pixel(x, y).toString() !== image.pixel(x, y).toString());
+                mouseClick(f, 80, 28);
+                compare(get(f, "State").activeState, "none");
+                compare(get(f, "Caret").width, 1);
+                tryCompare(get(f, "Label"), "progress", 1);
+                compare(get(f, "Label").item.font.pixelSize, 11);
+                compare(get(f, "Label").scale, 1);
+                compare(grabImage(scene).pixel(x, y).toString(), image.pixel(x, y).toString());
+            }
+            a.trailingIcon = b.trailingIcon = mark;
             a.isError = b.isError = true;
             tryCompare(get(a, "Container"), "color", Theme.colors.errorContainer);
             tryCompare(get(b, "Outline").border, "color", Theme.colors.error);
             compare(get(a, "Editor").Accessible.name, "Name");
             compare(get(a, "Editor").Accessible.description, "Required");
             compare(get(a, "Helper").Accessible.role, Accessible.AlertMessage);
+            for (const [field, expected] of [[a, Theme.colors.onErrorContainer], [b, Theme.colors.error]]) {
+                tryCompare(get(field, "Label").item, "color", expected);
+                tryCompare(get(field, "Mark"), "color", expected);
+            }
             compare(get(a, "Helper").item.color.toString(), Theme.colors.error.toString());
             compare(get(a, "Editor").color.toString(), Theme.colors.onSurface.toString());
             a.enabled = false;
@@ -152,13 +172,21 @@ Rectangle {
         function test_motion() {
             const f = make(filled), other = make(outlined), label = get(f, "Label"), hint = get(f, "Hint");
             compare(label.progress, 0); compare(hint.opacity, 0);
+            compare(label.item.font.pixelSize, 16);
+            compare(label.y + label.height / 2, 28);
             mouseClick(f, 30, 25);
+            compare(f._rowOpacity, 0);
+            compare(hint.opacity, 0);
             wait(32);
             verify(label.progress > 0 && label.progress < 1);
-            verify(hint.opacity > 0 && hint.opacity < 1);
+            verify(hint.reveal > 0 && hint.reveal < 1);
+            verify(hint.opacity <= f._rowOpacity);
             mouseClick(other); wait(25); mouseClick(f, 30, 30);
             tryCompare(label, "progress", 1);
             tryCompare(hint, "opacity", 1);
+            compare(label.y + label.height / 2, 16);
+            compare(f._rowOpacity, 1);
+            compare(label.item.font.pixelSize, 11);
             keyClick(Qt.Key_A); compare(hint.opacity, 0);
             mouseClick(other); compare(label.progress, 1);
             f.state.text = "";
@@ -174,18 +202,29 @@ Rectangle {
         function test_scroll() {
             const f = make(filled, {lineLimits: M.TextFieldLineLimits.multiLine(2, 4)});
             const e = get(f, "Editor"), view = get(f, "Viewport");
-            compare(view.height, 48);
+            const initial = view.height;
             mouseClick(e);
-            f.state.text = "One\nTwo\nThree\nFour\nFive\nSix";
-            e.cursorPosition = e.length;
-            tryCompare(view, "height", 96);
-            tryVerify(() => view.contentY > 0 && e.cursorRectangle.y + e.cursorRectangle.height <= view.contentY + view.height);
-            e.cursorPosition = 0;
-            tryCompare(view, "contentY", 0);
+            for (const word of ["Line", "中文"]) {
+                f.state.text = Array(4).fill(word).join("\n");
+                tryCompare(e, "lineCount", 4);
+                tryCompare(view, "height", e.implicitHeight);
+                const four = view.height;
+                const step = e.positionToRectangle(word.length + 1).y - e.positionToRectangle(0).y;
+                fuzzyCompare(four, step * 4, 1);
+                fuzzyCompare(get(f, "Box").height, 32 + Math.max(24, step) + step * 3, 1);
+                f.state.text += "\n" + word + "\n" + word;
+                e.cursorPosition = e.length;
+                tryCompare(view, "height", four);
+                tryVerify(() => view.contentY > 0 && e.cursorRectangle.y + e.cursorRectangle.height <= view.contentY + view.height);
+                e.cursorPosition = 0;
+                tryCompare(view, "contentY", 0);
+            }
             f.state.text = "";
-            tryCompare(view, "height", 48);
+            tryCompare(view, "height", initial);
             f.state.text = "More text ".repeat(30);
-            tryVerify(() => e.lineCount > 4 && view.height === 96);
+            tryVerify(() => e.lineCount > 4 && view.height < e.implicitHeight);
+            f.lineLimits = M.TextFieldLineLimits.Default;
+            tryCompare(view, "height", e.implicitHeight);
         }
         function test_rtl_data() { return test_edit_data(); }
         function test_rtl(data) {

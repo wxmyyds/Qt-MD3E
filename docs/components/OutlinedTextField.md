@@ -2,7 +2,7 @@
 
 用于需要增强边界对比的表单。完整属性、插槽、键盘与无障碍行为见 [TextField](TextField.md)。必填 state，默认多行。采用 [OutlinedTextFieldDefaults](OutlinedTextFieldDefaults.md) 的外观和 [TextFieldColors](TextFieldColors.md) 的四态配色。
 
-透明容器使用 1 dp 的 outlineVariant 描边，无底线或投影。错误时描边、标签、尾图标、光标与辅助文字为 error，输入仍为 onSurface。悬停 8%、聚焦 10%，禁用内容 38%。键盘焦点环独立于边框，primary 3 dp、内缩 3 dp；鼠标或触摸编辑不显示键盘环。
+透明容器使用 1 dp 的 outlineVariant 描边，无底线或投影。错误时描边、标签、尾图标、光标与辅助文字为 error，输入仍为 onSurface。未聚焦时悬停显示 8% 状态层；聚焦时保持透明背景，使用 1 dp 光标。禁用内容为 onSurface 38%。键盘焦点环独立于边框，primary 3 dp、内缩 3 dp；鼠标或触摸编辑不显示键盘环。
 
 隐式宽 280 dp，容器最小高 56 dp，圆角 12 dp。图标 24 dp，左右内距 16 dp。输入为 bodyLarge，缩小标签和辅助文字为 labelSmall。标签移动 350 ms，颜色过渡 150 ms，占位文字淡入 300 ms、淡出 150 ms。
 
