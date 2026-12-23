@@ -43,6 +43,6 @@ M.PrimaryScrollableTabRow {
 | `edgePadding` | real，52 | 首尾留白，单位 dp |
 | `minTabWidth` | real，90 | 单项最小宽度，单位 dp |
 
-默认 `scrollState` 还提供只读 `maxValue` 和 `isScrollInProgress`。支持触摸和鼠标横拖，滚动不激活标签。选中项尽量居中，移焦只滚动到目标可见；不做无限循环。
+默认 `scrollState` 还提供只读 `maxValue` 和 `isScrollInProgress`。模型尚未加载时保留外部传入的滚动位置，布局就绪后再恢复。支持触摸和鼠标横拖，滚动不激活标签。选中项尽量居中，移焦只滚动到目标可见；不做无限循环。
 
 栏高取各项所需高度的最大值，至少 48 dp。角色为 PageTabList；标签的输入、文字、禁用及无障碍见 [Tab](Tab.md)。指示器使用 primary，位置与宽度及自动滚动共用 DefaultSpatial 弹簧。

@@ -27,7 +27,14 @@ FocusScope {
     readonly property real _prefix: _leading ? _iconWidth + _spec.inlineSpacing : 0
     readonly property real _naturalWidth: _custom ? custom.implicitWidth
         : Math.max(_iconWidth, _prefix + (label.item?.implicitWidth ?? 0))
-    readonly property real _contentWidth: _custom ? custom.width : Math.max(_iconWidth, _prefix + label.width)
+    // The row measures before assigning widths; keep this independent of _bounds.
+    function _measure(available) {
+        if (_custom) return Math.min(available, _naturalWidth);
+        const inner = Math.max(_iconWidth, available - 2 * _spec.horizontalPadding);
+        return Math.min(available, _naturalWidth, inner);
+    }
+    readonly property real _contentWidth: _measure(width)
+    readonly property bool _keyboardFocus: input.visualFocus
     readonly property real _contentHeight: _custom ? custom.height : _stacked
         ? _iconWidth + label.height : Math.max(_iconWidth, label.height)
     property color _activeColor: selected ? selectedContentColor : unselectedContentColor
@@ -126,7 +133,7 @@ FocusScope {
                 sourceComponent: root._custom ? null : root._label
                 x: (parent.width - width + (input.mirrored ? -1 : 1) * root._prefix) / 2
                 y: root._stacked ? icon.y + icon.height : (parent.height - height) / 2
-                width: Math.min(item?.implicitWidth ?? 0, Math.max(0, parent.width - root._prefix - 2 * root._spec.horizontalPadding))
+                width: Math.min(item?.implicitWidth ?? 0, Math.max(0, root._contentWidth - root._prefix))
                 height: item ? Math.max(root._spec.lineHeight, item.implicitHeight) : 0
                 onLoaded: {
                     item.Accessible.ignored = true;
@@ -150,7 +157,6 @@ FocusScope {
                 anchors.centerIn: parent
                 sourceComponent: root._custom
                 readonly property color contentColor: root._color
-                onLoaded: if ("color" in item) item.color = Qt.binding(() => root._color)
             }
         }
     }

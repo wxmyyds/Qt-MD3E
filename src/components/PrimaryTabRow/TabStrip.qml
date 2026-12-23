@@ -27,7 +27,7 @@ Item {
             const w = _state ? Math.max(_minimum, item.implicitWidth) : width / _items.length;
             const left = _rtl ? viewport.contentWidth - start - w : start;
             start += w;
-            return {left, right: left + w, width: w, contentWidth: Math.min(w, item._naturalWidth)};
+            return {left, right: left + w, width: w, contentWidth: item._measure(w)};
         });
     }
     implicitWidth: _state ? _naturalWidth : _items.length * _items.reduce((w, item) => Math.max(w, item.implicitWidth), 0)
@@ -61,6 +61,8 @@ Item {
     }
     function _restore() {
         if (!_state || !_ready) return;
+        _pendingRestore = !_items.length || width <= 0;
+        if (_pendingRestore) return;
         viewport.cancelFlick();
         scroll.stop();
         const logical = Math.max(0, Math.min(_range, _state.value));
@@ -68,12 +70,18 @@ Item {
         if (_state.value !== logical) _state.value = logical;
     }
     function _layout() {
-        if (!_ready) return;
-        if (_state) {
-            if (_positions[selectedTabIndex]) _reveal(selectedTabIndex, true);
-            else _restore();
+        if (!_ready || !_state) return;
+        if (_pendingRestore) {
+            _restore();
+            return;
         }
+        // Resizing changes the logical RTL offset even when contentX stays zero.
+        viewport.publish();
+        const focused = _items.findIndex(tab => tab._keyboardFocus);
+        if (focused >= 0 && focused !== selectedTabIndex) _reveal(focused, false);
+        else _reveal(selectedTabIndex, true);
     }
+    property bool _pendingRestore: false
     property bool _ready: false
     Component.onCompleted: {
         if (_state && !_state.value) _reveal(selectedTabIndex, true);
@@ -111,9 +119,10 @@ Item {
         property bool publishing: false
         onContentXChanged: publish()
         function publish() {
-            if (!root._state || !root._ready) return;
+            if (!root._state || !root._ready || root._pendingRestore) return;
             publishing = true;
-            root._state.value = root._rtl ? root._range - contentX : contentX;
+            const x = Math.max(0, Math.min(root._range, contentX));
+            root._state.value = root._rtl ? root._range - x : x;
             publishing = false;
         }
         Item {

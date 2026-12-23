@@ -89,7 +89,7 @@ Rectangle {
     }
     Component { id: state; QtObject { property real value: 80 } }
     Component { id: marker; Rectangle { implicitHeight: 5; color: "red"; readonly property var positions: parent.tabPositions } }
-    Component { id: custom; Item { implicitWidth: 75; implicitHeight: 25 } }
+    Component { id: custom; Rectangle { objectName: "customRoot"; implicitWidth: 75; implicitHeight: 25; color: "red" } }
     TestCase {
         name: "Tabs"
         when: windowShown
@@ -218,11 +218,15 @@ Rectangle {
             const tab = entry(bar, 0);
             tab.content = custom;
             tryCompare(mark, "width", 71);
+            compare(get(tab, "customRoot").color.toString(), "#ff0000");
             const longLabel = get(entry(bar, 1), "tabLabel").item;
             longLabel.text = "Recent trips and planned journeys with multiple stops";
             bar.width = 225;
             tryCompare(longLabel, "lineCount", 2);
             verify(longLabel.truncated);
+            bar.selectedTabIndex = 1;
+            tryCompare(mark, "width", longLabel.width - 4);
+            compare(mark.position.contentWidth, longLabel.width);
             bar.selectedTabIndex = -1;
             verify(!mark.visible);
         }
@@ -246,6 +250,9 @@ Rectangle {
             bar.count = 0;
             tryCompare(view, "contentWidth", bar.width);
             verify(!get(bar, "tabIndicator").visible);
+            // Let the empty layout settle before the model is repopulated.
+            wait(50);
+            compare(s.value, 0);
             bar.count = 8;
             tryVerify(() => s.maxValue > 0 && s.value === s.maxValue);
         }
@@ -266,6 +273,29 @@ Rectangle {
             compare(saved.value, 564);
             saved.value = 600;
             compare(saved.value, 564);
+        }
+        function test_restoreBeforeModel() {
+            const saved = make(state), bar = make(scrolling, {count: 0, scrollState: saved});
+            bar.count = 8;
+            wait(550);
+            compare(saved.value, 80);
+            compare(get(bar, "tabViewport").contentX, 80);
+        }
+        function test_resize() {
+            const bar = make(scrolling), last = entry(bar, 7);
+            entry(bar, 0).forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_End);
+            tryVerify(() => last.activeFocus && !bar.scrollState.isScrollInProgress);
+            bar.width = 210;
+            tryVerify(() => last.mapToItem(bar, last.width, 0).x <= bar.width + 0.01);
+            compare(bar.selectedTabIndex, 0);
+        }
+        function test_rtlRange() {
+            const bar = make(scrolling, {rtl: true, selectedTabIndex: 7});
+            tryCompare(bar.scrollState, "value", bar.scrollState.maxValue);
+            bar.width = 1200;
+            tryCompare(bar.scrollState, "maxValue", 0);
+            tryCompare(bar.scrollState, "value", 0);
         }
         function test_flick() {
             const bar = make(scrolling), view = get(bar, "tabViewport");

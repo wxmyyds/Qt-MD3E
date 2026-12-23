@@ -41,7 +41,7 @@ M.PrimaryTabRow {
 | `unselectedContentColor` | color，按交互状态取色 | 未选静止用 onSurfaceVariant，悬停、键盘聚焦或按下用 onSurface |
 | `interactionSource` | QtObject，null | 可提供带可写 bool 属性 hovered、focused、pressed 的对象接收状态 |
 
-标准文字使用 Text，自动应用 titleSmall（14/20）、居中、至多两行，溢出省略。图标 24 dp，自动设置根项支持的 iconSize 和 color；[Badge](Badge.md) 可在插槽中组合，由宿主更新数字或隐藏。行内图标见 [LeadingIconTab](LeadingIconTab.md)。自定义内容可从 `parent.contentColor` 读取当前色。图标单独使用或文字语义不明时，必须设置 Accessible.name；重要徽标信息可写入 Accessible.description。
+标准文字使用 Text，自动应用 titleSmall（14/20）、居中、至多两行，溢出省略。图标 24 dp，自动设置根项支持的 iconSize 和 color；[Badge](Badge.md) 可在插槽中组合，由宿主更新数字或隐藏。行内图标见 [LeadingIconTab](LeadingIconTab.md)。自定义 `content` 保留自身颜色绑定，可从 `parent.contentColor` 读取当前色。图标单独使用或文字语义不明时，必须设置 Accessible.name；重要徽标信息可写入 Accessible.description。
 
 ## 状态与交互
 
