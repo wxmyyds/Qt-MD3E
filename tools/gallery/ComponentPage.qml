@@ -205,6 +205,15 @@ ScrollView {
         property bool showDivider: true
         property int sheetWidth: 256
     }
+    readonly property QtObject slider: QtObject {
+        property string size: "extraSmall"
+        property bool discrete: false
+        property bool showValueIndicator: true
+        property bool showStopIndicator: true
+        property bool insetIcon: false
+        property bool enabled: true
+        property bool rtl: false
+    }
     readonly property QtObject bottomSheet: QtObject {
         property string variant: "standard"
         property bool longContent: false
@@ -1245,6 +1254,12 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "SideSheet"
             settings: root.sideSheet
+        }
+
+        SliderExample {
+            width: parent.width
+            visible: root.pageId === "Slider"
+            settings: root.slider
         }
 
         BottomSheetExample {

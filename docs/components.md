@@ -58,6 +58,12 @@
 | [Chip](components/Chip.md) | 筛选内容或表示用户输入，主操作与尾部操作独立 | 筛选标签支持描边、抬升、菜单和移除；输入标签支持图标、头像和移除 |
 | [DatePicker](components/DatePicker.md) | 选择或键入公历日期，支持键盘导航、滑动切月与日期上下限校验 | 停靠式日期选择器、模态日期选择器、模态日期输入框；两种模态支持单日与范围，可互相切换 |
 | [TimePicker](components/TimePicker.md) | 拖动滚轮、点选表盘或键入时分，支持键盘操作和 12/24 小时制，时段固定显示 AM/PM | 滚轮时间选择器和输入式时间选择器可内联或模态；表盘仅模态，点按吸附至 5 分钟，拖动精确到分钟 |
+| [Slider](components/Slider.md) | 沿水平轨道连续或按步进刻度选择单个数值 | 标准或居中轨道、XS–XL 五档尺寸、M/L/XL 内嵌图标、可选数值气泡、键盘与 RTL |
+| [VerticalSlider](components/VerticalSlider.md) | 沿垂直轨道选择单个数值，默认底部为最小值 | 复用滑块状态、五档尺寸、标准或居中轨道与内嵌图标 |
+| [RangeSlider](components/RangeSlider.md) | 用起止双手柄沿水平轨道选择不交叉的数值范围 | 连续或离散步进、五档尺寸、单次仅显示当前手柄数值气泡、双手柄独立键盘焦点 |
+| [SliderState](components/SliderState.md) | 管理单值滑块的数值、区间、步进和拖动状态 | 支持自动夹取、步进吸附和关闭自动吸附 |
+| [RangeSliderState](components/RangeSliderState.md) | 管理区间滑块的起止数值与约束 | 保证 `startValue <= endValue`，支持连续和离散步进 |
+| [SliderDefaults](components/SliderDefaults.md) | 提供滑块尺寸枚举、配色及默认手柄、轨道与气泡模板 | `Size`、`Colors`、`Thumb`、`Track`、`CenteredTrack`、`ValueIndicator` |
 
 ## 导航
 

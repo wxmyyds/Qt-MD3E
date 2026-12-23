@@ -1,6 +1,18 @@
 qt_add_library(md3e_components SHARED)
 
 set(component_files
+    Slider/Slider.qml
+    Slider/SliderControl.qml
+    Slider/SliderGeometry.qml
+    VerticalSlider/VerticalSlider.qml
+    RangeSlider/RangeSlider.qml
+    SliderState/SliderState.qml
+    RangeSliderState/RangeSliderState.qml
+    SliderDefaults/SliderDefaults.qml
+    SliderDefaults/SliderColors.qml
+    SliderDefaults/SliderThumb.qml
+    SliderDefaults/SliderTrack.qml
+    SliderDefaults/SliderValueIndicator.qml
     SideSheet/SideSheet.qml
     SideSheet/SideSheetPanel.qml
     ModalSideSheet/ModalSideSheet.qml

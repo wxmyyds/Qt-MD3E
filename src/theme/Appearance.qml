@@ -237,6 +237,43 @@ QtObject {
         property real supportingTextGap: root.spacing.xSmall
     }
 
+    readonly property QtObject slider: QtObject {
+        property var trackHeights: [16, 24, 40, 56, 96]
+        property var handleHeights: [44, 44, 52, 68, 108]
+        property var trackCorners: [8, 8, 12, 16, 28]
+        property var iconSizes: [0, 0, 24, 24, 32]
+        property var iconPaddings: [0, 0, 6, 6, 8]
+        property real handleWidth: 4
+        property real activeHandleWidth: 2
+        property real handleGap: 6
+        property real focusGap: 8
+        property real innerCorner: 2
+        property real stopSize: 4
+        property real stopInset: 4
+        property real minimumTarget: 48
+        property real defaultLength: 240
+        property real valueIndicatorWidth: 48
+        property real valueIndicatorHeight: 44
+        property real valueIndicatorGap: 12
+        property real focusOffset: 2
+        property real focusThickness: 3
+        property real disabledActiveOpacity: 0.38
+        property real disabledInactiveOpacity: 0.12
+        property real disabledHandleOpacity: 0.38
+        property color handleColor: Theme.colors.primary
+        property color activeTrackColor: Theme.colors.primary
+        property color inactiveTrackColor: Theme.colors.secondaryContainer
+        property color activeTickColor: Theme.colors.onPrimary
+        property color inactiveTickColor: Theme.colors.onSecondaryContainer
+        property color disabledColor: Theme.colors.onSurface
+        property color disabledActiveTickColor: Theme.colors.inverseOnSurface
+        property color valueIndicatorColor: Theme.colors.inverseSurface
+        property color valueIndicatorTextColor: Theme.colors.inverseOnSurface
+        property color focusColor: Theme.colors.secondary
+        property QtObject valueIndicatorFont: Typography.labelLarge
+        property QtObject motion: root.animation.expressiveFastEffects
+    }
+
     readonly property QtObject sideSheet: QtObject {
         property real width: 256
         property real maxWidth: 400
