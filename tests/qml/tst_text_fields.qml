@@ -199,6 +199,36 @@ Rectangle {
             f.supportingText = note;
             tryVerify(() => get(f, "Helper").height > 16);
         }
+        function test_switchEditor() {
+            const f = make(filled);
+            f.state.text = "ab";
+            const editor = get(f, "Editor");
+            editor.forceActiveFocus(Qt.TabFocusReason);
+            editor.cursorPosition = 1;
+            f.lineLimits = M.TextFieldLineLimits.SingleLine;
+            verify(f._focused && get(f, "Focus").visible);
+            keyClick(Qt.Key_X);
+            compare(f.state.text, "axb");
+            f.lineLimits = M.TextFieldLineLimits.Default;
+            verify(f._focused && get(f, "Focus").visible);
+            keyClick(Qt.Key_Y);
+            compare(f.state.text, "axyb");
+            mouseClick(f, 80, 36);
+            f.lineLimits = M.TextFieldLineLimits.SingleLine;
+            verify(f._focused && !get(f, "Focus").visible);
+        }
+        function test_reduceVisibleLines() {
+            const f = make(filled);
+            const e = get(f, "Editor"), view = get(f, "Viewport");
+            f.state.text = "One\nTwo\nThree\nFour\nFive";
+            e.forceActiveFocus(Qt.TabFocusReason);
+            e.cursorPosition = e.length;
+            tryCompare(view, "height", e.contentHeight);
+            f.lineLimits = M.TextFieldLineLimits.multiLine(1, 2);
+            tryVerify(() => view.contentY > 0 && e.cursorRectangle.y + e.cursorRectangle.height <= view.contentY + view.height + 0.01, 500);
+            f.lineLimits = M.TextFieldLineLimits.Default;
+            tryCompare(view, "contentY", 0);
+        }
         function test_scroll() {
             const f = make(filled, {lineLimits: M.TextFieldLineLimits.multiLine(2, 4)});
             const e = get(f, "Editor"), view = get(f, "Viewport");

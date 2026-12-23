@@ -69,7 +69,11 @@ FocusScope {
         }
     }
     property bool _ready: false
-    Component.onCompleted: _ready = true
+    Component.onCompleted: {
+        editorHost.loadEditor();
+        _ready = true;
+    }
+    on_SingleChanged: if (_ready) editorHost.loadEditor()
     implicitWidth: _spec.minWidth
     implicitHeight: box.y + box.height + (supportingText ? _spec.supportingGap + helper.height : 0)
     Accessible.ignored: true
@@ -230,7 +234,17 @@ FocusScope {
             height: root._viewportHeight
             x: root._x(root._start + root._before, width)
             y: root._inputTop + (root._inputHeight - height) / 2
-            sourceComponent: root._single ? single : multi
+            function loadEditor() {
+                const previous = root._editor;
+                const position = previous?.cursorPosition ?? -1;
+                const focused = previous?.activeFocus;
+                const reason = previous?.focusReason;
+                sourceComponent = root._single ? single : multi;
+                if (position >= 0)
+                    item.editor.cursorPosition = Math.min(position, item.editor.length);
+                if (focused)
+                    item.editor.focusReason = reason;
+            }
         }
         Slot {
             id: hint
@@ -341,6 +355,16 @@ FocusScope {
             readonly property Item editor: area
             boundsBehavior: Flickable.StopAtBounds
             flickableDirection: Flickable.VerticalFlick
+            // TextArea follows cursor changes, but not a resize with a stationary cursor.
+            onHeightChanged: Qt.callLater(revealCursor)
+            function revealCursor() {
+                if (!area.activeFocus || height <= 0) return;
+                const rect = area.cursorRectangle;
+                if (rect.y < contentY)
+                    contentY = rect.y;
+                else if (rect.y + rect.height > contentY + height)
+                    contentY = rect.y + rect.height - height;
+            }
             T.TextArea.flickable: T.TextArea {
                 id: area
                 objectName: "fieldEditor"
