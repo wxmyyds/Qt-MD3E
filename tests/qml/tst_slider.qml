@@ -20,7 +20,7 @@ Item {
             width: 320; height: 120
             property alias slider: sl
             property alias sliderState: st
-            M.SliderState { id: st; value: 50; valueRangeStart: 0; valueRangeEnd: 100 }
+            M.SliderState { id: st; value: 50; trackRange: Qt.point(0, 100) }
             M.Slider {
                 id: sl
                 anchors.centerIn: parent
@@ -39,7 +39,7 @@ Item {
             width: 320; height: 120
             property alias slider: sl
             property alias sliderState: st
-            M.SliderState { id: st; value: 20; steps: 4; valueRangeStart: 0; valueRangeEnd: 100 }
+            M.SliderState { id: st; value: 20; steps: 4; trackRange: Qt.point(0, 100) }
             M.Slider {
                 id: sl
                 anchors.centerIn: parent
@@ -58,7 +58,7 @@ Item {
             width: 320; height: 120
             property alias slider: sl
             property alias sliderState: st
-            M.SliderState { id: st; value: 0; valueRangeStart: -50; valueRangeEnd: 50 }
+            M.SliderState { id: st; value: 0; trackRange: Qt.point(-50, 50) }
             M.Slider {
                 id: sl
                 anchors.centerIn: parent
@@ -82,7 +82,7 @@ Item {
             width: 140; height: 320
             property alias slider: sl
             property alias sliderState: st
-            M.SliderState { id: st; value: 25; valueRangeStart: 0; valueRangeEnd: 100 }
+            M.SliderState { id: st; value: 25; trackRange: Qt.point(0, 100) }
             M.VerticalSlider {
                 id: sl
                 anchors.centerIn: parent
@@ -100,7 +100,7 @@ Item {
             width: 360; height: 120
             property alias slider: sl
             property alias rangeState: st
-            M.RangeSliderState { id: st; startValue: 20; endValue: 80; valueRangeStart: 0; valueRangeEnd: 100 }
+            M.RangeSliderState { id: st; startValue: 20; endValue: 80; trackRange: Qt.point(0, 100) }
             M.RangeSlider {
                 id: sl
                 anchors.centerIn: parent
@@ -122,7 +122,7 @@ Item {
             property alias sliderState: st
             property int sz: M.SliderDefaults.Medium
             property string iconName: "volume_up"
-            M.SliderState { id: st; value: 60; valueRangeStart: 0; valueRangeEnd: 100 }
+            M.SliderState { id: st; value: 60; trackRange: Qt.point(0, 100) }
             M.Slider {
                 id: sl
                 anchors.centerIn: parent
@@ -150,7 +150,7 @@ Item {
             scene.lastValue = -1;
             scene.lastStart = -1;
             scene.lastEnd = -1;
-            Theme.darkMode = false;
+            Theme.setThemeMode("light");
         }
 
         function test_stateNormalizationAndSteps() {
@@ -243,12 +243,123 @@ Item {
             fuzzyCompare(st.value, 50, 0.01);
         }
 
+        function test_visibleTicks() {
+            for (const component of [standardComp, verticalComp, rangeComp]) {
+                const host = createTemporaryObject(component, scene);
+                const sl = host.slider;
+                sl.sliderSize = M.SliderDefaults.XLarge;
+                sl.state.steps = 9;
+                const range = component === rangeComp;
+                if (range) sl.state.startValue = 10;
+                else sl.state.value = 10;
+                waitForRendering(sl);
+                const thumb = findChild(sl, range ? "rangeStartSlot" : "sliderThumbSlot");
+                mouseClick(sl, thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
+                compare(range ? sl.state.startValue : sl.state.value, 10);
+                sl.visible = false;
+            }
+        }
+
+        function test_rangeChange() {
+            const st = createTemporaryObject(standardComp, scene).sliderState;
+            st.trackRange = Qt.point(0, 25);
+            compare(st.value, 25);
+            st.trackRange = Qt.point(-50, 0);
+            compare(st.value, 0);
+        }
+
+        function test_swapWhileDragging() {
+            for (const component of [standardComp, rangeComp]) {
+                const sl = createTemporaryObject(component, scene).slider;
+                const replacement = createTemporaryObject(component, scene);
+                replacement.visible = false;
+                const old = sl.state;
+                const next = replacement.slider.state;
+                mousePress(sl, 60, sl.height / 2);
+                verify(old.isDragging);
+                sl.state = next;
+                mouseMove(sl, 120, sl.height / 2);
+                mouseRelease(sl, 120, sl.height / 2);
+                verify(!old.isDragging && !next.isDragging);
+                compare(scene.finishCount, 0);
+                sl.visible = false;
+            }
+        }
+
+        function test_overlap() {
+            const sl = createTemporaryObject(rangeComp, scene).slider;
+            sl.state.startValue = 50;
+            sl.state.endValue = 50;
+            mousePress(sl, sl.width / 2, sl.height / 2);
+            mouseMove(sl, 40, sl.height / 2);
+            mouseRelease(sl, 40, sl.height / 2);
+            verify(sl.state.startValue < 20);
+            compare(sl.state.endValue, 50);
+        }
+
+        function test_inputSwitch() {
+            const sl = createTemporaryObject(standardComp, scene).slider;
+            const focus = findChild(sl, "sliderFocusHost");
+            const ring = findChild(sl, "sliderFocusRing");
+            sl.forceActiveFocus(Qt.TabFocusReason);
+            verify(ring.visible);
+            mouseClick(sl, 120, 24);
+            verify(focus.activeFocus && !ring.visible);
+            keyPress(Qt.Key_Space);
+            keyClick(Qt.Key_Right);
+            keyRelease(Qt.Key_Space);
+            compare(sl.state.value, 60);
+            verify(ring.visible);
+            focus.Accessible.decreaseAction();
+            compare(sl.state.value, 59);
+            mouseClick(sl, 120, 24);
+            verify(!ring.visible);
+        }
+
+        function test_fractionalLabel() {
+            const sl = createTemporaryObject(discreteComp, scene).slider;
+            sl.state.trackRange = Qt.point(0, 1);
+            sl.state.value = 0.4;
+            compare(findChild(sl, "sliderValueIndicator").text, "0.4");
+        }
+
+        function test_trackGeometry() {
+            const sl = createTemporaryObject(sizedIconComp, scene).slider;
+            sl.sliderSize = M.SliderDefaults.XLarge;
+            const track = findChild(sl, "sliderTrackLoader").item;
+            sl.state.value = 95;
+            for (const stop of track._segments.stops)
+                verify(stop.pos >= track._segments.trailInactive.start + Appearance.slider.stopSize / 2);
+            sl.state.steps = 3;
+            sl.state.value = 25;
+            track.trackCornerSize = 0;
+            compare(sl._thumbPos, track._endPos);
+            mouseClick(sl, sl.width / 4, sl.height / 2);
+            compare(sl.state.value, 25);
+        }
+
+        function test_bubbleExit() {
+            const sl = createTemporaryObject(rangeComp, scene).slider;
+            const bubble = findChild(sl, "rangeValueIndicator");
+            mousePress(sl, 52, 24);
+            tryCompare(bubble, "opacity", 1);
+            const x = bubble.x, label = bubble.text;
+            mouseRelease(sl, 52, 24);
+            verify(!bubble.shown);
+            compare(bubble.x, x);
+            compare(bubble.text, label);
+            tryCompare(bubble, "opacity", 0);
+        }
+
         function test_centeredTrack() {
             const host = createTemporaryObject(centeredComp, scene);
             const sl = host.slider, st = host.sliderState;
             waitForRendering(sl);
             compare(st.value, 0);
             fuzzyCompare(st.coercedValueAsFraction, 0.5, 0.001);
+            const track = findChild(sl, "sliderTrackLoader").item;
+            compare(track._segments.leadInactive.end, track._centerPos - track._endGap);
+            compare(track._segments.trailInactive.start, track._centerPos + track._endGap);
             st.value = -25;
             fuzzyCompare(st.coercedValueAsFraction, 0.25, 0.001);
             st.value = 25;
@@ -260,7 +371,11 @@ Item {
             const sl = host.slider, st = host.sliderState;
             waitForRendering(sl);
             compare(sl.vertical, true);
-            compare(sl.topToBottom, false);
+            compare(sl.topToBottom, true);
+            sl.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Down);
+            compare(st.value, 26);
+            sl.topToBottom = false;
 
             // Up increases when topToBottom is false (0 at bottom).
             sl.forceActiveFocus(Qt.TabFocusReason);

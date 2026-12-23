@@ -13,8 +13,7 @@ import MD3E.Components as M
 M.SliderState {
     value: 40
     steps: 4
-    valueRangeStart: 0
-    valueRangeEnd: 100
+    trackRange: Qt.point(0, 100)
 }
 ```
 
@@ -22,9 +21,9 @@ M.SliderState {
 
 | 属性 | 默认值与用法 |
 | --- | --- |
-| `value` | `0`；当前值，默认自动夹取至 `[valueRangeStart, valueRangeEnd]` 并吸附到最近步进点 |
+| `value` | `0`；当前值，默认自动夹取至 `[trackRange.x, trackRange.y]` 并吸附到最近步进点 |
 | `steps` | `0`；区间端点之间的离散档位数（`steps = 4` 表示共 6 个可选值，必须 `>= 0`）；`0` 为连续模式 |
-| `valueRangeStart`、`valueRangeEnd` | `0`、`1`；取值区间端点 |
+| `trackRange` | `Qt.point(0, 1)`，对应 Compose Material 3 1.5.0 的闭区间，x 为最小值，y 为最大值，要求 x ≤ y；取值区间端点 |
 | `shouldAutoSnap` | `true`；设为 `false` 时允许程序写入非步进中间值（用于自定义过渡动画） |
 | `tickFractions` | 只读数组；离散模式下返回归一化刻度位置列表，连续模式为空数组 |
 | `coercedValueAsFraction` | 只读 `real`；当前值在区间中的归一化比例 `[0, 1]` |

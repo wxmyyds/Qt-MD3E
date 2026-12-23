@@ -25,7 +25,7 @@ Item {
         }
 
         function init() {
-            Theme.darkMode = false;
+            Theme.setThemeMode("light");
             gallery.currentId = "Slider";
             waitForRendering(gallery);
         }
@@ -80,6 +80,11 @@ Item {
             verify(get("sliderBalanceLabel").text.indexOf("右") === 0);
 
             const range = get("galleryRangeSlider");
+            const rangeTrack = get("rangeTrackLoader", range).item;
+            choose("slider-showStopIndicator");
+            compare(rangeTrack._segments.stops.length, 0);
+            choose("slider-showStopIndicator");
+            compare(rangeTrack._segments.stops.length, 2);
             const beforeStart = range.state.startValue;
             const startThumb = get("rangeStartThumb", range);
             startThumb.forceActiveFocus(Qt.TabFocusReason);

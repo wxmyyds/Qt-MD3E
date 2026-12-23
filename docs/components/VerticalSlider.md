@@ -12,10 +12,11 @@ import MD3E.Components as M
 
 Item {
     width: 120; height: 240
-    M.SliderState { id: st; value: 70; valueRangeStart: 0; valueRangeEnd: 100 }
+    M.SliderState { id: st; value: 70; trackRange: Qt.point(0, 100) }
     M.VerticalSlider {
         anchors.centerIn: parent
         height: 200
+        topToBottom: false
         state: st
         Accessible.name: "主灯亮度"
     }
@@ -27,7 +28,7 @@ Item {
 | 属性或事件 | 默认值与用法 |
 | --- | --- |
 | `state` | 必填，[SliderState](SliderState.md) |
-| `topToBottom` | 默认 `false`（底部为最小值、顶部为最大值，符合 M3 垂直滑块指南）；设为 `true` 时从上到下递增 |
+| `topToBottom` | 默认 `true`，从上到下递增；设为 `false` 时底部为最小值 |
 | 其余属性与事件 | 与 [Slider](Slider.md) 相同，支持 `sliderSize`、`colors`、`showValueIndicator`、`thumb`、`track`、`onValueChange`、`onValueChangeFinished` |
 
 - 垂直轨道宽度与手柄宽度随 `sliderSize` 对应 16–96 dp 轨道与 44–108 dp 手柄，静止手柄厚 4 dp、按压/聚焦收窄至 2 dp。
@@ -35,4 +36,4 @@ Item {
 
 ## 已确认的 Qt 适配差异
 
-- Compose `VerticalSlider` 的 `topToBottom` 默认值为 `true`，而 M3 指南明确说明“Vertical slider. Zero is at the bottom.”；本组件默认 `topToBottom: false`（底部为 0），调用方仍可设为 `true` 切换为自上而下。
+- Compose `VerticalSlider` 的 `topToBottom` 默认值为 `true`，而 M3 指南明确说明“Vertical slider. Zero is at the bottom.”；本组件与 Compose Material 3 1.5.0 的默认值一致。Gallery 的亮度、色温示例显式设置 `topToBottom: false`。

@@ -18,7 +18,8 @@ Item {
     readonly property int _sizeIdx: Math.min(4, Math.max(0, sliderSize))
     readonly property real _handleLength: _spec.handleHeights[_sizeIdx]
     readonly property bool _narrow: enabled && (pressed || visualFocus)
-    readonly property real _thickness: _narrow ? _spec.activeHandleWidth : _spec.handleWidth
+    readonly property real _thickness: (vertical ? thumbHeight : thumbWidth)
+        * (_narrow ? _spec.activeHandleWidth / _spec.handleWidth : 1)
 
     implicitWidth: thumbWidth
     implicitHeight: thumbHeight

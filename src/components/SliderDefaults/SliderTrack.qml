@@ -45,15 +45,9 @@ Item {
     readonly property real _corner: Math.min(_outerCorner, _crossLen / 2)
     readonly property real _innerCorner: Math.min(trackInsideCornerSize, _crossLen / 2)
 
-    function _fractionToPos(frac) {
-        if (_ticks.length > 0 && frac !== _ticks[0] && frac !== _ticks[_ticks.length - 1]) {
-            return Math.max(0, _axisLen - _corner * 2) * frac + _corner;
-        }
-        return _axisLen * frac;
-    }
-
-    readonly property real _startPos: _fractionToPos(_startFrac)
-    readonly property real _endPos: _fractionToPos(_endFrac)
+    SliderGeometry { id: geom }
+    readonly property real _startPos: geom.fractionPosition(_axisLen, _corner, _ticks, _startFrac)
+    readonly property real _endPos: geom.fractionPosition(_axisLen, _corner, _ticks, _endFrac)
     readonly property real _centerPos: _axisLen / 2
     readonly property real _startFocusPad: _isRange && !!rangeSliderState && rangeSliderState._startVisualFocus
         ? (_spec.focusGap - _spec.handleGap) : 0
@@ -76,7 +70,6 @@ Item {
             const leadEnd = _startPos - _startGap;
             if (leadEnd > (hasTicks ? c : 0)) {
                 out.leadInactive = { start: 0, end: leadEnd, rStart: c, rEnd: ic };
-                if (drawStopIndicator && !hasTicks) out.stops.push({ pos: c, active: false });
             }
             const actStart = _startPos + _startGap;
             const actEnd = _endPos - _endGap;
@@ -86,23 +79,18 @@ Item {
             const trailStart = _endPos + _endGap;
             if (len - trailStart > (hasTicks ? c : 0)) {
                 out.trailInactive = { start: trailStart, end: len, rStart: ic, rEnd: c };
-                if (drawStopIndicator && !hasTicks) out.stops.push({ pos: len - c, active: false });
             }
         } else if (centered) {
-            const beforeCenter = _endPos < _centerPos;
-            const afterCenter = _endPos > _centerPos;
-            const leadCut = Math.min(_endPos, _centerPos) - (beforeCenter ? _endGap : 0);
+            const leadCut = Math.min(_endPos - _endGap, _centerPos);
             if (leadCut > (hasTicks ? c : 0)) {
                 out.leadInactive = { start: 0, end: leadCut, rStart: c, rEnd: ic };
-                if (drawStopIndicator && !hasTicks) out.stops.push({ pos: c, active: false });
             }
-            const trailCut = Math.max(_endPos, _centerPos) + (afterCenter ? _endGap : 0);
+            const trailCut = Math.max(_endPos + _endGap, _centerPos);
             if (len - trailCut > (hasTicks ? c : 0)) {
                 out.trailInactive = { start: trailCut, end: len, rStart: ic, rEnd: c };
-                if (drawStopIndicator && !hasTicks) out.stops.push({ pos: len - c, active: false });
             }
-            const actStart = Math.min(_endPos, _centerPos) + (beforeCenter ? _endGap : 0);
-            const actEnd = Math.max(_endPos, _centerPos) - (afterCenter ? _endGap : 0);
+            const actStart = _endPos < _centerPos ? _endPos + _endGap : _centerPos;
+            const actEnd = _endPos > _centerPos ? _endPos - _endGap : _centerPos;
             if (actEnd - actStart > 0.5) {
                 out.active = { start: actStart, end: actEnd, rStart: ic, rEnd: ic };
             }
@@ -114,8 +102,15 @@ Item {
             const trailStart = _endPos + _endGap;
             if (len - trailStart > 0.5) {
                 out.trailInactive = { start: trailStart, end: len, rStart: ic, rEnd: c };
-                if (drawStopIndicator && !hasTicks) out.stops.push({ pos: len - c, active: false });
             }
+        }
+        if (drawStopIndicator && !hasTicks) {
+            const radius = _spec.stopSize / 2;
+            const inset = _spec.stopInset + radius;
+            if (out.leadInactive && out.leadInactive.end >= inset + radius)
+                out.stops.push({ pos: inset, active: false });
+            if (out.trailInactive && len - out.trailInactive.start >= inset + radius)
+                out.stops.push({ pos: len - inset, active: false });
         }
         return out;
     }
@@ -144,12 +139,19 @@ Item {
         Connections {
             target: root
             function on_SegmentsChanged() { canvas.repaint(); }
+            function on_IconOnActiveChanged() { canvas.repaint(); }
+            function on_IconOnInactiveChanged() { canvas.repaint(); }
             function onEnabledChanged() { canvas.repaint(); }
             function on_RtlChanged() { canvas.repaint(); }
             function on_VerticalChanged() { canvas.repaint(); }
             function on_ReverseVerticalChanged() { canvas.repaint(); }
             function onDrawStopIndicatorChanged() { canvas.repaint(); }
             function onDrawTicksChanged() { canvas.repaint(); }
+            function onColorsChanged() { canvas.repaint(); }
+        }
+        Connections {
+            target: root._spec
+            function onStopSizeChanged() { canvas.repaint(); }
         }
         Connections {
             target: root.colors
@@ -241,8 +243,8 @@ Item {
 
             // Discrete tick marks.
             if (root.drawTicks && root._ticks.length > 0) {
-                const pad = root._corner;
-                const usable = Math.max(0, root._axisLen - 2 * pad);
+                const pad = root._axisLen > 2 * root._corner ? root._corner : 0;
+                const usable = root._axisLen - 2 * pad;
                 for (let i = 0; i < root._ticks.length; ++i) {
                     const frac = root._ticks[i];
                     const pos = pad + usable * frac;
@@ -253,15 +255,14 @@ Item {
                     } else {
                         if (Math.abs(pos - root._endPos) < root._endGap + stopSize / 2) continue;
                     }
-                    let isActive = false;
-                    if (root._isRange) {
-                        isActive = frac >= root._startFrac && frac <= root._endFrac;
-                    } else if (root.centered) {
-                        const lo = Math.min(0.5, root._endFrac);
-                        const hi = Math.max(0.5, root._endFrac);
-                        isActive = frac >= lo && frac <= hi;
-                    } else {
-                        isActive = frac <= root._endFrac;
+                    const isActive = segs.active && pos >= segs.active.start && pos <= segs.active.end;
+                    if (!isActive && !(segs.leadInactive && pos <= segs.leadInactive.end)
+                            && !(segs.trailInactive && pos >= segs.trailInactive.start)) continue;
+                    if (root._iconOnActive || root._iconOnInactive) {
+                        const center = root._iconOnActive
+                            ? segs.active.end - root._iconPad - root._iconSize / 2
+                            : segs.trailInactive.start + root._iconPad + root._iconSize / 2;
+                        if (Math.abs(pos - center) < (root._iconSize + stopSize) / 2) continue;
                     }
                     drawDot(ctx, pos, isActive ? activeTickColor : inactiveTickColor, stopSize);
                 }

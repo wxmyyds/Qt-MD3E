@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Templates as T
 import MD3E.Theme
 
 FocusScope {
@@ -24,19 +23,21 @@ FocusScope {
     readonly property int _sizeIdx: Math.min(4, Math.max(0, sliderSize))
     readonly property real _trackThickness: _spec.trackHeights[_sizeIdx]
     readonly property real _handleLength: _spec.handleHeights[_sizeIdx]
-    readonly property real _outerCorner: _spec.trackCorners[_sizeIdx]
+    readonly property real _outerCorner: trackLoader.item instanceof SliderTrack
+        ? trackLoader.item._corner : _spec.trackCorners[_sizeIdx]
     readonly property real _crossSize: Math.max(_spec.minimumTarget, _handleLength, _trackThickness)
     readonly property bool _rtl: LayoutMirroring.enabled
 
     property int _activeThumb: -1 // 0 = start, 1 = end, -1 = none
-    property bool _startPressed: false
-    property bool _endPressed: false
+    readonly property bool _startPressed: _activeThumb === 0
+    readonly property bool _endPressed: _activeThumb === 1
     property bool _startHovered: false
     property bool _endHovered: false
     readonly property bool _startVisualFocus: enabled && startFocus.visualFocus
     readonly property bool _endVisualFocus: enabled && endFocus.visualFocus
-    property real _dragStartX: 0
-    property bool _draggingPointer: false
+    property RangeSliderState _dragState: null
+    property bool _overlap: false
+    property real _pressX: 0
 
     SliderGeometry { id: geom }
 
@@ -50,37 +51,56 @@ FocusScope {
     function _syncStateMeta() {
         if (!state) return;
         state._rtl = _rtl;
-        state._startFocused = startFocus.activeFocus;
-        state._endFocused = endFocus.activeFocus;
         state._startVisualFocus = _startVisualFocus;
         state._endVisualFocus = _endVisualFocus;
         state._startThumbWidth = startSlot.width;
-        state._startThumbHeight = startSlot.height;
         state._endThumbWidth = endSlot.width;
-        state._endThumbHeight = endSlot.height;
-        state._updateDimensions(trackSlot.width);
     }
 
-    onStateChanged: _syncStateMeta()
+    onStateChanged: {
+        _cancelDrag();
+        _syncStateMeta();
+    }
+    Component.onDestruction: _cancelDrag()
     on_RtlChanged: _syncStateMeta()
     on_StartVisualFocusChanged: _syncStateMeta()
     on_EndVisualFocusChanged: _syncStateMeta()
     onEnabledChanged: {
         if (!enabled) {
-            _activeThumb = -1;
-            _startPressed = false;
-            _endPressed = false;
             _startHovered = false;
             _endHovered = false;
-            _draggingPointer = false;
-            if (state) state._dragging = false;
+            _cancelDrag();
         }
     }
 
-    function _emitRange(nextStart, nextEnd) {
-        state.startValue = nextStart;
-        state.endValue = nextEnd;
+    function _cancelDrag() {
+        if (_dragState) _dragState._dragging = false;
+        _dragState = null;
+        _activeThumb = -1;
+        _overlap = false;
+    }
+
+    function _emitRange(start, next) {
+        if (start) {
+            next = Math.min(next, state.endValue);
+            if (next === state.startValue) return;
+            state.startValue = next;
+        } else {
+            next = Math.max(next, state.startValue);
+            if (next === state.endValue) return;
+            state.endValue = next;
+        }
         valueChange(state.startValue, state.endValue);
+    }
+
+    function _select(start) {
+        _activeThumb = start ? 0 : 1;
+        (start ? startFocus : endFocus).takePointerFocus();
+    }
+
+    function _movePointer(x) {
+        const logical = _rtl ? trackSlot.width - x : x;
+        _emitRange(_startPressed, geom.valueAt(state, logical, trackSlot.width, _outerCorner));
     }
 
     Binding {
@@ -123,7 +143,7 @@ FocusScope {
     Item {
         id: trackSlot
         objectName: "rangeTrackSlot"
-        x: startSlot.width / 2
+        x: (root._rtl ? endSlot.width : startSlot.width) / 2
         y: (root.height - height) / 2
         width: Math.max(0, root.width - (startSlot.width + endSlot.width) / 2)
         height: root._trackThickness
@@ -164,44 +184,23 @@ FocusScope {
     readonly property real _endPos: _rtl ? (trackSlot.width - _endLogical) : _endLogical
 
     // Start thumb focus host and visual slot.
-    T.Control {
+    SliderFocus {
         id: startFocus
         objectName: "rangeStartThumb"
         x: trackSlot.x + root._startPos - width / 2
         y: (root.height - height) / 2
         width: Math.max(root._spec.minimumTarget, startSlot.width)
         height: root._crossSize
-        enabled: root.enabled
         focus: true
-        focusPolicy: Qt.StrongFocus
-        Accessible.role: Accessible.Slider
+        scaleState: root.state
+        currentValue: scaleState ? scaleState.startValue : 0
+        minimum: scaleState ? scaleState.trackRange.x : 0
+        maximum: scaleState ? scaleState.endValue : 0
+        reverse: root._rtl
         Accessible.name: root.Accessible.name ? (root.Accessible.name + " start") : "Range start"
-        Accessible.focusable: root.enabled
-        Accessible.focused: activeFocus
-
-        onActiveFocusChanged: root._syncStateMeta()
-
-        Keys.onPressed: event => {
-            if (!root.enabled || !root.state) return;
-            const key = event.key;
-            const large = !!(event.modifiers & Qt.ShiftModifier) || key === Qt.Key_PageUp || key === Qt.Key_PageDown;
-            const step = root.state._stepDelta(large);
-            const sign = root._rtl ? -1 : 1;
-            let next = null;
-            if (key === Qt.Key_Home) next = root.state.valueRangeStart;
-            else if (key === Qt.Key_End) next = root.state.endValue;
-            else if (key === Qt.Key_Right || key === Qt.Key_Up) next = root.state.startValue + sign * step;
-            else if (key === Qt.Key_Left || key === Qt.Key_Down) next = root.state.startValue - sign * step;
-            else if (key === Qt.Key_PageUp) next = root.state.startValue + step;
-            else if (key === Qt.Key_PageDown) next = root.state.startValue - step;
-            if (next !== null) {
-                event.accepted = true;
-                startFocus.focusReason = Qt.TabFocusReason;
-                const prev = root.state.startValue;
-                const clamped = Math.min(root.state.endValue, Math.max(root.state.valueRangeStart, next));
-                root._emitRange(clamped, root.state.endValue);
-                if (root.state.startValue !== prev) root.valueChangeFinished();
-            }
+        onAdjust: next => {
+            root._emitRange(true, next);
+            root.valueChangeFinished();
         }
     }
 
@@ -239,43 +238,22 @@ FocusScope {
     }
 
     // End thumb focus host and visual slot.
-    T.Control {
+    SliderFocus {
         id: endFocus
         objectName: "rangeEndThumb"
         x: trackSlot.x + root._endPos - width / 2
         y: (root.height - height) / 2
         width: Math.max(root._spec.minimumTarget, endSlot.width)
         height: root._crossSize
-        enabled: root.enabled
-        focusPolicy: Qt.StrongFocus
-        Accessible.role: Accessible.Slider
+        scaleState: root.state
+        currentValue: scaleState ? scaleState.endValue : 0
+        minimum: scaleState ? scaleState.startValue : 0
+        maximum: scaleState ? scaleState.trackRange.y : 0
+        reverse: root._rtl
         Accessible.name: root.Accessible.name ? (root.Accessible.name + " end") : "Range end"
-        Accessible.focusable: root.enabled
-        Accessible.focused: activeFocus
-
-        onActiveFocusChanged: root._syncStateMeta()
-
-        Keys.onPressed: event => {
-            if (!root.enabled || !root.state) return;
-            const key = event.key;
-            const large = !!(event.modifiers & Qt.ShiftModifier) || key === Qt.Key_PageUp || key === Qt.Key_PageDown;
-            const step = root.state._stepDelta(large);
-            const sign = root._rtl ? -1 : 1;
-            let next = null;
-            if (key === Qt.Key_Home) next = root.state.startValue;
-            else if (key === Qt.Key_End) next = root.state.valueRangeEnd;
-            else if (key === Qt.Key_Right || key === Qt.Key_Up) next = root.state.endValue + sign * step;
-            else if (key === Qt.Key_Left || key === Qt.Key_Down) next = root.state.endValue - sign * step;
-            else if (key === Qt.Key_PageUp) next = root.state.endValue + step;
-            else if (key === Qt.Key_PageDown) next = root.state.endValue - step;
-            if (next !== null) {
-                event.accepted = true;
-                endFocus.focusReason = Qt.TabFocusReason;
-                const prev = root.state.endValue;
-                const clamped = Math.min(root.state.valueRangeEnd, Math.max(root.state.startValue, next));
-                root._emitRange(root.state.startValue, clamped);
-                if (root.state.endValue !== prev) root.valueChangeFinished();
-            }
+        onAdjust: next => {
+            root._emitRange(false, next);
+            root.valueChangeFinished();
         }
     }
 
@@ -326,14 +304,21 @@ FocusScope {
         id: valueBubble
         objectName: "rangeValueIndicator"
         z: 10
+        property int thumbIndex: 0
         shown: root._indicatorThumb >= 0
+        Connections {
+            target: root
+            function on_IndicatorThumbChanged() {
+                if (root._indicatorThumb >= 0) valueBubble.thumbIndex = root._indicatorThumb;
+            }
+        }
         text: {
-            if (!root.state || root._indicatorThumb < 0) return "";
-            const val = root._indicatorThumb === 0 ? root.state.startValue : root.state.endValue;
+            if (!root.state) return "";
+            const val = thumbIndex === 0 ? root.state.startValue : root.state.endValue;
             if (typeof root.valueFormatter === "function") return String(root.valueFormatter(val));
             return geom.formatValue(val, root.state.steps);
         }
-        readonly property Item targetSlot: root._indicatorThumb === 0 ? startSlot : endSlot
+        readonly property Item targetSlot: thumbIndex === 0 ? startSlot : endSlot
         x: targetSlot.x + (targetSlot.width - width) / 2
         y: targetSlot.y - height - root._spec.valueIndicatorGap
     }
@@ -348,18 +333,18 @@ FocusScope {
         preventStealing: true
 
         onPositionChanged: mouse => {
-            if (!root._draggingPointer) {
-                const trackX = mouse.x - trackSlot.x;
-                const dStart = Math.abs(trackX - root._startPos);
-                const dEnd = Math.abs(trackX - root._endPos);
-                root._startHovered = dStart <= dEnd;
-                root._endHovered = dEnd < dStart;
+            const x = mouse.x - trackSlot.x;
+            if (!root._dragState) {
+                root._startHovered = Math.abs(x - root._startPos) <= Math.abs(x - root._endPos);
+                root._endHovered = !root._startHovered;
                 return;
             }
-            const curX = mouse.x - trackSlot.x;
-            const delta = curX - root._dragStartX;
-            root._dragStartX = curX;
-            root.state._dragBy(root._activeThumb === 0, delta, root._emitRange);
+            if (root._overlap) {
+                if (Math.abs(x - root._pressX) < 1) return;
+                root._overlap = false;
+                root._select(root._rtl ? x > root._pressX : x < root._pressX);
+            }
+            root._movePointer(x);
         }
 
         onExited: {
@@ -368,41 +353,24 @@ FocusScope {
         }
 
         onPressed: mouse => {
-            const trackX = mouse.x - trackSlot.x;
-            const isStart = root.state._pickThumb(trackX);
-            root._activeThumb = isStart ? 0 : 1;
-            if (isStart) {
-                root._startPressed = true;
-                startFocus.forceActiveFocus(Qt.MouseFocusReason);
-                startFocus.focusReason = Qt.MouseFocusReason;
-            } else {
-                root._endPressed = true;
-                endFocus.forceActiveFocus(Qt.MouseFocusReason);
-                endFocus.focusReason = Qt.MouseFocusReason;
-            }
-            root._draggingPointer = true;
-            root.state._dragging = true;
-            root._dragStartX = trackX;
-            root.state._pressAt(isStart, trackX, root._emitRange);
+            if (!root.state) return;
+            const x = mouse.x - trackSlot.x;
+            root._pressX = x;
+            root._dragState = root.state;
+            const coincident = root._startPos === root._endPos;
+            root._overlap = coincident && Math.abs(x - root._startPos) <= startSlot.width / 2;
+            root._select(coincident ? (root._rtl ? x > root._startPos : x < root._startPos)
+                                    : Math.abs(x - root._startPos) <= Math.abs(x - root._endPos));
+            if (!root._dragState) return;
+            root._dragState._dragging = true;
+            if (!root._overlap) root._movePointer(x);
         }
-
         onReleased: {
-            if (!root._draggingPointer) return;
-            root._draggingPointer = false;
-            root._startPressed = false;
-            root._endPressed = false;
-            root._activeThumb = -1;
-            root.state._dragging = false;
+            if (!root._dragState) return;
+            root._cancelDrag();
             root.valueChangeFinished();
         }
-
-        onCanceled: {
-            root._draggingPointer = false;
-            root._startPressed = false;
-            root._endPressed = false;
-            root._activeThumb = -1;
-            root.state._dragging = false;
-        }
+        onCanceled: root._cancelDrag()
     }
 
     Component.onCompleted: _syncStateMeta()

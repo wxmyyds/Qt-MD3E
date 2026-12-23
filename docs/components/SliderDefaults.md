@@ -12,7 +12,7 @@ import MD3E.Components as M
 
 Item {
     width: 300; height: 80
-    M.SliderState { id: st; value: 0; valueRangeStart: -50; valueRangeEnd: 50 }
+    M.SliderState { id: st; value: 0; trackRange: Qt.point(-50, 50) }
     M.Slider {
         anchors.centerIn: parent
         width: 260

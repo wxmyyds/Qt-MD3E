@@ -60,8 +60,7 @@ ColumnLayout {
                     id: volumeState
                     value: 60
                     steps: example.settings.discrete ? 9 : 0
-                    valueRangeStart: 0
-                    valueRangeEnd: 100
+                    trackRange: Qt.point(0, 100)
                 }
 
                 M.Slider {
@@ -104,7 +103,7 @@ ColumnLayout {
                     Text {
                         objectName: "sliderBalanceLabel"
                         text: {
-                            const v = Math.round(balanceState.value);
+                            const v = Math.round(example.settings.rtl ? -balanceState.value : balanceState.value);
                             return v === 0 ? "居中 (0)" : (v > 0 ? "右 +" + v : "左 " + v);
                         }
                         color: Theme.colors.primary
@@ -117,8 +116,7 @@ ColumnLayout {
                     id: balanceState
                     value: 0
                     steps: example.settings.discrete ? 9 : 0
-                    valueRangeStart: -50
-                    valueRangeEnd: 50
+                    trackRange: Qt.point(-50, 50)
                 }
 
                 M.Slider {
@@ -168,8 +166,7 @@ ColumnLayout {
                     startValue: 20
                     endValue: 80
                     steps: example.settings.discrete ? 9 : 0
-                    valueRangeStart: 0
-                    valueRangeEnd: 100
+                    trackRange: Qt.point(0, 100)
                 }
 
                 M.RangeSlider {
@@ -181,10 +178,16 @@ ColumnLayout {
                     sliderSize: example.resolvedSize
                     showValueIndicator: example.settings.showValueIndicator
                     Accessible.name: "频率滤波范围"
+                    track: M.SliderDefaults.Track {
+                        rangeSliderState: rangeState
+                        sliderSize: freqRangeSlider.sliderSize
+                        colors: freqRangeSlider.colors
+                        drawStopIndicator: example.settings.showStopIndicator
+                    }
                 }
             }
 
-            // 4. 垂直滑块（底部为 0、顶部为 100，演示三通道调音）
+            // 4. 垂直滑块（底部为 0、顶部为 100，演示亮度与色温）
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 8
@@ -205,10 +208,10 @@ ColumnLayout {
                             id: lampState
                             value: 70
                             steps: example.settings.discrete ? 4 : 0
-                            valueRangeStart: 0
-                            valueRangeEnd: 100
+                            trackRange: Qt.point(0, 100)
                         }
                         M.VerticalSlider {
+                            topToBottom: false
                             id: lampSlider
                             objectName: "galleryVerticalSlider"
                             Layout.alignment: Qt.AlignHCenter
@@ -243,10 +246,10 @@ ColumnLayout {
                             id: warmState
                             value: 0
                             steps: example.settings.discrete ? 4 : 0
-                            valueRangeStart: -50
-                            valueRangeEnd: 50
+                            trackRange: Qt.point(-50, 50)
                         }
                         M.VerticalSlider {
+                            topToBottom: false
                             id: warmSlider
                             objectName: "galleryVerticalCenteredSlider"
                             Layout.alignment: Qt.AlignHCenter

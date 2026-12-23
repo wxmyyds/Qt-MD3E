@@ -4,6 +4,8 @@ set(component_files
     Slider/Slider.qml
     Slider/SliderControl.qml
     Slider/SliderGeometry.qml
+    Slider/SliderFocus.qml
+    SliderState/SliderScale.qml
     VerticalSlider/VerticalSlider.qml
     RangeSlider/RangeSlider.qml
     SliderState/SliderState.qml

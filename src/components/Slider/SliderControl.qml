@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Templates as T
 import MD3E.Theme
 
 FocusScope {
@@ -24,7 +23,8 @@ FocusScope {
     readonly property int _sizeIdx: Math.min(4, Math.max(0, sliderSize))
     readonly property real _trackThickness: _spec.trackHeights[_sizeIdx]
     readonly property real _handleLength: _spec.handleHeights[_sizeIdx]
-    readonly property real _outerCorner: _spec.trackCorners[_sizeIdx]
+    readonly property real _outerCorner: trackLoader.item instanceof SliderTrack
+        ? trackLoader.item._corner : _spec.trackCorners[_sizeIdx]
     readonly property real _crossSize: Math.max(_spec.minimumTarget, _handleLength, _trackThickness)
     readonly property bool _rtl: LayoutMirroring.enabled
     readonly property bool _reverse: vertical ? !topToBottom : _rtl
@@ -32,8 +32,7 @@ FocusScope {
     property bool _pressed: false
     property bool _hovered: false
     readonly property bool _visualFocus: enabled && focusHost.visualFocus
-    property real _dragStartAxis: 0
-    property bool _draggingPointer: false
+    property SliderState _dragState: null
 
     SliderGeometry { id: geom }
 
@@ -49,34 +48,43 @@ FocusScope {
         state._vertical = vertical;
         state._reverseVertical = !topToBottom;
         state._rtl = _rtl;
-        state._focused = focusHost.activeFocus;
         state._visualFocus = _visualFocus;
         state._thumbWidth = thumbSlot.width;
         state._thumbHeight = thumbSlot.height;
-        state._updateDimensions(trackSlot.width, trackSlot.height);
     }
 
-    onStateChanged: _syncStateMeta()
+    onStateChanged: {
+        _cancelDrag();
+        _syncStateMeta();
+    }
+    Component.onDestruction: _cancelDrag()
     onVerticalChanged: _syncStateMeta()
     onTopToBottomChanged: _syncStateMeta()
     on_RtlChanged: _syncStateMeta()
     on_VisualFocusChanged: _syncStateMeta()
     onEnabledChanged: {
         if (!enabled) {
-            _pressed = false;
             _hovered = false;
-            _draggingPointer = false;
-            if (state) state._dragging = false;
+            _cancelDrag();
         }
     }
 
+    function _cancelDrag() {
+        if (_dragState) _dragState._dragging = false;
+        _dragState = null;
+        _pressed = false;
+    }
+
     function _emitValue(next) {
+        if (state.value === next) return;
         state.value = next;
         valueChange(state.value);
     }
 
-    function _axisPos(xPos, yPos) {
-        return vertical ? (yPos - trackSlot.y) : (xPos - trackSlot.x);
+    function _movePointer(mouse) {
+        const pos = vertical ? mouse.y - trackSlot.y : mouse.x - trackSlot.x;
+        const logical = _reverse ? _thumbAxisLen - pos : pos;
+        _emitValue(geom.valueAt(state, logical, _thumbAxisLen, _outerCorner));
     }
 
     Binding {
@@ -185,59 +193,21 @@ FocusScope {
         y: thumbSlot.y - height - root._spec.valueIndicatorGap
     }
 
-    T.Control {
+    SliderFocus {
         id: focusHost
         objectName: "sliderFocusHost"
         anchors.fill: parent
-        enabled: root.enabled
         focus: true
-        focusPolicy: Qt.StrongFocus
-        Accessible.role: Accessible.Slider
+        scaleState: root.state
+        currentValue: scaleState ? scaleState.value : 0
+        minimum: scaleState ? scaleState.trackRange.x : 0
+        maximum: scaleState ? scaleState.trackRange.y : 0
+        vertical: root.vertical
+        reverse: root._reverse
         Accessible.name: root.Accessible.name
-        Accessible.focusable: root.enabled
-        Accessible.focused: activeFocus
-        onActiveFocusChanged: root._syncStateMeta()
-
-        Keys.onPressed: event => {
-            if (!root.enabled || !root.state) return;
-            const key = event.key;
-            const large = !!(event.modifiers & Qt.ShiftModifier) || key === Qt.Key_PageUp || key === Qt.Key_PageDown;
-            const step = root.state._stepDelta(large);
-            const lo = Math.min(root.state.valueRangeStart, root.state.valueRangeEnd);
-            const hi = Math.max(root.state.valueRangeStart, root.state.valueRangeEnd);
-            let next = null;
-
-            if (key === Qt.Key_Home) {
-                next = root.state.valueRangeStart;
-            } else if (key === Qt.Key_End) {
-                next = root.state.valueRangeEnd;
-            } else if (root.vertical) {
-                const sign = root._reverse ? -1 : 1;
-                if (key === Qt.Key_Up || key === Qt.Key_PageUp) {
-                    next = Math.min(hi, Math.max(lo, root.state.value - sign * step));
-                } else if (key === Qt.Key_Down || key === Qt.Key_PageDown) {
-                    next = Math.min(hi, Math.max(lo, root.state.value + sign * step));
-                }
-            } else {
-                const sign = root._reverse ? -1 : 1;
-                if (key === Qt.Key_Right || key === Qt.Key_Up) {
-                    next = Math.min(hi, Math.max(lo, root.state.value + sign * step));
-                } else if (key === Qt.Key_Left || key === Qt.Key_Down) {
-                    next = Math.min(hi, Math.max(lo, root.state.value - sign * step));
-                } else if (key === Qt.Key_PageUp) {
-                    next = Math.min(hi, Math.max(lo, root.state.value + step));
-                } else if (key === Qt.Key_PageDown) {
-                    next = Math.min(hi, Math.max(lo, root.state.value - step));
-                }
-            }
-
-            if (next !== null) {
-                event.accepted = true;
-                focusHost.focusReason = Qt.TabFocusReason;
-                const prev = root.state.value;
-                root._emitValue(next);
-                if (root.state.value !== prev) root.valueChangeFinished();
-            }
+        onAdjust: next => {
+            root._emitValue(next);
+            root.valueChangeFinished();
         }
     }
 
@@ -254,36 +224,21 @@ FocusScope {
         onExited: root._hovered = false
 
         onPressed: mouse => {
+            if (!root.state) return;
+            root._dragState = root.state;
             root._pressed = true;
-            focusHost.forceActiveFocus(Qt.MouseFocusReason);
-            focusHost.focusReason = Qt.MouseFocusReason;
-            root._draggingPointer = true;
-            root.state._dragging = true;
-            root._dragStartAxis = root._axisPos(mouse.x, mouse.y);
-            root.state._pressAt(mouse.x - trackSlot.x, mouse.y - trackSlot.y, root._emitValue);
+            focusHost.takePointerFocus();
+            if (!root._dragState) return;
+            root._dragState._dragging = true;
+            root._movePointer(mouse);
         }
-
-        onPositionChanged: mouse => {
-            if (!root._draggingPointer) return;
-            const cur = root._axisPos(mouse.x, mouse.y);
-            const delta = cur - root._dragStartAxis;
-            root._dragStartAxis = cur;
-            root.state._dragBy(delta, root._emitValue);
-        }
-
+        onPositionChanged: mouse => { if (root._dragState) root._movePointer(mouse); }
         onReleased: {
-            if (!root._draggingPointer) return;
-            root._draggingPointer = false;
-            root._pressed = false;
-            root.state._dragging = false;
+            if (!root._dragState) return;
+            root._cancelDrag();
             root.valueChangeFinished();
         }
-
-        onCanceled: {
-            root._draggingPointer = false;
-            root._pressed = false;
-            root.state._dragging = false;
-        }
+        onCanceled: root._cancelDrag()
     }
 
     Component.onCompleted: _syncStateMeta()

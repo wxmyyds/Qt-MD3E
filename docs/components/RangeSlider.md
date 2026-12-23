@@ -12,7 +12,7 @@ import MD3E.Components as M
 
 Item {
     width: 340; height: 96
-    M.RangeSliderState { id: st; startValue: 20; endValue: 80; valueRangeStart: 0; valueRangeEnd: 100 }
+    M.RangeSliderState { id: st; startValue: 20; endValue: 80; trackRange: Qt.point(0, 100) }
     M.RangeSlider {
         anchors.centerIn: parent
         width: 280
@@ -40,6 +40,6 @@ Item {
 
 ## 交互与无障碍
 
-- 点击轨道时自动选择距离更近的手柄；拖动或程序赋值时保证 `valueRangeStart <= startValue <= endValue <= valueRangeEnd`。
-- 起止手柄各自作为独立 `Accessible.Slider` 焦点节点参与 Tab 导航；起点手柄 Home / End 对应 `[valueRangeStart, endValue]`，终点手柄 Home / End 对应 `[startValue, valueRangeEnd]`。
+- 点击轨道时自动选择距离更近的手柄；手柄重叠时按拖动方向拆开；拖动或程序赋值时保证 `trackRange.x <= startValue <= endValue <= trackRange.y`。
+- 起止手柄各自作为独立 `Accessible.Slider` 焦点节点参与 Tab 导航，并分别支持无障碍增减操作；起点手柄 Home / End 对应 `[trackRange.x, endValue]`，终点手柄 Home / End 对应 `[startValue, trackRange.y]`。
 - 区间滑块按规范不显示内嵌图标；两端未激活轨道保留终点止点以维持 3:1 对比度。
