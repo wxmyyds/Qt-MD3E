@@ -1,7 +1,11 @@
 qt_add_library(md3e_components SHARED)
 
-set_source_files_properties(SnackbarDefaults/SnackbarDefaults.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(SnackbarDefaults/SnackbarDefaults.qml SwitchDefaults/SwitchDefaults.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(component_files
+    Switch/Switch.qml
+    SwitchDefaults/SwitchDefaults.qml
+    SwitchColors/SwitchColors.qml
     Snackbar/Snackbar.qml
     SnackbarDefaults/SnackbarDefaults.qml
     SnackbarData/SnackbarData.qml

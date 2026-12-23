@@ -550,6 +550,41 @@ QtObject {
         property real draggedElevation: 8
     }
 
+    readonly property QtObject switchControl: QtObject {
+        property real minimumTarget: 48
+        property real trackWidth: 52
+        property real trackHeight: 32
+        property real outlineWidth: 2
+        property real uncheckedSize: 16
+        property real checkedSize: 24
+        property real iconHandleSize: 24
+        property real pressedSize: 28
+        property real iconSize: 16
+        property real stateLayerSize: 40
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property color focusIndicatorColor: Theme.colors.secondary
+        property color checkedTrackColor: Theme.colors.primary
+        property color checkedThumbColor: Theme.colors.onPrimary
+        property color checkedIconColor: Theme.colors.primary
+        property color checkedBorderColor: "transparent"
+        property color checkedActiveThumbColor: Theme.colors.primaryContainer
+        property color checkedStateLayerColor: Theme.colors.primary
+        property color uncheckedTrackColor: Theme.colors.surfaceContainerHighest
+        property color uncheckedThumbColor: Theme.colors.outline
+        property color uncheckedIconColor: Theme.colors.surfaceContainerHighest
+        property color uncheckedBorderColor: Theme.colors.outline
+        property color uncheckedActiveThumbColor: Theme.colors.onSurfaceVariant
+        property color uncheckedStateLayerColor: Theme.colors.onSurface
+        property color surfaceColor: Theme.colors.surface
+        property color disabledColor: Theme.colors.onSurface
+        property color disabledContainerColor: Theme.colors.surfaceContainerHighest
+        property real disabledTrackOpacity: 0.12
+        property real disabledContentOpacity: 0.38
+        property QtObject spatialMotion: root.fastSpatial
+        property QtObject colorMotion: root.animation.expressiveFastEffects
+    }
+
     readonly property QtObject radioButton: QtObject {
         property real minimumTarget: 48
         property real stateLayerSize: 40
