@@ -1,8 +1,19 @@
 qt_add_library(md3e_components SHARED)
 
 set_source_files_properties(SnackbarDefaults/SnackbarDefaults.qml SwitchDefaults/SwitchDefaults.qml
+    TabRowDefaults/TabRowDefaults.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(component_files
+    Tab/Tab.qml
+    Tab/TabButton.qml
+    LeadingIconTab/LeadingIconTab.qml
+    PrimaryTabRow/PrimaryTabRow.qml
+    PrimaryTabRow/TabStrip.qml
+    PrimaryTabRow/ScrollableTabStrip.qml
+    SecondaryTabRow/SecondaryTabRow.qml
+    PrimaryScrollableTabRow/PrimaryScrollableTabRow.qml
+    SecondaryScrollableTabRow/SecondaryScrollableTabRow.qml
+    TabRowDefaults/TabRowDefaults.qml
     Switch/Switch.qml
     SwitchDefaults/SwitchDefaults.qml
     SwitchColors/SwitchColors.qml

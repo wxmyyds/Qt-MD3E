@@ -188,6 +188,13 @@ ScrollView {
 
         function toggle() { railExample.toggle() }
     }
+    readonly property QtObject tabs: QtObject {
+        property bool showBadge: true
+        property bool disableSecond: false
+        property bool enabled: true
+        property bool rtl: false
+        signal jumpToEdge(bool last)
+    }
     readonly property QtObject appBar: QtObject {
         property string variant: "medium"
         readonly property bool withSearch: variant === "search"
@@ -1254,6 +1261,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "NavigationRail"
             settings: root.navigationRail
+            backdrop: root.previewColor
+        }
+
+        TabsExample {
+            width: parent.width
+            visible: root.pageId === "Tabs"
+            settings: root.tabs
             backdrop: root.previewColor
         }
 

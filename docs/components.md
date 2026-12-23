@@ -76,6 +76,13 @@
 | [NavigationBarItem](components/NavigationBarItem.md) | 声明导航栏中的单个目的地，承载图标、标签、胶囊指示器与可选徽标 | 选中时胶囊从图标中心水平展开，图标填充、标签加粗；状态层、涟漪和键盘焦点环收敛于胶囊区域 |
 | [NavigationRail](components/NavigationRail.md) | 在窗口起始侧切换 3–7 个主目的地 | 收起、标准展开与模态展开，支持隐藏、菜单、内嵌 FAB、次级目的地及 RTL |
 | [NavigationRailItem](components/NavigationRailItem.md) | 声明可整行激活的导航轨目的地 | 收起时上下排列，展开时图文并排，支持徽标、分组标题和预选 |
+| [Tab](components/Tab.md) | 选项卡 | 文字、图标、上下图文或自定义内容；外控选中和点击 |
+| [LeadingIconTab](components/LeadingIconTab.md) | 前置图标选项卡 | 行内排列图标和文字，支持 RTL |
+| [PrimaryTabRow](components/PrimaryTabRow.md) | 固定主选项卡栏 | 等宽排列，短指示器跟随内容 |
+| [SecondaryTabRow](components/SecondaryTabRow.md) | 固定次选项卡栏 | 等宽排列，指示器覆盖整项 |
+| [PrimaryScrollableTabRow](components/PrimaryScrollableTabRow.md) | 可滚动主选项卡栏 | 按内容分配宽度，选中项尽量居中 |
+| [SecondaryScrollableTabRow](components/SecondaryScrollableTabRow.md) | 可滚动次选项卡栏 | 长标题横向滚动，整项宽指示器 |
+| [TabRowDefaults](components/TabRowDefaults.md) | 选项卡栏默认值 | 主题颜色、滚动尺寸和两种指示器 |
 
 ## 应用栏
 
