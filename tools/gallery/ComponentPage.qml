@@ -307,6 +307,14 @@ ScrollView {
         property bool rtl: false
     }
 
+    readonly property QtObject switchSettings: QtObject {
+        property bool checked: true
+        property bool sound: true
+        property bool vibrate: false
+        property bool enabled: true
+        property bool rtl: false
+    }
+
     readonly property QtObject radioButton: QtObject {
         property int choice: 0
         property bool enabled: true
@@ -1336,6 +1344,13 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "ScrollField"
             settings: root.scrollField
+            backdrop: root.previewColor
+        }
+
+        SwitchExample {
+            width: parent.width
+            visible: root.pageId === "Switch"
+            settings: root.switchSettings
             backdrop: root.previewColor
         }
 

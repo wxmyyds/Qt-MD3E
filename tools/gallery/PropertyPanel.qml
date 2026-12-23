@@ -27,6 +27,7 @@ ColumnLayout {
     required property QtObject carousel
     required property QtObject checkBox
     required property QtObject radioButton
+    required property QtObject switchSettings
     required property QtObject scrollField
     required property QtObject chip
     required property QtObject datePicker
@@ -1261,6 +1262,25 @@ ColumnLayout {
                 checkable: true
                 checked: root.scrollField[modelData]
                 onToggled: root.scrollField[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Switch"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["checked", "sound", "vibrate", "enabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "switch-" + modelData
+                Layout.fillWidth: true
+                text: ["允许通知", "提示音", "振动", "启用", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.switchSettings[modelData]
+                onToggled: root.switchSettings[modelData] = checked
             }
         }
     }
