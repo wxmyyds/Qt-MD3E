@@ -17,6 +17,8 @@ QtObject {
             ? (label === null ? SnackbarDuration.Short : SnackbarDuration.Indefinite) : source.duration;
         if (typeof source.message !== "string" || (label !== null && typeof label !== "string"))
             throw new TypeError("Expected message text and an optional action label");
+        if (label !== null && (!label.trim() || /[\r\n\u2028\u2029]/.test(label)))
+            throw new RangeError("Expected a non-empty single-line action label");
         if (![SnackbarDuration.Short, SnackbarDuration.Long, SnackbarDuration.Indefinite].includes(time))
             throw new RangeError("Invalid SnackbarDuration");
 

@@ -43,6 +43,46 @@ Rectangle {
             verify(!!item, name);
             return item;
         }
+        Component {
+            id: dismissOnCreation
+            M.Snackbar {
+                Component.onCompleted: if (snackbarData.visuals.message === "Skip") snackbarData.dismiss()
+            }
+        }
+        function test_dismissOnCreation() {
+            const f = createTemporaryObject(fixture, scene);
+            f.host.snackbar = dismissOnCreation;
+            f.host.visible = false;
+            const results = [];
+            f.messages.showSnackbar("Skip", "Undo").then(r => results.push(r));
+            f.messages.showSnackbar("Next", "Undo").then(r => results.push(r));
+            f.host.visible = true;
+            tryVerify(() => findChild(f, "snackbarMessage")?.text === "Next");
+            tryCompare(results, "length", 1);
+            compare(results[0], M.SnackbarResult.Dismissed);
+            tryCompare(get(f, "snackbarFrame"), "scale", 1);
+            mouseClick(get(f, "snackbarAction"));
+            tryCompare(results, "length", 2);
+            compare(results[1], M.SnackbarResult.ActionPerformed);
+            compare(f.messages.currentSnackbarData, null);
+        }
+        function test_invalidLabel() {
+            const f = createTemporaryObject(fixture, scene);
+            const data = createTemporaryObject(visuals, scene);
+            for (const label of ["", "  ", "Line\nBreak", "a\u2028b"]) {
+                let rejected = false;
+                try {
+                    data.actionLabel = label;
+                    f.messages.showSnackbar(data);
+                } catch (error) {
+                    rejected = error instanceof RangeError;
+                }
+                verify(rejected);
+                compare(f.messages.currentSnackbarData, null);
+            }
+            f.messages.showSnackbar("Next");
+            tryVerify(() => get(f, "snackbarTimeout").running);
+        }
         function test_slots() {
             const bar = createTemporaryObject(standalone, scene);
             compare(bar.height, 48);
@@ -90,8 +130,8 @@ Rectangle {
             const f = createTemporaryObject(fixture, scene);
             f.opener.forceActiveFocus(Qt.TabFocusReason);
             f.messages.showSnackbar("Saved", "Undo", true);
-            const action = get(f, "snackbarAction"), close = get(f, "snackbarDismiss");
             tryCompare(get(f, "snackbarFrame"), "scale", 1);
+            const action = get(f, "snackbarAction"), close = get(f, "snackbarDismiss");
             verify(f.opener.visualFocus);
             keyClick(Qt.Key_Escape);
             verify(!!f.messages.currentSnackbarData);
@@ -110,6 +150,7 @@ Rectangle {
             Theme.setThemeMode(data.tag);
             const f = createTemporaryObject(fixture, scene);
             f.messages.showSnackbar("One", "Undo", true);
+            tryVerify(() => !!findChild(f, "snackbarSurface"));
             const panel = get(f, "snackbarSurface"), message = get(f, "snackbarMessage");
             compare(panel.width, 600);
             compare(panel.height, 48);
@@ -135,7 +176,7 @@ Rectangle {
             compare(state.currentSnackbarData.visuals.duration, M.SnackbarDuration.Short);
             verify(!get(f, "snackbarTimeout").running);
             f.host.visible = true;
-            compare(get(f, "snackbarTimeout").interval, 4000);
+            tryCompare(get(f, "snackbarTimeout"), "interval", 4000);
             state.showSnackbar("Second");
             state.showSnackbar("Third");
             state.currentSnackbarData.dismiss();

@@ -42,13 +42,26 @@ Item {
             transition.restart();
             return;
         }
-        if (!_current || !visible || !snackbar) return;
+        // A delegate may finish its request in Component.onCompleted. Never construct
+        // its successor inside createObject() or a currentSnackbarData notification.
+        if (_current && visible) Qt.callLater(_present);
+    }
+
+    function _present() {
+        if (_item || _closing || !_current || !visible || !snackbar) return;
         _rememberFocus();
         _presented = _current;
-        _item = snackbar.createObject(frame, {
+        const item = snackbar.createObject(frame, {
             snackbarData: _presented, width: Qt.binding(() => frame.width)
         });
-        if (!_item) throw new Error("SnackbarHost.snackbar must accept snackbarData");
+        if (!item) throw new Error("SnackbarHost.snackbar must accept snackbarData");
+        if (_presented !== _current || !visible) {
+            item.visible = false;
+            item.destroy();
+            _presented = null;
+            return;
+        }
+        _item = item;
         frame.Accessible.announce(_presented.visuals.message, Accessible.Polite);
         const duration = _presented.visuals.duration;
         if (duration !== SnackbarDuration.Indefinite) {

@@ -28,6 +28,6 @@ Item {
 ```
 
 - `currentSnackbarData`：只读、可空的 [SnackbarData](SnackbarData.md)。没有当前请求时为 null；调用 `currentSnackbarData?.dismiss()` 可主动关闭当前请求。
-- `showSnackbar(message, actionLabel = null, withDismissAction = false, duration)`：正文为字符串，操作标签可空，关闭按钮默认不显示。省略时长时无操作为 Short，有操作为 Indefinite。
+- `showSnackbar(message, actionLabel = null, withDismissAction = false, duration)`：正文为字符串，没有操作时传 null，关闭按钮默认不显示。两种调用形式都要求操作标签是非空白的单行文字；空白或换行标签会在入队前抛出 RangeError。省略时长时无操作为 Short，有操作为 Indefinite。
 - `showSnackbar(visuals)`：接收 [SnackbarVisuals](SnackbarVisuals.md)。两种形式都在入队时复制消息字段，不受原对象后续修改或销毁影响。
 - **Qt 适配**：Compose 1.5.0 的挂起调用映射为 Promise，每次调用独立返回 [SnackbarResult](SnackbarResult.md)。请求完成即更新当前数据，画面等前一条退出后再切换。没有模拟协程取消；不要将销毁宿主视为关闭通知。
