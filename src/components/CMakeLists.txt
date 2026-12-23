@@ -1,6 +1,8 @@
 qt_add_library(md3e_components SHARED)
 
 set_source_files_properties(SnackbarDefaults/SnackbarDefaults.qml SwitchDefaults/SwitchDefaults.qml
+    BottomAppBarDefaults/BottomAppBarDefaults.qml
+    FloatingToolbarDefaults/FloatingToolbarDefaults.qml
     TabRowDefaults/TabRowDefaults.qml
     TextFieldDefaults/TextFieldDefaults.qml
     OutlinedTextFieldDefaults/OutlinedTextFieldDefaults.qml
@@ -8,6 +10,24 @@ set_source_files_properties(SnackbarDefaults/SnackbarDefaults.qml SwitchDefaults
     TextFieldLabelPosition/TextFieldLabelPosition.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(component_files
+    FlexibleBottomAppBar/FlexibleBottomAppBar.qml
+    FlexibleBottomAppBar/ToolbarItems.qml
+    FlexibleBottomAppBar/ToolbarNavigation.qml
+    BottomAppBarDefaults/BottomAppBarDefaults.qml
+    BottomAppBarScrollBehavior/BottomAppBarScrollBehavior.qml
+    BottomAppBarState/BottomAppBarState.qml
+    HorizontalFloatingToolbar/HorizontalFloatingToolbar.qml
+    HorizontalFloatingToolbar/FloatingToolbarLayout.qml
+    VerticalFloatingToolbar/VerticalFloatingToolbar.qml
+    FloatingToolbarDefaults/FloatingToolbarDefaults.qml
+    FloatingToolbarDefaults/ToolbarExpansion.qml
+    FloatingToolbarDefaults/ToolbarFab.qml
+    FloatingToolbarColors/FloatingToolbarColors.qml
+    FloatingToolbarState/FloatingToolbarState.qml
+    FloatingToolbarScrollBehavior/FloatingToolbarScrollBehavior.qml
+    FloatingToolbarExitDirection/FloatingToolbarExitDirection.qml
+    FloatingToolbarHorizontalFabPosition/FloatingToolbarHorizontalFabPosition.qml
+    FloatingToolbarVerticalFabPosition/FloatingToolbarVerticalFabPosition.qml
     TextField/FieldControl.qml
     TextField/TextField.qml
     TextFieldDefaults/TextFieldDefaults.qml

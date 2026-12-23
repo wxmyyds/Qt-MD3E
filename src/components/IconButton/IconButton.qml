@@ -42,8 +42,11 @@ T.AbstractButton {
         && containerWidth > 0 && containerHeight > 0
     readonly property real effectiveIconSize: !sizeToken ? 0 : iconSize > 0 ? iconSize : sizeToken.icon
     readonly property real effectiveRadius: !sizeToken ? 0 : enabled && down ? sizeToken.pressed
+        : surface.toolbar && (isStandard || isTonal) ? Math.min(surface.width, surface.height) / 2
         : (shape === "square") !== selected ? sizeToken.square : Math.min(surface.width, surface.height) / 2
     readonly property color defaultContainerColor: {
+        if (surface.toolbar && (isStandard || isTonal))
+            return selected ? surface.toolbar.selectedContainerColor : "transparent";
         if (isFilled)
             return checkable && !selected ? Theme.colors.surfaceContainer : Theme.colors.primary;
         if (isTonal)
@@ -51,6 +54,8 @@ T.AbstractButton {
         return isOutlined && selected ? Theme.colors.inverseSurface : "transparent";
     }
     readonly property color defaultContentColor: {
+        if (surface.toolbar && (isStandard || isTonal))
+            return selected ? surface.toolbar.selectedContentColor : surface.toolbar.contentColor;
         if (isFilled && (!checkable || selected))
             return Theme.colors.onPrimary;
         if (isTonal)

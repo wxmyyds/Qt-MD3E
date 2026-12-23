@@ -374,6 +374,49 @@ QtObject {
         property int duration: root.durations.expressiveFastEffects
     }
 
+    readonly property QtObject toolbar: QtObject {
+        property real containerSize: 64
+        property real dockedPadding: 16
+        property real dockedSpacing: 32
+        property real floatingPadding: 8
+        property real itemSpacing: 4
+        property real floatingShape: 9999
+        property real horizontalMargin: 16
+        property real verticalMargin: 24
+        property real floatingElevation: 6
+        property real fabGap: 8
+        property real fabSize: 56
+        property real mediumFabSize: 80
+        property real fabRadius: 16
+        property real mediumFabRadius: 20
+        property real fabIcon: 24
+        property real mediumFabIcon: 28
+        property real fabElevation: 1
+        property real fabHoverElevation: 3
+        property real mediumFabElevation: 3
+        property real mediumFabHoverElevation: 6
+        property real scrollThreshold: 40
+        property real focusThickness: 3
+        property real focusOffset: 2
+        property real disabledOpacity: 0.38
+        property real disabledContainerOpacity: 0.10
+        property color standardContainerColor: Theme.colors.surfaceContainer
+        property color standardContentColor: Theme.colors.onSurfaceVariant
+        property color standardSelectedContainerColor: Theme.colors.secondaryContainer
+        property color standardSelectedContentColor: Theme.colors.onSecondaryContainer
+        property color vibrantContainerColor: Theme.colors.primaryContainer
+        property color vibrantContentColor: Theme.colors.onPrimaryContainer
+        property color vibrantSelectedContainerColor: Theme.colors.surfaceContainer
+        property color vibrantSelectedContentColor: Theme.colors.onSurface
+        property color standardFabContainerColor: Theme.colors.secondaryContainer
+        property color standardFabContentColor: Theme.colors.onSecondaryContainer
+        property color vibrantFabContainerColor: Theme.colors.tertiaryContainer
+        property color vibrantFabContentColor: Theme.colors.onTertiaryContainer
+        property color disabledColor: Theme.colors.onSurface
+        property color focusColor: Theme.colors.secondary
+        property color shadowColor: Theme.colors.shadow
+    }
+
     readonly property QtObject appBar: QtObject {
         property int smallHeight: 64
         property int mediumHeight: 112

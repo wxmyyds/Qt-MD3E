@@ -66,6 +66,7 @@ T.Button {
         return isOutlined && selected ? Theme.colors.inverseSurface : "transparent";
     }
     readonly property color defaultContentColor: {
+        if (surface.toolbar && isText) return surface.toolbar.contentColor;
         if (isText || (isElevated && !selected))
             return Theme.colors.primary;
         if (isTonal)

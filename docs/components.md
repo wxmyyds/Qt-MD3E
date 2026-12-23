@@ -96,6 +96,26 @@
 | [TopAppBarState](components/TopAppBarState.md) | 标题栏滚动状态 | 偏移、收起和重叠比例 |
 | [SearchBarScrollState](components/SearchBarScrollState.md) | 搜索栏滚动状态 | 配合 [SearchBarDefaults](components/SearchBarDefaults.md) 反向即显 |
 
+## 工具栏
+
+操作容器采用 Compose Material 3 1.5.0 的名称，覆盖停靠、横向悬浮、纵向悬浮，以及标准 / 鲜明配色。悬浮栏可保留主操作或收起到 FAB；不新增旧版 BottomAppBar。
+
+| 组件 | 用途 | 变体与配置 |
+| --- | --- | --- |
+| [FlexibleBottomAppBar](components/FlexibleBottomAppBar.md) | 底部通栏工具栏 | 64 dp、直角、均分或固定间距、可选滚动隐藏 |
+| [HorizontalFloatingToolbar](components/HorizontalFloatingToolbar.md) | 横向上下文操作 | 64 dp、全圆角、两端可收起或配套 FAB |
+| [VerticalFloatingToolbar](components/VerticalFloatingToolbar.md) | 宽屏纵向操作 | 宽 64 dp、建议留边 24 dp、可选上下 FAB |
+| [BottomAppBarDefaults](components/BottomAppBarDefaults.md) | 停靠栏默认值 | 内容内距、排列、ExitAlwaysScrollBehavior |
+| [BottomAppBarState](components/BottomAppBarState.md) | 停靠栏滚动状态 | 偏移、边界和收起比例 |
+| [BottomAppBarScrollBehavior](components/BottomAppBarScrollBehavior.md) | 停靠栏滚动行为 | Flickable、拖动、半程吸附 |
+| [FloatingToolbarDefaults](components/FloatingToolbarDefaults.md) | 悬浮栏默认值及配套项 | 配色工厂、Standard/VibrantFloatingActionButton、滚动阈值助手 |
+| [FloatingToolbarColors](components/FloatingToolbarColors.md) | 悬浮栏颜色 | 标准 / 鲜明栏体与 FAB 四个颜色字段 |
+| [FloatingToolbarState](components/FloatingToolbarState.md) | 悬浮栏位置状态 | 出屏偏移和布局行程 |
+| [FloatingToolbarScrollBehavior](components/FloatingToolbarScrollBehavior.md) | 悬浮栏整栏出屏 | 纵向滚动驱动四个方向移出 |
+| [FloatingToolbarExitDirection](components/FloatingToolbarExitDirection.md) | 出屏方向 | Bottom、Top、Start、End |
+| [FloatingToolbarHorizontalFabPosition](components/FloatingToolbarHorizontalFabPosition.md) | 横向 FAB 位置 | Start / End，跟随 RTL |
+| [FloatingToolbarVerticalFabPosition](components/FloatingToolbarVerticalFabPosition.md) | 纵向 FAB 位置 | Top / Bottom |
+
 ## 文本框
 
 | 组件 | 用途 | 变体与配置 |

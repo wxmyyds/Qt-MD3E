@@ -12,6 +12,12 @@ Rectangle {
     required property color stateLayerColor
     required property color rippleColor
 
+    // Context belongs to the toolbar, while explicit button color overrides remain intact.
+    readonly property QtObject toolbar: {
+        for (let p = control.parent; p; p = p.parent)
+            if ("_toolbarPalette" in p) return p._toolbarPalette;
+        return null;
+    }
     readonly property real focusOutset: control.visualFocus ? tokens.focusOffset + tokens.focusThickness : 0
     readonly property var group: control.parent instanceof ButtonGroup ? control.parent : null
     readonly property var slot: group ? group.slots[group.members.indexOf(control)] : null
