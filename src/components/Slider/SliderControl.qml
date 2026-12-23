@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 import MD3E.Theme
 
 FocusScope {
@@ -30,7 +31,7 @@ FocusScope {
 
     property bool _pressed: false
     property bool _hovered: false
-    property bool _visualFocus: false
+    readonly property bool _visualFocus: enabled && focusHost.visualFocus
     property real _dragStartAxis: 0
     property bool _draggingPointer: false
 
@@ -41,20 +42,14 @@ FocusScope {
     Layout.minimumWidth: vertical ? _crossSize : _spec.minimumTarget
     Layout.minimumHeight: vertical ? _spec.minimumTarget : _crossSize
 
-    activeFocusOnTab: enabled
-    focus: true
-
-    Accessible.role: Accessible.Slider
-    Accessible.ignored: false
-    Accessible.focusable: enabled
-    Accessible.focused: activeFocus
+    Accessible.ignored: true
 
     function _syncStateMeta() {
         if (!state) return;
         state._vertical = vertical;
         state._reverseVertical = !topToBottom;
         state._rtl = _rtl;
-        state._focused = activeFocus;
+        state._focused = focusHost.activeFocus;
         state._visualFocus = _visualFocus;
         state._thumbWidth = thumbSlot.width;
         state._thumbHeight = thumbSlot.height;
@@ -65,17 +60,11 @@ FocusScope {
     onVerticalChanged: _syncStateMeta()
     onTopToBottomChanged: _syncStateMeta()
     on_RtlChanged: _syncStateMeta()
-    onActiveFocusChanged: {
-        if (!activeFocus) _visualFocus = false;
-        else if (!_pressed) _visualFocus = true;
-        _syncStateMeta();
-    }
     on_VisualFocusChanged: _syncStateMeta()
     onEnabledChanged: {
         if (!enabled) {
             _pressed = false;
             _hovered = false;
-            _visualFocus = false;
             _draggingPointer = false;
             if (state) state._dragging = false;
         }
@@ -196,6 +185,62 @@ FocusScope {
         y: thumbSlot.y - height - root._spec.valueIndicatorGap
     }
 
+    T.Control {
+        id: focusHost
+        objectName: "sliderFocusHost"
+        anchors.fill: parent
+        enabled: root.enabled
+        focus: true
+        focusPolicy: Qt.StrongFocus
+        Accessible.role: Accessible.Slider
+        Accessible.name: root.Accessible.name
+        Accessible.focusable: root.enabled
+        Accessible.focused: activeFocus
+        onActiveFocusChanged: root._syncStateMeta()
+
+        Keys.onPressed: event => {
+            if (!root.enabled || !root.state) return;
+            const key = event.key;
+            const large = !!(event.modifiers & Qt.ShiftModifier) || key === Qt.Key_PageUp || key === Qt.Key_PageDown;
+            const step = root.state._stepDelta(large);
+            const lo = Math.min(root.state.valueRangeStart, root.state.valueRangeEnd);
+            const hi = Math.max(root.state.valueRangeStart, root.state.valueRangeEnd);
+            let next = null;
+
+            if (key === Qt.Key_Home) {
+                next = root.state.valueRangeStart;
+            } else if (key === Qt.Key_End) {
+                next = root.state.valueRangeEnd;
+            } else if (root.vertical) {
+                const sign = root._reverse ? -1 : 1;
+                if (key === Qt.Key_Up || key === Qt.Key_PageUp) {
+                    next = Math.min(hi, Math.max(lo, root.state.value - sign * step));
+                } else if (key === Qt.Key_Down || key === Qt.Key_PageDown) {
+                    next = Math.min(hi, Math.max(lo, root.state.value + sign * step));
+                }
+            } else {
+                const sign = root._reverse ? -1 : 1;
+                if (key === Qt.Key_Right || key === Qt.Key_Up) {
+                    next = Math.min(hi, Math.max(lo, root.state.value + sign * step));
+                } else if (key === Qt.Key_Left || key === Qt.Key_Down) {
+                    next = Math.min(hi, Math.max(lo, root.state.value - sign * step));
+                } else if (key === Qt.Key_PageUp) {
+                    next = Math.min(hi, Math.max(lo, root.state.value + step));
+                } else if (key === Qt.Key_PageDown) {
+                    next = Math.min(hi, Math.max(lo, root.state.value - step));
+                }
+            }
+
+            if (next !== null) {
+                event.accepted = true;
+                focusHost.focusReason = Qt.TabFocusReason;
+                const prev = root.state.value;
+                root._emitValue(next);
+                if (root.state.value !== prev) root.valueChangeFinished();
+            }
+        }
+    }
+
     MouseArea {
         id: pointer
         objectName: "sliderPointer"
@@ -209,9 +254,9 @@ FocusScope {
         onExited: root._hovered = false
 
         onPressed: mouse => {
-            root._visualFocus = false;
-            root.forceActiveFocus(Qt.MouseFocusReason);
             root._pressed = true;
+            focusHost.forceActiveFocus(Qt.MouseFocusReason);
+            focusHost.focusReason = Qt.MouseFocusReason;
             root._draggingPointer = true;
             root.state._dragging = true;
             root._dragStartAxis = root._axisPos(mouse.x, mouse.y);
@@ -238,54 +283,6 @@ FocusScope {
             root._draggingPointer = false;
             root._pressed = false;
             root.state._dragging = false;
-        }
-    }
-
-    Keys.onPressed: event => {
-        if (!root.enabled || !root.state) return;
-        const key = event.key;
-        const large = !!(event.modifiers & Qt.ShiftModifier) || key === Qt.Key_PageUp || key === Qt.Key_PageDown;
-        const step = root.state._stepDelta(large);
-        const lo = Math.min(root.state.valueRangeStart, root.state.valueRangeEnd);
-        const hi = Math.max(root.state.valueRangeStart, root.state.valueRangeEnd);
-        let next = null;
-
-        if (key === Qt.Key_Home) {
-            next = root.state.valueRangeStart;
-        } else if (key === Qt.Key_End) {
-            next = root.state.valueRangeEnd;
-        } else if (root.vertical) {
-            const sign = root._reverse ? -1 : 1;
-            if (key === Qt.Key_Up || key === Qt.Key_PageUp) {
-                next = Math.min(hi, Math.max(lo, root.state.value - sign * step));
-            } else if (key === Qt.Key_Down || key === Qt.Key_PageDown) {
-                next = Math.min(hi, Math.max(lo, root.state.value + sign * step));
-            }
-        } else {
-            const sign = root._reverse ? -1 : 1;
-            if (key === Qt.Key_Right || key === Qt.Key_Up) {
-                next = Math.min(hi, Math.max(lo, root.state.value + sign * step));
-            } else if (key === Qt.Key_Left || key === Qt.Key_Down) {
-                next = Math.min(hi, Math.max(lo, root.state.value - sign * step));
-            } else if (key === Qt.Key_PageUp) {
-                next = Math.min(hi, Math.max(lo, root.state.value + step));
-            } else if (key === Qt.Key_PageDown) {
-                next = Math.min(hi, Math.max(lo, root.state.value - step));
-            }
-        }
-
-        if (next !== null) {
-            event.accepted = true;
-            root._visualFocus = true;
-            const prev = root.state.value;
-            root._emitValue(next);
-            if (root.state.value !== prev) root.valueChangeFinished();
-        }
-    }
-
-    Keys.onReleased: event => {
-        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-            root._visualFocus = true;
         }
     }
 

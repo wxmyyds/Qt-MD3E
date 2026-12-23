@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 import MD3E.Theme
 
 FocusScope {
@@ -32,8 +33,8 @@ FocusScope {
     property bool _endPressed: false
     property bool _startHovered: false
     property bool _endHovered: false
-    property bool _startVisualFocus: false
-    property bool _endVisualFocus: false
+    readonly property bool _startVisualFocus: enabled && startFocus.visualFocus
+    readonly property bool _endVisualFocus: enabled && endFocus.visualFocus
     property real _dragStartX: 0
     property bool _draggingPointer: false
 
@@ -71,8 +72,6 @@ FocusScope {
             _endPressed = false;
             _startHovered = false;
             _endHovered = false;
-            _startVisualFocus = false;
-            _endVisualFocus = false;
             _draggingPointer = false;
             if (state) state._dragging = false;
         }
@@ -165,25 +164,22 @@ FocusScope {
     readonly property real _endPos: _rtl ? (trackSlot.width - _endLogical) : _endLogical
 
     // Start thumb focus host and visual slot.
-    Item {
+    T.Control {
         id: startFocus
         objectName: "rangeStartThumb"
         x: trackSlot.x + root._startPos - width / 2
         y: (root.height - height) / 2
         width: Math.max(root._spec.minimumTarget, startSlot.width)
         height: root._crossSize
-        activeFocusOnTab: root.enabled
+        enabled: root.enabled
         focus: true
+        focusPolicy: Qt.StrongFocus
         Accessible.role: Accessible.Slider
         Accessible.name: root.Accessible.name ? (root.Accessible.name + " start") : "Range start"
         Accessible.focusable: root.enabled
         Accessible.focused: activeFocus
 
-        onActiveFocusChanged: {
-            if (!activeFocus) root._startVisualFocus = false;
-            else if (!root._startPressed) root._startVisualFocus = true;
-            root._syncStateMeta();
-        }
+        onActiveFocusChanged: root._syncStateMeta()
 
         Keys.onPressed: event => {
             if (!root.enabled || !root.state) return;
@@ -200,7 +196,7 @@ FocusScope {
             else if (key === Qt.Key_PageDown) next = root.state.startValue - step;
             if (next !== null) {
                 event.accepted = true;
-                root._startVisualFocus = true;
+                startFocus.focusReason = Qt.TabFocusReason;
                 const prev = root.state.startValue;
                 const clamped = Math.min(root.state.endValue, Math.max(root.state.valueRangeStart, next));
                 root._emitRange(clamped, root.state.endValue);
@@ -243,24 +239,21 @@ FocusScope {
     }
 
     // End thumb focus host and visual slot.
-    Item {
+    T.Control {
         id: endFocus
         objectName: "rangeEndThumb"
         x: trackSlot.x + root._endPos - width / 2
         y: (root.height - height) / 2
         width: Math.max(root._spec.minimumTarget, endSlot.width)
         height: root._crossSize
-        activeFocusOnTab: root.enabled
+        enabled: root.enabled
+        focusPolicy: Qt.StrongFocus
         Accessible.role: Accessible.Slider
         Accessible.name: root.Accessible.name ? (root.Accessible.name + " end") : "Range end"
         Accessible.focusable: root.enabled
         Accessible.focused: activeFocus
 
-        onActiveFocusChanged: {
-            if (!activeFocus) root._endVisualFocus = false;
-            else if (!root._endPressed) root._endVisualFocus = true;
-            root._syncStateMeta();
-        }
+        onActiveFocusChanged: root._syncStateMeta()
 
         Keys.onPressed: event => {
             if (!root.enabled || !root.state) return;
@@ -277,7 +270,7 @@ FocusScope {
             else if (key === Qt.Key_PageDown) next = root.state.endValue - step;
             if (next !== null) {
                 event.accepted = true;
-                root._endVisualFocus = true;
+                endFocus.focusReason = Qt.TabFocusReason;
                 const prev = root.state.endValue;
                 const clamped = Math.min(root.state.valueRangeEnd, Math.max(root.state.startValue, next));
                 root._emitRange(root.state.startValue, clamped);
@@ -378,14 +371,14 @@ FocusScope {
             const trackX = mouse.x - trackSlot.x;
             const isStart = root.state._pickThumb(trackX);
             root._activeThumb = isStart ? 0 : 1;
-            root._startVisualFocus = false;
-            root._endVisualFocus = false;
             if (isStart) {
                 root._startPressed = true;
                 startFocus.forceActiveFocus(Qt.MouseFocusReason);
+                startFocus.focusReason = Qt.MouseFocusReason;
             } else {
                 root._endPressed = true;
                 endFocus.forceActiveFocus(Qt.MouseFocusReason);
+                endFocus.focusReason = Qt.MouseFocusReason;
             }
             root._draggingPointer = true;
             root.state._dragging = true;

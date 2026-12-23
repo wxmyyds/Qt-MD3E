@@ -174,19 +174,25 @@ Item {
             const host = createTemporaryObject(standardComp, scene);
             const sl = host.slider, st = host.sliderState;
             waitForRendering(sl);
-            compare(sl.Accessible.role, Accessible.Slider);
-            compare(sl.Accessible.name, "Brightness");
+            const focusHost = findChild(sl, "sliderFocusHost");
+            verify(focusHost !== null);
+            compare(focusHost.Accessible.role, Accessible.Slider);
+            compare(focusHost.Accessible.name, "Brightness");
             compare(sl.implicitHeight, 48);
 
-            // Click near 75% of track.
+            // Click near 75% of track — mouse interaction must NOT show keyboard focus ring.
+            const ring = findChild(sl, "sliderFocusRing");
+            verify(ring !== null);
             mousePress(sl, sl.width * 0.75, sl.height / 2);
             verify(st.isDragging);
+            compare(ring.visible, false);
             const handle = findChild(sl, "sliderHandle");
             verify(handle !== null);
             tryCompare(handle, "width", Appearance.slider.activeHandleWidth);
             mouseMove(sl, sl.width * 0.9, sl.height / 2);
             mouseRelease(sl, sl.width * 0.9, sl.height / 2);
             verify(!st.isDragging);
+            compare(ring.visible, false);
             verify(st.value > 80);
             verify(scene.changeCount > 0);
             compare(scene.finishCount, 1);
@@ -282,13 +288,17 @@ Item {
             compare(st.endValue, 20);
             st.endValue = 80;
 
-            // Drag start thumb rightwards, cannot cross endValue.
+            // Drag start thumb rightwards, cannot cross endValue; mouse must not show focus ring.
             const bubble = findChild(sl, "rangeValueIndicator");
+            const startRing = findChild(findChild(sl, "rangeStartSlot"), "sliderFocusRing");
+            verify(startRing !== null);
             mousePress(sl, sl.width * 0.2, sl.height / 2);
             verify(st.isDragging);
             verify(bubble.shown);
+            compare(startRing.visible, false);
             mouseMove(sl, sl.width * 0.95, sl.height / 2);
             mouseRelease(sl, sl.width * 0.95, sl.height / 2);
+            compare(startRing.visible, false);
             fuzzyCompare(st.startValue, 80, 0.5);
             compare(st.endValue, 80);
 
