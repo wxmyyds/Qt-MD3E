@@ -40,6 +40,7 @@ Rectangle {
         { id: "NavigationBar", name: "Navigation bar", label: "导航栏" },
         { id: "NavigationRail", name: "Navigation rail", label: "导航轨" },
         { id: "Tabs", name: "Tabs", label: "选项卡" },
+        { id: "TextField", name: "Text fields", label: "文本框" },
         { id: "Search", name: "Search", label: "搜索" },
         { id: "AppBar", name: "App bars", label: "应用栏" },
         { id: "BottomSheet", name: "Bottom sheets", label: "底部面板" },
@@ -258,6 +259,7 @@ Rectangle {
                         navigationBar: componentPage.navigationBar
                         navigationRail: componentPage.navigationRail
                         tabs: componentPage.tabs
+                        textField: componentPage.textField
                         search: componentPage.search
                         appBar: componentPage.appBar
                         bottomSheet: componentPage.bottomSheet

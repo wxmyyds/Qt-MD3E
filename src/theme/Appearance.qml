@@ -550,6 +550,47 @@ QtObject {
         property real draggedElevation: 8
     }
 
+    readonly property QtObject textField: QtObject {
+        property real minWidth: 280
+        property real minHeight: 56
+        property real radius: 12
+        property real outlineWidth: 1
+        property real horizontalPadding: 16
+        property real verticalPadding: 8
+        property real inputPadding: 16
+        property real iconSize: 24
+        property real actionSize: 48
+        property real iconGap: 16
+        property real affixGap: 2
+        property real supportingGap: 2
+        property real supportingPadding: 16
+        property real focusInset: 3
+        property real focusThickness: 3
+        property real cursorWidth: 2
+        property QtObject inputStyle: Typography.bodyLarge
+        property QtObject labelStyle: Typography.labelSmall
+        property real inputLineHeight: 24
+        property real labelLineHeight: 16
+        property color containerColor: Theme.colors.surfaceContainer
+        property color outlineColor: Theme.colors.outlineVariant
+        property color inputColor: Theme.colors.onSurface
+        property color supportingColor: Theme.colors.onSurfaceVariant
+        property color cursorColor: Theme.colors.primary
+        property color focusColor: Theme.colors.primary
+        property color selectionColor: Theme.colors.primaryContainer
+        property color selectedTextColor: Theme.colors.onPrimaryContainer
+        property color errorColor: Theme.colors.error
+        property color errorContainerColor: Theme.colors.errorContainer
+        property color stateLayerColor: Theme.colors.onSurface
+        property color errorStateLayerColor: Theme.colors.onError
+        property color disabledColor: Theme.colors.onSurface
+        property real disabledContainerOpacity: 0.1
+        property real disabledOpacity: 0.38
+        property QtObject spatialMotion: root.fastSpatial
+        property QtObject effectsMotion: root.fastEffects
+        property QtObject placeholderMotion: root.slowEffects
+    }
+
     readonly property QtObject tabs: QtObject {
         property real height: 48
         property real stackedHeight: 64

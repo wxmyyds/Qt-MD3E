@@ -40,6 +40,7 @@ ColumnLayout {
     required property QtObject navigationBar
     required property QtObject navigationRail
     required property QtObject tabs
+    required property QtObject textField
     required property QtObject search
     required property QtObject appBar
     required property QtObject bottomSheet
@@ -1186,6 +1187,25 @@ ColumnLayout {
                 checkable: true
                 checked: root.tabs[modelData]
                 onToggled: root.tabs[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "TextField"
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: ["showAffixes", "isError", "readOnly", "enabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "textfield-" + modelData
+                Layout.fillWidth: true
+                text: ["显示预算前后缀", "显示预算错误", "只读", "启用", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.textField[modelData]
+                onToggled: root.textField[modelData] = checked
             }
         }
     }

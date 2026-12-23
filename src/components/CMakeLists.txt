@@ -2,8 +2,20 @@ qt_add_library(md3e_components SHARED)
 
 set_source_files_properties(SnackbarDefaults/SnackbarDefaults.qml SwitchDefaults/SwitchDefaults.qml
     TabRowDefaults/TabRowDefaults.qml
+    TextFieldDefaults/TextFieldDefaults.qml
+    OutlinedTextFieldDefaults/OutlinedTextFieldDefaults.qml
+    TextFieldLineLimits/TextFieldLineLimits.qml
+    TextFieldLabelPosition/TextFieldLabelPosition.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(component_files
+    TextField/FieldControl.qml
+    TextField/TextField.qml
+    TextFieldDefaults/TextFieldDefaults.qml
+    OutlinedTextField/OutlinedTextField.qml
+    OutlinedTextFieldDefaults/OutlinedTextFieldDefaults.qml
+    TextFieldLineLimits/TextFieldLineLimits.qml
+    TextFieldLabelPosition/TextFieldLabelPosition.qml
+    TextFieldColors/TextFieldColors.qml
     Tab/Tab.qml
     Tab/TabButton.qml
     LeadingIconTab/LeadingIconTab.qml
