@@ -581,7 +581,7 @@ QtObject {
         property color disabledContainerColor: Theme.colors.surfaceContainerHighest
         property real disabledTrackOpacity: 0.12
         property real disabledContentOpacity: 0.38
-        property QtObject spatialMotion: root.animation.expressiveFastSpatial
+        property QtObject spatialMotion: root.fastSpatial
         property QtObject colorMotion: root.animation.expressiveFastEffects
     }
 

@@ -58,7 +58,8 @@ Rectangle {
             const sw = make(), t = part(sw, "Track"), h = part(sw, "Thumb");
             compare(sw.width, 52); compare(sw.height, 48);
             compare(t.width, 52); compare(t.height, 32); compare(t.radius, 16);
-            compare(t.border.width, 2); compare(t.border.color, Theme.colors.outline);
+            const outline = part(sw, "Outline");
+            compare(outline.border.width, 2); compare(outline.border.color, Theme.colors.outline);
             compare(t.color, Theme.colors.surfaceContainerHighest);
             compare(h.width, 16); compare(center(sw), 16);
             compare(h.color, Theme.colors.outline);
@@ -69,7 +70,7 @@ Rectangle {
             tryVerify(() => center(sw) > 16 && h.width > 16 && h.width < 24);
             tryCompare(h, "width", 24);
             tryCompare(t, "color", Theme.colors.primary);
-            compare(t.border.color.a, 0); compare(h.color, Theme.colors.onPrimary);
+            compare(outline.border.color.a, 0); compare(h.color, Theme.colors.onPrimary);
             compare(center(sw), 36);
             sw.thumbContent = symbol;
             const mark = findChild(sw, "mark");
@@ -89,6 +90,40 @@ Rectangle {
             compare(h.color, Theme.colors.surface);
             compare(t.color, sw.colors.disabledCheckedTrackColor);
             compare(mark.color.toString(), sw.colors.disabledCheckedIconColor.toString());
+        }
+        function test_continuousGeometry() {
+            const sw = make(), thumb = part(sw, "Thumb");
+            const track = part(sw, "Track");
+            for (const next of [true, false]) {
+                sw.value = next;
+                let moving = false, overshoot = false;
+                const start = Date.now();
+                do {
+                    wait(8);
+                    const p = thumb.mapToItem(track, thumb.width / 2, thumb.height / 2);
+                    fuzzyCompare(p.y, 16, 0.001);
+                    // Both coordinates use the same FastSpatial response, even on rebound.
+                    fuzzyCompare(p.x, 16 + (thumb.width - 16) * 2.5, 0.01);
+                    if (p.x > 16 && p.x < 36) moving = true;
+                    if (next ? p.x > 36 : p.x < 16) overshoot = true;
+                } while (Date.now() - start < Appearance.switchControl.spatialMotion.duration + 50);
+                verify(moving && overshoot);
+                tryVerify(() => center(sw) === (next ? 36 : 16));
+            }
+        }
+        function test_outlineTransition() {
+            // Even as the outline fades, the outside two pixels must cover the backdrop.
+            const sw = make({ colors: M.SwitchDefaults.colors({
+                checkedTrackColor: "red", uncheckedTrackColor: "red", uncheckedBorderColor: "red"
+            }) });
+            const track = part(sw, "Track");
+            waitForRendering(sw);
+            sw.value = true;
+            tryVerify(() => track.outline.a > 0 && track.outline.a < 0.85);
+            const shot = grabImage(sw);
+            const x = Math.floor(shot.width / 2), y = Math.floor(shot.height * 9 / sw.height);
+            const pixel = shot.pixel(x, y);
+            verify(pixel.g < 0.01 && pixel.b < 0.01 && pixel.a > 0.99, pixel.toString());
         }
         function test_controlled() {
             const sw = make({accept:false}), input = part(sw, "Input");
@@ -204,7 +239,7 @@ Rectangle {
             const sw = make({colors:copy, value:true});
             compare(part(sw, "Track").color, "#ff0000");
             sw.value = false;
-            tryCompare(part(sw, "Track").border, "color", Qt.rgba(0,0,1,1));
+            tryCompare(part(sw, "Outline").border, "color", Qt.rgba(0,0,1,1));
         }
     }
 }

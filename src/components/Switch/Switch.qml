@@ -101,8 +101,8 @@ FocusScope {
                 start();
             }
         }
-        easing.type: root._spec.spatialMotion.type
-        easing.bezierCurve: root._spec.spatialMotion.bezierCurve
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: root._spec.spatialMotion.curve
     }
     component Fade: ColorAnimation {
         duration: root._spec.colorMotion.duration
@@ -121,10 +121,20 @@ FocusScope {
         property color fill: root.checked ? root.colors.checkedTrackColor : root.colors.uncheckedTrackColor
         property color outline: root.checked ? root.colors.checkedBorderColor : root.colors.uncheckedBorderColor
         color: root.enabled ? fill : root.checked ? root.colors.disabledCheckedTrackColor : root.colors.disabledUncheckedTrackColor
-        border.width: root._spec.outlineWidth
-        border.color: root.enabled ? outline : root.checked ? root.colors.disabledCheckedBorderColor : root.colors.disabledUncheckedBorderColor
         Behavior on fill { enabled: root._animate; Fade {} }
         Behavior on outline { enabled: root._animate; Fade {} }
+
+        // A translucent Rectangle border replaces the fill at the edge. Paint it over
+        // the full track instead so the backdrop never shows through during a fade.
+        Rectangle {
+            objectName: "switchOutline"
+            anchors.fill: parent
+            color: "transparent"
+            radius: track.radius
+            antialiasing: true
+            border.width: root._spec.outlineWidth
+            border.color: root.enabled ? track.outline : root.checked ? root.colors.disabledCheckedBorderColor : root.colors.disabledUncheckedBorderColor
+        }
 
         Rectangle {
             objectName: "switchFocus"
@@ -149,7 +159,7 @@ FocusScope {
             Spatial { id: resize; target: handle; property: "diameter" }
             onTargetPositionChanged: if (root._ready) slide.move(targetPosition, input.dragging)
             onTargetDiameterChanged: if (root._ready) resize.move(targetDiameter, root._pressed)
-            readonly property real center: track.height / 2 + (track.width - track.height) * Math.max(0, Math.min(1, position))
+            readonly property real center: track.height / 2 + (track.width - track.height) * position
             x: (input.mirrored ? track.width - center : center) - width / 2
             y: (track.height - height) / 2
             width: root._spec.stateLayerSize
@@ -177,6 +187,7 @@ FocusScope {
                 id: thumb
                 objectName: "switchThumb"
                 anchors.centerIn: parent
+                anchors.alignWhenCentered: false
                 width: handle.diameter
                 height: width
                 radius: width / 2
@@ -188,6 +199,7 @@ FocusScope {
                 Loader {
                     id: icon
                     anchors.centerIn: parent
+                    anchors.alignWhenCentered: false
                     sourceComponent: root.thumbContent
                     width: root._spec.iconSize
                     height: width
