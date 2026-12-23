@@ -96,6 +96,18 @@
 | [TopAppBarState](components/TopAppBarState.md) | 标题栏滚动状态 | 偏移、收起和重叠比例 |
 | [SearchBarScrollState](components/SearchBarScrollState.md) | 搜索栏滚动状态 | 配合 [SearchBarDefaults](components/SearchBarDefaults.md) 反向即显 |
 
+## 文本框
+
+| 组件 | 用途 | 变体与配置 |
+| --- | --- | --- |
+| [TextField](components/TextField.md) | 填充式文本框 | 框内浮动标签、单行提交、多行编辑与错误提示 |
+| [OutlinedTextField](components/OutlinedTextField.md) | 描边式文本框 | 透明容器、细描边与框内浮动标签 |
+| [TextFieldDefaults](components/TextFieldDefaults.md) | 填充式文本框默认值 | 尺寸、内距和主题配色工厂 |
+| [OutlinedTextFieldDefaults](components/OutlinedTextFieldDefaults.md) | 描边式文本框默认值 | 尺寸、内距和主题配色工厂 |
+| [TextFieldColors](components/TextFieldColors.md) | 文本框配色 | 两种变体的四态颜色和选区配色 |
+| [TextFieldLabelPosition](components/TextFieldLabelPosition.md) | 文本框标签位置 | 框内浮动、始终缩小或固定在上方 |
+| [TextFieldLineLimits](components/TextFieldLineLimits.md) | 文本框行数限制 | 单行提交、多行换行和可见行数范围 |
+
 ## 搜索
 
 | 组件 | 用途 | 变体与配置 |

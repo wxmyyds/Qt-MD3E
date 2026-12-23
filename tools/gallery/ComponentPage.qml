@@ -195,6 +195,13 @@ ScrollView {
         property bool rtl: false
         signal jumpToEdge(bool last)
     }
+    readonly property QtObject textField: QtObject {
+        property bool showAffixes: true
+        property bool isError: false
+        property bool readOnly: false
+        property bool enabled: true
+        property bool rtl: false
+    }
     readonly property QtObject appBar: QtObject {
         property string variant: "medium"
         readonly property bool withSearch: variant === "search"
@@ -1269,6 +1276,18 @@ ScrollView {
             visible: root.pageId === "Tabs"
             settings: root.tabs
             backdrop: root.previewColor
+        }
+
+        Rectangle {
+            width: parent.width
+            visible: root.pageId === "TextField"
+            color: Theme.colors.surface
+            implicitHeight: fieldExamples.implicitHeight
+            TextFieldsExample {
+                id: fieldExamples
+                width: parent.width
+                settings: root.textField
+            }
         }
 
         AppBarExample {
