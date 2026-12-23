@@ -55,9 +55,18 @@ FocusScope {
         PointHandler {
             onActiveChanged: if (active) input.focusReason = Qt.MouseFocusReason
         }
+        // Qt may retain position after cancellation. A new drag to that same
+        // coordinate won't emit positionChanged, so track the current gesture.
+        property real startX: 0
         property bool dragging: false
-        onPositionChanged: if (pressed) dragging = true
-        onPressedChanged: if (!pressed) dragging = false
+        onPressedChanged: {
+            if (pressed) startX = pressX;
+            else dragging = false;
+        }
+        onPressXChanged: {
+            if (pressed && Math.abs(pressX - startX) > Qt.styleHints.startDragDistance)
+                dragging = true;
+        }
         onToggled: {
             if (checked !== root.checked && root._interactive) root.onCheckedChange(checked);
             // A host can reject or defer the request. Never commit on its behalf.

@@ -186,6 +186,30 @@ Rectangle {
             compare(sw.calls, 1);
             verify(sw.checked);
         }
+        function test_repeatDragAfterCancel_data() {
+            return [{tag: "hidden", flag: "visible"}, {tag: "disabled", flag: "enabled"}];
+        }
+        function test_repeatDragAfterCancel(data) {
+            const sw = make();
+            mousePress(sw, 16, 24);
+            mouseMove(sw, 40, 24, 20);
+            const dragged = center(sw);
+            verify(dragged > 26);
+            sw[data.flag] = false;
+            mouseRelease(sw, 40, 24);
+            sw[data.flag] = true;
+            tryVerify(() => center(sw) === 16);
+            mousePress(sw, 16, 24);
+            compare(center(sw), 16);
+            mouseMove(sw, 40, 24, 20);
+            const repeated = center(sw);
+            compare(sw.calls, 0);
+            mouseRelease(sw, 40, 24);
+            compare(sw.calls, 1);
+            verify(sw.checked);
+            compare(repeated, dragged);
+            tryVerify(() => center(sw) === 36);
+        }
         function test_cancelAndRapid() {
             const sw = make(), h = part(sw, "Thumb");
             mousePress(sw, 16, 24); mouseMove(sw, 40, 24, 20);
