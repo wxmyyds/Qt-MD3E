@@ -33,7 +33,9 @@ for file in "$source_dir"/*/*.qml; do
         ln -sr "$file" "$stage/$name.qml"
     fi
     if [[ $component == "$name" ]]; then
-        entries+=("$name 1.0 $name.qml")
+        prefix=
+        if grep -q '^pragma Singleton$' "$file"; then prefix='singleton '; fi
+        entries+=("$prefix$name 1.0 $name.qml")
     else
         entries+=("internal $name $name.qml")
     fi

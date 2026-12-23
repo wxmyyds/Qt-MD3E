@@ -205,6 +205,13 @@ ScrollView {
         property bool showDivider: true
         property int sheetWidth: 256
     }
+    readonly property QtObject snackbar: QtObject {
+        property string action: "undo"
+        property bool twoLines: false
+        property bool withDismissAction: true
+        property bool rtl: false
+        readonly property bool busy: snackbarLoader.item?.pendingCount > 0
+    }
     readonly property QtObject slider: QtObject {
         property string size: "extraSmall"
         property bool discrete: false
@@ -1254,6 +1261,14 @@ ScrollView {
             width: parent.width
             visible: root.pageId === "SideSheet"
             settings: root.sideSheet
+        }
+
+        Loader {
+            id: snackbarLoader
+            width: parent.width
+            active: root.pageId === "Snackbar"
+            visible: active
+            sourceComponent: SnackbarExample { settings: root.snackbar }
         }
 
         SliderExample {
