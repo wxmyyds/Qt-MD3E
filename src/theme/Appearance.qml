@@ -550,6 +550,39 @@ QtObject {
         property real draggedElevation: 8
     }
 
+    readonly property QtObject tabs: QtObject {
+        property real height: 48
+        property real stackedHeight: 64
+        property real iconSize: 24
+        property real inlineSpacing: 8
+        property real horizontalPadding: 16
+        property real edgePadding: 52
+        property real minTabWidth: 90
+        property real indicatorInset: 2
+        property real minIndicatorWidth: 24
+        property real primaryIndicatorHeight: 3
+        property real primaryIndicatorRadius: 3
+        property real secondaryIndicatorHeight: 2
+        property real focusThickness: 3
+        property real focusInset: 3
+        property real focusRadius: 12
+        property QtObject typography: Typography.titleSmall
+        property real lineHeight: 20
+        property color containerColor: Theme.colors.surface
+        property color primaryContentColor: Theme.colors.primary
+        property color secondaryContentColor: Theme.colors.onSurface
+        property color inactiveColor: Theme.colors.onSurfaceVariant
+        property color interactionColor: Theme.colors.onSurface
+        property color indicatorColor: Theme.colors.primary
+        property color focusColor: Theme.colors.secondary
+        property color dividerColor: Theme.colors.surfaceContainerHighest
+        property color disabledColor: Theme.colors.onSurface
+        property real disabledOpacity: 0.38
+        property QtObject spatialMotion: root.defaultSpatial
+        property QtObject selectMotion: root.animation.expressiveDefaultEffects
+        property QtObject deselectMotion: root.animation.expressiveFastEffects
+    }
+
     readonly property QtObject switchControl: QtObject {
         property real minimumTarget: 48
         property real trackWidth: 52
@@ -745,6 +778,9 @@ QtObject {
             }
             return points;
         }
+    }
+    readonly property MotionSpring defaultSpatial: MotionSpring {
+        stiffness: 380; dampingRatio: 0.8; duration: root.durations.expressiveDefaultSpatial
     }
     readonly property MotionSpring fastSpatial: MotionSpring {
         stiffness: 800; dampingRatio: 0.6; duration: root.durations.expressiveFastSpatial

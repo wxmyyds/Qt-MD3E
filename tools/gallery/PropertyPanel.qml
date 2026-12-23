@@ -39,6 +39,7 @@ ColumnLayout {
     required property QtObject progressIndicator
     required property QtObject navigationBar
     required property QtObject navigationRail
+    required property QtObject tabs
     required property QtObject search
     required property QtObject appBar
     required property QtObject bottomSheet
@@ -1149,6 +1150,42 @@ ColumnLayout {
                 checkable: true
                 checked: root.bottomSheet[modelData]
                 onToggled: root.bottomSheet[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Tabs"
+        Layout.fillWidth: true
+        spacing: 6
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: ["滚动栏首项", "滚动栏末项"]
+                delegate: MD3EComponents.Button {
+                    required property int index
+                    required property string modelData
+                    objectName: index === 0 ? "tabs-first" : "tabs-last"
+                    Layout.fillWidth: true
+                    text: modelData
+                    size: "extraSmall"
+                    variant: "tonal"
+                    enabled: root.tabs.enabled
+                    onClicked: root.tabs.jumpToEdge(index === 1)
+                }
+            }
+        }
+        Repeater {
+            model: ["showBadge", "disableSecond", "enabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "tabs-" + modelData
+                Layout.fillWidth: true
+                text: ["显示票夹徽标", "禁用第 2 项", "启用", "从右向左（RTL）"][index]
+                checkable: true
+                checked: root.tabs[modelData]
+                onToggled: root.tabs[modelData] = checked
             }
         }
     }

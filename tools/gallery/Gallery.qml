@@ -39,6 +39,7 @@ Rectangle {
         { id: "ProgressIndicator", name: "Progress indicators", label: "进度指示器" },
         { id: "NavigationBar", name: "Navigation bar", label: "导航栏" },
         { id: "NavigationRail", name: "Navigation rail", label: "导航轨" },
+        { id: "Tabs", name: "Tabs", label: "选项卡" },
         { id: "Search", name: "Search", label: "搜索" },
         { id: "AppBar", name: "App bars", label: "应用栏" },
         { id: "BottomSheet", name: "Bottom sheets", label: "底部面板" },
@@ -256,6 +257,7 @@ Rectangle {
                         progressIndicator: componentPage.progressIndicator
                         navigationBar: componentPage.navigationBar
                         navigationRail: componentPage.navigationRail
+                        tabs: componentPage.tabs
                         search: componentPage.search
                         appBar: componentPage.appBar
                         bottomSheet: componentPage.bottomSheet
