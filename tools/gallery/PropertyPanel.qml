@@ -42,6 +42,7 @@ ColumnLayout {
     required property QtObject appBar
     required property QtObject bottomSheet
     required property QtObject sideSheet
+    required property QtObject slider
 
     spacing: 10
 
@@ -976,6 +977,48 @@ ColumnLayout {
                 checkable: true
                 checked: root.chip[modelData]
                 onToggled: root.chip[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Slider"
+        Layout.fillWidth: true
+        spacing: 6
+
+        Text {
+            text: "尺寸"
+            color: Theme.colors.onSurfaceVariant
+            font.family: Typography.bodyMedium.family
+            font.pixelSize: Typography.bodyMedium.pixelSize
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: ["extraSmall", "small", "medium", "large", "extraLarge"]
+                delegate: MD3EComponents.Button {
+                    required property string modelData
+                    objectName: "slider-size-" + modelData
+                    text: root.optionLabels[modelData]
+                    size: "extraSmall"
+                    variant: root.slider.size === modelData ? "tonal" : "text"
+                    onClicked: root.slider.size = modelData
+                }
+            }
+        }
+        Repeater {
+            model: ["discrete", "showValueIndicator", "showStopIndicator", "insetIcon", "enabled", "rtl"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "slider-" + modelData
+                Layout.fillWidth: true
+                text: ["步进刻度", "数值气泡", "终点止点", "内嵌图标（M/L/XL）", "启用", "从右向左（RTL）"][index]
+                size: "extraSmall"
+                checkable: true
+                checked: root.slider[modelData]
+                onToggled: root.slider[modelData] = checked
             }
         }
     }
