@@ -110,7 +110,7 @@ Rectangle {
         function test_geometry(data) {
             Theme.setThemeMode(data.tag);
             const bar = make(fixed), days = make(secondary);
-            compare(bar.height, 64);
+            compare(bar.height, 72);
             compare(bar.containerColor, Theme.colors.surface);
             compare(bar.Accessible.role, Accessible.PageTabList);
             const first = entry(bar, 0), second = entry(bar, 1);
@@ -121,21 +121,21 @@ Rectangle {
             compare(label.lineHeight, 20);
             compare(icon.width, 24);
             compare(icon.color.toString(), Theme.colors.primary.toString());
-            compare(get(second, "tabLabel").item.color.toString(), Theme.colors.onSurfaceVariant.toString());
+            compare(get(second, "tabLabel").item.color.toString(), Theme.colors.primary.toString());
             const mark = get(bar, "tabIndicator"), line = get(bar, "tabDivider");
             compare(mark.width, 24);
             compare(mark.x, 58);
             compare(mark.height, 3);
             compare(mark.item.topLeftRadius, 3);
             compare(mark.item.bottomLeftRadius, 0);
-            compare(line.item.color, Theme.colors.surfaceContainerHighest);
+            compare(line.item.color, Theme.colors.outlineVariant);
             compare(line.height, 1);
             compare(days.height, 48);
             const inline = entry(days, 1), symbol = get(inline, "tabIcon"), title = get(inline, "tabLabel");
             fuzzyCompare(title.x - symbol.x - symbol.width, 8, 0.01);
             tryVerify(() => title.item.color.toString() === Theme.colors.onSurface.toString());
             const full = get(days, "tabIndicator");
-            compare(full.height, 2);
+            compare(full.height, 3);
             compare(full.x, 165.5);
             compare(full.width, 165.5);
             compare(full.item.color, Theme.colors.primary);
@@ -145,12 +145,8 @@ Rectangle {
             verify(input.Accessible.selected);
             waitForRendering(bar);
             const pixels = grabImage(bar);
-            compare(pixels.pixel(70, 62).toString(), Theme.colors.primary.toString());
-            // The final row touches the antialiased edge on OpenGL.
-            const edge = pixels.pixel(70, 63);
-            for (const channel of ["r", "g", "b"])
-                fuzzyCompare(edge[channel], Theme.colors.primary[channel], 0.015);
-            compare(pixels.pixel(120, 63).toString(), Theme.colors.surfaceContainerHighest.toString());
+            compare(pixels.pixel(70, 70).toString(), Theme.colors.primary.toString());
+            compare(pixels.pixel(120, 71).toString(), Theme.colors.outlineVariant.toString());
         }
         function test_controlled() {
             const bar = make(fixed, {accept: false}), tab = entry(bar, 1);
@@ -158,7 +154,7 @@ Rectangle {
             tryCompare(tab.interactionSource, "hovered", true);
             mousePress(tab, 40, 22);
             verify(tab.interactionSource.pressed && get(tab, "tabRipple").active);
-            compare(get(tab, "tabState").activeState, "pressed");
+            compare(get(tab, "tabState").activeState, "hovered");
             mouseRelease(tab, 40, 22);
             compare(bar.clicks, 1);
             compare(bar.selectedTabIndex, 0);
@@ -201,7 +197,7 @@ Rectangle {
         }
         function test_motion() {
             const bar = make(fixed), mark = get(bar, "tabIndicator");
-            const target = get(entry(bar, 1), "tabLabel").item.implicitWidth - 4;
+            const target = get(entry(bar, 1), "tabLabel").item.implicitWidth;
             bar.selectedTabIndex = 1;
             tryVerify(() => mark.x > 58 && mark.x < 160 && mark.width > 24 && mark.width < target);
             bar.selectedTabIndex = 2;
@@ -217,7 +213,7 @@ Rectangle {
             verify(!get(bar, "tabDivider").item);
             const tab = entry(bar, 0);
             tab.content = custom;
-            tryCompare(mark, "width", 71);
+            tryCompare(mark, "width", 75);
             compare(get(tab, "customRoot").color.toString(), "#ff0000");
             const longLabel = get(entry(bar, 1), "tabLabel").item;
             longLabel.text = "Recent trips and planned journeys with multiple stops";
@@ -225,7 +221,7 @@ Rectangle {
             tryCompare(longLabel, "lineCount", 2);
             verify(longLabel.truncated);
             bar.selectedTabIndex = 1;
-            tryCompare(mark, "width", longLabel.width - 4);
+            tryCompare(mark, "width", longLabel.width);
             compare(mark.position.contentWidth, longLabel.width);
             bar.selectedTabIndex = -1;
             verify(!mark.visible);

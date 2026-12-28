@@ -32,18 +32,18 @@ Item {
         function selectAnotherCity(panel) {
             const destination = get("bottomSheetDestination");
             const first = get("bottomSheetCity-0", panel);
-            const city = destination.text.includes(first.text) ? get("bottomSheetCity-1", panel) : first;
+            const city = destination.text.includes(first.modelData) ? get("bottomSheetCity-1", panel) : first;
             mouseClick(city);
-            verify(destination.text.includes(city.text));
+            verify(destination.text.includes(city.modelData));
         }
 
         function cleanup() {
             gallery.currentId = "BottomSheet";
             const settings = get("componentPage").bottomSheet;
             settings.variant = "standard";
-            const controller = get("standardBottomSheet").state;
+            const controller = get("standardBottomSheet").sheetState;
             controller.hide();
-            waitForState(controller, M.SheetState.Hidden);
+            waitForState(controller, M.SheetValue.Hidden);
             settings.longContent = false;
             settings.withHandle = true;
             settings.gesturesEnabled = true;
@@ -58,10 +58,10 @@ Item {
             verify(sheet instanceof M.BottomSheet);
             compare(sheet.height, 420);
             compare(sheet.width, preview.width);
-            compare(sheet.state.currentValue, M.SheetState.Hidden);
+            compare(sheet.sheetState.currentValue, M.SheetValue.Hidden);
             verify(sheet.gesturesEnabled);
             mouseClick(get("openBottomSheet"));
-            waitForState(sheet.state, M.SheetState.PartiallyExpanded);
+            waitForState(sheet.sheetState, M.SheetValue.PartiallyExpanded);
             const panel = get("sheetPanel", sheet);
             verify(panel.visible && panel.width <= preview.width);
             verify(panel.mapToItem(preview, 0, 0).y > 0);
@@ -73,7 +73,7 @@ Item {
             verify(panel.visible);
             selectAnotherCity(panel);
             mouseClick(get("bottomSheetClose", sheet));
-            waitForState(sheet.state, M.SheetState.Hidden);
+            waitForState(sheet.sheetState, M.SheetValue.Hidden);
         }
 
         function test_buttonsWithoutGestures_data() {
@@ -93,8 +93,8 @@ Item {
             verify(sheet instanceof (modal ? M.ModalBottomSheet : M.BottomSheet));
             verify(!sheet.dragHandle);
             verify(!(modal ? sheet.sheetGesturesEnabled : sheet.gesturesEnabled));
-            const controller = modal ? sheet.sheetState : sheet.state;
-            waitForState(controller, M.SheetState.PartiallyExpanded);
+            const controller = sheet.sheetState;
+            waitForState(controller, M.SheetValue.PartiallyExpanded);
             const panel = get("sheetPanel", modal ? scene.Overlay.overlay : sheet);
             const title = get("bottomSheetTitle", panel);
             compare(title.effectiveHorizontalAlignment, Text.AlignRight);
@@ -103,16 +103,16 @@ Item {
             const close = get("bottomSheetClose", panel);
             verify(expand.x > close.x);
             mouseClick(expand);
-            waitForState(controller, M.SheetState.Expanded);
+            waitForState(controller, M.SheetValue.Expanded);
             const scroll = get("sheetScroll", panel);
             verify(scroll.contentHeight > scroll.height);
             mouseClick(expand);
-            waitForState(controller, M.SheetState.PartiallyExpanded);
+            waitForState(controller, M.SheetValue.PartiallyExpanded);
             mouseClick(close);
             if (modal)
                 tryCompare(loader, "active", false);
             else
-                waitForState(controller, M.SheetState.Hidden);
+                waitForState(controller, M.SheetValue.Hidden);
         }
 
         function test_keyboardDismiss() {
@@ -120,7 +120,7 @@ Item {
             const opener = get("openBottomSheet"), loader = get("modalBottomSheetLoader");
             opener.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Space);
-            waitForState(loader.item.sheetState, M.SheetState.PartiallyExpanded);
+            waitForState(loader.item.sheetState, M.SheetValue.PartiallyExpanded);
             verify(get("sheetHandle", scene.Overlay.overlay).visualFocus);
             keyClick(Qt.Key_Escape);
             tryCompare(loader, "active", false);
@@ -133,7 +133,7 @@ Item {
             const previous = destination.text;
             mouseClick(get("openBottomSheet"));
             const overlay = scene.Overlay.overlay;
-            waitForState(loader.item.sheetState, M.SheetState.PartiallyExpanded);
+            waitForState(loader.item.sheetState, M.SheetValue.PartiallyExpanded);
             const scrim = get("sheetScrim", overlay);
             verify(scrim.visible);
             compare(scrim.width, scene.width);
@@ -143,7 +143,7 @@ Item {
             compare(destination.text, previous);
             verify(get("openBottomSheet").activeFocus && !get("openBottomSheet").visualFocus);
             mouseClick(get("openBottomSheet"));
-            waitForState(loader.item.sheetState, M.SheetState.PartiallyExpanded);
+            waitForState(loader.item.sheetState, M.SheetValue.PartiallyExpanded);
             const panel = get("sheetPanel", overlay);
             selectAnotherCity(panel);
             mouseClick(get("bottomSheetClose", panel));

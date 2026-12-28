@@ -2,6 +2,8 @@
 
 [组件总览](../components.md) · [概览](https://m3.material.io/components/app-bars/overview) · [指南](https://m3.material.io/components/app-bars/guidelines) · [规格](https://m3.material.io/components/app-bars/specs) · [无障碍](https://m3.material.io/components/app-bars/accessibility) · [源码](../../src/components/TopAppBarState/TopAppBarState.qml)
 
+![宿主示例：中、大型应用栏展开与收起](../screenshots/TopAppBar/Flexible.png)
+
 Compose Material 3 1.5.0 的非可视状态，传给 [滚动行为](TopAppBarDefaults.md) 的 `state`。独立声明可在重新创建应用栏时保留状态。它不绘制、获取焦点或单独播报。
 
 - `initialHeightOffsetLimit` 默认是负的最大实数，`initialHeightOffset`、`initialContentOffset` 默认 0。

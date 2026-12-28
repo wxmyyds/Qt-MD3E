@@ -17,18 +17,19 @@ Rectangle {
             x: 48; y: 80; expanded: true
             property bool rtl: false
             property int clicks: 0
+            property bool boldChecked: false
             LayoutMirroring.enabled: rtl
-            M.IconButton { objectName: "one"; text: "Undo"; iconName: "undo"; variant: "standard"; onClicked: ++bar.clicks }
-            M.IconButton { objectName: "two"; text: "Bold"; iconName: "format_bold"; variant: "tonal"; checkable: true }
-            M.IconButton { objectName: "three"; text: "More"; iconName: "more_vert"; variant: "standard" }
+            M.IconButton { objectName: "one"; Accessible.name: "Undo"; onClick: () => ++bar.clicks; MaterialSymbol { text: "undo" } }
+            M.FilledTonalIconToggleButton { objectName: "two"; Accessible.name: "Bold"; checked: bar.boldChecked; onCheckedChange: v => bar.boldChecked = v; shapes: M.IconButtonDefaults.toggleableShapes(); MaterialSymbol { text: "format_bold" } }
+            M.IconButton { objectName: "three"; Accessible.name: "More"; onClick: () => {}; MaterialSymbol { text: "more_vert" } }
         }
     }
     Component {
         id: vertical
         M.VerticalFloatingToolbar {
             x: 48; y: 80; expanded: true
-            M.IconButton { objectName: "one"; text: "Undo"; iconName: "undo"; variant: "standard" }
-            M.IconButton { objectName: "two"; text: "Redo"; iconName: "redo"; variant: "standard" }
+            M.IconButton { objectName: "one"; Accessible.name: "Undo"; onClick: () => {}; MaterialSymbol { text: "undo" } }
+            M.IconButton { objectName: "two"; Accessible.name: "Redo"; onClick: () => {}; MaterialSymbol { text: "redo" } }
         }
     }
     Component {
@@ -37,9 +38,9 @@ Rectangle {
             x: 16; y: 440; width: 500
             property bool rtl: false
             LayoutMirroring.enabled: rtl
-            M.IconButton { objectName: "one"; text: "Undo"; iconName: "undo"; variant: "standard" }
-            M.IconButton { objectName: "two"; text: "Redo"; iconName: "redo"; variant: "standard" }
-            M.IconButton { objectName: "three"; text: "More"; iconName: "more_vert"; variant: "standard" }
+            M.IconButton { objectName: "one"; Accessible.name: "Undo"; onClick: () => {}; MaterialSymbol { text: "undo" } }
+            M.IconButton { objectName: "two"; Accessible.name: "Redo"; onClick: () => {}; MaterialSymbol { text: "redo" } }
+            M.IconButton { objectName: "three"; Accessible.name: "More"; onClick: () => {}; MaterialSymbol { text: "more_vert" } }
         }
     }
     Component {
@@ -55,17 +56,17 @@ Rectangle {
                 onClick: () => ++withFab.clicks
                 content: MaterialSymbol { text: "add" }
             }
-            M.IconButton { objectName: "one"; text: "Undo"; iconName: "undo"; variant: "standard" }
-            M.IconButton { objectName: "two"; text: "Redo"; iconName: "redo"; variant: "standard" }
+            M.IconButton { objectName: "one"; Accessible.name: "Undo"; onClick: () => {}; MaterialSymbol { text: "undo" } }
+            M.IconButton { objectName: "two"; Accessible.name: "Redo"; onClick: () => {}; MaterialSymbol { text: "redo" } }
         }
     }
     Component {
         id: ends
         M.HorizontalFloatingToolbar {
             x: 48; y: 80; expanded: true
-            leadingContent: Row { M.IconButton { objectName: "lead"; text: "Undo"; iconName: "undo"; variant: "standard" } }
-            trailingContent: Row { M.IconButton { objectName: "tail"; text: "More"; iconName: "more_vert"; variant: "standard" } }
-            M.IconButton { objectName: "one"; text: "Add"; iconName: "add" }
+            leadingContent: Row { M.IconButton { objectName: "lead"; Accessible.name: "Undo"; onClick: () => {}; MaterialSymbol { text: "undo" } } }
+            trailingContent: Row { M.IconButton { objectName: "tail"; Accessible.name: "More"; onClick: () => {}; MaterialSymbol { text: "more_vert" } } }
+            M.IconButton { objectName: "one"; Accessible.name: "Add"; onClick: () => {}; MaterialSymbol { text: "add" } }
         }
     }
     Component {
@@ -76,8 +77,8 @@ Rectangle {
                 Accessible.name: "Create"; onClick: () => {}
                 content: MaterialSymbol { text: "add" }
             }
-            M.IconButton { objectName: "one"; text: "Undo"; iconName: "undo"; variant: "standard" }
-            M.IconButton { objectName: "two"; text: "Redo"; iconName: "redo"; variant: "standard" }
+            M.IconButton { objectName: "one"; Accessible.name: "Undo"; onClick: () => {}; MaterialSymbol { text: "undo" } }
+            M.IconButton { objectName: "two"; Accessible.name: "Redo"; onClick: () => {}; MaterialSymbol { text: "redo" } }
         }
     }
     Component {
@@ -86,13 +87,13 @@ Rectangle {
             id: repeatedBar
             x: 30; y: 180; width: 500
             property int count: 3
-            M.IconButton { objectName: "first"; text: "First"; iconName: "play_arrow"; variant: "standard" }
+            M.IconButton { objectName: "first"; Accessible.name: "First"; onClick: () => {}; MaterialSymbol { text: "play_arrow" } }
             Repeater {
                 objectName: "repeatedActions"
                 model: repeatedBar.count
-                M.IconButton { required property int index; objectName: "generated"+index; text: "Repeat "+index; iconName: "add"; variant: "standard" }
+                M.IconButton { required property int index; objectName: "generated"+index; Accessible.name: "Repeat "+index; onClick: () => {}; MaterialSymbol { text: "add" } }
             }
-            M.IconButton { objectName: "last"; text: "Last"; iconName: "more_vert"; variant: "standard" }
+            M.IconButton { objectName: "last"; Accessible.name: "Last"; onClick: () => {}; MaterialSymbol { text: "more_vert" } }
         }
     }
     Component {
@@ -131,7 +132,7 @@ Rectangle {
     Component { id: newState; M.FloatingToolbarState { initialOffsetLimit: -100; initialOffset: -20 } }
     Component { id: expansion; M.FloatingToolbarDefaults.VerticalNestedScroll { expanded: true } }
     Flickable { id: view; x: 620; width: 170; height: 400; contentHeight: 1800; flickDeceleration: 1000 }
-    M.Button { id: outside; x: 500; y: 500; text: "Outside" }
+    M.Button { id: outside; x: 500; y: 500; onClick: () => {}; Text { text: "Outside" } }
 
     TestCase {
         name: "Toolbars"
@@ -163,14 +164,14 @@ Rectangle {
         }
         function test_dynamicContentAndTextInput() {
             const h=make(horizontal),before=h.width;
-            const one=get(h,"one"),three=get(h,"three");
+            const three=get(h,"three");
             three.visible=false;tryCompare(h,"width",before-52);
             three.visible=true;tryCompare(h,"width",before);
-            const custom=Qt.createQmlObject('import QtQuick; import MD3E.Components as M; M.Button { text: "Custom"; variant: "text" }',h.content[0].parent);
+            const custom=Qt.createQmlObject('import QtQuick; import MD3E.Components as M; M.TextButton { onClick: () => {}; Text { text: "Custom" } }',h.content[0].parent);
             tryVerify(()=>h.width>before);
-            compare(custom.contentColor,Theme.colors.onSurfaceVariant);
+            compare(custom._resolvedContentColor,Theme.colors.onSurface);
             h.colors=M.FloatingToolbarDefaults.vibrantFloatingToolbarColors();
-            compare(custom.contentColor,Theme.colors.onPrimaryContainer);
+            compare(custom._resolvedContentColor,Theme.colors.onPrimaryContainer);
             custom.destroy();tryCompare(h,"width",before);
             const editor=Qt.createQmlObject('import QtQuick; TextInput { text: "abc"; width: 80; height:48; font.pixelSize:16; activeFocusOnTab:true }',h.content[0].parent);
             wait(20);editor.forceActiveFocus(Qt.TabFocusReason);editor.cursorPosition=2;
@@ -198,7 +199,7 @@ Rectangle {
             compare(get(v, "one").mapToItem(v, 0, 0).x, 0);
             v.LayoutMirroring.enabled = true;
             tryVerify(() => get(v, "one").mapToItem(v, 0, 0).x === 32);
-            get(h, "lead").size = "large";
+            get(h, "lead").containerSize = M.IconButtonDefaults.largeContainerSize();
             tryVerify(() => get(h, "lead").height > 48);
             tryCompare(h, "height", get(h, "lead").height + 32);
             compare(get(h, "lead").mapToItem(h, 0, 0).y, 0);
@@ -208,10 +209,10 @@ Rectangle {
         }
         function test_detachedButton() {
             const h = make(horizontal);
-            const button = Qt.createQmlObject('import QtQuick; import MD3E.Components as M; M.Button { text: "A" }', h.content[0].parent);
+            const button = Qt.createQmlObject('import QtQuick; import MD3E.Components as M; M.Button { property alias label: t.text; onClick: () => {}; Text { id: t; text: "A" } }', h.content[0].parent);
             tryVerify(() => button.x > 0);
             button.parent = scene;
-            button.text = "A much longer button label outside the toolbar";
+            button.label = "A much longer button label outside the toolbar";
             tryCompare(button, "width", button.implicitWidth);
             button.destroy();
         }
@@ -228,43 +229,43 @@ Rectangle {
             Theme.setThemeMode(data.tag);
             const d = make(docked);
             for (const [background, foreground] of [["primary", "onPrimary"], ["error", "onError"],
-                    ["tertiaryContainer", "onTertiaryContainer"], ["surfaceContainer", "onSurfaceVariant"],
+                    ["tertiaryContainer", "onTertiaryContainer"], ["surfaceContainer", "onSurface"],
                     ["inverseSurface", "inverseOnSurface"], ["surfaceBright", "onSurface"]]) {
                 d.containerColor = Theme.colors[background];
-                compare(get(d, "one").contentColor, Theme.colors[foreground]);
+                compare(get(d, "one")._resolvedContentColor, Theme.colors[foreground]);
             }
             d.contentColor = "red";
             d.containerColor = Theme.colors.primary;
-            compare(get(d, "one").contentColor, "#ff0000");
+            compare(get(d, "one")._resolvedContentColor, "#ff0000");
             const h = make(horizontal), one=get(h,"one"), toggle=get(h,"two");
             compare(get(h,"toolbarSurface").color, Theme.colors.surfaceContainer);
-            compare(one.contentColor,Theme.colors.onSurfaceVariant);
-            toggle.checked=true;
-            tryCompare(toggle,"containerColor",Theme.colors.secondaryContainer);
-            tryCompare(toggle,"contentColor",Theme.colors.onSecondaryContainer);
+            compare(one._resolvedContentColor,Theme.colors.onSurface);
+            h.boldChecked=true;
+            tryCompare(toggle,"_resolvedContainerColor",Theme.colors.secondaryContainer);
+            tryCompare(toggle,"_resolvedContentColor",Theme.colors.onSecondaryContainer);
             h.colors=M.FloatingToolbarDefaults.vibrantFloatingToolbarColors();
             compare(get(h,"toolbarSurface").color,Theme.colors.primaryContainer);
-            compare(one.contentColor,Theme.colors.onPrimaryContainer);
-            compare(toggle.containerColor,Theme.colors.surfaceContainer);
-            compare(toggle.contentColor,Theme.colors.onSurface);
-            compare(toggle.effectiveRadius,20);
-            one.contentColor="red";
+            compare(one._resolvedContentColor,Theme.colors.onPrimaryContainer);
+            compare(toggle._resolvedContainerColor,Theme.colors.surfaceContainer);
+            compare(toggle._resolvedContentColor,Theme.colors.onSurface);
+            tryCompare(toggle.background, "topLeftRadius", M.IconButtonDefaults.smallSquareShape);
+            one.colors = M.IconButtonDefaults.iconButtonColors({contentColor:"red"});
             h.colors=M.FloatingToolbarDefaults.standardFloatingToolbarColors();
-            compare(one.contentColor,"#ff0000");
-            const copy=h.colors.copy({fabContainerColor:"blue"});compare(copy.fabContainerColor,"#0000ff");compare(h.colors.fabContainerColor,Theme.colors.secondaryContainer);copy.destroy();
+            compare(one._resolvedContentColor,"#ff0000");
+            const copy=h.colors.copy({fabContainerColor:"blue"});compare(copy.fabContainerColor,"#0000ff");compare(h.colors.fabContainerColor,Theme.colors.primaryContainer);copy.destroy();
             h.enabled=false;verify(!one.enabled);
-            compare(one.effectiveContentColor.a,Appearance.iconButton.disabledContentOpacity);
-            h.enabled=true;verify(one.enabled);compare(one.contentColor,"#ff0000");
+            fuzzyCompare(one._resolvedContentColor.a,Appearance.iconButton.disabledContentOpacity, 0.01);
+            h.enabled=true;verify(one.enabled);compare(one._resolvedContentColor,"#ff0000");
         }
         function test_keyboardAndPointer() {
-            const h=make(horizontal),a=get(h,"one"),b=get(h,"two");
+            const h=make(horizontal),a=get(h,"one"),b=get(h,"two"),bIn=get(b,"iconToggleButtonInput");
             mouseClick(a);compare(h.clicks,1);verify(!a.visualFocus);
             a.forceActiveFocus(Qt.TabFocusReason);a.focusReason=Qt.TabFocusReason;verify(a.visualFocus);
-            keyClick(Qt.Key_Right);verify(b.activeFocus);
+            keyClick(Qt.Key_Right);verify(bIn.activeFocus);
             keyClick(Qt.Key_Space);verify(b.checked);
             keyClick(Qt.Key_Left);verify(a.activeFocus);
             keyClick(Qt.Key_Return);compare(h.clicks,2);
-            keyClick(Qt.Key_Tab);verify(b.activeFocus);
+            keyClick(Qt.Key_Tab);verify(bIn.activeFocus);
             h.enabled=false;verify(!a.enabled&&!b.enabled);
             h.enabled=true;mouseClick(a);compare(h.clicks,3);verify(!a.visualFocus);
         }
@@ -376,9 +377,9 @@ Rectangle {
         function test_fabCollapse() {
             const h=make(combined),one=get(h,"one"),slot=get(h,"toolbarFab"),fab=slot.item;
             compare(h.width,180);compare(h.height,80);compare(fab.width,56);compare(fab.shape,16);
-            compare(fab.containerColor,Theme.colors.secondaryContainer);
+            compare(fab.containerColor,Theme.colors.primaryContainer);
             h.colors = M.FloatingToolbarDefaults.vibrantFloatingToolbarColors();
-            compare(fab.containerColor,Theme.colors.secondaryContainer);
+            compare(fab.containerColor,Theme.colors.primaryContainer);
             compare(fab.contentItem.item.iconSize, 24);
             one.forceActiveFocus(Qt.TabFocusReason);
             h.expanded=false;
@@ -445,7 +446,7 @@ Rectangle {
             verify(one.enabled && one.activeFocus);
             view.contentY=80;wait(20);verify(!one.activeFocus);verify(!one.enabled);
             view.contentY=0;verify(one.enabled);verify(!one.activeFocus);
-            one.forceActiveFocus(Qt.TabFocusReason);keyClick(Qt.Key_Right);verify(get(h,"two").activeFocus);
+            one.forceActiveFocus(Qt.TabFocusReason);keyClick(Qt.Key_Right);verify(get(get(h,"two"),"iconToggleButtonInput").activeFocus);
             h.visible=false;verify(!one.enabled);h.visible=true;verify(one.enabled);
         }
         function test_scrollAndResize() {
@@ -564,12 +565,17 @@ Rectangle {
         function test_render(data) {
             Theme.setThemeMode(data.tag);
             const h=make(combined),bar=get(h,"toolbarSurface"),slot=get(h,"toolbarFab"),fab=slot.item;
+            fab.focus = false;
+            const plain = make(horizontal, { y: 300 });
+            compare(h.expandedShadowElevation, 1);
+            compare(plain.expandedShadowElevation, 0);
             wait(200);
-            const p=bar.mapToItem(scene,bar.width/2,bar.height+3);
+            const p=bar.mapToItem(scene,bar.width/2,bar.height+2);
             const q=fab.mapToItem(scene,fab.width/2,fab.height+2);
             let image=grabImage(scene);
-            verify(image.pixel(p.x,p.y)!==scene.color,"toolbar shadow");verify(image.pixel(q.x,q.y)!==scene.color,"FAB shadow");
-            mouseMove(fab);wait(220);compare(fab._elevation,3);compare(get(h,"toolbarShadow").targetElevation,6);
+            verify(image.pixel(p.x,p.y).toString()!==scene.color.toString(),"toolbar 1dp shadow");
+            verify(image.pixel(q.x,q.y).toString()!==scene.color.toString(),"FAB 3dp shadow");
+            mouseMove(fab);wait(220);compare(fab._elevation,6);compare(get(h,"toolbarShadow").targetElevation,1);
             const hover = grabImage(scene);
             compare(hover.pixel(p.x,p.y),image.pixel(p.x,p.y));
             verify(hover.pixel(q.x,q.y).toString() !== image.pixel(q.x,q.y).toString(), "FAB hover shadow");

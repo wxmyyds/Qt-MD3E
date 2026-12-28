@@ -1,23 +1,31 @@
 # TextFieldColors 文本框配色
 
-[TextField](TextField.md) 与 [OutlinedTextField](OutlinedTextField.md) 共用的非可视对象。直接构造使用填充式默认值；描边式使用 [OutlinedTextFieldDefaults](OutlinedTextFieldDefaults.md).tonalColors()。copy(overrides = {}) 复制当前值并覆盖指定属性，不修改原对象。
+[组件总览](../components.md) · [概览](https://m3.material.io/components/text-fields/overview) · [指南](https://m3.material.io/components/text-fields/guidelines) · [规格](https://m3.material.io/components/text-fields/specs) · [无障碍](https://m3.material.io/components/text-fields/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [Compose 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [QML 源码](../../src/components/TextFieldColors/TextFieldColors.qml)
 
-属性名为状态前缀 + 角色 + Color，例如 focusedTextColor、errorSupportingTextColor。优先级依次为 disabled、error、focused、unfocused。颜色过渡 150 ms；布局、键盘和无障碍由宿主处理。
+[TextField](TextField.md) 与 [OutlinedTextField](OutlinedTextField.md) 共用的非可视对象。填充式由 [TextFieldDefaults.colors()](TextFieldDefaults.md) 创建，描边式由 [OutlinedTextFieldDefaults.colors()](OutlinedTextFieldDefaults.md) 创建。`copy(overrides = {})` 复制当前值并覆盖指定属性，不修改原对象。
 
-| 角色 | 常规和聚焦 | 错误 |
-| --- | --- | --- |
-| Text、Prefix、Suffix | onSurface | onSurface |
-| LeadingIcon、Placeholder | onSurfaceVariant | onSurfaceVariant |
-| Label、TrailingIcon | onSurfaceVariant | 填充式 onErrorContainer，描边式 error |
-| SupportingText | onSurfaceVariant | error |
-| Container | 填充式 surfaceContainer，描边式透明 | 填充式 errorContainer，描边式透明 |
-| Indicator | 填充式透明，描边式 outlineVariant | 填充式透明，描边式 error |
+## 标准配色
 
-填充式错误容器内的标签和尾图标采用 onErrorContainer，而不是令牌中的 error，以满足标签 4.5:1、图标 3:1 的对比度要求。框外的错误说明仍用 error。使用框外标签时可通过 errorLabelColor 单独指定 error。自定义配色需对实际背景重新核验对比度。
+40 个状态字段名为「状态前缀 + 角色 + Color」，例如 `focusedTextColor`、`errorSupportingTextColor`。优先级为 `disabled`、`error`、`focused`、`unfocused`。颜色过渡 150 ms。以下为默认主题角色：
 
-禁用时填充底色为 onSurface 10%，文字、图标及描边为 onSurface 38%。cursorColor 为 primary，errorCursorColor 为 error。textSelectionColors 包含 backgroundColor 和 handleColor，默认 primaryContainer 和 primary；Qt 编辑器使用选区底色，选中文字取主题 onPrimaryContainer，不自绘选择手柄。常规悬停状态层用 onSurface，错误悬停状态层用 onError。
+| 角色 | 未聚焦 | 聚焦 | 错误 |
+| --- | --- | --- | --- |
+| Text | onSurface | onSurface | onSurface |
+| Prefix、Suffix、LeadingIcon、Placeholder | onSurfaceVariant | onSurfaceVariant | onSurfaceVariant |
+| Label | onSurfaceVariant | primary | error |
+| TrailingIcon、SupportingText | onSurfaceVariant | onSurfaceVariant | error |
+| Container | 填充式 surfaceContainerHighest、描边式透明 | 同左 | 同左 |
+| Indicator | 填充式 onSurfaceVariant、描边式 outline | primary | error |
 
-## 示例
+禁用时底色为 `onSurface` 的 4%（描边式透明），文字、图标与填充式底线为 `onSurface` 的 38%，描边式边框为 `onSurface` 的 12%。悬停的线条与状态层由文本框按主题处理，并非独立的颜色字段。
+
+另有 `cursorColor`（primary）、`errorCursorColor`（error）和 `textSelectionColors`。选区对象含 `backgroundColor`（primaryContainer）和 `handleColor`（primary）。Qt 编辑器使用选区底色，选中文字取主题 onPrimaryContainer，不自绘选择手柄。
+
+## 可选的色调配色
+
+`TextFieldDefaults.tonalColors()` 使用 `surfaceContainer` 底色和透明指示线，禁用底色为 `onSurface` 的 10%。错误时用 `errorContainer`，标签和尾图标为 `onErrorContainer`。`OutlinedTextFieldDefaults.tonalColors()` 保持透明底色，普通和聚焦边框均用 `outlineVariant`。两种色调配色的聚焦标签均采用 `onSurfaceVariant`，形状通过 `shape` 单独设置。
+
+![前两行为填充式及描边式色调配色](../screenshots/TextField/Options.png)
 
 ```qml
 import QtQuick
@@ -26,10 +34,7 @@ import MD3E.Components as M
 M.TextField {
     state: QtObject { property string text: "示例" }
     label: Text { text: "标题" }
-    colors: M.TextFieldDefaults.tonalColors({cursorColor: "teal"})
+    colors: M.TextFieldDefaults.tonalColors({ cursorColor: "teal" })
+    shape: M.TextFieldDefaults.roundedShape
 }
 ```
-
-## 官方依据
-
-[概述](https://m3.material.io/components/text-fields/overview) · [指南](https://m3.material.io/components/text-fields/guidelines) · [规格与令牌](https://m3.material.io/components/text-fields/specs) · [无障碍](https://m3.material.io/components/text-fields/accessibility) · [Compose Material 3 API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar)

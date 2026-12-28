@@ -13,19 +13,17 @@ Item {
         name: "GalleryNavigationRail"
         when: windowShown
 
-        function get(name) {
-            const item = findChild(gallery, name);
+        function get(name, parentItem = gallery) {
+            const item = findChild(parentItem, name);
             verify(!!item, name);
             return item;
         }
-
-        function toggle(key) {
-            get("navrail-" + key).click();
+        function toggle(key) { get("navrail-" + key).click(); }
+        function destination(index) { return get("navigationRailItem-" + index); }
+        function expanded(rail) {
+            tryVerify(() => !rail.state.isAnimating && rail.state.currentValue === M.WideNavigationRailValue.Expanded);
         }
-
-        function cleanup() {
-            Theme.reset();
-        }
+        function cleanup() { Theme.reset(); }
 
         function test_preview() {
             compare(get("pageHeading").text, "Navigation rail 导航轨");
@@ -34,99 +32,112 @@ Item {
             const page = get("navigationRailPage");
             const title = get("navigationRailTitle");
             const status = get("navigationRailStatus");
-            verify(rail instanceof M.NavigationRail && rail.visible && rail.valid);
-            compare(rail.count, 5);
+            verify(rail instanceof M.WideNavigationRail && rail.visible);
             compare(rail.height, frame.height);
             tryCompare(rail, "width", 96);
-            compare(rail.navItems[1].badge, true);
-            compare(rail.navItems[2].badge, 3);
-            verify(rail.navItems[3].expandedOnly && !rail.navItems[3].visible);
+            const radio = destination(1);
+            verify(radio instanceof M.WideNavigationRailItem);
+            verify(get("railBadge", radio).visible);
+            compare(get("railCount", destination(2)).text, "3");
+            verify(!destination(3).visible);
             compare(title.text, "为你推荐");
-            mouseClick(rail.navItems[1]);
-            compare(rail.currentIndex, 1);
+            mouseClick(radio);
+            verify(radio.selected);
             compare(title.text, "正在直播");
             verify(status.text.includes("电台"));
             tryVerify(() => page.contentHeight > page.height);
             page.contentY = 32;
-            mouseClick(rail.navItems[1]);
+            mouseClick(radio);
             compare(page.contentY, 0);
             verify(status.text.includes("顶部"));
 
-            // 顶部留白 44、菜单 48，点击其下方内嵌的 FAB。
-            compare(rail.fabText, "新建歌单");
-            mouseClick(rail, rail.width / 2, 44 + 48 + 28);
+            const create = get("navigationRailCreate");
+            verify(create instanceof M.SmallExtendedFloatingActionButton && !create.expanded);
+            mouseClick(create);
             compare(title.text, "我的歌单");
             verify(status.text.includes("新建歌单 1"));
             toggle("showFab");
-            compare(rail.fabIconName, "");
-            compare(rail.fabText, "");
+            verify(!create.visible);
             toggle("showBadges");
-            tryVerify(() => rail.valid && rail.count === 5 && !rail.navItems[1].badge && !rail.navItems[2].badge);
+            verify(!get("railBadge", radio).visible && !get("railBadge", destination(2)).visible);
 
             toggle("expanded");
-            tryCompare(rail, "width", 256);
-            tryVerify(() => rail.expanded && rail.navItems[3].visible);
-            tryCompare(page, "width", frame.width - 256);
-            mouseClick(rail.navItems[3]);
+            expanded(rail);
+            verify(rail.width >= 220 && rail.width <= 360);
+            verify(destination(3).visible && destination(3).railExpanded);
+            tryCompare(page, "width", frame.width - rail.width);
+            mouseClick(destination(3));
             compare(title.text, "最近播放");
-            mouseClick(rail.navItems[0]);
+            mouseClick(destination(0));
             toggle("expanded");
             tryCompare(rail, "width", 96);
             toggle("showSecondary");
-            tryCompare(rail, "count", 3);
+            tryVerify(() => !findChild(gallery, "navigationRailItem-3"));
             toggle("narrow");
             tryCompare(rail, "width", 80);
-            for (const key of ["centered", "dividerVisible", "fullWidthIndicator"]) {
-                toggle(key);
-                verify(rail[key]);
-            }
+            toggle("centered");
+            compare(rail.arrangement, Qt.AlignVCenter);
+            toggle("dividerVisible");
+            verify(get("navigationRailDivider").visible);
+            toggle("fullWidthIndicator");
             toggle("rtl");
-            verify(rail.mirrored);
-            compare(rail.x, frame.width - rail.width);
+            verify(rail.LayoutMirroring.enabled);
+            compare(rail.mapToItem(frame, 0, 0).x, frame.width - rail.width);
             toggle("scale-2");
-            compare(rail.textScale, 2);
+            compare(get("railLabel", destination(0)).font.pixelSize, 2 * Typography.labelMedium.pixelSize);
             toggle("scale-0");
             toggle("rtl");
             toggle("showMenu");
             const menu = get("navigationRailExternalMenu");
-            tryVerify(() => !rail.showMenu && menu.visible && menu.width > 0);
+            tryVerify(() => menu.visible && menu.width > 0);
             waitForRendering(menu);
             mouseClick(menu);
-            tryCompare(rail, "width", 256);
+            expanded(rail);
+            compare(get("navIndicatorHost", destination(0)).width, get("navIndicatorHost", destination(2)).width);
             mouseClick(menu);
             tryCompare(rail, "width", 80);
             toggle("showMenu");
             verify(!menu.visible);
+            toggle("narrow");
 
             Theme.setThemeMode("dark");
             compare(frame.color, Theme.colors.surface);
             const declared = get("declarativeNavigationRail");
-            verify(declared.valid && declared.visible && declared.navItems[0] instanceof M.NavigationRailItem);
-            compare(declared.currentIndex, 1);
+            verify(declared instanceof M.WideNavigationRail && declared.visible);
+            verify(get("declarativeRailItem-1").selected);
             compare(get("declarativeRailTitle").text, "正在直播");
-            verify(declared.navItems[4].expandedOnly && !declared.navItems[4].enabled);
+            verify(!get("declarativeRailItem-4").visible && !get("declarativeRailItem-4").enabled);
 
             toggle("modal");
             toggle("hideOnCollapse");
-            verify(rail.modal && rail.hideOnCollapse);
-            tryCompare(rail, "width", 0);
+            const modal = get("currentNavigationRail");
+            verify(modal instanceof M.ModalWideNavigationRail && modal.hideOnCollapse);
+            tryCompare(modal, "width", 0);
             tryVerify(() => menu.visible && menu.width > 0);
             waitForRendering(menu);
             menu.forceActiveFocus(Qt.TabFocusReason);
             mouseClick(menu);
-            tryCompare(rail, "expanded", true);
-            tryVerify(() => !menu.activeFocus);
+            expanded(modal);
+            const popup = get("modalWideRailPopup", modal);
+            tryVerify(() => popup.opened && !menu.activeFocus);
             keyClick(Qt.Key_Escape);
-            tryCompare(rail, "expanded", false);
-            tryVerify(() => menu.activeFocus);
+            tryCompare(modal.state, "currentValue", M.WideNavigationRailValue.Collapsed);
+            tryVerify(() => !popup.visible && menu.activeFocus);
 
             mouseClick(menu);
-            tryCompare(rail, "expanded", true);
+            expanded(modal);
+            const sheet = get("modalWideRailSheet", gallery.Window.window.contentItem);
+            const item = get("navigationRailItem-1", sheet);
+            mouseClick(item);
+            tryCompare(modal.state, "currentValue", M.WideNavigationRailValue.Collapsed);
+            compare(title.text, "正在直播");
+            mouseClick(menu);
+            expanded(modal);
             gallery.currentId = "NavigationBar";
-            tryCompare(rail, "expanded", false);
-            tryVerify(() => !rail.visible && get("currentNavigationBar").visible);
+            tryCompare(modal.state, "currentValue", M.WideNavigationRailValue.Collapsed);
+            tryVerify(() => !modal.visible && !popup.visible && get("currentNavigationBar").visible);
             gallery.currentId = "NavigationRail";
-            verify(!rail.expanded && menu.visible);
+            verify(!popup.visible && menu.visible);
         }
     }
 }

@@ -8,7 +8,7 @@
 
 ### 正式组件库
 
-- [组件清单](../src/components/CMakeLists.txt) 显式列出 `component_files`。`src/components/<Name>/<Name>.qml` 是公开入口，同目录其他 QML 文件标记为 `QT_QML_INTERNAL_TYPE`。类型名以大写字母开头，在模块内唯一。
+- [组件清单](../src/components/CMakeLists.txt) 显式列出 `component_files`。`src/components/<Name>/<Name>.qml` 是公开入口，同目录其他 QML 文件标记为 `QT_QML_INTERNAL_TYPE`。类型名以大写字母开头，在模块内唯一。带 `pragma Singleton` 的文件在清单中同时设置 `QT_QML_SINGLETON_TYPE`。
 - `QT_RESOURCE_ALIAS` 将入口与内部文件映射到同一模块根目录。CI 用 [组件清单检查脚本](../tools/component-qmldir.sh) 对照源码与 Qt 生成的 `qmldir`，检查遗漏、多余条目、重名和公开范围。
 
 ### Gallery 运行时
@@ -47,11 +47,11 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
   `Theme` 自动加载 `McuColorEngine` 作为默认引擎；关闭时 `Theme` 的静态配色、
   手动角色覆盖和主题切换全部保持可用。
 - `MD3E.Animation` 为可选模块，不参与 `MD3E.Components` 的依赖；关闭 Animation 时，
-  组件使用的动效令牌 仍由 `MD3E.Theme` 提供。
+  组件使用的动效令牌仍由 `MD3E.Theme` 提供。
 - `MD3E.Icons` 为可选模块（可独立构建），但 `MD3E.Components` 依赖它（`Button`
   使用 `MaterialSymbol` 渲染图标）；启用 Components 时要求启用 Icons。
-- `MD3E.Components` 依赖 Color、Theme、Icons；组件目录 `src/components/<Component>/`
-  预留组件级裁剪。
+- `MD3E.Components` 依赖 Color、Theme、Icons，按模块整体启用。组件目录用于区分公开入口和内部实现。
+  Gallery 与[文档截图场景](components.md#截图生成与核对)直接使用这些入口，均不是库的运行时依赖。
 
 ## 主题配置和设计令牌
 
@@ -73,6 +73,7 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
   使用两段三次贝塞尔曲线；`Motion` 直接引用同一组令牌。
 - `Fonts.ui` 默认为内置 Google Sans Flex，`Fonts.mono` 默认为 Qt 解析的系统等宽字体。
   两者均可赋值，15 个 `Typography` 样式跟随前者，`Fonts.numeric` 跟随后者。
+  排版样式分别提供 `family`、`pixelSize`、`lineHeight`、`weight` 和 `letterSpacing`；固定行高配合 `Text.FixedHeight` 使用。
   可分别赋值为 `Fonts.defaultUi`、`Fonts.defaultMono` 恢复默认字体。
   `Theme.reset()` 不重置字体、圆角或间距。
 

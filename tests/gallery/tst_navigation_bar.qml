@@ -13,70 +13,100 @@ Item {
         name: "GalleryNavigationBar"
         when: windowShown
 
-        function get(name) {
-            const control = findChild(gallery, name);
+        function get(name, parentItem = gallery) {
+            const control = findChild(parentItem, name);
             verify(!!control, name);
             return control;
+        }
+        function choose(key) { get("navbar-" + key).click(); }
+        function items(bar) {
+            return Array.from(bar.content).filter(item => item instanceof M.ShortNavigationBarItem);
         }
 
         function test_preview() {
             compare(get("pageHeading").text, "Navigation bar 导航栏");
             const current = get("currentNavigationBar");
-            verify(current instanceof M.NavigationBar && current.visible && current.valid);
-            compare(current.itemOrientation, "vertical");
-            compare(current.count, 4);
+            verify(current instanceof M.ShortNavigationBar && current.visible);
+            compare(current.arrangement, M.ShortNavigationBarArrangement.EqualWeight);
+            compare(current.height, 64);
+            compare(items(current).length, 4);
+            compare(items(current)[0].iconPosition, M.NavigationItemIconPosition.Top);
 
-            // Switch to horizontal & 6 items
-            get("navbar-orientation-horizontal").click();
-            compare(current.itemOrientation, "horizontal");
-            get("navbar-count-6").click();
-            compare(current.count, 6);
-            get("navbar-scale-2").click();
-            const last = current.navItems[5];
-            const badge = findChild(last, "navItemBadge");
-            const label = findChild(last, "navItemLabel");
-            compare(badge.displayText, "999+");
+            choose("orientation-horizontal");
+            compare(current.arrangement, M.ShortNavigationBarArrangement.Centered);
+            choose("count-6");
+            compare(items(current).length, 6);
+            choose("scale-2");
+            const last = get("navDestination-5");
+            compare(last.iconPosition, M.NavigationItemIconPosition.Start);
+            const badge = get("navItemBadge", last);
+            const label = get("navItemLabel", last);
+            verify(badge instanceof M.Badge && badge.visible);
+            compare(get("navBadgeCount", badge).text, "999+");
+            compare(label.font.pixelSize, 2 * Typography.labelMedium.pixelSize);
             for (const rtl of [false, true]) {
-                if (rtl) get("navbar-rtl").click();
-                compare(last.rtl, rtl);
+                if (rtl) choose("rtl");
+                compare(last.LayoutMirroring.enabled, rtl);
                 const edge = badge.mapToItem(label, 0, 0).x;
                 verify(rtl ? edge >= label.width : edge + badge.width <= 0);
                 verify(!label.truncated && label.width >= label.font.pixelSize);
             }
-            get("navbar-rtl").click();
-            get("navbar-scale-0").click();
+            choose("rtl");
+            choose("showBadges");
+            verify(!badge.visible);
+            choose("showBadges");
+            choose("scale-0");
+            choose("arrangement-equalWeight");
+            compare(current.arrangement, M.ShortNavigationBarArrangement.EqualWeight);
+            choose("orientation-vertical");
+            compare(items(current).length, 5);
 
-            // Switching back to vertical clamps count from 6 to 5
-            get("navbar-orientation-vertical").click();
-            compare(current.count, 5);
-
-            // Scroll content down, then re-click active nav item to scroll back to top
             const flick = get("navDemoFlickable");
-            const first = current.navItems[0];
-            const next = current.navItems[1];
+            const first = get("navDestination-0");
+            const next = get("navDestination-1");
+            const third = get("navDestination-2");
+            choose("disableThird");
+            verify(!third.enabled);
+            mouseClick(third);
+            verify(first.selected);
             mouseClick(next);
-            compare(current.currentIndex, 1);
+            verify(next.selected && !first.selected);
             tryVerify(() => flick.opacity < 1);
             tryCompare(flick, "displayedIndex", 1);
             tryCompare(flick, "opacity", 1);
-            tryVerify(() => !findChild(first, "navItemActiveIndicator").visible);
-            verify(findChild(next, "navItemActiveIndicator").visible);
+            tryCompare(get("navIndicator", first), "opacity", 0);
+            tryCompare(get("navIndicator", next), "opacity", 1);
             get("scrollDownDemoButton").click();
             tryVerify(() => flick.contentY > 10, 1000);
-            mouseClick(current.navItems[current.currentIndex]);
+            mouseClick(next);
             tryVerify(() => flick.contentY < 1, 1000);
+            verify(get("navigationBarStatus").text.includes("顶部"));
 
-            // Text scale 200%
-            get("navbar-scale-2").click();
-            compare(current.textScale, 2.0);
-            verify(current.height >= 64);
+            choose("showFab");
+            const play = get("navPlayAll");
+            verify(play instanceof M.FloatingActionButton && play.visible);
+            mouseClick(play);
+            verify(get("navigationBarStatus").text.includes("浏览"));
+            choose("scale-2");
+            compare(get("navItemLabel", next).font.pixelSize, 2 * Typography.labelMedium.pixelSize);
+            verify(current.height > 64);
+            choose("enabled");
+            verify(!first.enabled);
+            mouseClick(first);
+            verify(next.selected);
+            choose("enabled");
+            get("navItemInput", next).forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Right);
+            verify(get("navDestination-3").activeFocus);
+            keyClick(Qt.Key_Return);
+            verify(get("navDestination-3").selected);
 
-            // Declarative examples are valid and visible
-            const decV = get("declarativeVerticalBar");
-            const decH = get("declarativeHorizontalBar");
-            verify(decV.valid && decV.visible && decV.currentIndex === 2);
-            verify(decH.valid && decH.visible && decH.currentIndex === 1);
-            verify(findChild(decH.navItems[1], "navItemActiveIndicator").visible);
+            const compact = get("declarativeVerticalBar");
+            const medium = get("declarativeHorizontalBar");
+            verify(compact instanceof M.ShortNavigationBar && compact.visible && items(compact)[2].selected);
+            verify(medium instanceof M.ShortNavigationBar && medium.visible && items(medium)[1].selected);
+            compare(get("navIndicator", items(medium)[1]).opacity, 1);
+            for (const item of items(medium)) verify(!get("navItemLabel", item).truncated);
         }
     }
 }

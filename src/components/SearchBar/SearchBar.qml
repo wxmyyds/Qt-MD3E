@@ -9,7 +9,7 @@ Item {
     property real shape: Appearance.search.barHeight / 2
     property real tonalElevation: 0
     property real shadowElevation: 0
-    readonly property SearchBarDefaults.Colors colors: SearchBarDefaults.Colors {}
+    property SearchBarColors colors: SearchBarDefaults.colors()
     implicitWidth: Appearance.search.minWidth
     implicitHeight: Appearance.search.barHeight
     Layout.maximumWidth: Appearance.search.maxWidth
@@ -21,7 +21,7 @@ Item {
     }
     SearchSurface {
         anchors.centerIn: parent
-        width: Math.min(parent.width, Appearance.search.maxWidth)
+        width: Math.min(parent.width, root.Layout.maximumWidth)
         height: parent.height
         radius: root.shape
         baseColor: root.colors.containerColor

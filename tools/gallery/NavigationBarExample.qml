@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import MD3E.Theme
@@ -11,7 +12,11 @@ ColumnLayout {
     spacing: 16
 
     readonly property bool isHorizontal: settings.itemOrientation === "horizontal"
-    readonly property real frameWidth: isHorizontal ? 640 : 412
+    readonly property bool centered: settings.arrangement === "centered"
+        || (settings.arrangement === "auto" && isHorizontal)
+    readonly property real frameWidth: isHorizontal
+        ? 720 + (settings.textScale - 1) * 320 : 412 + (settings.textScale - 1) * 140
+    property int current: 0
     property string statusText: "当前目的地：首页 · 点击其它项切换页面，重复点击当前选中项可将内容滚动回顶部"
     property int reselectCount: 0
 
@@ -29,19 +34,78 @@ ColumnLayout {
         isHorizontal ? 6 : 5
     )
 
-    readonly property var activeDestinations: {
-        const out = [];
-        for (let i = 0; i < effectiveCount; ++i) {
-            const d = allDestinations[i];
-            out.push({
-                text: d.text,
-                iconName: d.iconName,
-                accessibleText: d.accessibleText,
-                badge: d.badge,
-                enabled: !(settings.disableThird && i === 2)
-            });
+    onEffectiveCountChanged: if (current >= effectiveCount) activate(0)
+    onCurrentChanged: {
+        scrollPage.stop();
+        fadeIn.stop();
+        fadeOut.restart();
+    }
+
+    function activate(index) {
+        const title = allDestinations[index].text;
+        if (current === index) {
+            ++reselectCount;
+            scrollPage.to = 0;
+            scrollPage.restart();
+            statusText = "重复点击当前目的地「" + title + "」× " + reselectCount + " · 已将页面内容滚回顶部";
+        } else {
+            current = index;
+            statusText = "已切换至「" + title + "」（索引 " + index + "）";
         }
-        return out;
+    }
+
+    component Destination: M.ShortNavigationBarItem {
+        id: destination
+        required property var entry
+        property real labelScale: 1
+        property real badgeWidth: 0
+        Accessible.name: (entry.accessibleText || entry.text)
+            + (entry.badge === true ? "，有更新" : entry.badge ? "，" + entry.badge + " 条更新" : "")
+        icon: M.BadgedBox {
+            id: box
+            readonly property color ink: parent.contentColor
+            MaterialSymbol {
+                text: destination.entry.iconName
+                iconSize: Appearance.navigationBar.iconSize
+                color: box.ink
+                fill: destination.selected ? 1 : 0
+            }
+            badge: M.Badge {
+                id: badge
+                objectName: "navItemBadge"
+                visible: !!destination.entry.badge
+                content: typeof destination.entry.badge === "number" ? badgeNumber : null
+                Component {
+                    id: badgeNumber
+                    Text {
+                        objectName: "navBadgeCount"
+                        text: destination.entry.badge > 999 ? "999+" : String(destination.entry.badge)
+                    }
+                }
+                Binding { target: destination; property: "badgeWidth"; value: badge.visible ? badge.width : 0 }
+            }
+        }
+        label: Item {
+            id: caption
+            readonly property real inset: destination.iconPosition === M.NavigationItemIconPosition.Start
+                ? Math.max(0, destination.badgeWidth - M.BadgeDefaults.largeSize) : 0
+            implicitWidth: captionText.implicitWidth + inset
+            implicitHeight: captionText.implicitHeight
+            Text {
+                id: captionText
+                objectName: "navItemLabel"
+                anchors.right: parent.right
+                text: destination.entry.text
+                width: Math.max(0, parent.width - caption.inset)
+                font.family: Typography.labelMedium.family
+                font.pixelSize: Typography.labelMedium.pixelSize * destination.labelScale
+                font.weight: Typography.labelMedium.weight
+                font.letterSpacing: Typography.labelMedium.letterSpacing
+                color: caption.parent.contentColor
+                elide: Text.ElideRight
+                Accessible.ignored: true
+            }
+        }
     }
 
     Text {
@@ -64,7 +128,7 @@ ColumnLayout {
             anchors.centerIn: parent
             width: root.frameWidth
             scale: Math.max(0, Math.min(1, (parent.width - 32) / width))
-            implicitHeight: pageViewport.height + currentBar.implicitHeight
+            implicitHeight: pageViewport.height + currentBar.height
             radius: Appearance.rounding.normal
             color: Theme.colors.surface
             border.width: 1
@@ -108,7 +172,7 @@ ColumnLayout {
                             easing.type: Easing.BezierSpline
                             easing.bezierCurve: Appearance.fastEffects.curve
                             onFinished: {
-                                pageFlick.displayedIndex = currentBar.currentIndex;
+                                pageFlick.displayedIndex = root.current;
                                 pageFlick.contentY = 0;
                                 fadeIn.restart();
                             }
@@ -164,6 +228,7 @@ ColumnLayout {
                             Repeater {
                                 model: 4
                                 delegate: Rectangle {
+                                    id: track
                                     required property int index
                                     Layout.fillWidth: true
                                     implicitHeight: 44
@@ -183,7 +248,7 @@ ColumnLayout {
                                         }
                                         Text {
                                             Layout.fillWidth: true
-                                            text: pageColumn.dest.text + " · 精选内容 #" + (index + 1)
+                                            text: pageColumn.dest.text + " · 精选内容 #" + (track.index + 1)
                                             color: Theme.colors.onSurface
                                             font.family: Typography.bodyMedium.family
                                             font.pixelSize: Typography.bodyMedium.pixelSize
@@ -196,39 +261,37 @@ ColumnLayout {
                     }
 
                     M.FloatingActionButton {
+                        objectName: "navPlayAll"
                         visible: root.settings.showFab
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         anchors.margins: 16
-                        size: "fab"
-                        variant: "secondaryContainer"
-                        iconName: "play_arrow"
-                        text: "播放全部"
+                        containerColor: Theme.colors.secondaryContainer
+                        Accessible.name: "播放全部"
+                        onClick: () => root.statusText = "正在播放「" + pageColumn.dest.text + "」全部曲目"
+                        MaterialSymbol { text: "play_arrow" }
                     }
                 }
 
-                M.NavigationBar {
+                M.ShortNavigationBar {
                     id: currentBar
                     objectName: "currentNavigationBar"
                     width: parent.width
-                    itemOrientation: root.settings.itemOrientation
-                    arrangement: root.settings.arrangement
-                    textScale: root.settings.textScale
+                    height: implicitHeight + (root.isHorizontal ? 0 : (root.settings.textScale - 1) * Typography.labelMedium.lineHeight)
+                    arrangement: root.centered ? M.ShortNavigationBarArrangement.Centered : M.ShortNavigationBarArrangement.EqualWeight
                     enabled: root.settings.enabled
-                    items: root.activeDestinations
-                    onCurrentIndexChanged: {
-                        scrollPage.stop();
-                        fadeIn.stop();
-                        fadeOut.restart();
-                    }
-                    onActivated: index => {
-                        root.statusText = "已切换至「" + root.activeDestinations[index].text + "」（索引 " + index + "）";
-                    }
-                    onReselected: index => {
-                        ++root.reselectCount;
-                        scrollPage.to = 0;
-                        scrollPage.restart();
-                        root.statusText = "重复点击当前目的地「" + root.activeDestinations[index].text + "」× " + root.reselectCount + " · 已将页面内容滚回顶部";
+                    Repeater {
+                        model: root.effectiveCount
+                        delegate: Destination {
+                            required property int index
+                            objectName: "navDestination-" + index
+                            entry: root.allDestinations[index]
+                            enabled: index !== 2 || !root.settings.disableThird
+                            iconPosition: root.isHorizontal ? M.NavigationItemIconPosition.Start : M.NavigationItemIconPosition.Top
+                            labelScale: root.settings.textScale
+                            selected: root.current === index
+                            onClick: () => root.activate(index)
+                        }
                     }
                 }
             }
@@ -247,12 +310,12 @@ ColumnLayout {
             font.family: Typography.labelLarge.family
             font.pixelSize: Typography.labelLarge.pixelSize
         }
-        M.Button {
+        M.FilledTonalButton {
             objectName: "scrollDownDemoButton"
-            size: "extraSmall"
-            variant: "tonal"
-            text: "向下滚动内容"
-            onClicked: {
+            minContainerHeight: M.ButtonDefaults.extraSmallContainerHeight
+            shapes: M.ButtonDefaults.shapesFor(minContainerHeight)
+            Text { text: "向下滚动内容" }
+            onClick: () => {
                 scrollPage.to = Math.max(0, pageFlick.contentHeight - pageFlick.height);
                 scrollPage.restart();
             }
@@ -260,6 +323,8 @@ ColumnLayout {
     }
 
     Text {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
         text: "紧凑窗口（垂直堆叠）与中等窗口（水平并排）子组件声明示例"
         color: Theme.colors.onSurface
         font.family: Typography.titleMedium.family
@@ -282,19 +347,37 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 6
                 Text {
-                    text: "紧凑窗口 · 垂直导航项（M.NavigationBarItem 子组件声明，圆点与数字徽标）"
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    text: "紧凑窗口 · 垂直导航项（圆点与数字徽标）"
                     color: Theme.colors.onSurfaceVariant
                     font.family: Typography.labelMedium.family
                     font.pixelSize: Typography.labelMedium.pixelSize
                 }
-                M.NavigationBar {
-                    objectName: "declarativeVerticalBar"
-                    Layout.preferredWidth: Math.min(parent.width, 380)
-                    itemOrientation: "vertical"
-                    M.NavigationBarItem { text: "首页"; iconName: "home" }
-                    M.NavigationBarItem { text: "出行"; iconName: "commute"; badge: true }
-                    M.NavigationBarItem { text: "已保存"; iconName: "bookmark"; badge: 3; checked: true }
-                    M.NavigationBarItem { text: "个人"; iconName: "person" }
+                Item {
+                    Layout.fillWidth: true
+                    implicitHeight: compact.implicitHeight * compact.scale
+                    M.ShortNavigationBar {
+                        id: compact
+                        objectName: "declarativeVerticalBar"
+                        anchors.centerIn: parent
+                        width: 380
+                        scale: Math.max(0, Math.min(1, parent.width / width))
+                        property int current: 2
+                        Repeater {
+                            model: [
+                                { text: "首页", iconName: "home" }, { text: "出行", iconName: "commute", badge: true },
+                                { text: "已保存", iconName: "bookmark", badge: 3 }, { text: "个人", iconName: "person" }
+                            ]
+                            delegate: Destination {
+                                required property int index
+                                required property var modelData
+                                entry: modelData
+                                selected: compact.current === index
+                                onClick: () => compact.current = index
+                            }
+                        }
+                    }
                 }
             }
 
@@ -302,20 +385,39 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 6
                 Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
                     text: "中等窗口 · 水平导航项（居中排列，胶囊包裹图标与文字）"
                     color: Theme.colors.onSurfaceVariant
                     font.family: Typography.labelMedium.family
                     font.pixelSize: Typography.labelMedium.pixelSize
                 }
-                M.NavigationBar {
-                    objectName: "declarativeHorizontalBar"
+                Item {
                     Layout.fillWidth: true
-                    itemOrientation: "horizontal"
-                    currentIndex: 1
-                    M.NavigationBarItem { text: "收件箱"; iconName: "mail"; badge: 8 }
-                    M.NavigationBarItem { text: "聊天"; iconName: "chat"; badge: true }
-                    M.NavigationBarItem { text: "空间"; iconName: "groups" }
-                    M.NavigationBarItem { text: "会议"; iconName: "videocam" }
+                    implicitHeight: medium.implicitHeight * medium.scale
+                    M.ShortNavigationBar {
+                        id: medium
+                        objectName: "declarativeHorizontalBar"
+                        anchors.centerIn: parent
+                        width: Math.max(640, parent.width)
+                        scale: Math.max(0, Math.min(1, parent.width / width))
+                        property int current: 1
+                        arrangement: M.ShortNavigationBarArrangement.Centered
+                        Repeater {
+                            model: [
+                                { text: "收件箱", iconName: "mail", badge: 8 }, { text: "聊天", iconName: "chat", badge: true },
+                                { text: "空间", iconName: "groups" }, { text: "会议", iconName: "videocam" }
+                            ]
+                            delegate: Destination {
+                                required property int index
+                                required property var modelData
+                                iconPosition: M.NavigationItemIconPosition.Start
+                                entry: modelData
+                                selected: medium.current === index
+                                onClick: () => medium.current = index
+                            }
+                        }
+                    }
                 }
             }
         }

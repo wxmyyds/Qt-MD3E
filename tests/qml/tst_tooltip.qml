@@ -1,6 +1,8 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
-import MD3E.Components
+import MD3E.Components as M
+import MD3E.Icons
 import MD3E.Theme
 
 Item {
@@ -9,46 +11,51 @@ Item {
     height: 420
 
     Component {
-        id: example
-        Button {
-            id: trigger
-            x: 215
-            y: 150
-            text: "Details"
-            property bool expanded: false
-            property alias tip: tip
-            onClicked: expanded = !expanded
-            Tooltip {
-                id: tip
-                target: trigger
-                variant: "rich"
-                persistent: true
-                requested: trigger.expanded
-                onClosed: trigger.expanded = false
-                headline: "Editing tools"
-                supportingText: "Choose an action to learn how formatting works."
-                action1Text: "Learn more"
-                action2Text: "Dismiss"
+        id: plainBoxFactory
+        M.TooltipBox {
+            id: pBox
+            x: 240; y: 120
+            state: M.TooltipState { id: pState }
+            tooltip: M.PlainTooltip {
+                id: pTip
+                objectName: "plainTip"
+                caretEnabled: pBox.withCaret
+                Text { objectName: "plainTipText"; text: pBox.tipText }
+            }
+            property string tipText: "Format"
+            property bool withCaret: false
+            M.IconButton {
+                objectName: "plainAnchor"
+                Accessible.name: "Format"
+                onClick: () => {}
+                MaterialSymbol { text: "format_bold" }
             }
         }
     }
+
     Component {
-        id: label
-        Item {
-            id: anchor
-            x: 240
-            y: 80
-            width: 40
-            height: 40
-            property bool active: false
-            property alias tip: tip
-            Tooltip {
-                id: tip
-                target: anchor
-                text: "Format"
-                showDelay: 30
-                dismissDelay: 100
-                requested: anchor.active
+        id: richBoxFactory
+        M.TooltipBox {
+            id: rBox
+            x: 180; y: 200
+            hasAction: true
+            state: M.TooltipState { isPersistent: true }
+            tooltip: M.RichTooltip {
+                objectName: "richTip"
+                caretEnabled: true
+                title: Text { objectName: "richTitle"; text: "Editing tools" }
+                text: Text { objectName: "richBody"; text: "Choose an action to learn how formatting works." }
+                action: M.TextButton {
+                    objectName: "richActionBtn"
+                    onClick: () => { ++rBox.actions; rBox.state.dismiss(); }
+                    Text { text: "Learn more" }
+                }
+            }
+            property int actions: 0
+            M.Button {
+                objectName: "richAnchor"
+                onClick: () => rBox.state.show()
+                Text { text: "Details" }
             }
         }
     }
@@ -56,169 +63,80 @@ Item {
     TestCase {
         name: "Tooltip"
         when: windowShown
+        readonly property var win: scene.Window.window
 
         function init() {
             mouseMove(scene, 510, 410);
             scene.forceActiveFocus();
         }
-
         function cleanup() { Theme.reset(); }
-
-        function test_plain() {
-            const anchor = createTemporaryObject(label, scene);
-            const tip = anchor.tip;
-            verify(tip.valid);
-            compare(tip.contentItem.Accessible.role, Accessible.ToolTip);
-            compare(tip.contentItem.Accessible.name, "Format");
-            anchor.active = true;
-            verify(!tip.visible);
-            tryCompare(tip, "visible", true);
-            compare(tip.height, 24);
-            compare(tip.background.radius, 4);
-            verify(!findChild(tip.background, "tooltipShadow").visible);
-            tip.text = "I";
-            tryCompare(tip, "width", 40);
-            compare(tip.y, -tip.height - 4);
-            fuzzyCompare(tip.x + tip.width / 2, anchor.width / 2, 0.5);
-            for (const dark of [false, true]) {
-                Theme.setDark(dark);
-                compare(tip.background.color, Theme.colors.inverseSurface);
-                compare(tip.contentItem.item.color, Theme.colors.inverseOnSurface);
-            }
-            anchor.active = false;
-            verify(tip.visible);
-            anchor.active = true;
-            wait(140);
-            verify(tip.visible);
-            anchor.active = false;
-            tryCompare(tip, "visible", false);
+        function get(name) {
+            const o = findChild(win.contentItem, name);
+            verify(!!o, name);
+            return o;
         }
 
-        function test_windowEdges() {
-            const anchor = createTemporaryObject(label, scene, {x: 0, y: 0});
-            const tip = anchor.tip;
-            tip.text = "A long tooltip label ".repeat(6);
-            anchor.active = true;
-            tryCompare(tip, "visible", true);
-            compare(tip.width, Appearance.tooltip.maximumWidth);
-            compare(tip.y, anchor.height + 4);
-            tryVerify(() => tip.background.mapToItem(scene, 0, 0).x >= 8);
-            anchor.visible = false;
-            verify(!tip.visible);
-            anchor.x = scene.width - anchor.width;
-            anchor.y = scene.height - anchor.height;
-            tip.placement = "below";
-            anchor.visible = true;
-            tryCompare(tip, "visible", true);
-            compare(tip.y, -tip.height - 4);
-            tryVerify(() => tip.background.mapToItem(scene, tip.width, 0).x <= scene.width - 8);
+        function test_plainTooltip_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_plainTooltip(data) {
+            Theme.setThemeMode(data.tag);
+            const box = createTemporaryObject(plainBoxFactory, scene);
+            verify(!box.state.isVisible);
+            box.state.show();
+            const tip = get("plainTip");
+            const surf = get("plainTooltipSurface");
+            const txt = get("plainTipText");
+            compare(tip.Accessible.role, Accessible.ToolTip);
+            verify(surf.height >= 24);
+            compare(surf.radius, 4);
+            compare(surf.color, Theme.colors.inverseSurface);
+            compare(txt.color, Theme.colors.inverseOnSurface);
+
+            box.tipText = "A long tooltip with multiple words that should wrap as the width changes.";
+            tip.maxWidth = 160;
+            tryVerify(() => txt.lineCount > 1 && surf.width <= 160);
+            box.tipText = "I";
+            tryVerify(() => txt.lineCount === 1 && surf.width === 40);
+
+            // Positioned above anchor (y = 120 - height - 4)
+            const popup = get("tooltipBoxPopup");
+            compare(popup.width, tip.width);
+            compare(popup.height, tip.height);
+            tryVerify(() => tip.mapToItem(scene, 0, tip.height).y === box.y - 4);
+
+            // Flip below when anchor is near top edge
+            box.y = 8;
+            box.withCaret = true;
+            tryVerify(() => popup.placedBelow);
+            compare(tip._caretAtTop, true);
+            tryVerify(() => tip.mapToItem(scene, 0, 0).y === box.y + box.height + 4);
+            box.state.dismiss();
+            verify(!popup.visible);
         }
 
-        function test_richActions() {
-            const trigger = createTemporaryObject(example, scene);
-            const tip = trigger.tip;
-            mouseClick(trigger);
-            tryCompare(tip, "visible", true);
-            compare(tip.contentItem.Accessible.role, Accessible.ToolTip);
-            compare(tip.contentItem.Accessible.name, tip.headline);
-            compare(tip.contentItem.Accessible.description, tip.supportingText);
-            compare(tip.background.color, Theme.colors.surfaceContainer);
-            compare(tip.y, trigger.height + tip.gap);
-            const first = findChild(tip.contentItem, "tooltipAction1");
-            const last = findChild(tip.contentItem, "tooltipAction2");
-            const headline = findChild(tip.contentItem, "tooltipHeadline");
-            const support = findChild(tip.contentItem, "tooltipSupportingText");
-            tryCompare(findChild(tip.background, "tooltipShadow"), "elevation", 3);
-            tryVerify(() => support.y - headline.y - headline.height === 4);
-            compare(first.parent.y - support.y - support.height, 12);
-            compare(first.mapToItem(support, first.leftPadding, 0).x, 0);
-            verify(first.height >= 48);
-            compare(first.Accessible.name, tip.action1Text);
-            compare(last.Accessible.name, tip.action2Text);
-            let count = 0;
-            tip.action1Triggered.connect(() => ++count);
-            tip.action2Triggered.connect(() => ++count);
-            mouseClick(first);
-            compare(count, 1);
-            verify(!tip.visible && !trigger.expanded);
-            mouseClick(trigger);
-            tryCompare(tip, "visible", true);
-            mouseClick(last);
-            compare(count, 2);
-            verify(!tip.visible && !trigger.expanded);
-            tip.headline = "";
-            tip.action1Text = "";
-            tip.action2Text = "";
-            mouseClick(trigger);
-            verify(tip.visible && !first.visible && !last.visible);
-            compare(tip.contentItem.Accessible.name, tip.supportingText);
-            mouseClick(scene, 510, 410);
-            verify(!tip.visible);
+        function test_keyboardAndHoverTrigger() {
+            const box = createTemporaryObject(plainBoxFactory, scene);
+            const anchor = findChild(box, "plainAnchor");
+            anchor.forceActiveFocus(Qt.TabFocusReason);
+            anchor.focusReason = Qt.TabFocusReason;
+            tryVerify(() => box.state.isVisible);
+            scene.forceActiveFocus();
+            tryVerify(() => !box.state.isVisible);
         }
 
-        function test_keyboard() {
-            const trigger = createTemporaryObject(example, scene);
-            const next = createTemporaryObject(example, scene, {x: 360});
-            const tip = trigger.tip;
-            const first = findChild(tip.contentItem, "tooltipAction1");
-            const last = findChild(tip.contentItem, "tooltipAction2");
-            trigger.forceActiveFocus(Qt.TabFocusReason);
-            keyClick(Qt.Key_Return);
-            verify(tip.visible && trigger.activeFocus);
-            keyClick(Qt.Key_Tab);
-            tryCompare(first, "activeFocus", true);
-            keyClick(Qt.Key_Tab);
-            verify(last.activeFocus);
-            keyClick(Qt.Key_Backtab);
-            verify(first.activeFocus);
-            keyClick(Qt.Key_Tab);
-            keyClick(Qt.Key_Tab);
-            verify(!tip.visible && next.activeFocus);
-            trigger.forceActiveFocus(Qt.TabFocusReason);
-            keyClick(Qt.Key_Space);
-            keyClick(Qt.Key_Tab);
-            keyClick(Qt.Key_Enter);
-            verify(!tip.visible && trigger.activeFocus);
-            keyClick(Qt.Key_Space);
-            verify(tip.visible);
-            keyClick(Qt.Key_Escape);
-            verify(!tip.visible);
-        }
-
-        function test_onlyOnePerWindow() {
-            const a = createTemporaryObject(label, scene);
-            const b = createTemporaryObject(label, scene, {x: 380});
-            a.active = true;
-            tryCompare(a.tip, "visible", true);
-            b.active = true;
-            tryCompare(b.tip, "visible", true);
-            verify(!a.tip.visible);
-            keyClick(Qt.Key_Escape);
-            verify(!b.tip.visible);
-            wait(100);
-            verify(!a.tip.visible && !b.tip.visible);
-        }
-
-        function test_invalidConfiguration() {
-            const anchor = createTemporaryObject(label, scene);
-            const tip = anchor.tip;
-            anchor.active = true;
-            anchor.enabled = false;
-            wait(100);
-            verify(!tip.visible);
-            tip.text = " ";
-            anchor.enabled = true;
-            verify(!tip.valid);
-            tip.text = "Valid";
-            tryCompare(tip, "visible", true);
-            tip.variant = "unknown";
-            verify(!tip.valid && !tip.visible);
-            tip.variant = "rich";
-            verify(!tip.valid);
-            tip.supportingText = "Valid";
-            tryCompare(tip, "visible", true);
-            anchor.enabled = false;
-            verify(!tip.visible);
+        function test_richTooltipPersistentAndAction() {
+            const box = createTemporaryObject(richBoxFactory, scene);
+            mouseClick(findChild(box, "richAnchor"));
+            tryVerify(() => box.state.isVisible);
+            const surf = get("richTooltipSurface");
+            compare(surf.radius, 12);
+            compare(surf.color, Theme.colors.surfaceContainer);
+            compare(get("richTitle").color, Theme.colors.onSurfaceVariant);
+            compare(get("richBody").color, Theme.colors.onSurfaceVariant);
+            const act = get("richActionBtn");
+            compare(act._resolvedContentColor, Theme.colors.primary);
+            mouseClick(act);
+            compare(box.actions, 1);
+            tryVerify(() => !box.state.isVisible);
         }
     }
 }

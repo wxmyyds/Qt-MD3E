@@ -34,12 +34,20 @@ Item {
             return tab.width > 0 && x >= -1 && x + tab.width <= row.width + 1;
         }
 
+        function cleanup() {
+            const tabs = get("componentPage").tabs;
+            tabs.showBadge = true;
+            tabs.disableSecond = false;
+            tabs.enabled = true;
+            tabs.rtl = false;
+        }
+
         function test_fixed() {
             compare(get("pageHeading").text, "Tabs 选项卡");
             const primary = get("primaryTabRow");
             const secondary = get("secondaryTabRow");
             verify(primary instanceof M.PrimaryTabRow && secondary instanceof M.SecondaryTabRow);
-            tryCompare(primary, "height", 64);
+            tryCompare(primary, "height", 72);
             tryCompare(secondary, "height", 48);
             reveal(primary);
             const discover = get("tabs-primary-0");
@@ -48,11 +56,15 @@ Item {
             verify(discover instanceof M.Tab && discover.selected && !!discover.icon && !!discover.text);
             compare(saved.Accessible.name, "收藏");
             const badge = get("tabs-badge-2");
-            verify(badge instanceof M.Badge && badge.active);
+            verify(findChild(tickets, "tabIcon").item instanceof M.BadgedBox);
+            verify(badge instanceof M.Badge && badge.visible);
+            compare(badge.width, M.BadgeDefaults.size);
+            compare(tickets.Accessible.description, "有新票券");
             get("tabs-showBadge").click();
-            verify(!badge.active);
+            verify(!badge.visible);
+            compare(tickets.Accessible.description, "");
             get("tabs-showBadge").click();
-            verify(badge.active);
+            verify(badge.visible);
 
             get("tabs-disableSecond").click();
             verify(!saved.enabled && !get("tabs-secondary-1").enabled);

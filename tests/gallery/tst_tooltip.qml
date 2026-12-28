@@ -1,70 +1,59 @@
 import QtQuick
 import QtTest
 import QtMD3E.Gallery
+import MD3E.Components as M
 import MD3E.Theme
 
 Item {
+    id: scene
     width: 1200
-    height: 760
-
-    Gallery {
-        id: gallery
-        anchors.fill: parent
-        currentId: "Tooltip"
-    }
+    height: 840
+    Gallery { id: gallery; anchors.fill: parent; currentId: "Tooltip" }
 
     TestCase {
         name: "GalleryTooltip"
         when: windowShown
-
         function control(name) {
-            const item = findChild(gallery, name);
-            verify(item !== null, name);
+            const item = findChild(gallery.Window.window.contentItem, name);
+            verify(!!item, name);
             return item;
         }
 
         function test_plainAndRichExamples() {
             const plain = control("plainTooltipAnchor");
-            const plainTooltip = findChild(plain, "iconButtonTooltip");
-            mouseMove(plain, plain.width / 2, plain.height / 2);
-            tryCompare(plainTooltip, "visible", true, 1000);
-            compare(plainTooltip.text, plain.Accessible.name);
-            compare(plainTooltip.contentItem.Accessible.role, Accessible.ToolTip);
-            compare(plainTooltip.background.color, Theme.colors.inverseSurface);
-
-            const trigger = control("richTooltipAnchor");
-            mouseClick(trigger);
-            const rich = control("richTooltipPreview");
-            tryCompare(rich, "visible", true, 1000);
-            verify(!plainTooltip.visible);
-            compare(rich.variant, "rich");
-            compare(rich.headline, "快速编辑");
-            compare(rich.action1Text, "了解更多");
-            compare(rich.action2Text, "关闭");
-            mouseClick(findChild(rich.contentItem, "tooltipAction2"));
-            verify(!rich.visible);
+            plain.forceActiveFocus(Qt.TabFocusReason);
+            const label = control("plainTooltipText");
+            tryCompare(label, "visible", true);
+            compare(label.text, plain.Accessible.name);
+            const rich = control("richTooltipBox"), anchor = control("richTooltipAnchor");
+            anchor.forceActiveFocus(Qt.TabFocusReason);
+            tryCompare(label, "visible", false);
+            mouseClick(anchor);
+            tryVerify(() => rich.state.isVisible && control("richTooltipPreview").visible);
+            compare(control("tooltipHeadline").text, "快速编辑");
+            mouseClick(control("tooltipClose"));
+            tryVerify(() => !rich.state.isVisible);
             compare(control("tooltipActionStatus").text, "关闭");
             control("tooltipHeadlineToggle").click();
             for (const count of [0, 1, 2]) {
                 control("tooltipActions-" + count).click();
-                mouseClick(trigger);
-                tryCompare(rich, "visible", true);
-                compare(rich.headline, "");
-                compare(rich.contentItem.Accessible.name, rich.supportingText);
-                compare(findChild(rich.contentItem, "tooltipAction1").visible, count > 0);
-                compare(findChild(rich.contentItem, "tooltipAction2").visible, count === 2);
-                if (count === 0) {
-                    mouseClick(trigger);
-                } else {
-                    mouseClick(findChild(rich.contentItem, "tooltipAction1"));
+                mouseClick(anchor);
+                const tip = control("richTooltipPreview");
+                tryCompare(tip, "visible", true);
+                compare(tip.title, null);
+                compare(!!tip.action, count > 0);
+                if (count > 0) {
+                    compare(control("tooltipClose").visible, count === 2);
+                    mouseClick(control("tooltipLearn"));
                     compare(control("tooltipActionStatus").text, "了解更多");
+                } else {
+                    keyClick(Qt.Key_Escape);
                 }
-                verify(!rich.visible);
+                tryVerify(() => !rich.state.isVisible);
             }
-            mouseClick(trigger);
-            verify(rich.visible);
+            mouseClick(anchor);
             gallery.currentId = "Badge";
-            verify(!rich.visible);
+            tryVerify(() => !rich.state.isVisible);
         }
     }
 }

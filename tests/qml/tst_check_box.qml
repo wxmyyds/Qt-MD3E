@@ -1,177 +1,175 @@
 import QtQuick
+import QtQuick.Templates as T
 import QtTest
 import MD3E.Components as M
 import MD3E.Theme
 import MD3E.Color
 
-Item {
+Rectangle {
     id: scene
-    width: 420
-    height: 240
-    M.CheckBox { id: before; text: "Before" }
+    width: 420; height: 320
+    color: Theme.colors.surface
+
     Component {
         id: factory
-        M.CheckBox {
-            x: 60; y: 80
-            text: "Notify me"
+        Column {
+            id: sample
+            x: 32; y: 16
+            property bool checkedState: false
+            property int triState: M.ToggleableState.Off
             property int clicks: 0
-            property int toggles: 0
-            onClicked: ++clicks
-            onToggled: ++toggles
+            property int triClicks: 0
+            property bool accept: true
+
+            M.Button { objectName: "before"; onClick: () => {}; Text { text: "Before" } }
+
+            M.Checkbox {
+                id: box
+                objectName: "box"
+                Accessible.name: "Notify me"
+                checked: sample.checkedState
+                onCheckedChange: v => {
+                    ++sample.clicks;
+                    if (sample.accept) sample.checkedState = v;
+                }
+                interactionSource: QtObject {
+                    property bool hovered: false
+                    property bool focused: false
+                    property bool pressed: false
+                }
+            }
+
+            M.TriStateCheckbox {
+                id: tri
+                objectName: "tri"
+                Accessible.name: "Select all"
+                state: sample.triState
+                onClick: () => {
+                    ++sample.triClicks;
+                    if (!sample.accept) return;
+                    sample.triState = sample.triState === M.ToggleableState.Off
+                        ? M.ToggleableState.Indeterminate
+                        : sample.triState === M.ToggleableState.Indeterminate
+                        ? M.ToggleableState.On : M.ToggleableState.Off;
+                }
+            }
+
+            T.AbstractButton {
+                id: row
+                objectName: "row"
+                width: 240; height: 48
+                hoverEnabled: true
+                property bool val: false
+                onClicked: val = !val
+                M.Checkbox {
+                    objectName: "passive"
+                    anchors.centerIn: parent
+                    checked: row.val
+                    onCheckedChange: null
+                    interactionSource: QtObject {
+                        property bool hovered: row.hovered
+                        property bool focused: row.visualFocus
+                        property bool pressed: row.down
+                    }
+                }
+            }
         }
     }
+
     TestCase {
-        name: "CheckBox"
+        name: "Checkbox"
         when: windowShown
-        property var box
-        function part(name) { return findChild(box, "checkBox" + name); }
+        property var sample
+
+        function item(name) { return findChild(sample, name); }
+        function part(target, name) { return findChild(target, "checkbox" + name); }
+
         function init() {
-            mouseMove(scene, 390, 210);
-            box = createTemporaryObject(factory, scene);
-            verify(box !== null);
+            mouseMove(scene, 400, 300);
+            sample = createTemporaryObject(factory, scene);
+            verify(!!sample);
         }
         function cleanup() { Theme.reset(); }
-        function test_target() {
-            verify(box.valid && !box.tristate && !box.checked);
-            compare(box.height, 48);
-            compare(box.indicator.width, 48);
-            compare(box.contentItem.x, 48);
-            compare(box.font.pixelSize, Typography.bodyLarge.pixelSize);
-            compare(box.Accessible.name, box.text);
-            compare(box.Accessible.role, Accessible.CheckBox);
-            verify(box.Accessible.checkable);
-            compare(part("State").width, 40);
-            compare(part("Container").width, 18);
-            compare(part("Container").radius, 2);
-            compare(part("Container").border.width, 2);
-            mouseClick(box, box.width - 6, 24);
-            verify(box.checked && box.Accessible.checked && !box.visualFocus);
-            mouseClick(box, 2, 2);
-            compare(box.checkState, Qt.Unchecked);
-            compare(box.toggles, 2);
-            compare(box.clicks, 2);
-        }
-        function test_standalone() {
-            box.text = "";
-            verify(!box.valid && !box.visible);
-            box.Accessible.name = "Receive updates";
-            verify(box.valid && box.visible);
+
+        function test_defaultsAndGeometry_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_defaultsAndGeometry(data) {
+            Theme.setThemeMode(data.tag);
+            const box = item("box");
             compare(box.width, 48);
-            mouseClick(box);
-            verify(box.checked);
-            box.Accessible.name = "   ";
-            verify(!box.visible && !box.activeFocus);
+            compare(box.height, 48);
+            const c = part(box, "Box");
+            compare(c.width, 18);
+            compare(c.height, 18);
+            compare(c.radius, 2);
+            compare(c.border.width, 2);
+            compare(c.border.color, Theme.colors.onSurfaceVariant);
+            compare(part(box, "State").width, 40);
+            const input = part(box, "Input");
+            compare(input.Accessible.role, Accessible.CheckBox);
+            compare(input.Accessible.name, "Notify me");
+            verify(!input.Accessible.checked);
         }
-        function test_keyboard() {
-            before.forceActiveFocus(Qt.TabFocusReason);
-            keyClick(Qt.Key_Tab);
-            tryVerify(() => box.visualFocus && part("Focus").visible);
-            compare(part("Focus").border.color, Theme.colors.secondary);
-            compare(part("Focus").border.width, 3);
-            compare(part("Focus").width, 50);
-            compare(part("State").activeState, "focused");
-            keyPress(Qt.Key_Space);
-            verify(box.down && part("Ripple").active);
-            keyRelease(Qt.Key_Space);
-            verify(box.checked);
-            keyClick(Qt.Key_Return);
+
+        function test_controlledUnidirectional() {
+            const box = item("box");
+            sample.accept = false;
+            mouseClick(box);
+            compare(sample.clicks, 1);
             verify(!box.checked);
-            keyClick(Qt.Key_Enter);
-            compare(box.clicks, 3);
-            compare(box.toggles, 3);
-            keyClick(Qt.Key_Backtab, Qt.ShiftModifier);
-            verify(before.activeFocus && !part("Focus").visible);
-            box.enabled = false;
-            keyClick(Qt.Key_Tab);
-            verify(!box.activeFocus);
-        }
-        function test_mixed() {
-            box.tristate = true;
-            box.checkState = Qt.PartiallyChecked;
-            verify(box.selected && !box.checked && box.Accessible.checkStateMixed);
-            tryCompare(part("Mark"), "tick", 0);
-            compare(part("Container").border.width, 0);
-            mouseClick(box, 24, 24);
-            compare(box.checkState, Qt.Checked);
-            verify(!box.Accessible.checkStateMixed && box.Accessible.checked);
-            tryCompare(part("Mark"), "tick", 1);
-            box.click();
-            compare(box.checkState, Qt.Unchecked);
-            box.click();
-            compare(box.checkState, Qt.Checked);
-            compare(box.clicks, 3);
-            box.nextCheckState = () => Qt.PartiallyChecked;
-            box.click();
-            compare(box.checkState, Qt.PartiallyChecked);
-        }
-        function test_feedback_data() {
-            return [{tag: "light", dark: false}, {tag: "dark", dark: true}];
-        }
-        function test_feedback(data) {
-            Theme.setDark(data.dark);
-            const surface = part("Container"), state = part("State"), ripple = part("Ripple");
-            compare(surface.border.color, Theme.colors.onSurfaceVariant);
-            mouseMove(box, box.width - 4, 24);
-            tryCompare(state, "activeState", "hovered");
-            compare(state.activeColor, Theme.colors.onSurface);
-            compare(state.activeOpacity, 0.08);
-            compare(surface.border.color, Theme.colors.onSurface);
-            verify(!part("Focus").visible);
-            mousePress(box, box.width - 4, 24);
-            verify(ripple.active && !state.visible);
-            compare(ripple.color, Theme.colors.primary);
-            compare(ripple.centerX, 20);
-            compare(ripple.shapeRadius, 20);
-            mouseRelease(box, box.width - 4, 24);
-            tryCompare(ripple, "active", false);
-            compare(state.activeColor, Theme.colors.primary);
-            compare(ripple.color, Theme.colors.onSurface);
-            compare(surface.color, Theme.colors.primary);
-            compare(part("Mark").stroke, Theme.colors.onPrimary);
-            box.error = true;
-            tryCompare(surface, "color", Theme.colors.error);
-            compare(part("Mark").stroke, Theme.colors.onError);
-            compare(box.contentItem.color, Theme.colors.onSurface);
-            compare(state.activeColor, Theme.colors.error);
-            compare(ripple.color, Theme.colors.error);
-            box.enabled = false;
-            const disabled = ColorScheme.applyAlpha(Theme.colors.onSurface, 0.38);
-            compare(surface.color, disabled);
-            compare(part("Mark").stroke, Theme.colors.surface);
-            // Text stores the label color at 8 bits per channel.
-            compare(box.contentItem.color.toString(), disabled.toString());
+            sample.accept = true;
             mouseClick(box);
-            verify(box.checked && !ripple.active && !state.active);
-            box.checked = false;
-            compare(surface.border.color, disabled);
-            box.enabled = true;
-            compare(surface.border.color, Theme.colors.error);
+            compare(sample.clicks, 2);
+            verify(box.checked);
+            tryVerify(() => Qt.colorEqual(part(box, "Box").color, Theme.colors.primary));
         }
-        function test_rtlAndOverrides() {
-            box.LayoutMirroring.enabled = true;
-            box.width = 220;
-            compare(box.indicator.x, 172);
-            compare(box.contentItem.x, 0);
-            compare(box.contentItem.width, 172);
-            compare(box.contentItem.effectiveHorizontalAlignment, Text.AlignRight);
-            box.containerColor = "#8e2341";
-            box.markColor = "#c2ffcd";
-            mouseClick(box, 145, 24);
-            tryCompare(part("Container"), "color", box.containerColor);
-            compare(part("Mark").stroke, box.markColor);
+
+        function test_triState() {
+            const tri = item("tri");
+            const input = part(tri, "Input");
+            compare(tri.state, M.ToggleableState.Off);
+            verify(!input.Accessible.checked && !input.Accessible.checkStateMixed);
+            mouseClick(tri);
+            compare(tri.state, M.ToggleableState.Indeterminate);
+            verify(input.Accessible.checkStateMixed);
+            mouseClick(tri);
+            compare(tri.state, M.ToggleableState.On);
+            verify(input.Accessible.checked && !input.Accessible.checkStateMixed);
+            mouseClick(tri);
+            compare(tri.state, M.ToggleableState.Off);
         }
-        function test_cancellation() {
-            box.forceActiveFocus(Qt.TabFocusReason);
-            keyPress(Qt.Key_Space);
-            box.visible = false;
-            keyRelease(Qt.Key_Space);
-            verify(!box.activeFocus && !box.down && !part("Ripple").active);
-            compare(box.clicks, 0);
-            box.visible = true;
+
+        function test_feedbackAndColors() {
+            const box = item("box");
+            const state = part(box, "State"), ripple = part(box, "Ripple");
+            mouseMove(box, 24, 24);
+            tryVerify(() => box.interactionSource.hovered && state.activeState === "hovered");
+            compare(state.activeOpacity, 0.08);
             mousePress(box, 24, 24);
-            mouseMove(scene, 360, 200);
-            mouseRelease(scene, 360, 200);
-            compare(box.clicks, 0);
+            verify(box.interactionSource.pressed && ripple.active && !ripple.bounded);
+            mouseRelease(box, 24, 24);
+            verify(box.checked);
+            tryCompare(ripple, "active", false);
+
+            const custom = M.CheckboxDefaults.colors({ checkedBoxColor: "#ff0000", checkedCheckmarkColor: "#00ff00" });
+            verify(custom instanceof M.CheckboxColors);
+            const copied = custom.copy({ uncheckedBorderColor: "#0000ff" });
+            box.colors = copied;
+            tryVerify(() => Qt.colorEqual(part(box, "Box").color, "#ff0000"));
+            sample.checkedState = false;
+            tryVerify(() => Qt.colorEqual(part(box, "Box").border.color, "#0000ff"));
+
+            box.enabled = false;
+            const prev = sample.clicks;
+            mouseClick(box);
+            compare(sample.clicks, prev);
+        }
+
+        function test_passive() {
+            const passive = item("passive"), row = item("row");
+            compare(passive.width, 22);
+            verify(part(passive, "Input").Accessible.ignored);
+            mouseClick(row, 10, 24);
+            verify(row.val && passive.checked);
         }
     }
 }

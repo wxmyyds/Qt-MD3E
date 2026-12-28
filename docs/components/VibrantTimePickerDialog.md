@@ -1,0 +1,24 @@
+# VibrantTimePickerDialog
+
+[TimePicker 用法与交互](TimePicker.md) · [M3 规格](https://m3.material.io/components/time-pickers/specs) · [QML 源码](../../src/components/VibrantTimePickerDialog/VibrantTimePickerDialog.qml) · [示例场景](../../tools/screenshots/TimePicker/VibrantTimePickerDialog.qml)
+
+鲜明时间对话框，使用 `TimePickerDialogDefaults.vibrantContainerColor`。内容区直接呈现选择器，不显示标准标题行。模式切换和确认操作位于下方。
+
+![TimePicker · VibrantTimePickerDialog 的使用场景](../screenshots/TimePicker/VibrantTimePickerDialog.png)
+
+**必填** · `Component`：`confirmButton`
+
+**默认插槽** · `content`
+
+**属性**
+
+- `bool`：`visibleInOverlay`
+- `var`：`onDismissRequest`
+- `Component`：`dismissButton`、`title`、`modeToggleButton`
+- `real`：`shape`
+- `color`：`containerColor`
+- `QtObject`：`properties`
+
+**只读** · `bool`：`opened`
+
+**方法** · `open()`、`close()`

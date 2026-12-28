@@ -38,7 +38,8 @@ Item {
                     if (content) content.destroy();
                     content = wheel.field.createObject(slot, {
                         index: Qt.binding(() => slot.option),
-                        selected: Qt.binding(() => slot.current)
+                        selected: Qt.binding(() => slot.current),
+                        enabled: Qt.binding(() => wheel.host.enabled)
                     });
                     if (content) {
                         content.anchors.centerIn = slot;

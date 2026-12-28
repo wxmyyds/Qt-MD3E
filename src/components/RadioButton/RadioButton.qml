@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import MD3E.Color
 import MD3E.Theme
 
 FocusScope {
@@ -9,18 +8,10 @@ FocusScope {
 
     required property bool selected
     required property var onClick
+    property RadioButtonColors colors: RadioButtonDefaults.colors()
     property QtObject interactionSource: null
-    readonly property QtObject _spec: Appearance.radioButton
-    component RadioColors: QtObject {
-        property color selectedColor: Appearance.radioButton.selectedColor
-        property color unselectedColor: Appearance.radioButton.unselectedColor
-        readonly property color _disabled: ColorScheme.applyAlpha(Appearance.radioButton.disabledColor,
-            Appearance.radioButton.disabledOpacity)
-        property color disabledSelectedColor: _disabled
-        property color disabledUnselectedColor: _disabled
-    }
-    readonly property RadioColors colors: RadioColors {}
 
+    readonly property QtObject _spec: Appearance.radioButton
     readonly property bool _interactive: typeof onClick === "function"
     readonly property bool _available: _interactive && enabled && visible
     readonly property bool _hovered: enabled && visible && (_interactive ? input.hovered : !!interactionSource?.hovered)
@@ -38,7 +29,6 @@ FocusScope {
     Layout.minimumHeight: implicitHeight
     Accessible.ignored: true
 
-    // The host owns selection. Siblings share only their keyboard traversal order.
     function _navigate(step) {
         const n = _options.length;
         if (n < 2) return;
@@ -62,6 +52,7 @@ FocusScope {
         objectName: "radioInput"
         anchors.fill: parent
         visible: root._interactive
+        enabled: root._interactive && root.enabled
         focus: visible && enabled
         hoverEnabled: true
         focusPolicy: root.selected || !root._hasSelection ? Qt.StrongFocus : Qt.ClickFocus
@@ -70,10 +61,15 @@ FocusScope {
         Accessible.checkable: true
         Accessible.checked: root.selected
         Accessible.ignored: !root._interactive
+        HoverHandler { enabled: root._interactive; cursorShape: Qt.PointingHandCursor }
+        PointHandler {
+            enabled: root._interactive
+            onActiveChanged: if (active) input.focusReason = Qt.MouseFocusReason
+        }
         onClicked: if (root._available) root.onClick()
         Keys.onPressed: event => {
             const key = event.key;
-            if (key === Qt.Key_Tab || key === Qt.Key_Backtab) {
+            if ((key === Qt.Key_Tab || key === Qt.Key_Backtab) && root._options.length > 0) {
                 event.accepted = true;
                 root._leave(key === Qt.Key_Tab && !(event.modifiers & Qt.ShiftModifier));
             } else if (key === Qt.Key_Up || key === Qt.Key_Down || key === Qt.Key_Left || key === Qt.Key_Right) {
@@ -86,25 +82,10 @@ FocusScope {
         }
     }
 
-    // A hoisted source observes this input, or supplies the parent row's interactions.
-    Binding {
-        when: root._interactive && root.interactionSource !== null
-        target: root.interactionSource
-        property: "hovered"
-        value: root._hovered
-    }
-    Binding {
-        when: root._interactive && root.interactionSource !== null
-        target: root.interactionSource
-        property: "focused"
-        value: root._focused
-    }
-    Binding {
-        when: root._interactive && root.interactionSource !== null
-        target: root.interactionSource
-        property: "pressed"
-        value: root._pressed
-    }
+    Binding { when: root._interactive && !!root.interactionSource; target: root.interactionSource; property: "hovered"; value: root._hovered }
+    Binding { when: root._interactive && !!root.interactionSource; target: root.interactionSource; property: "focused"; value: root._focused }
+    Binding { when: root._interactive && !!root.interactionSource; target: root.interactionSource; property: "pressed"; value: root._pressed }
+
     StateLayer {
         id: layer
         objectName: "radioState"
@@ -117,6 +98,7 @@ FocusScope {
         color: root.selected ? root.colors.selectedColor : root._spec.interactionColor
         visible: !ripple.active
     }
+
     RippleEffect {
         id: ripple
         objectName: "radioRipple"
@@ -125,6 +107,7 @@ FocusScope {
         radius: layer.width / 2
         enabled: root.enabled && root.visible
     }
+
     on_PressedChanged: {
         if (_pressed) {
             ripple.color = selected ? _spec.interactionColor : colors.selectedColor;
@@ -133,6 +116,7 @@ FocusScope {
             ripple.finish();
         }
     }
+
     Rectangle {
         objectName: "radioFocus"
         anchors.centerIn: parent
@@ -145,6 +129,7 @@ FocusScope {
         visible: root._focused
         antialiasing: true
     }
+
     Rectangle {
         id: ring
         objectName: "radioRing"
@@ -157,8 +142,7 @@ FocusScope {
         border.width: root._spec.strokeWidth
         border.color: root.enabled ? activeColor
             : root.selected ? root.colors.disabledSelectedColor : root.colors.disabledUnselectedColor
-        property color activeColor: root.selected ? root.colors.selectedColor
-            : root._hovered || root._focused || root._pressed ? root._spec.interactionColor : root.colors.unselectedColor
+        property color activeColor: root.selected ? root.colors.selectedColor : root.colors.unselectedColor
         Behavior on activeColor {
             enabled: root._ready && root.enabled && root.visible
             ColorAnimation {

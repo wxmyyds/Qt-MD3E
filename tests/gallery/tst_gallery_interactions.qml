@@ -86,14 +86,15 @@ Item {
             for (const name of ["Button", "IconButton"]) {
                 gallery.currentId = name;
                 const b = control("current" + name);
-                const before = b.clickCount;
+                const example = control(name + "Example");
+                const before = example.clicks;
                 b.forceActiveFocus(Qt.TabFocusReason);
                 keyPress(Qt.Key_Space);
                 verify(b.pressed);
                 gallery.currentId = "tokens";
                 keyRelease(Qt.Key_Space);
                 verify(!b.activeFocus && !b.pressed);
-                compare(b.clickCount, before);
+                compare(example.clicks, before);
             }
         }
 
@@ -162,7 +163,12 @@ Item {
                     compare(image.pixel(point.x, point.y), Theme.colors.surfaceContainer);
                 }
                 compare(control("menuArea").color, Theme.colors.surfaceBright);
-                compare(control("currentMenu").containerColor, Theme.colors.surfaceContainerLow);
+                control("menuTrigger").click();
+                const group = findChild(gallery.Window.window.contentItem, "currentMenuGroup0");
+                verify(!!group);
+                compare(group.containerColor, Theme.colors.surfaceContainerLow);
+                keyClick(Qt.Key_Escape);
+                tryCompare(control("currentMenu"), "expanded", false);
             }
         }
 

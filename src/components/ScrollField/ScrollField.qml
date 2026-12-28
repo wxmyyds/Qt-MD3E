@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import MD3E.Color
 import MD3E.Theme
 
 T.Control {
@@ -9,27 +8,19 @@ T.Control {
     required property ScrollFieldState state
     required property var contentDescription
     property var fieldAccessibilityDescription: index => _digits(index, 1)
+    property real shape: ScrollFieldDefaults.shape
+    property ScrollFieldColors colors: ScrollFieldDefaults.colors()
     property QtObject interactionSource: null
     property Component field: defaultField
     readonly property QtObject _spec: Appearance.scrollField
-    component FieldColors: QtObject {
-        property color containerColor: Appearance.scrollField.containerColor
-        property color contentColor: Appearance.scrollField.contentColor
-        property color selectedContentColor: Appearance.scrollField.selectedContentColor
-        property color disabledContainerColor: ColorScheme.applyAlpha(Appearance.scrollField.containerColor,
-            Appearance.scrollField.disabledOpacity)
-        property color disabledContentColor: ColorScheme.applyAlpha(Appearance.scrollField.disabledColor,
-            Appearance.scrollField.disabledOpacity)
-        property color disabledSelectedContentColor: ColorScheme.applyAlpha(Appearance.scrollField.disabledColor,
-            Appearance.scrollField.disabledOpacity)
-    }
-    readonly property FieldColors colors: FieldColors {}
     readonly property int _size: state.itemCount <= 100 ? 0 : state.itemCount <= 1000 ? 1 : 2
+
     function _digits(index, minimum) {
         const local = Qt.locale(locale.name);
         local.numberOptions = Locale.OmitGroupSeparator;
         return index.toLocaleString(local, 'f', 0).padStart(minimum, local.zeroDigit);
     }
+
     TextMetrics {
         id: measure
         font.family: root._spec.selectedStyle.family
@@ -37,8 +28,9 @@ T.Control {
         font.weight: root._spec.selectedWeight
         text: root._digits(Math.max(0, root.state.itemCount - 1), 2)
     }
+
     implicitWidth: Math.max(_spec.minWidths[_size], Math.ceil(measure.advanceWidth) + 2 * _spec.horizontalPadding[_size])
-    implicitHeight: _spec.containerHeight
+    implicitHeight: ScrollFieldDefaults.scrollFieldHeight
     Layout.minimumWidth: _spec.minWidths[_size]
     Layout.minimumHeight: _spec.minimumHeight
     visible: state.itemCount > 0
@@ -57,6 +49,7 @@ T.Control {
         focusReason = Qt.TabFocusReason;
         event.accepted = true;
     }
+
     Binding {
         target: root.interactionSource; when: root.interactionSource !== null
         property: "hovered"; value: root.enabled && root.hovered
@@ -69,8 +62,9 @@ T.Control {
         target: root.interactionSource; when: root.interactionSource !== null
         property: "pressed"; value: root.enabled && wheel.pressed
     }
+
     background: Rectangle {
-        radius: root._spec.radius
+        radius: root.shape
         color: root.enabled ? root.colors.containerColor : root.colors.disabledContainerColor
         StateLayer {
             anchors.fill: parent
@@ -78,7 +72,6 @@ T.Control {
             color: root._spec.interactionColor
             hovered: root.hovered
             focused: root.visualFocus
-            visible: !pressRipple.active
         }
         RippleEffect {
             id: pressRipple
@@ -97,6 +90,7 @@ T.Control {
             visible: root.enabled && root.visualFocus
         }
     }
+
     contentItem: ScrollWheel {
         id: wheel
         host: root
@@ -104,6 +98,7 @@ T.Control {
         field: root.field
         ripple: pressRipple
     }
+
     Component {
         id: defaultField
         Text {

@@ -9,7 +9,7 @@ Item {
     width: 840; height: 640
     property int dismissals: 0
     property int clicks: 0
-    M.Button { id: opener; text: "Open"; onClicked: scene.clicks++ }
+    M.Button { id: opener; onClick: () => scene.clicks++; Text { text: "Open" } }
     Component {
         id: standard
         M.BottomSheet {
@@ -24,8 +24,8 @@ Item {
         M.ModalBottomSheet {
             content: Item {
                 implicitHeight: 960
-                M.Button { objectName: "first"; text: "First" }
-                M.Button { objectName: "last"; text: "Last"; anchors.bottom: parent.bottom }
+                M.Button { objectName: "first"; onClick: () => {}; Text { text: "First" } }
+                M.Button { objectName: "last"; anchors.bottom: parent.bottom; onClick: () => {}; Text { text: "Last" } }
             }
             onDismissRequest: scene.dismissals++
         }
@@ -36,15 +36,15 @@ Item {
         M.BottomSheet {
             anchors.fill: parent
             content: Text { text: "Example" }
-            Component.onCompleted: state.show()
+            Component.onCompleted: sheetState.show()
         }
     }
     TestCase {
         name: "BottomSheet"
         when: windowShown
-        readonly property int hidden: M.SheetState.Hidden
-        readonly property int partial: M.SheetState.PartiallyExpanded
-        readonly property int expanded: M.SheetState.Expanded
+        readonly property int hidden: M.SheetValue.Hidden
+        readonly property int partial: M.SheetValue.PartiallyExpanded
+        readonly property int expanded: M.SheetValue.Expanded
         function create(template, args = {}) {
             const obj = createTemporaryObject(template, scene, args);
             verify(!!obj);
@@ -64,16 +64,16 @@ Item {
         function test_initialShow() {
             opener.forceActiveFocus();
             const sheet = create(immediate);
-            settled(sheet.state, partial);
+            settled(sheet.sheetState, partial);
             keyClick(Qt.Key_Tab);
             verify(findChild(sheet, "sheetHandle").activeFocus);
             keyClick(Qt.Key_Space);
-            settled(sheet.state, hidden);
+            settled(sheet.sheetState, hidden);
             verify(opener.activeFocus);
         }
         function test_layout() {
             const sheet = create(standard);
-            const panel = findChild(sheet, "sheetPanel"), state = sheet.state;
+            const panel = findChild(sheet, "sheetPanel"), state = sheet.sheetState;
             verify(!panel.visible && state.hasExpandedState && state.hasPartiallyExpandedState);
             compare(state.requireOffset(), 640);
             state.show();
@@ -86,7 +86,7 @@ Item {
             compare(panel.topLeftRadius, 28); compare(panel.bottomRightRadius, 0);
             compare(panel.color, Theme.colors.surfaceContainerLow);
             const handle = findChild(panel, "sheetHandle"), marker = findChild(handle, "sheetMarker");
-            compare(handle.height, 48); compare(marker.y, 16);
+            compare(handle.height, 48); compare(marker.y, 22);
             compare(marker.width, 32); compare(marker.height, 4);
             fuzzyCompare(marker.item.color.a, 0.4, 0.01);
             compare(findChild(panel, "body").color.toString(), Theme.colors.onSurface.toString());
@@ -106,7 +106,7 @@ Item {
             state.hide(); settled(state, hidden); compare(scene.dismissals, 0);
         }
         function test_keyboard() {
-            const sheet = create(standard), state = sheet.state;
+            const sheet = create(standard), state = sheet.sheetState;
             state.show(); settled(state, partial);
             const handle = findChild(sheet, "sheetHandle");
             opener.forceActiveFocus(); keyClick(Qt.Key_Tab);
@@ -119,7 +119,7 @@ Item {
             mouseClick(handle); settled(state, hidden); compare(scene.dismissals, 1);
         }
         function test_background() {
-            const sheet = create(standard), state = sheet.state;
+            const sheet = create(standard), state = sheet.sheetState;
             state.show(); settled(state, partial);
             mouseClick(opener); compare(scene.clicks, 1);
             sheet.backHandlerEnabled = false; keyClick(Qt.Key_Escape); compare(state.targetValue, partial);
@@ -129,20 +129,20 @@ Item {
         function test_allowedValues() {
             const state = create(controller, { initialValue: expanded, enabledValues: [partial, expanded] });
             const next = create(controller, { enabledValues: [hidden, expanded] });
-            const sheet = create(standard, { state });
+            const sheet = create(standard, { sheetState: state });
             compare(state.requireOffset(), 72);
             mouseClick(findChild(sheet, "sheetHandle")); settled(state, partial);
             let rejected = false;
             try { state.hide(); } catch (e) { rejected = true; }
             verify(rejected); compare(scene.dismissals, 0);
-            sheet.state = next;
+            sheet.sheetState = next;
             verify(!state.hasExpandedState && !next.hasPartiallyExpandedState);
             next.show(); settled(next, expanded);
             next.confirmValueChange = value => value !== hidden;
             next.hide(); settled(next, expanded);
         }
         function test_interrupt() {
-            const sheet = create(standard), state = sheet.state;
+            const sheet = create(standard), state = sheet.sheetState;
             state.show(); tryVerify(() => state.requireOffset() < 600);
             state.hide(); compare(state.targetValue, hidden);
             state.expand(); sheet.height = 570; settled(state, expanded);
@@ -154,7 +154,7 @@ Item {
             mouseClick(findChild(sheet, "sheetHandle")); settled(state, hidden); compare(scene.dismissals, 1);
         }
         function test_drag() {
-            const sheet = create(standard), state = sheet.state;
+            const sheet = create(standard), state = sheet.sheetState;
             const scroll = findChild(sheet, "sheetScroll");
             state.show(); settled(state, partial);
             findChild(sheet, "sheetHandle").forceActiveFocus(Qt.TabFocusReason);
@@ -182,7 +182,7 @@ Item {
             mouseDrag(sheet, 150, 342, 0, 180); settled(state, hidden); compare(scene.dismissals, 1);
         }
         function test_rejectDismissDuringShow() {
-            const sheet = create(standard), state = sheet.state;
+            const sheet = create(standard), state = sheet.sheetState;
             let dismissChecks = 0;
             state.confirmValueChange = value => {
                 if (value !== hidden) return true;
@@ -206,21 +206,21 @@ Item {
         }
         function test_changeStateDuringDrag() {
             const first = create(controller), second = create(controller);
-            const sheet = create(standard, { state: first });
+            const sheet = create(standard, { sheetState: first });
             first.show(); settled(first, partial);
             mousePress(sheet, 150, 342);
             mouseMove(sheet, 150, 280, 20); mouseMove(sheet, 150, 170, 20);
             verify(first.requireOffset() < 240);
-            sheet.state = second;
+            sheet.sheetState = second;
             mouseRelease(sheet, 150, 170);
             settled(second, hidden);
-            sheet.state = first;
+            sheet.sheetState = first;
             settled(first, partial);
             compare(first.requireOffset(), 320);
             compare(scene.dismissals, 0);
         }
         function test_quickTouch() {
-            const sheet = create(standard), state = sheet.state;
+            const sheet = create(standard), state = sheet.sheetState;
             state.show(); settled(state, partial);
             const touch = touchEvent(sheet);
             touch.press(0, sheet, 175, 342).commit();

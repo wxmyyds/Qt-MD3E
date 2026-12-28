@@ -14,7 +14,7 @@ Flickable {
     function moveTo(pos) { contentY = Math.max(0, Math.min(contentHeight - height, pos)); }
     onContentHeightChanged: Qt.callLater(reveal)
     onHeightChanged: {
-        if (panel.visible && !panel.controller._dragging && panel.controller.targetValue !== SheetState.Hidden)
+        if (panel.visible && !panel.controller._dragging && panel.controller.targetValue !== SheetValue.Hidden)
             reveal();
     }
     function reveal() {

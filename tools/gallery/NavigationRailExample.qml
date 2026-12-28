@@ -11,15 +11,14 @@ ColumnLayout {
     required property color backdrop
     spacing: 16
 
-    readonly property bool expanded: currentRail.expanded
-    property int playlistCount: 0
+    readonly property bool expanded: primary.expanded
     property string statusText: "选择目的地切换页面，重复点击当前项可返回顶部。"
     readonly property var destinations: [
         { text: "首页", iconName: "home", accessibleText: "音乐首页" },
-        { text: "电台", iconName: "radio", badge: settings.showBadges ? true : null },
-        { text: "资料库", iconName: "library_music", badge: settings.showBadges ? 3 : null },
-        { text: "最近播放", iconName: "history", expandedOnly: true, section: "我的音乐" },
-        { text: "下载", iconName: "download", expandedOnly: true }
+        { text: "电台", iconName: "radio", badge: true },
+        { text: "资料库", iconName: "library_music", badge: 3 },
+        { text: "最近播放", iconName: "history" },
+        { text: "下载", iconName: "download" }
     ]
     readonly property var pages: [
         { title: "为你推荐", tracks: ["清晨的第一首歌", "独立流行新声", "窗边的钢琴曲", "城市漫游", "午后爵士", "沿海公路", "日落时分", "深夜轻音乐"] },
@@ -30,27 +29,156 @@ ColumnLayout {
     ]
 
     function toggle() {
-        if (currentRail.expanded)
-            currentRail.close();
-        else if (visible)
-            currentRail.open();
+        if (visible) primary.railState.toggle();
     }
 
-    // 模态轨使用窗口的 Overlay，切走 Gallery 页面时不能只隐藏模拟窗口。
-    onVisibleChanged: {
-        if (!visible && currentRail?.expanded)
-            currentRail.close();
+    component Destinations: Repeater {
+        id: destinations
+        required property DemoWindow demo
+        model: demo.showSecondary ? root.destinations.length : 3
+        delegate: M.WideNavigationRailItem {
+            id: destination
+            required property int index
+            readonly property var entry: root.destinations[index]
+            readonly property var badgeValue: destinations.demo.showBadges ? entry.badge : null
+            objectName: destinations.demo.prefix + "Item-" + index
+            Accessible.name: (entry.accessibleText || entry.text)
+                + (badgeValue === true ? "，有更新" : badgeValue ? "，" + badgeValue + " 条更新" : "")
+            railExpanded: destinations.demo.expanded
+            selected: destinations.demo.current === index
+            enabled: !destinations.demo.declared || index !== 4
+            visible: index < 3 || railExpanded
+            onClick: () => destinations.demo.choose(index)
+            icon: M.BadgedBox {
+                id: box
+                readonly property color ink: parent.contentColor
+                MaterialSymbol {
+                    text: destination.entry.iconName
+                    color: box.ink
+                    iconSize: Appearance.navigationRail.iconSize
+                    fill: destination.selected ? 1 : 0
+                }
+                badge: M.Badge {
+                    objectName: "railBadge"
+                    visible: !!destination.badgeValue
+                    content: typeof destination.badgeValue === "number" ? badgeNumber : null
+                    Component { id: badgeNumber; Text { objectName: "railCount"; text: String(destination.badgeValue) } }
+                }
+            }
+            label: Item {
+                id: caption
+                readonly property QtObject style: destination.railExpanded ? Typography.labelLarge : Typography.labelMedium
+                // 同宽标签使各目的地的指示器填满同一列。
+                implicitWidth: destination.railExpanded && destinations.demo.fullWidth
+                    ? Math.max(title.implicitWidth, Appearance.navigationRail.expandedWidth / 2) : title.implicitWidth
+                implicitHeight: title.implicitHeight
+                Text {
+                    id: title
+                    objectName: "railLabel"
+                    width: parent.width
+                    text: destination.entry.text
+                    horizontalAlignment: Text.AlignLeft
+                    elide: Text.ElideRight
+                    font.family: caption.style.family
+                    font.pixelSize: caption.style.pixelSize * destinations.demo.textScale
+                    font.weight: caption.style.weight
+                    font.letterSpacing: caption.style.letterSpacing
+                    color: caption.parent.contentColor
+                    Accessible.ignored: true
+                }
+            }
+        }
     }
 
     component DemoWindow: Rectangle {
         id: demo
-        default property alias windowContents: viewport.data
-        required property M.NavigationRail rail
         required property string prefix
         required property int frameHeight
-        required property var pages
+        property bool declared: false
+        property int current: 0
         property int newPlaylists: 0
-        readonly property var page: pages[rail.currentIndex]
+        readonly property var page: root.pages[current]
+        readonly property M.WideNavigationRailState railState: M.WideNavigationRailState {}
+        readonly property bool expanded: railState.targetValue === M.WideNavigationRailValue.Expanded
+        readonly property bool rtl: !declared && root.settings.rtl
+        readonly property bool modal: !declared && root.settings.modal
+        readonly property bool hideCollapsed: !declared && root.settings.hideOnCollapse
+        readonly property bool showMenu: declared || root.settings.showMenu
+        readonly property bool showFab: !declared && root.settings.showFab
+        readonly property bool showBadges: declared || root.settings.showBadges
+        readonly property bool showSecondary: declared || root.settings.showSecondary
+        readonly property bool fullWidth: !declared && root.settings.fullWidthIndicator
+        readonly property real textScale: declared ? 1 : root.settings.textScale
+        readonly property int arrangement: !declared && root.settings.centered ? Qt.AlignVCenter : Qt.AlignTop
+        readonly property real inlineWidth: rail.visible ? rail.width : 0
+        readonly property string railName: declared ? "declarativeNavigationRail" : "currentNavigationRail"
+
+        // 模态轨使用窗口的 Overlay，离开示例时同时撤销展开状态。
+        onVisibleChanged: if (!visible && railState) railState.snapTo(M.WideNavigationRailValue.Collapsed)
+        onModalChanged: if (railState) railState.snapTo(M.WideNavigationRailValue.Collapsed)
+        onShowSecondaryChanged: if (!showSecondary && current >= 3) choose(0)
+
+        function choose(index) {
+            if (!declared) {
+                const text = root.destinations[index].text;
+                root.statusText = current === index ? "已返回「" + text + "」顶部" : "已切换至「" + text + "」";
+            }
+            current = index;
+            pageView.contentY = 0;
+            if (modal) railState.collapse();
+        }
+
+        Component {
+            id: railHeader
+            Column {
+                spacing: Appearance.navigationRail.headerGap
+                M.IconButton {
+                    objectName: demo.prefix + "Menu"
+                    visible: demo.showMenu
+                    Accessible.name: demo.expanded ? "收起导航轨" : "打开导航轨"
+                    onClick: () => demo.railState.toggle()
+                    MaterialSymbol { text: demo.expanded ? "menu_open" : "menu" }
+                }
+                M.SmallExtendedFloatingActionButton {
+                    objectName: demo.prefix + "Create"
+                    visible: demo.showFab
+                    expanded: demo.expanded
+                    Accessible.name: "新建歌单"
+                    elevation: M.FloatingActionButtonDefaults.bottomAppBarFabElevation()
+                    icon: MaterialSymbol { text: "add" }
+                    text: Text { text: "新建歌单" }
+                    onClick: () => {
+                        ++demo.newPlaylists;
+                        demo.choose(2);
+                        root.statusText = "已在资料库创建「新建歌单 " + demo.newPlaylists + "」";
+                    }
+                }
+            }
+        }
+
+        Component {
+            id: standardRail
+            M.WideNavigationRail {
+                objectName: demo.railName
+                state: demo.railState
+                width: !demo.declared && root.settings.narrow && !demo.expanded
+                    ? Appearance.navigationRail.narrowWidth : implicitWidth
+                header: demo.showMenu || demo.showFab ? railHeader : null
+                arrangement: demo.arrangement
+                Destinations { demo: demo }
+            }
+        }
+        Component {
+            id: modalRail
+            M.ModalWideNavigationRail {
+                objectName: demo.railName
+                state: demo.railState
+                hideOnCollapse: demo.hideCollapsed
+                header: demo.showMenu || demo.showFab ? railHeader : null
+                arrangement: demo.arrangement
+                Destinations { demo: demo }
+            }
+        }
 
         Layout.fillWidth: true
         implicitHeight: viewport.height * viewport.scale + 32
@@ -66,13 +194,27 @@ ColumnLayout {
             color: Theme.colors.surface
             clip: true
 
+            LayoutMirroring.enabled: demo.rtl
+            LayoutMirroring.childrenInherit: true
+
+            Loader {
+                id: rail
+                x: demo.rtl ? viewport.width - width : 0
+                height: viewport.height
+                visible: demo.modal || !demo.hideCollapsed || demo.expanded
+                sourceComponent: demo.modal ? modalRail : standardRail
+            }
+            M.VerticalDivider {
+                objectName: demo.prefix + "Divider"
+                visible: !demo.declared && root.settings.dividerVisible && demo.inlineWidth > 0
+                height: viewport.height
+                x: demo.rtl ? rail.x : demo.inlineWidth - width
+            }
             ColumnLayout {
-                x: demo.rail.mirrored ? 0 : demo.rail.width
-                width: viewport.width - demo.rail.width
+                x: demo.rtl ? 0 : demo.inlineWidth
+                width: viewport.width - demo.inlineWidth
                 height: viewport.height
                 spacing: 0
-                LayoutMirroring.enabled: demo.rail.mirrored
-                LayoutMirroring.childrenInherit: true
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -82,16 +224,10 @@ ColumnLayout {
                     spacing: 8
                     M.IconButton {
                         objectName: demo.prefix + "ExternalMenu"
-                        visible: !demo.rail.showMenu || (demo.rail.hideOnCollapse && (!demo.rail.expanded || demo.rail.modal))
-                        variant: "standard"
-                        text: demo.rail.expanded ? "收起导航轨" : "打开导航轨"
-                        iconName: "menu"
-                        onClicked: {
-                            if (demo.rail.expanded)
-                                demo.rail.close();
-                            else
-                                demo.rail.open();
-                        }
+                        visible: !demo.showMenu || (demo.hideCollapsed && (!demo.expanded || demo.modal))
+                        Accessible.name: demo.expanded ? "收起导航轨" : "打开导航轨"
+                        onClick: () => demo.railState.toggle()
+                        MaterialSymbol { text: "menu" }
                     }
                     Text {
                         objectName: demo.prefix + "Title"
@@ -114,12 +250,6 @@ ColumnLayout {
                     contentHeight: tracks.implicitHeight + 16
                     boundsBehavior: Flickable.StopAtBounds
 
-                    Connections {
-                        target: demo.rail
-                        function onCurrentIndexChanged() { pageView.contentY = 0 }
-                        function onReselected() { pageView.contentY = 0 }
-                    }
-
                     ColumnLayout {
                         id: tracks
                         x: 16
@@ -129,7 +259,7 @@ ColumnLayout {
                             model: {
                                 if (!demo.page) return [];
                                 const rows = demo.page.tracks.slice();
-                                if (demo.rail.currentIndex === 2) {
+                                if (demo.current === 2) {
                                     for (let i = 1; i <= demo.newPlaylists; ++i)
                                         rows.unshift("新建歌单 " + i);
                                 }
@@ -179,38 +309,10 @@ ColumnLayout {
     }
 
     DemoWindow {
+        id: primary
         prefix: "navigationRail"
         color: root.backdrop
-        pages: root.pages
-        rail: currentRail
         frameHeight: 560
-        newPlaylists: root.playlistCount
-
-        M.NavigationRail {
-            id: currentRail
-            objectName: "currentNavigationRail"
-            height: parent.height
-            x: mirrored ? parent.width - width : 0
-            items: root.settings.showSecondary ? root.destinations : root.destinations.slice(0, 3)
-            modal: root.settings.modal
-            hideOnCollapse: root.settings.hideOnCollapse
-            narrow: root.settings.narrow
-            centered: root.settings.centered
-            showMenu: root.settings.showMenu
-            dividerVisible: root.settings.dividerVisible
-            fullWidthIndicator: root.settings.fullWidthIndicator
-            mirrored: root.settings.rtl
-            textScale: root.settings.textScale
-            fabIconName: root.settings.showFab ? "add" : ""
-            fabText: root.settings.showFab ? "新建歌单" : ""
-            onActivated: index => root.statusText = "已切换至「" + root.destinations[index].text + "」"
-            onReselected: index => root.statusText = "已返回「" + root.destinations[index].text + "」顶部"
-            onFabClicked: {
-                ++root.playlistCount;
-                currentIndex = 2;
-                root.statusText = "已在资料库创建「新建歌单 " + root.playlistCount + "」";
-            }
-        }
     }
 
     Text {
@@ -235,20 +337,8 @@ ColumnLayout {
     DemoWindow {
         prefix: "declarativeRail"
         color: root.backdrop
-        pages: root.pages
-        rail: declaredRail
+        declared: true
+        current: 1
         frameHeight: 480
-
-        M.NavigationRail {
-            id: declaredRail
-            objectName: "declarativeNavigationRail"
-            height: parent.height
-            x: mirrored ? parent.width - width : 0
-            M.NavigationRailItem { text: "首页"; iconName: "home" }
-            M.NavigationRailItem { text: "电台"; iconName: "radio"; checked: true; badge: true }
-            M.NavigationRailItem { text: "资料库"; iconName: "library_music"; badge: 3 }
-            M.NavigationRailItem { text: "最近播放"; iconName: "history"; expandedOnly: true; section: "我的音乐" }
-            M.NavigationRailItem { text: "下载"; iconName: "download"; expandedOnly: true; enabled: false }
-        }
     }
 }

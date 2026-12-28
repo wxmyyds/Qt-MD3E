@@ -1,0 +1,13 @@
+# ContainedLoadingIndicator
+
+[LoadingIndicator 用法与交互](LoadingIndicator.md) · [M3 规格](https://m3.material.io/components/loading-indicator/specs) · [QML 源码](../../src/components/ContainedLoadingIndicator/ContainedLoadingIndicator.qml) · [示例场景](../../tools/screenshots/LoadingIndicator/Variants.qml)
+
+为加载形变图标提供独立容器，在复杂背景上提高对比度。`progress` 省略时持续播放，传入 0–1 时按进度驱动。
+
+![LoadingIndicator · ContainedLoadingIndicator 的使用场景](../screenshots/LoadingIndicator/Variants.png)
+
+**属性**
+
+- `real`：`progress`、`containerShape`
+- `color`：`indicatorColor`、`containerColor`
+- `var`：`polygons`

@@ -1,11 +1,12 @@
 import QtQuick
-import MD3E.Theme
 
 SearchOverlay {
-    property real collapsedShape: Appearance.search.barHeight / 2
-    property rect windowInsets: Qt.rect(0, 0, 0, 0)
+    property real collapsedShape: SearchBarDefaults.inputFieldShape
+    property rect windowInsets: SearchBarDefaults.windowInsets
     _full: true
+    _contained: true
     _shape: collapsedShape
+    _dropdownShape: 0
     _insets: windowInsets
-    colors.containerColor: Appearance.search.fullScreenColor
+    colors: SearchBarDefaults.containedColors()
 }

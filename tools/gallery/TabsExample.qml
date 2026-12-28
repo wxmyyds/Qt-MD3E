@@ -124,14 +124,18 @@ Column {
                     enabled: index !== 1 || !example.settings.disableSecond
                     onClick: () => primary.current = index
                     text: Text { text: destination.modelData.label }
-                    icon: MaterialSymbol {
-                        id: symbol
-                        text: destination.modelData.icon
-                        fill: destination.selected ? 1 : 0
-                        M.Badge {
+                    icon: M.BadgedBox {
+                        id: ticketIcon
+                        property color color
+                        badge: M.Badge {
                             objectName: "tabs-badge-" + destination.index
-                            target: symbol
-                            shown: destination.index === 2 && example.settings.showBadge
+                            visible: destination.index === 2 && example.settings.showBadge
+                        }
+                        MaterialSymbol {
+                            text: destination.modelData.icon
+                            fill: destination.selected ? 1 : 0
+                            iconSize: Appearance.tabs.iconSize
+                            color: ticketIcon.color
                         }
                     }
                 }

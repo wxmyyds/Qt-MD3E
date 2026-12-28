@@ -2,6 +2,8 @@
 
 非可视单例，配置 [TextField](TextField.md) 或 [OutlinedTextField](OutlinedTextField.md) 的 lineLimits，不限制总字符数。状态、动效、焦点和辅助说明由文本框提供。
 
+![填充与描边的色调配色、上方标签的多行输入和始终缩小的缺口标签](../screenshots/TextField/Options.png)
+
 - Default：默认多行，最少 1 行，不指定可见行数上限。
 - SingleLine：单行，横向滚动，回车触发 keyboardAction()。
 - multiLine(minHeightInLines = 1, maxHeightInLines = 2147483647)：多行，回车换行，达到上限后在框内纵向滚动。两个参数必须为正整数，最小值不得超过最大值，最大值不得超过 2147483647，否则抛出 RangeError。

@@ -2,12 +2,14 @@
 
 [概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/FloatingToolbarScrollBehavior) · [源码](../../src/components/FloatingToolbarScrollBehavior/FloatingToolbarScrollBehavior.qml) · [组件总览](../components.md)
 
+![宿主示例：横向悬浮栏的展开与收起，整栏出屏是独立行为](../screenshots/Toolbars/Horizontal.png)
+
 使用 FloatingToolbarDefaults.ExitAlwaysScrollBehavior {} 声明，映射 Compose Material 3 1.5.0 的 exitAlwaysScrollBehavior。正文向后滚动使整栏向指定边缘移出，反向立即恢复。与 expanded 收缩内容互为备选，不能同时使用自动收起与出屏。
 
 | 属性 | 默认值与说明 |
 | --- | --- |
-| exitDirection | 必填，FloatingToolbarExitDirection 枚举 |
-| state | 自动创建 FloatingToolbarState，可替换 |
+| exitDirection | 必填，[FloatingToolbarExitDirection](FloatingToolbarExitDirection.md) 枚举 |
+| state | 自动创建 [FloatingToolbarState](FloatingToolbarState.md)，可替换 |
 | flickable | 原生纵向 Flickable，null |
 | canScroll | bool，true，控制是否消费观察到的实际位移 |
 | reverseLayout | bool，false，反向列表从底端计算 |
@@ -18,6 +20,7 @@
 ```qml
 import QtQuick
 import MD3E.Components as M
+import MD3E.Icons
 
 Item {
     width: 400; height: 480
@@ -31,8 +34,16 @@ Item {
             flickable: list
             exitDirection: M.FloatingToolbarExitDirection.Bottom
         }
-        M.IconButton { text: "撤销"; iconName: "undo"; variant: "standard" }
-        M.IconButton { text: "重做"; iconName: "redo"; variant: "standard" }
+        M.IconButton {
+            Accessible.name: "撤销"
+            onClick: () => {}
+            MaterialSymbol { text: "undo" }
+        }
+        M.IconButton {
+            Accessible.name: "重做"
+            onClick: () => {}
+            MaterialSymbol { text: "redo" }
+        }
     }
 }
 ```

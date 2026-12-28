@@ -65,7 +65,7 @@ Rectangle {
             s.itemCount = 10; verify(wheel.visible); settled(0);
         }
         function test_geometry() {
-            compare(wheel.height, 200); compare(wheel.Layout.minimumHeight, 120);
+            compare(wheel.height, 120); compare(M.ScrollFieldDefaults.scrollFieldHeight, 120); compare(wheel.Layout.minimumHeight, 120);
             compare(wheel.background.radius, 16);
             compare(label(7).text, "07"); compare(label(7).font.pixelSize, 57);
             compare(label(8).font.pixelSize, 45);
@@ -101,11 +101,11 @@ Rectangle {
         }
         function test_touch() {
             const touch = touchEvent(wheel);
-            touch.press(0, wheel, 45, 154).commit();
-            for (const y of [125, 90, 60]) touch.move(0, wheel, 45, y).commit();
+            touch.press(0, wheel, 45, 114).commit();
+            for (const y of [85, 50, 20]) touch.move(0, wheel, 45, y).commit();
             tryVerify(() => wheel.state.isScrollInProgress);
             tryCompare(wheel.state, "selectedOption", 9);
-            touch.release(0, wheel, 45, 60).commit(); settled(9);
+            touch.release(0, wheel, 45, 20).commit(); settled(9);
         }
         function test_custom() {
             wheel.contentDescription = null;
@@ -115,7 +115,7 @@ Rectangle {
             compare(wheel.Accessible.name, ""); compare(wheel.Accessible.description, "unit 7");
             const next = findChild(wheel, "unit-8");
             verify(next && !next.selected && next.Accessible.ignored);
-            mouseClick(wheel, 50, 152); settled(8); verify(next.selected);
+            mouseClick(wheel, 50, 112); settled(8); verify(next.selected);
             wheel.enabled = false; verify(!next.enabled);
         }
         function test_feedback_data() { return [{tag:"light"},{tag:"dark"}]; }
@@ -124,24 +124,24 @@ Rectangle {
             compare(wheel.background.color, Theme.colors.surfaceContainerLowest);
             tryCompare(label(7), "color", Theme.colors.onSurface);
             tryCompare(label(6), "color", Theme.colors.outline);
-            mouseMove(wheel, 45, 100); tryCompare(wheel.interactionSource, "hovered", true);
-            mousePress(wheel, 45, 152); verify(wheel.interactionSource.pressed);
+            mouseMove(wheel, 45, 60); tryCompare(wheel.interactionSource, "hovered", true);
+            mousePress(wheel, 45, 112); verify(wheel.interactionSource.pressed);
             const next = label(8);
             let intermediate = false;
             next.emphasisChanged.connect(() => { if (next.emphasis > 0 && next.emphasis < 1) intermediate = true; });
-            mouseRelease(wheel, 45, 152); settled(8);
+            mouseRelease(wheel, 45, 112); settled(8);
             tryCompare(next, "emphasis", 1); verify(intermediate);
             wheel.enabled = false;
             // Text stores RGBA with eight bits per channel.
             compare(next.color.toString(), wheel.colors.disabledSelectedContentColor.toString());
             fuzzyCompare(next.color.a, 0.38, 0.005);
-            mouseClick(wheel, 50, 152); settled(8);
+            mouseClick(wheel, 50, 112); settled(8);
             wheel.colors.disabledSelectedContentColor = "tomato";
             verify(Qt.colorEqual(next.color, "tomato"));
             wheel.colors.selectedContentColor = "blue";
             wheel.enabled = true;
             tryVerify(() => Qt.colorEqual(next.color, "blue"));
-            mouseClick(wheel, 45, 48); settled(7);
+            mouseClick(wheel, 45, 8); settled(7);
         }
     }
 }

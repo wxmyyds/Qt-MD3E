@@ -6,6 +6,7 @@ FocusScope {
     id: root
 
     required property SliderState state
+
     property bool vertical: false
     property bool topToBottom: true
     property int sliderSize: SliderDefaults.XSmall
@@ -79,6 +80,10 @@ FocusScope {
         if (state.value === next) return;
         state.value = next;
         valueChange(state.value);
+    }
+
+    function _finishValueChange() {
+        valueChangeFinished();
     }
 
     function _movePointer(mouse) {
@@ -207,7 +212,7 @@ FocusScope {
         Accessible.name: root.Accessible.name
         onAdjust: next => {
             root._emitValue(next);
-            root.valueChangeFinished();
+            root._finishValueChange();
         }
     }
 
@@ -236,7 +241,7 @@ FocusScope {
         onReleased: {
             if (!root._dragState) return;
             root._cancelDrag();
-            root.valueChangeFinished();
+            root._finishValueChange();
         }
         onCanceled: root._cancelDrag()
     }

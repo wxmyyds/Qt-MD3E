@@ -34,8 +34,8 @@ Item {
 
         function cleanup() {
             const menu = get("toolbarOverflow");
-            menu.close();
-            tryCompare(menu, "visible", false);
+            menu.expanded = false;
+            tryCompare(get("dropdownMenuPopup", menu), "visible", false);
             gallery.inspectorOpen = true;
             const page = get("componentPage");
             page.toolbar.enabled = true;
@@ -59,23 +59,23 @@ Item {
             compare(vibrant.height, 64);
             const first = standard.content[0];
             const second = vibrant.content[0];
-            verify(first instanceof M.IconButton && first.checkable && !first.checked);
-            compare(first.variant, "standard");
+            verify(first instanceof M.IconToggleButton && !first.checked);
+            compare(first.Accessible.name, "随机播放");
             reveal(standard);
             mouseMove(first);
             tryVerify(() => first.hovered);
             mousePress(first);
-            verify(first.pressed);
+            verify(first.down);
             mouseRelease(first);
             verify(first.checked && !second.checked);
-            compare(first.containerColor, Appearance.toolbar.standardSelectedContainerColor);
+            tryCompare(first.background, "color", Appearance.toolbar.standardSelectedContainerColor);
             Theme.setDark(true);
             compare(standard.colors.toolbarContainerColor, Theme.colors.surfaceContainer);
             compare(vibrant.colors.toolbarContainerColor, Theme.colors.primaryContainer);
-            compare(second.contentColor, Theme.colors.onPrimaryContainer);
+            compare(get("toolbarShuffleIcon", second).color, Theme.colors.onPrimaryContainer);
             reveal(vibrant);
             mouseClick(second);
-            compare(second.containerColor, Appearance.toolbar.vibrantSelectedContainerColor);
+            tryCompare(second.background, "color", Appearance.toolbar.vibrantSelectedContainerColor);
             choose("enabled");
             verify(!second.enabled && !get("toolbarMore").enabled && !get("toolbarPlay", get("toolbarHorizontal")).enabled);
             mouseClick(second);
@@ -83,14 +83,18 @@ Item {
             choose("enabled");
             mouseClick(second);
             verify(!second.checked);
-            first.click();
+            reveal(standard);
+            mouseClick(first);
+            verify(!first.checked);
         }
 
         function test_overflow() {
             const bar = get("toolbarDocked");
             const more = get("toolbarMore");
             const menu = get("toolbarOverflow");
-            verify(bar instanceof M.FlexibleBottomAppBar && menu instanceof M.Menu);
+            verify(bar instanceof M.FlexibleBottomAppBar && menu instanceof M.DropdownMenu);
+            const popup = get("dropdownMenuPopup", menu);
+            const items = get("toolbarOverflowItems", menu);
             compare(bar.width, bar.parent.width);
             compare(bar.height, 64);
             function checkOrder() {
@@ -102,24 +106,28 @@ Item {
                 compare(more.mapToItem(bar, more.width, 0).x, bar.width - bar.contentPadding.end);
             }
             checkOrder();
-            const hidden = menu.items.length;
-            const action = menu.items[0].text;
+            const hidden = items.count;
+            const action = items.itemAt(0).modelData.text;
             reveal(bar);
             mouseClick(more);
-            tryCompare(menu, "opened", true);
-            mouseClick(get("menuItem-0", gallery.Window.window.contentItem));
-            tryCompare(menu, "visible", false);
+            tryCompare(popup, "opened", true);
+            const entry = get("toolbarMenuItem-0", gallery.Window.window.contentItem);
+            verify(entry instanceof M.DropdownMenuItem);
+            compare(get("menuItemText", entry).item.text, action);
+            mouseClick(entry);
+            tryCompare(popup, "visible", false);
+            verify(!menu.expanded);
             compare(get("toolbarStatus").text, "最近操作 · " + action);
             gallery.inspectorOpen = false;
-            tryVerify(() => menu.items.length < hidden);
+            tryVerify(() => items.count < hidden);
             tryVerify(() => bar.width > 590);
-            verify(!menu.items.some(entry => entry.text === action));
-            const promoted = bar.content.find(item => item instanceof M.IconButton && item.text === action);
+            verify(!items.model.some(entry => entry.text === action));
+            const promoted = bar.content.find(item => item instanceof M.IconButton && item.Accessible.name === action);
             verify(!!promoted && promoted.visible);
             checkOrder();
             verify(promoted.mapToItem(bar, 0, 0).x + promoted.width <= more.mapToItem(bar, 0, 0).x);
             gallery.inspectorOpen = true;
-            tryVerify(() => menu.items.length === hidden);
+            tryVerify(() => items.count === hidden);
             checkOrder();
         }
 

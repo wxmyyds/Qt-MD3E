@@ -10,7 +10,7 @@ ColumnLayout {
     required property color backdrop
     readonly property QtObject metrics: Appearance.scrollField
     readonly property var units: ["seconds", "minutes", "hours", "days", "weeks", "years"]
-    readonly property real wheelHeight: settings.compact ? metrics.minimumHeight : metrics.containerHeight
+    readonly property real wheelHeight: settings.compact ? M.ScrollFieldDefaults.scrollFieldHeight : 200
     readonly property int draftValue: parseValue(valueEdit.text)
     readonly property int draftUnit: units.indexOf(unitEdit.text.toLowerCase())
     property bool editing: false
@@ -214,15 +214,14 @@ ColumnLayout {
         spacing: 8
         M.Button {
             objectName: "scrollField-switch"
-            text: example.editing ? "确认并返回滚轮" : "手动输入"
-            onClicked: example.editing ? example.finishEditing(true) : example.startEditing(valueEdit)
+            onClick: () => example.editing ? example.finishEditing(true) : example.startEditing(valueEdit)
+            Text { text: example.editing ? "确认并返回滚轮" : "手动输入" }
         }
-        M.Button {
+        M.TextButton {
             objectName: "scrollField-cancel"
             visible: example.editing
-            text: "取消"
-            variant: "text"
-            onClicked: example.finishEditing(false)
+            onClick: () => example.finishEditing(false)
+            Text { text: "取消" }
         }
     }
     Label {

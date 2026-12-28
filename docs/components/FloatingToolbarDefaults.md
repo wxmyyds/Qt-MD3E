@@ -2,6 +2,8 @@
 
 [概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/FloatingToolbarDefaults) · [源码](../../src/components/FloatingToolbarDefaults/FloatingToolbarDefaults.qml) · [组件总览](../components.md)
 
+![横向悬浮工具栏：每个主题内左列展开、右列收起。前两行为标准和鲜明栏，后两行带配套 FAB](../screenshots/Toolbars/Horizontal.png)
+
 采用 Compose Material 3 1.5.0 的名称和语义；QML 值属性采用小写开头，声明式工厂对应内联类型。底层布局、动效和配色令牌来自 Appearance.toolbar，不依赖可选 Animation 模块。
 
 | 属性 / 函数 | 默认值与说明 |
@@ -10,8 +12,8 @@
 | containerShape | 全圆角，实际取短边一半 |
 | contentPadding | {start:8, top:8, end:8, bottom:8} |
 | screenOffset | 横向建议外边距 16 dp；纵向按官网至少 24 dp |
-| containerExpandedElevation / containerCollapsedElevation | 6 / 6 dp |
-| containerExpandedElevationWithFab / containerCollapsedElevationWithFab | 6 / 0 dp，仅栏体 |
+| containerExpandedElevation / containerCollapsedElevation | 0 / 0 dp |
+| containerExpandedElevationWithFab / containerCollapsedElevationWithFab | 1 / 0 dp，仅栏体 |
 | scrollDistanceThreshold | 40 dp |
 | animationSpec() | FastSpatial，350 ms |
 | standardFloatingToolbarColors(overrides = {}) | [标准配色对象](FloatingToolbarColors.md) |
@@ -33,14 +35,24 @@ M.HorizontalFloatingToolbar {
         onClick: () => console.log("创建")
         content: MaterialSymbol { text: "add" }
     }
-    M.IconButton { text: "撤销"; iconName: "undo"; variant: "standard" }
-    M.IconButton { text: "重做"; iconName: "redo"; variant: "standard" }
+    M.IconButton {
+        Accessible.name: "撤销"
+        onClick: () => {}
+        MaterialSymbol { text: "undo" }
+    }
+    M.IconButton {
+        Accessible.name: "重做"
+        onClick: () => {}
+        MaterialSymbol { text: "redo" }
+    }
 }
 ```
 
-展开时 FAB 为 56 dp、圆角 16、图标 24；收起到 80 dp、圆角 20、图标 28。标准色 secondaryContainer / onSecondaryContainer；鲜明色 tertiaryContainer / onTertiaryContainer。仅以 MaterialSymbol 为根项时自动设置颜色和图标尺寸。其他自定义内容可绑定 parent.contentColor 和 parent.iconSize，组件不改写其同名属性。自定义 FAB Component 由宿主保证内部内容尺寸和无障碍。
+展开时 FAB 为 56 dp、圆角 16、图标 24；收起到 80 dp、圆角 20、图标 28。标准色 primaryContainer / onPrimaryContainer；鲜明色 tertiaryContainer / onTertiaryContainer。仅以 MaterialSymbol 为根项时自动设置颜色和图标尺寸。其他自定义内容可绑定 parent.contentColor 和 parent.iconSize，组件不改写其同名属性。自定义 FAB Component 由宿主保证内部内容尺寸和无障碍。
 
-配套 FAB 单独绘制投影：展开静止 / 聚焦 / 按下 1 dp、悬停 3 dp；收起为 3 dp、悬停 6 dp。栏体仍为 6 dp，不因按钮状态抬升。禁用无投影，内容 38%、容器 10%；键盘焦点环 3 dp、间隔 2 dp。投影和配色采用工具栏专用令牌及官网全部图示，不照搬 Compose 的部分 TODO 默认。
+配套 FAB 单独绘制投影：无论展开或收起，静止 / 聚焦 / 按下均为 3 dp，仅悬停时为 6 dp。栏体标高不因按钮状态抬升。禁用无投影，内容 38%、容器 10%；键盘焦点环 3 dp、间隔 2 dp。
+
+**已确认的取舍**：栏体投影和标准 FAB 配色以 [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 中的 `FloatingToolbar.kt` 为准。虽然 `FloatingToolbarTokens.ContainerElevation` 为 6 dp，且源码保留读取令牌的 TODO，实际默认值为无 FAB 时 0 dp、带 FAB 展开时 1 dp、收起时 0 dp。标准 FAB 的实际底色是 `primaryContainer`，不同于 `FloatingToolbarFabTokens.StandardContainerColor` 的 `secondaryContainer`。
 
 ## 滚动
 
@@ -51,6 +63,7 @@ VerticalNestedScroll 为 Modifier.floatingToolbarVerticalNestedScroll 的 QML �
 ```qml
 import QtQuick
 import MD3E.Components as M
+import MD3E.Icons
 
 Item {
     id: page
@@ -67,8 +80,16 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 16
         expanded: page.showActions
-        leadingContent: M.IconButton { text: "撤销"; iconName: "undo"; variant: "standard" }
-        M.IconButton { text: "添加"; iconName: "add" }
+        leadingContent: M.IconButton {
+            Accessible.name: "撤销"
+            onClick: () => {}
+            MaterialSymbol { text: "undo" }
+        }
+        M.IconButton {
+            Accessible.name: "添加"
+            onClick: () => {}
+            MaterialSymbol { text: "add" }
+        }
     }
 }
 ```

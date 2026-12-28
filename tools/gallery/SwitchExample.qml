@@ -76,9 +76,10 @@ ColumnLayout {
                 id: vibrationRow
                 objectName: "vibrationRow"
                 Layout.fillWidth: true
-                implicitHeight: Math.max(48, implicitIndicatorHeight, implicitContentHeight)
+                implicitHeight: Math.max(Appearance.switchControl.minimumTarget, implicitIndicatorHeight, implicitContentHeight)
                 enabled: example.settings.checked
                 text: "振动"
+                Accessible.name: text
                 checked: example.settings.vibrate
                 hoverEnabled: true
                 PointHandler {
@@ -100,6 +101,7 @@ ColumnLayout {
                 indicator: M.Switch {
                     objectName: "vibrationSwitch"
                     x: vibrationRow.mirrored ? 0 : vibrationRow.width - width
+                    Accessible.name: vibrationRow.text
                     anchors.verticalCenter: parent.verticalCenter
                     checked: vibrationRow.checked
                     onCheckedChange: null

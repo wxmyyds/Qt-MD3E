@@ -48,12 +48,11 @@ ColumnLayout {
                     font.family: Typography.titleMedium.family
                     font.pixelSize: Typography.titleMedium.pixelSize
                 }
-                M.Button {
+                M.TextButton {
                     objectName: "snackbarDismissCurrent"
-                    text: "关闭当前消息"
-                    variant: "text"
+                    Text { text: "关闭当前消息" }
                     enabled: !!messages.currentSnackbarData
-                    onClicked: messages.currentSnackbarData?.dismiss()
+                    onClick: () => messages.currentSnackbarData?.dismiss()
                 }
             }
 
@@ -109,13 +108,12 @@ ColumnLayout {
                             font.pixelSize: Typography.bodySmall.pixelSize
                         }
                     }
-                    M.Button {
+                    M.FilledTonalButton {
                         objectName: "snackbarArchive-" + mail.index
-                        text: mail.archived ? "移回" : "归档"
-                        Accessible.name: text + mail.modelData
-                        variant: mail.archived ? "outlined" : "tonal"
+                        Accessible.name: label.text + mail.modelData
+                        Text { id: label; text: mail.archived ? "移回" : "归档" }
                         enabled: !mail.pending
-                        onClicked: {
+                        onClick: () => {
                             if (mail.archived) {
                                 mail.archived = false;
                                 mail.feedback = "已移回 · 收件箱";

@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import MD3E.Components as M
+import MD3E.Icons
 import MD3E.Theme
 
 Rectangle {
@@ -18,15 +19,16 @@ Rectangle {
     Component {
         id: back
         M.IconButton {
-            objectName: "back"; text: "Back"; iconName: "arrow_back"; variant: "standard"
-            onClicked: scene.presses++
+            objectName: "back"; Accessible.name: "Back"
+            onClick: () => scene.presses++
+            MaterialSymbol { text: "arrow_back" }
         }
     }
     Component {
         id: buttons
         Row {
-            M.IconButton { objectName: "sort"; text: "Sort"; iconName: "sort"; variant: "standard" }
-            M.IconButton { text: "Filter"; iconName: "filter_list"; variant: "standard" }
+            M.IconButton { objectName: "sort"; Accessible.name: "Sort"; onClick: () => {}; MaterialSymbol { text: "sort" } }
+            M.IconButton { Accessible.name: "Filter"; onClick: () => {}; MaterialSymbol { text: "filter_list" } }
         }
     }
     Flickable { id: list; width: 500; height: 400; contentHeight: 1500 }
@@ -57,7 +59,7 @@ Rectangle {
             placeholder: Text { text: "Search files" }
         }
     }
-    M.AppBarWithSearch {
+    M.SearchTopAppBar {
         id: search; y: 400; width: 440
         state: searchState; inputField: field
         navigationIcon: back; actions: buttons
@@ -97,8 +99,8 @@ Rectangle {
         function test_mirroring() {
             const nav = findChild(small,"back"), label = findChild(small,"heading");
             compare(nav.mapToItem(small,0,0).x, 4); compare(label.mapToItem(small,0,0).x, 56);
-            compare(nav.contentColor, Theme.colors.onSurface);
-            compare(findChild(small,"sort").contentColor, Theme.colors.onSurfaceVariant);
+            compare(nav._resolvedContentColor, Theme.colors.onSurface);
+            compare(findChild(small,"sort")._resolvedContentColor, Theme.colors.onSurfaceVariant);
             scene.rtl = true;
             compare(nav.mapToItem(small,0,0).x, small.width - 52);
             compare(label.effectiveHorizontalAlignment, Text.AlignRight);
@@ -147,7 +149,9 @@ Rectangle {
             tryCompare(bg,"color",Theme.colors.surface);
             list.contentY = 24;
             compare(medium.height, 88); compare(large.height, 96); compare(search.height, 40);
-            compare(findChild(medium,"appBarCompact").opacity, 0.5);
+            const compactOp = findChild(medium,"appBarCompact").opacity;
+            verify(compactOp > 0.01 && compactOp < 0.10);
+            compare(findChild(medium,"appBarExpanded").opacity, 0.5);
             compare(findChild(search,"appBarSearch").colors.containerColor,Theme.colors.surfaceContainerHighest);
             tryCompare(bg,"color",Theme.colors.surfaceContainer);
             list.contentY = 300; compare(medium.height,64); compare(small.height,64);
@@ -173,11 +177,31 @@ Rectangle {
         }
         function test_search() {
             const entry = findChild(search,"appBarSearch");
+            compare(search.searchBarWidth, M.SearchBarWidth.Bounded);
             compare(search.height,64); compare(entry.height,56); compare(entry.width,272);
             compare(entry.colors.containerColor, Theme.colors.surfaceContainer);
+            search.width = 1000; compare(entry.width,720);
+            compare(search.searchBarHorizontalAlignment, Qt.AlignHCenter);
+            compare(entry.x, (entry.parent.width - entry.width) / 2);
+            search.searchBarHorizontalAlignment = Qt.AlignLeft;
+            compare(entry.x, 8);
+            scene.rtl = true;
+            compare(entry.x, entry.parent.width - 8 - entry.width);
+            search.searchBarHorizontalAlignment = Qt.AlignRight;
+            compare(entry.x, 8);
+            scene.rtl = false;
+            search.searchBarHorizontalAlignment = Qt.AlignHCenter;
+            search.searchBarWidth = M.SearchBarWidth.adaptive();
+            search.width = 440; compare(entry.width,272);
             search.width = 620; compare(entry.width,312);
             search.width = 1000; compare(entry.width,416);
-            search.width = 2000; compare(entry.width,720);
+            search.width = 2000; compare(entry.width,916);
+            search.searchBarWidth = M.SearchBarWidth.adaptive(510);
+            compare(entry.width, 510);
+            let invalid = false;
+            try { M.SearchBarWidth.adaptive(0); } catch (e) { invalid = e instanceof RangeError; }
+            verify(invalid);
+            search.searchBarWidth = M.SearchBarWidth.Bounded;
             search.width = 440; mouseClick(entry); tryCompare(searchState,"progress",1);
             keyClick(Qt.Key_A); compare(query.text,"a");
             keyClick(Qt.Key_Escape); tryCompare(searchState,"progress",0);

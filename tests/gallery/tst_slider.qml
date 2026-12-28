@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import MD3E.Theme
+import MD3E.Components as M
 import QtMD3E.Gallery as G
 
 Item {
@@ -35,6 +36,7 @@ Item {
         function test_standardAndDiscreteControls() {
             const slider = get("galleryStandardSlider");
             const label = get("sliderVolumeLabel");
+            verify(slider instanceof M.Slider && slider.state instanceof M.SliderState);
             slider.state.value = 60;
             compare(label.text, "60%");
 
@@ -59,6 +61,7 @@ Item {
         function test_sizesAndInsetIcon() {
             const slider = get("galleryStandardSlider");
             choose("slider-size-medium");
+            compare(slider.sliderSize, M.SliderDefaults.Medium);
             choose("slider-insetIcon");
             waitForRendering(slider);
             const icon = get("sliderInsetIcon", slider);
@@ -85,13 +88,20 @@ Item {
             compare(rangeTrack._segments.stops.length, 0);
             choose("slider-showStopIndicator");
             compare(rangeTrack._segments.stops.length, 2);
-            const beforeStart = range.state.startValue;
+            verify(range instanceof M.RangeSlider && range.state instanceof M.RangeSliderState);
+            const beforeStart = range.state.activeRangeStart;
             const startThumb = get("rangeStartThumb", range);
             startThumb.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Right);
-            verify(range.state.startValue > beforeStart);
+            verify(range.state.activeRangeStart > beforeStart);
+            const beforeEnd = range.state.activeRangeEnd;
+            get("rangeEndThumb", range).forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Left);
+            verify(range.state.activeRangeEnd < beforeEnd);
+            compare(get("sliderRangeLabel").text, Math.round(range.state.activeRangeStart) + " – " + Math.round(range.state.activeRangeEnd) + " Hz");
 
             const vertical = get("galleryVerticalSlider");
+            verify(vertical instanceof M.VerticalSlider);
             const beforeLamp = vertical.state.value;
             vertical.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Up);
@@ -103,6 +113,7 @@ Item {
             const prev = slider.state.value;
             choose("slider-enabled");
             compare(slider.enabled, false);
+            verify(!get("rangeTrackLoader", get("galleryRangeSlider")).item.enabled);
             mouseClick(slider, slider.width * 0.9, slider.height / 2);
             compare(slider.state.value, prev);
             choose("slider-enabled");

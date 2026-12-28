@@ -1,24 +1,28 @@
 # SnackbarVisuals 消息描述
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/snackbar/overview) · [指南](https://m3.material.io/components/snackbar/guidelines) · [规格](https://m3.material.io/components/snackbar/specs) · [无障碍](https://m3.material.io/components/snackbar/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/SnackbarVisuals) · [源码](../../src/components/SnackbarVisuals/SnackbarVisuals.qml)
+[组件总览](../components.md) · [Snackbar](Snackbar.md) · [SnackbarHostState](SnackbarHostState.md) · [SnackbarDuration](SnackbarDuration.md) · 官方 [SnackbarVisuals](https://developer.android.com/reference/kotlin/androidx/compose/material3/SnackbarVisuals)
 
-作为 [showSnackbar](SnackbarHostState.md) 的单个参数，Qt 用可声明的对象表示 Compose 1.5.0 的同名接口。
+![消息条与操作示例](../screenshots/Snackbar/Variants.png)
+
+`SnackbarVisuals` 是可传给 `SnackbarHostState.showSnackbar()` 的声明式消息对象。
 
 ```qml
 import QtQuick
 import MD3E.Components as M
 
 M.SnackbarVisuals {
-    message: "邮件已归档"
-    actionLabel: "撤销"
+    message: qsTr("Message sent")
+    actionLabel: qsTr("View")
     withDismissAction: true
     duration: M.SnackbarDuration.Indefinite
 }
 ```
 
-| 属性 | 类型与默认值 |
-| --- | --- |
-| `message` | 必填 string，简短纯文本 |
-| `actionLabel` | string 或 null，默认 null 表示没有操作；提供操作时使用非空单行文字 |
-| `withDismissAction` | bool，默认 false，独立控制关闭按钮 |
-| `duration` | [SnackbarDuration](SnackbarDuration.md) 枚举，无操作默认 Short，有操作默认 Indefinite |
+- `message: string` 必填，作为纯文本显示并参与无障碍播报。
+- `actionLabel: string | null` 默认 null；提供后必须为非空单行标签。
+- `withDismissAction: bool` 默认 false，独立控制默认关闭按钮。
+- `duration: int` 默认按是否有操作推导为 Short 或 Indefinite，也可以显式设置 `SnackbarDuration` 枚举。
+
+HostState 会复制对象中的字段，因此原对象之后被修改或销毁不会影响已经排队的请求。
+
+源码：[`SnackbarVisuals.qml`](../../src/components/SnackbarVisuals/SnackbarVisuals.qml)。

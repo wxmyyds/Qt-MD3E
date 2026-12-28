@@ -3,9 +3,12 @@ import QtQuick
 
 QtObject {
     function inside(isAlwaysMinimized = false, minimizedAlignment = Qt.AlignLeft, expandedAlignment = Qt.AlignLeft) {
-        return {above: false, isAlwaysMinimized, minimizedAlignment, expandedAlignment};
+        return { mode: "inside", above: false, cutout: false, isAlwaysMinimized, minimizedAlignment, expandedAlignment };
+    }
+    function cutout(isAlwaysMinimized = false, minimizedAlignment = Qt.AlignLeft, expandedAlignment = Qt.AlignLeft) {
+        return { mode: "cutout", above: false, cutout: true, isAlwaysMinimized, minimizedAlignment, expandedAlignment };
     }
     function above(alignment = Qt.AlignLeft) {
-        return {above: true, isAlwaysMinimized: true, minimizedAlignment: alignment};
+        return { mode: "above", above: true, cutout: false, isAlwaysMinimized: true, minimizedAlignment: alignment, expandedAlignment: alignment };
     }
 }

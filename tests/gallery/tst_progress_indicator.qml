@@ -20,39 +20,55 @@ Item {
 
         function test_preview() {
             compare(get("pageHeading").text, "Progress indicators 进度指示器");
-            const current = get("currentProgressIndicator");
-            verify(current instanceof M.ProgressIndicator && current.visible && current.active);
-            compare(current.variant, "linear");
-            compare(current.wavy, false);
-
+            let current = get("currentProgressIndicator");
+            verify(current instanceof M.LinearProgressIndicator && current.visible && current.determinate);
+            compare(current.trackColor, Theme.colors.secondaryContainer);
+            get("progress-trackVisible").click();
+            compare(current.trackColor.a, 0);
+            get("progress-trackVisible").click();
+            get("progress-stopIndicatorVisible").click();
+            verify(!current.drawStopIndicator);
             get("progress-wavy").click();
-            compare(current.wavy, true);
+            current = get("currentProgressIndicator");
+            verify(current instanceof M.LinearWavyProgressIndicator && !current.drawStopIndicator);
             compare(current.implicitHeight, 10);
-
             get("progress-thick").click();
             compare(current.strokeWidth, 8);
+            compare(current.trackStrokeWidth, 8);
             compare(current.implicitHeight, 14);
             get("progress-thick").click();
 
-            get("progress-step-4").click();
-            tryVerify(() => Math.abs(current.clampedProgress - 0.65) < 0.01, 1000);
-
+            const step = get("progress-step-3");
+            step.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+            verify(step.checked);
+            tryVerify(() => Math.abs(current.progress - 0.35) < 0.01, 1500);
             get("progress-variant-circular").click();
-            compare(current.variant, "circular");
+            current = get("currentProgressIndicator");
+            verify(current instanceof M.CircularWavyProgressIndicator);
             get("progress-size-2").click();
-            verify(current.width > 60);
-
+            verify(current.width > 60 && current.height === current.width);
+            get("progress-flat").click();
+            current = get("currentProgressIndicator");
+            verify(current instanceof M.CircularProgressIndicator);
             get("progress-indeterminate").click();
             verify(!current.determinate);
             get("progress-running").click();
-            verify(!current.running && !current.active);
+            verify(!current.visible);
+            get("progress-delayed").click();
             get("progress-running").click();
-            verify(current.running && current.active);
+            verify(!current.visible);
+            tryVerify(() => current.visible);
 
             const handoff = get("handoffProgressIndicator");
+            verify(handoff instanceof M.LinearProgressIndicator);
             get("handoffDemoButton").click();
             verify(!handoff.determinate);
-            tryVerify(() => handoff.determinate, 2500);
+            tryVerify(() => handoff.determinate && handoff.progress > 0, 2500);
+            const inButton = get("inButtonProgress");
+            verify(!inButton.visible);
+            get("inButtonSample").click();
+            verify(inButton.visible && !inButton.determinate && inButton.trackColor.a === 0);
         }
     }
 }

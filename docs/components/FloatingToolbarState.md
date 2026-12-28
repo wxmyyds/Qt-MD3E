@@ -2,6 +2,8 @@
 
 [概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/FloatingToolbarState) · [源码](../../src/components/FloatingToolbarState/FloatingToolbarState.qml) · [组件总览](../components.md)
 
+![宿主示例：横向悬浮栏的展开与收起，整栏出屏是独立行为](../screenshots/Toolbars/Horizontal.png)
+
 对应 Compose Material 3 1.5.0，非可视对象，不添加焦点节点。服务整栏移出行为；展开 / 收起是宿主 expanded 状态，和此对象的屏幕位移分开。
 
 | 属性 | 默认值与说明 |

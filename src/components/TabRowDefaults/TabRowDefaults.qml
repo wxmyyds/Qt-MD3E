@@ -10,20 +10,23 @@ QtObject {
     readonly property real scrollableTabRowEdgeStartPadding: Appearance.tabs.edgePadding
     readonly property real scrollableTabRowMinTabWidth: Appearance.tabs.minTabWidth
 
-    readonly property Component primaryIndicator: Component {
-        Rectangle {
-            implicitWidth: Appearance.tabs.minIndicatorWidth
-            implicitHeight: Appearance.tabs.primaryIndicatorHeight
-            color: Appearance.tabs.indicatorColor
-            topLeftRadius: Appearance.tabs.primaryIndicatorRadius
-            topRightRadius: topLeftRadius
-            antialiasing: true
-        }
+    component PrimaryIndicator: Rectangle {
+        property real shape: Appearance.tabs.primaryIndicatorRadius
+        implicitWidth: Appearance.tabs.minIndicatorWidth
+        implicitHeight: Appearance.tabs.primaryIndicatorHeight
+        color: Appearance.tabs.indicatorColor
+        topLeftRadius: shape
+        topRightRadius: shape
+        bottomLeftRadius: 0
+        bottomRightRadius: 0
+        antialiasing: true
     }
-    readonly property Component secondaryIndicator: Component {
-        Rectangle {
-            implicitHeight: Appearance.tabs.secondaryIndicatorHeight
-            color: Appearance.tabs.indicatorColor
-        }
+
+    component SecondaryIndicator: Rectangle {
+        implicitHeight: Appearance.tabs.secondaryIndicatorHeight
+        color: Appearance.tabs.indicatorColor
     }
+
+    readonly property Component primaryIndicator: Component { PrimaryIndicator {} }
+    readonly property Component secondaryIndicator: Component { SecondaryIndicator {} }
 }

@@ -1,64 +1,129 @@
 import QtQuick
+import QtQuick.Controls
 import QtTest
+import MD3E.Components as M
+import MD3E.Theme
 import QtMD3E.Gallery
 
 Item {
-    width: 900; height: 560
+    id: scene
+    width: 900; height: 840
     Gallery { id: gallery; anchors.fill: parent; currentId: "DatePicker" }
     TestCase {
         name: "GalleryDatePicker"
         when: windowShown
-        function get(name) {
-            const obj = findChild(gallery.Window.window.contentItem, name);
-            verify(!!obj, name);
-            return obj;
+        readonly property int year: new Date().getFullYear()
+        function get(name, parent = gallery) {
+            const item = findChild(parent, name);
+            verify(!!item, name);
+            return item;
         }
-        function test_preview() {
-            const picker = get("currentDatePicker");
-            tryVerify(() => picker.visible && picker.docked);
-            picker.date = "2025-03-31";
-            mouseClick(get("dateOpen"));
-            const last = get("day-2025-03-31");
-            tryVerify(() => last.activeFocus && !picker.opened);
-            verify(!last.visualFocus);
-            verify(last.mapToItem(get("datePages"), 0, 48).y <= get("datePages").height + 1);
-            tryCompare(picker, "opened", true);
-            const panel = get("datePanel"), pages = get("datePages"), win = gallery.Window.window.contentItem;
-            verify(panel.mapToItem(win, 0, 0).y >= picker.mapToItem(win, 0, picker.height).y - 1);
-            verify(get("day-2025-03-31").mapToItem(pages, 0, 48).y <= pages.height + 1);
-            verify(get("dateConfirm").mapToItem(win, 0, 48).y <= win.height);
-            mouseClick(get("dateCancel"));
-            tryVerify(() => !findChild(win, "datePanel"));
-            picker.date = "2024-02-29";
-            compare(get("dateFieldEdit").text, "2024/02/29");
-            get("date-english").click();
-            compare(get("dateFieldEdit").text, "02/29/2024");
-            get("date-modal").click();
+        function overlay(name) { return get(name, scene.Overlay.overlay); }
+        function choose(name) { get("date-" + name).click(); }
+        function openModal() {
             mouseClick(get("openDatePicker"));
-            tryCompare(picker, "opened", true);
-            mouseClick(get("day-2024-02-15"));
-            mouseClick(get("dateConfirm"));
-            tryVerify(() => !findChild(gallery.Window.window.contentItem, "datePanel"));
-            verify(get("dateResult").text.includes("2024-02-15"));
-            get("date-range").click();
-            get("date-input").click();
-            get("date-rtl").click();
-            verify(picker.range && picker.mirrored);
-            mouseClick(get("openDatePicker"));
-            tryCompare(picker, "opened", true);
-            verify(get("dateEndEdit").visible);
+            tryCompare(get("datePickerDialog"), "opened", true);
+            return overlay("currentDatePicker");
+        }
+        function cleanup() {
+            get("datePanel").close();
+            get("datePickerDialog").visibleInOverlay = false;
+            scene.Window.window.height = 840;
+            Theme.reset();
+        }
+
+        function test_compactDocked() {
+            const win = scene.Window.window;
+            win.height = 560;
+            const panel = get("datePanel"), button = get("dateOpen");
+            button.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+            tryCompare(panel, "opened", true);
+            const pages = overlay("datePages");
+            tryVerify(() => pages.height > 0 && pages.contentHeight > pages.height);
+            const confirm = overlay("dateConfirm");
+            verify(confirm.mapToItem(scene, 0, confirm.height).y <= win.height);
+            mouseWheel(pages, pages.width / 2, pages.height / 2, 0, -480);
+            tryVerify(() => pages.contentY > 0);
             keyClick(Qt.Key_Escape);
-            tryCompare(picker, "opened", false);
-            get("date-docked").click();
-            verify(picker.valid && !picker.range);
-            get("dateClear").click();
-            compare(picker.date, "");
-            picker.date = "1901-02-01";
-            get("date-bounded").click();
-            verify(picker.valid && picker.visible && !picker.date);
-            get("date-enabled").click();
-            picker.open();
-            verify(!picker.enabled && !picker.opened);
+            tryCompare(panel, "opened", false);
+        }
+
+        function test_preview() {
+            compare(get("pageHeading").text, "Date pickers 日期选择器");
+            const field = get("dateField"), result = get("dateResult");
+            verify(field instanceof M.OutlinedTextField);
+            compare(field.state.text, year + "/01/01");
+            mouseClick(get("dateOpen"));
+            const panel = get("datePanel");
+            tryCompare(panel, "opened", true);
+            const docked = overlay("currentDatePicker");
+            verify(docked instanceof M.DatePicker);
+            tryVerify(() => docked.width > 0 && docked.mapToItem(field, 0, 0).y >= field.height);
+            waitForRendering(docked);
+            const confirm = overlay("dateConfirm");
+            verify(confirm.mapToItem(scene, 0, confirm.height).y <= scene.height);
+            mouseClick(overlay("day-12"));
+            compare(docked.state.selectedDateMillis, Date.UTC(year, 0, 12));
+            mouseClick(confirm);
+            tryCompare(panel, "opened", false);
+            compare(field.state.text, year + "/01/12");
+            choose("english");
+            compare(field.state.text, "01/12/" + year);
+            mouseClick(get("dateOpen"));
+            tryCompare(panel, "opened", true);
+            waitForRendering(overlay("currentDatePicker"));
+            mouseClick(overlay("day-8"));
+            mouseClick(overlay("dateCancel"));
+            tryCompare(panel, "opened", false);
+            compare(field.state.text, "01/12/" + year);
+
+            Theme.setThemeMode("dark");
+            choose("modal");
+            const modal = openModal();
+            compare(modal.state.locale.name, "en_US");
+            mouseClick(overlay("datePrevMonth"));
+            mouseClick(overlay("day-15"));
+            compare(modal.state.selectedDateMillis, Date.UTC(year - 1, 11, 15));
+            mouseClick(overlay("dateConfirm"));
+            tryCompare(get("datePickerDialog"), "opened", false);
+            compare(result.text, "已提交：" + (year - 1) + "-12-15");
+            compare(result.color, Theme.colors.onSurface);
+            choose("bounded");
+            compare(result.text, "已提交：未选择");
+            choose("input");
+            choose("range");
+            choose("rtl");
+            const range = openModal();
+            verify(range instanceof M.DateRangePicker && range.LayoutMirroring.enabled);
+            compare(range.state.yearRange.first, year);
+            compare(range.state.yearRange.last, year);
+            compare(range.state.displayMode, M.DisplayMode.Input);
+            verify(overlay("dateStartField").visible && overlay("dateEndField").visible);
+            verify(!overlay("dateConfirm").enabled);
+            for (const name of ["dateStartField", "dateEndField"]) {
+                const editor = get("fieldEditor", overlay(name));
+                editor.forceActiveFocus(Qt.TabFocusReason);
+                for (const c of String(year) + (name === "dateStartField" ? "-03-12" : "-03-16")) keyClick(c);
+            }
+            compare(range.state.selectedStartDateMillis, Date.UTC(year, 2, 12));
+            compare(range.state.selectedEndDateMillis, Date.UTC(year, 2, 16));
+            mouseClick(overlay("dateConfirm"));
+            tryCompare(get("datePickerDialog"), "opened", false);
+            compare(result.text, "已提交：" + year + "-03-12 至 " + year + "-03-16");
+            openModal();
+            mouseClick(overlay("dateModeToggle"));
+            verify(overlay("dateRangeMonthList").visible);
+            keyClick(Qt.Key_Escape);
+            tryCompare(get("datePickerDialog"), "opened", false);
+            choose("docked");
+            compare(field.state.text, "03/12/" + year);
+            compare(result.text, "已提交：" + year + "-03-12");
+            mouseClick(get("dateClear"));
+            compare(field.state.text, "");
+            choose("enabled");
+            mouseClick(get("dateOpen"));
+            verify(!field.enabled && !panel.opened);
         }
     }
 }

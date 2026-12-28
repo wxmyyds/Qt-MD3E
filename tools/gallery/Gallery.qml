@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import MD3E.Theme
-import MD3E.Components as MD3EComponents
 
 Rectangle {
     id: root
@@ -25,7 +24,7 @@ Rectangle {
         { id: "Menu", name: "Menus", label: "菜单" },
         { id: "Card", name: "Cards", label: "卡片" },
         { id: "Carousel", name: "Carousel", label: "轮播" },
-        { id: "CheckBox", name: "Checkbox", label: "复选框" },
+        { id: "Checkbox", name: "Checkbox", label: "复选框" },
         { id: "RadioButton", name: "Radio buttons", label: "单选按钮" },
         { id: "Switch", name: "Switches", label: "开关" },
         { id: "ScrollField", name: "Scroll fields", label: "滚轮字段" },
@@ -116,12 +115,12 @@ Rectangle {
                     clip: true
                     spacing: 2
                     model: root.pages
-                    delegate: MD3EComponents.Button {
+                    delegate: PanelOption {
                         required property var modelData
                         width: ListView.view.width
                         text: modelData.label
-                        variant: root.currentId === modelData.id ? "filled" : "text"
-                        onClicked: root.currentId = modelData.id
+                        checked: root.currentId === modelData.id
+                        onClick: () => root.currentId = modelData.id
                     }
                 }
 
@@ -156,12 +155,12 @@ Rectangle {
 
                     Item { Layout.fillWidth: true }
 
-                    MD3EComponents.Button {
+                    PanelOption {
                         id: inspectorToggle
                         objectName: "inspectorToggle"
                         text: root.inspectorOpen ? "收起属性面板" : "展开属性面板"
-                        variant: root.inspectorOpen ? "tonal" : "text"
-                        onClicked: root.inspectorOpen = !root.inspectorOpen
+                        checked: root.inspectorOpen
+                        onClick: () => root.inspectorOpen = !root.inspectorOpen
                     }
                 }
 

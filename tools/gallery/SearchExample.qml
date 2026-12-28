@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import MD3E.Theme
@@ -13,6 +14,7 @@ Rectangle {
         || (settings.layout === "auto" && Window.width < 600)
     readonly property bool expanded: barState.targetValue === M.SearchBarState.Expanded
     readonly property string keyword: query.text.trim().toLowerCase()
+    property bool contained: true
     property bool submitted: false
     property string selection: ""
     property var history: ["按钮", "导航栏", "列表"]
@@ -87,13 +89,15 @@ Rectangle {
             font.pixelSize: Typography.bodyLarge.pixelSize
             wrapMode: Text.Wrap
         }
-        Text {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            text: "包含式搜索 · " + (example.fullScreen ? "全屏布局" : "停靠布局")
-            color: Theme.colors.onSurfaceVariant
-            font.family: Typography.bodyMedium.family
-            font.pixelSize: Typography.bodyMedium.pixelSize
+        M.TextButton {
+            objectName: "searchStyle"
+            Layout.alignment: Qt.AlignHCenter
+            enabled: example.settings.enabled
+            onClick: () => example.contained = !example.contained
+            Text {
+                text: (example.fullScreen ? "全屏" : "停靠") + "布局 · "
+                    + (example.contained ? "切换至连续式搜索" : "切换至包含式搜索")
+            }
         }
     }
 
@@ -128,22 +132,18 @@ Rectangle {
                 id: backButton
                 M.IconButton {
                     objectName: "searchBack"
-                    variant: "standard"
-                    text: "返回"
-                    iconName: example.settings.rtl ? "arrow_forward" : "arrow_back"
-                    contentColor: Theme.colors.onSurface
-                    onClicked: barState.animateToCollapsed()
+                    Accessible.name: "返回"
+                    onClick: () => barState.animateToCollapsed()
+                    MaterialSymbol { text: example.settings.rtl ? "arrow_forward" : "arrow_back" }
                 }
             }
             Component {
                 id: clearButton
                 M.IconButton {
                     objectName: "searchClear"
-                    variant: "standard"
-                    text: "清空搜索内容"
-                    iconName: "close"
-                    contentColor: Theme.colors.onSurfaceVariant
-                    onClicked: {
+                    Accessible.name: "清空搜索内容"
+                    MaterialSymbol { text: "close" }
+                    onClick: () => {
                         query.text = "";
                         field.forceActiveFocus(Qt.OtherFocusReason);
                     }
@@ -154,7 +154,25 @@ Rectangle {
 
     Loader {
         objectName: "searchLayout"
-        sourceComponent: example.fullScreen ? fullScreenSearch : dockedSearch
+        sourceComponent: example.fullScreen
+            ? (example.contained ? fullScreenSearch : fullScreenPlain)
+            : (example.contained ? dockedSearch : dockedConnected)
+    }
+    Component {
+        id: fullScreenPlain
+        M.ExpandedFullScreenSearchBar {
+            state: barState
+            inputField: sharedInput
+            content: sharedResults
+        }
+    }
+    Component {
+        id: dockedConnected
+        M.ExpandedDockedSearchBar {
+            state: barState
+            inputField: sharedInput
+            content: sharedResults
+        }
     }
     Component {
         id: fullScreenSearch
@@ -193,21 +211,26 @@ Rectangle {
                     ? (example.keyword ? example.keyword + "，" : "") + text : ""
                 onAnnouncementChanged: if (announcement) Accessible.announce(announcement)
             }
-            M.List {
+            ListView {
                 id: results
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
                 objectName: "searchResults"
                 anchors.top: statusLabel.bottom
                 anchors.bottom: parent.bottom
                 width: parent.width
                 Accessible.name: example.status
                 model: example.matches
-                onActivated: index => example.select(example.matches[index])
                 delegate: M.ListItem {
+                    id: result
                     required property var modelData
-                    text: modelData.label
-                    supportingText: modelData.name
-                    iconName: modelData.name ? "search" : "history"
-                    containerColor: "transparent"
+                    width: results.width
+                    content: Text { text: result.modelData.label }
+                    supportingContent: modelData.name ? description : null
+                    leadingContent: MaterialSymbol { text: result.modelData.name ? "search" : "history" }
+                    colors: M.ListItemDefaults.colors({ containerColor: "transparent" })
+                    onClick: () => example.select(result.modelData)
+                    Component { id: description; Text { text: result.modelData.name } }
                 }
             }
             Text {

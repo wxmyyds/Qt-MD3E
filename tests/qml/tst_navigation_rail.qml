@@ -1,38 +1,106 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
 import MD3E.Theme
+import MD3E.Icons
 import MD3E.Components as M
 
 Rectangle {
     id: scene
     width: 720; height: 680
     color: Theme.colors.background
-    M.Button { id: opener; x: 470; y: 80; text: "Open" }
+
+    M.Button { id: opener; x: 470; y: 80; onClick: () => {}; Text { text: "Open" } }
+
     Component {
-        id: factory
-        M.NavigationRail {
+        id: standardRailFactory
+        M.WideNavigationRail {
+            id: rail
             height: scene.height
-            fabIconName: "edit"
-            fabText: "Create"
-            items: [
-                { text: "Home", iconName: "home" },
-                { text: "Inbox", iconName: "mail", badge: 18 },
-                { text: "Saved", iconName: "bookmark", badge: true },
-                { text: "Downloads", iconName: "download", expandedOnly: true, section: "Library" }
-            ]
+            property int current: 0
+            property bool rtl: false
+            LayoutMirroring.enabled: rtl
+            state: M.WideNavigationRailState { id: rState }
+            header: Column {
+                spacing: 12
+                M.IconButton {
+                    objectName: "railMenu"
+                    Accessible.name: "Toggle menu"
+                    onClick: () => rState.toggle()
+                    MaterialSymbol { text: rState.targetValue === M.WideNavigationRailValue.Expanded ? "menu_open" : "menu" }
+                }
+                M.FloatingActionButton {
+                    objectName: "railFab"
+                    elevation: M.FloatingActionButtonDefaults.bottomAppBarFabElevation()
+                    onClick: () => {}
+                    MaterialSymbol { text: "edit" }
+                }
+            }
+            M.WideNavigationRailItem {
+                objectName: "home"
+                railExpanded: rState.targetValue === M.WideNavigationRailValue.Expanded
+                selected: rail.current === 0
+                onClick: () => rail.current = 0
+                icon: MaterialSymbol { text: "home"; fill: rail.current === 0 ? 1 : 0 }
+                label: Text { text: "Home" }
+            }
+            M.WideNavigationRailItem {
+                objectName: "inbox"
+                railExpanded: rState.targetValue === M.WideNavigationRailValue.Expanded
+                selected: rail.current === 1
+                onClick: () => rail.current = 1
+                icon: M.BadgedBox {
+                    badge: M.Badge { Text { text: "18" } }
+                    MaterialSymbol { text: "mail"; fill: rail.current === 1 ? 1 : 0 }
+                }
+                label: Text { text: "Inbox" }
+            }
+            M.WideNavigationRailItem {
+                objectName: "disabled"
+                enabled: false
+                railExpanded: rState.targetValue === M.WideNavigationRailValue.Expanded
+                selected: false
+                onClick: () => rail.current = 2
+                icon: MaterialSymbol { text: "radio" }
+                label: Text { text: "Radio" }
+            }
         }
     }
+
     Component {
-        id: declared
-        M.NavigationRail {
+        id: modalRailFactory
+        M.ModalWideNavigationRail {
+            id: mRail
             height: scene.height
-            M.NavigationRailItem { text: "首页"; iconName: "home" }
-            M.NavigationRailItem { text: "My files"; iconName: "library_music"; checked: true }
-            M.NavigationRailItem { text: "电台"; iconName: "radio"; enabled: false }
+            property int current: 0
+            state: M.WideNavigationRailState { id: mState }
+            header: M.IconButton {
+                objectName: "modalMenu"
+                Accessible.name: "Menu"
+                onClick: () => mState.toggle()
+                MaterialSymbol { text: "menu" }
+            }
+            M.WideNavigationRailItem {
+                objectName: "m0"
+                railExpanded: mState.targetValue === M.WideNavigationRailValue.Expanded
+                selected: mRail.current === 0
+                onClick: () => { mRail.current = 0; mState.collapse(); }
+                icon: MaterialSymbol { text: "home" }
+                label: Text { text: "Home" }
+            }
+            M.WideNavigationRailItem {
+                objectName: "m1"
+                railExpanded: mState.targetValue === M.WideNavigationRailValue.Expanded
+                selected: mRail.current === 1
+                onClick: () => { mRail.current = 1; mState.collapse(); }
+                icon: MaterialSymbol { text: "bookmark" }
+                label: Text { text: "Saved" }
+            }
         }
     }
+
     TestCase {
-        name: "NavigationRail"
+        name: "WideNavigationRail"
         when: windowShown
         function cleanup() { Theme.reset(); }
         function part(item, name) {
@@ -40,154 +108,92 @@ Rectangle {
             verify(!!o, name);
             return o;
         }
-        function test_geometryAndSelection() {
-            const rail = createTemporaryObject(factory, scene);
-            verify(rail.valid);
+
+        function test_geometryAndExpand() {
+            const rail = createTemporaryObject(standardRailFactory, scene);
             compare(rail.width, 96);
-            compare(rail.primaryCount, 3);
-            compare(rail.count, 4);
-            const [home, inbox, saved, downloads] = rail.navItems;
-            const old = part(home, "navItemActiveIndicator");
-            const pill = part(inbox, "navItemActiveIndicator");
-            const badge = part(inbox, "navItemBadge");
-            compare(old.width, 56);
-            compare(old.height, 32);
+            const home = part(rail, "home"), inbox = part(rail, "inbox");
             compare(home.height, 64);
             compare(inbox.y - home.y, 68);
-            verify(!downloads.visible);
-            compare(badge.parent, part(inbox, "navItemIconHost"));
-            let activated = -1, repeats = 0;
-            rail.activated.connect(i => activated = i);
-            rail.reselected.connect(() => ++repeats);
-            mousePress(inbox, 3, 32);
-            verify(inbox.down && part(inbox, "navItemRipple").active);
-            mouseRelease(inbox, 3, 32);
-            compare(activated, 1);
-            tryVerify(() => pill.width > 0 && pill.width < 56);
-            tryCompare(pill, "width", 56);
-            verify(!old.visible && inbox.Accessible.checked && !inbox.visualFocus);
-            mouseClick(inbox);
-            compare(repeats, 1);
-            rail.open();
-            tryVerify(() => rail.width > 96 && rail.width < 256);
-            tryCompare(rail, "width", 256);
-            compare(pill.height, 56);
+            compare(part(home, "navIndicatorHost").width, 56);
+            compare(part(home, "navIndicatorHost").height, 32);
+
+            mousePress(inbox, 20, 32);
+            verify(inbox.down && part(inbox, "navRipple").active);
+            mouseRelease(inbox, 20, 32);
+            compare(rail.current, 1);
+            tryCompare(part(inbox, "navIndicator"), "opacity", 1);
+
+            rail.state.expand();
+            tryVerify(() => rail.width > 96);
+            tryVerify(() => !rail.state.isAnimating);
+            verify(rail.width >= 220 && rail.width <= 360);
+            compare(inbox.iconPosition, M.NavigationItemIconPosition.Start);
             compare(inbox.height, 56);
-            compare(inbox.width, rail.width);
-            compare(inbox.resolvedLabelColor, Theme.colors.secondary);
-            verify(downloads.visible && downloads.sectionHeight > 0);
-            const label = part(inbox, "navItemLabel");
-            compare(label.font.pixelSize, 14);
-            compare(label.lineCount, 1);
-            compare(badge.mapToItem(label, 0, 0).x, label.width + 8);
-            mouseClick(downloads, 250, 28);
-            compare(rail.currentIndex, 3);
-            rail.close();
+            compare(part(inbox, "navIndicatorHost").height, 56);
+            compare(inbox._textColor, Theme.colors.onSecondaryContainer);
+            compare(part(inbox, "navLabel").item.font.pixelSize, 14);
+
+            rail.state.collapse();
             tryCompare(rail, "width", 96);
-            verify(!downloads.visible && downloads.selected);
-            compare(badge.parent, part(inbox, "navItemIconHost"));
+            compare(inbox.iconPosition, M.NavigationItemIconPosition.Top);
+            compare(inbox._textColor, Theme.colors.secondary);
         }
-        function test_keyboardAndScaling() {
-            const rail = createTemporaryObject(declared, scene, { narrow: true, showMenu: false });
-            compare(rail.width, 80);
-            compare(rail.currentIndex, 1);
-            const [first, second, disabled] = rail.navItems;
-            const label = part(second, "navItemLabel");
-            compare(label.lineCount, 1);
-            first.forceActiveFocus(Qt.TabFocusReason);
+
+        function test_keyboardNavigation() {
+            const rail = createTemporaryObject(standardRailFactory, scene);
+            const home = part(rail, "home"), inbox = part(rail, "inbox"), dis = part(rail, "disabled");
+            const homeIn = part(home, "navItemInput");
+            homeIn.forceActiveFocus(Qt.TabFocusReason);
+            homeIn.focusReason = Qt.TabFocusReason;
             keyClick(Qt.Key_Down);
-            verify(second.activeFocus && part(second, "navItemFocusRing").visible);
+            verify(inbox.activeFocus && part(inbox, "navFocusRing").visible);
+            // Wraps skipping disabled item
             keyClick(Qt.Key_Down);
-            verify(first.activeFocus && !disabled.activeFocus);
-            keyClick(Qt.Key_Space);
-            compare(rail.currentIndex, 0);
-            rail.textScale = 2;
-            verify(label.implicitWidth > label.maxAvailableWidth);
-            verify(label.lineCount >= 2 && !label.truncated && second.height > 64);
-            rail.centered = true;
-            verify(first.mapToItem(rail, 0, 0).y > 100);
-            rail.height = 140;
-            second.forceActiveFocus(Qt.TabFocusReason);
-            tryVerify(() => second.mapToItem(rail, 0, second.height).y <= rail.height + 1);
+            verify(home.activeFocus && !dis.activeFocus);
+            keyClick(Qt.Key_Return);
+            compare(rail.current, 0);
         }
-        function test_modal() {
-            const rail = createTemporaryObject(factory, scene, {modal: true});
-            opener.forceActiveFocus(Qt.TabFocusReason);
-            rail.open();
-            tryCompare(rail.surface, "width", 256);
+
+        function test_modalRail() {
+            const rail = createTemporaryObject(modalRailFactory, scene);
             compare(rail.width, 96);
-            verify(rail.overlay.visible && rail.overlay.modal);
-            compare(rail.surface.color, Theme.colors.surfaceContainer);
-            compare(rail.surface.topRightRadius, 16);
-            const menu = part(rail.surface, "navigationRailMenu");
-            const fab = part(rail.surface, "navigationRailFab");
-            verify(menu.activeFocus);
-            keyClick(Qt.Key_Tab);
-            verify(fab.activeFocus);
-            keyClick(Qt.Key_Down);
-            verify(rail.navItems[0].activeFocus);
-            keyClick(Qt.Key_Up);
-            verify(fab.activeFocus);
-            keyClick(Qt.Key_Up);
-            verify(menu.activeFocus);
-            keyClick(Qt.Key_Backtab);
-            verify(rail.navItems[3].activeFocus);
-            keyClick(Qt.Key_Tab);
-            verify(menu.activeFocus);
+            const popup = part(scene.Window.window.contentItem, "modalWideRailPopup") || findChild(rail, "modalWideRailPopup");
+            rail.state.expand();
+            tryVerify(() => rail._modalOpen && !rail.state.isAnimating);
+            const sheet = findChild(scene.Window.window.contentItem, "modalWideRailSheet");
+            verify(!!sheet && sheet.width >= 220);
+            const surf = part(sheet, "wideRailSurface");
+            compare(surf.color, Theme.colors.surfaceContainer);
+            compare(surf.topRightRadius, 16);
+
+            // Dismiss via Escape
             keyClick(Qt.Key_Escape);
-            tryVerify(() => !rail.overlay.visible && opener.activeFocus);
+            tryVerify(() => !rail._modalOpen);
+
+            // hideOnCollapse collapses inline footprint to 0
             rail.hideOnCollapse = true;
             compare(rail.width, 0);
-            rail.open();
-            tryCompare(rail.surface, "width", 256);
-            mouseClick(scene, 500, 300);
-            tryVerify(() => !rail.overlay.visible && !rail.expanded);
-            rail.open();
-            tryCompare(rail.surface, "width", 256);
-            mouseClick(rail.navItems[2]);
-            compare(rail.currentIndex, 2);
-            tryVerify(() => !rail.overlay.visible && opener.activeFocus);
+
+            rail.state.expand();
+            tryVerify(() => rail._modalOpen && !rail.state.isAnimating);
+            const m1 = findChild(scene.Window.window.contentItem, "m1");
+            mouseClick(m1);
+            compare(rail.current, 1);
+            tryVerify(() => !rail._modalOpen);
         }
-        function test_render_data() { return [{tag: "light"}, {tag: "dark"}]; }
-        function test_render(data) {
+
+        function test_themeAndRtl_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_themeAndRtl(data) {
             Theme.setThemeMode(data.tag);
-            const rail = createTemporaryObject(factory, scene, {dividerVisible: true});
-            const fab = part(rail.surface, "navigationRailFab");
-            compare(rail.containerColor, Theme.colors.surface);
-            compare(fab.elevation, 0);
-            const point = fab.mapToItem(scene, fab.width / 2, fab.height + 2);
-            for (const hover of [false, true]) {
-                mouseMove(hover ? fab : opener);
-                wait(180);
-                compare(fab.hovered, hover);
-                const shot = grabImage(scene);
-                compare(shot.pixel(point.x, point.y), Theme.colors.surface);
-                compare(shot.pixel(98, 200), scene.color);
-            }
-            rail.mirrored = true;
-            rail.fullWidthIndicator = true;
-            rail.open();
-            tryCompare(rail, "width", 256);
-            const first = rail.navItems[0];
-            const pill = part(first, "navItemActiveIndicator");
-            compare(pill.width, 224);
-            verify(part(first, "navItemIconHost").x > part(first, "navItemLabel").x);
-            compare(part(rail.surface, "navigationRailDivider").x, 0);
-        }
-        function test_validationAndWidths() {
-            const rail = createTemporaryObject(factory, scene, {expanded: true, expandedWidth: 400});
-            compare(rail.width, 360);
-            rail.expandedWidth = 100;
-            compare(rail.width, 220);
-            const a = rail.items.slice(0, 3);
-            rail.items = a.slice(0, 2);
-            verify(!rail.valid);
-            rail.items = a.concat(a, a);
-            verify(!rail.valid);
-            rail.items = a.concat(a, a.slice(0, 1));
-            verify(rail.valid);
-            rail.items = a.concat([{iconName: "check", text: "", expandedOnly: true}]);
-            verify(!rail.valid);
+            const rail = createTemporaryObject(standardRailFactory, scene);
+            compare(rail.colors.containerColor, Theme.colors.surface);
+            const fab = part(rail, "railFab");
+            compare(fab._targetElevation, 0);
+            rail.rtl = true;
+            rail.state.snapTo(M.WideNavigationRailValue.Expanded);
+            const home = part(rail, "home");
+            verify(part(home, "navIcon").x > part(home, "navLabel").x);
         }
     }
 }

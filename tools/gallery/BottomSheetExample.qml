@@ -50,20 +50,19 @@ ColumnLayout {
                 spacing: 8
                 M.Button {
                     objectName: "openBottomSheet"
-                    text: "选择目的地"
-                    enabled: example.modal || standard.state.targetValue === M.SheetState.Hidden
-                    onClicked: {
+                    Text { text: "选择目的地" }
+                    enabled: example.modal || standard.sheetState.targetValue === M.SheetValue.Hidden
+                    onClick: () => {
                         if (example.modal)
                             modalLoader.active = true;
                         else
-                            standard.state.show();
+                            standard.sheetState.show();
                     }
                 }
-                M.Button {
+                M.FilledTonalButton {
                     objectName: "bottomSheetNext"
-                    text: "下一站"
-                    variant: "tonal"
-                    onClicked: {
+                    Text { text: "下一站" }
+                    onClick: () => {
                         const stops = example.destinations;
                         example.destination = stops[(stops.indexOf(example.destination) + 1) % stops.length];
                     }
@@ -76,11 +75,10 @@ ColumnLayout {
             objectName: "standardBottomSheet"
             anchors.fill: parent
             visible: !example.modal
-            state: M.SheetState {}
             gesturesEnabled: example.settings.gesturesEnabled
             dragHandle: example.settings.withHandle ? handle : null
-            content: Destinations { controller: standard.state }
-            onVisibleChanged: if (!visible) state.hide()
+            content: Destinations { controller: standard.sheetState }
+            onVisibleChanged: if (!visible) sheetState.hide()
         }
 
         Loader {
@@ -90,12 +88,12 @@ ColumnLayout {
             visible: example.modal
             onVisibleChanged: if (!visible) active = false
             function unloadHidden() {
-                if (item?.sheetState.targetValue === M.SheetState.Hidden) active = false;
+                if (item?.sheetState.targetValue === M.SheetValue.Hidden) active = false;
             }
             sourceComponent: M.ModalBottomSheet {
                 id: modalSheet
                 sheetState: M.SheetState {
-                    onCurrentValueChanged: if (currentValue === M.SheetState.Hidden) Qt.callLater(modalLoader.unloadHidden)
+                    onCurrentValueChanged: if (currentValue === M.SheetValue.Hidden) Qt.callLater(modalLoader.unloadHidden)
                 }
                 sheetGesturesEnabled: example.settings.gesturesEnabled
                 dragHandle: example.settings.withHandle ? handle : null
@@ -130,32 +128,33 @@ ColumnLayout {
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
             }
-            M.Button {
+            M.TextButton {
+                id: expandButton
                 objectName: "bottomSheetExpand"
-                readonly property bool expanded: options.controller.targetValue === M.SheetState.Expanded
+                readonly property bool expanded: options.controller.targetValue === M.SheetValue.Expanded
                 visible: example.settings.longContent
-                text: expanded ? "收起" : "展开"
-                variant: "text"
-                onClicked: expanded ? options.controller.partialExpand() : options.controller.expand()
+                Text { text: expandButton.expanded ? "收起" : "展开" }
+                onClick: () => expanded ? options.controller.partialExpand() : options.controller.expand()
             }
-            M.Button {
+            M.TextButton {
                 objectName: "bottomSheetClose"
-                text: "关闭"
-                enabled: options.controller.currentValue !== M.SheetState.Hidden
-                variant: "text"
-                onClicked: options.controller.hide()
+                Text { text: "关闭" }
+                enabled: options.controller.currentValue !== M.SheetValue.Hidden
+                onClick: () => options.controller.hide()
             }
         }
         Repeater {
             model: example.destinations
-            delegate: M.Button {
+            delegate: M.TextButton {
+                id: city
                 required property string modelData
                 required property int index
                 objectName: "bottomSheetCity-" + index
                 width: options.width - options.leftPadding - options.rightPadding
-                text: modelData
-                variant: example.destination === modelData ? "tonal" : "text"
-                onClicked: example.destination = modelData
+                colors: example.destination === modelData ? M.ButtonDefaults.filledTonalButtonColors() : M.ButtonDefaults.textButtonColors()
+                Accessible.selected: example.destination === modelData
+                onClick: () => example.destination = modelData
+                Text { text: city.modelData }
             }
         }
     }

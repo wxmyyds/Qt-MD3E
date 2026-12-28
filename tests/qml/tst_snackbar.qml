@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import MD3E.Components as M
+import MD3E.Icons
 import MD3E.Theme
 
 Rectangle {
@@ -17,7 +18,7 @@ Rectangle {
             property alias opener: opener
             property int clicks: 0
             M.SnackbarHostState { id: queue }
-            M.Button { id: opener; text: "Archive"; onClicked: parent.clicks++ }
+            M.Button { id: opener; onClick: () => parent.clicks++; Text { text: "Archive" } }
             M.SnackbarHost { id: host; hostState: queue; width: parent.width; anchors.bottom: parent.bottom }
         }
     }
@@ -30,8 +31,8 @@ Rectangle {
         M.Snackbar {
             width: 340
             content: Text { objectName: "body"; text: "Saved" }
-            action: M.Button { objectName: "undo"; variant: "text"; text: "Undo" }
-            dismissAction: M.IconButton { objectName: "close"; iconName: "close"; text: "Dismiss" }
+            action: M.TextButton { objectName: "undo"; onClick: () => {}; Text { text: "Undo" } }
+            dismissAction: M.IconButton { objectName: "close"; Accessible.name: "Dismiss"; onClick: () => {}; MaterialSymbol { text: "close" } }
         }
     }
     TestCase {
@@ -87,8 +88,8 @@ Rectangle {
             const bar = createTemporaryObject(standalone, scene);
             compare(bar.height, 48);
             compare(get(bar, "body").color, M.SnackbarDefaults.contentColor);
-            compare(get(bar, "undo").contentColor, M.SnackbarDefaults.actionContentColor);
-            compare(get(bar, "close").contentColor, M.SnackbarDefaults.dismissActionContentColor);
+            compare(get(bar, "undo")._resolvedContentColor, M.SnackbarDefaults.actionContentColor);
+            compare(get(bar, "close")._resolvedContentColor, M.SnackbarDefaults.dismissActionContentColor);
             bar.actionOnNewLine = true;
             verify(bar.height >= 96);
             bar.action = null;
@@ -158,7 +159,7 @@ Rectangle {
             compare(panel.shadowElevation, 6);
             compare(panel.color, Theme.colors.inverseSurface);
             compare(message.color, Theme.colors.inverseOnSurface);
-            compare(get(f, "snackbarAction").contentColor, Theme.colors.inversePrimary);
+            compare(get(f, "snackbarAction")._resolvedContentColor, Theme.colors.inversePrimary);
             f.width = 320;
             compare(panel.width, 296);
             f.messages.currentSnackbarData.visuals.message = "One\nTwo";

@@ -24,7 +24,12 @@ Item {
     property real layerRadius: 0
     property real leftRadius: layerRadius
     property real rightRadius: layerRadius
+    property real topLeftRadius: leftRadius
+    property real bottomLeftRadius: leftRadius
+    property real topRightRadius: rightRadius
+    property real bottomRightRadius: rightRadius
 
+    property string _previousState: "none"
     readonly property string activeState: !enabled ? "none" : dragged ? "dragged"
         : pressed ? "pressed" : focused ? "focused" : hovered ? "hovered" : "none"
     readonly property bool active: activeState !== "none"
@@ -47,6 +52,26 @@ Item {
         }
     }
 
+    onActiveStateChanged: {
+        if (!enabled) {
+            _previousState = "none";
+            return;
+        }
+        fade.duration = (function() {
+            switch (root.activeState) {
+            case "hovered": return Appearance.interaction.hoverStateLayerDuration;
+            case "focused": return Appearance.interaction.focusStateLayerDuration;
+            case "pressed": return Appearance.interaction.pressedStateLayerDuration;
+            case "dragged": return Appearance.interaction.draggedStateLayerDuration;
+            default:
+                return root._previousState === "dragged"
+                    ? Appearance.interaction.draggedStateLayerFadeOutDuration
+                    : Appearance.interaction.stateLayerFadeOutDuration;
+            }
+        })();
+        _previousState = activeState;
+    }
+
     onActiveOpacityChanged: {
         if (enabled) {
             fade.to = activeOpacity;
@@ -55,6 +80,7 @@ Item {
     }
     onEnabledChanged: {
         if (!enabled) {
+            _previousState = "none";
             fade.stop();
             overlay.opacity = 0;
         }
@@ -64,10 +90,10 @@ Item {
         id: overlay
         anchors.fill: parent
         radius: root.layerRadius
-        topLeftRadius: root.leftRadius
-        bottomLeftRadius: root.leftRadius
-        topRightRadius: root.rightRadius
-        bottomRightRadius: root.rightRadius
+        topLeftRadius: root.topLeftRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomRightRadius: root.bottomRightRadius
         color: root.activeColor
         opacity: 0
     }
@@ -76,15 +102,7 @@ Item {
         id: fade
         target: overlay
         property: "opacity"
-        duration: {
-            switch (root.activeState) {
-            case "hovered": return Appearance.interaction.hoverStateLayerDuration;
-            case "focused": return Appearance.interaction.focusStateLayerDuration;
-            case "pressed": return Appearance.interaction.pressedStateLayerDuration;
-            case "dragged": return Appearance.interaction.draggedStateLayerDuration;
-            default: return Appearance.interaction.stateLayerFadeOutDuration;
-            }
-        }
+        duration: Appearance.interaction.stateLayerFadeOutDuration
         easing.type: Easing.Linear
     }
 }

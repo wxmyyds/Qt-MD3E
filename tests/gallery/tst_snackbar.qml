@@ -79,7 +79,7 @@ Item {
             verify(!get("snackbar-action-long").enabled);
             mouseClick(get("snackbarAction", host));
             tryCompare(feedback(0), "text", "已撤销 · 收件箱");
-            compare(get("snackbarArchive-0").text, "归档");
+            compare(get("snackbarArchive-0").Accessible.name, "归档会议纪要");
             shown("旅行清单已归档");
             mouseClick(get("snackbarDismiss", host));
             tryCompare(feedback(1), "text", "已归档");
@@ -102,7 +102,7 @@ Item {
             compare(message.lineCount, 2);
             const host = get("snackbarHost"), action = get("snackbarAction", host);
             verify(host.LayoutMirroring.enabled);
-            compare(action.text, "撤销并移回收件箱");
+            compare(action.Accessible.name, "撤销并移回收件箱");
             verify(action.mapToItem(host, 0, 0).y >= message.mapToItem(host, 0, message.height).y);
             verify(action.mapToItem(host, action.width / 2, 0).x < host.width / 2);
             mouseClick(action);

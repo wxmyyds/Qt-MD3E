@@ -96,21 +96,21 @@ Item {
             }
         } else {
             const actEnd = _endPos - _endGap;
-            if (actEnd > 0.5) {
+            if (actEnd > c) {
                 out.active = { start: 0, end: actEnd, rStart: c, rEnd: ic };
             }
             const trailStart = _endPos + _endGap;
-            if (len - trailStart > 0.5) {
+            if (len - trailStart > c) {
                 out.trailInactive = { start: trailStart, end: len, rStart: ic, rEnd: c };
             }
         }
-        if (drawStopIndicator && !hasTicks) {
+        if (drawStopIndicator) {
             const radius = _spec.stopSize / 2;
-            const inset = _spec.stopInset + radius;
+            const inset = Math.max(c, _spec.stopInset + radius);
             if (out.leadInactive && out.leadInactive.end >= inset + radius)
-                out.stops.push({ pos: inset, active: false });
+                out.stops.push({ pos: inset });
             if (out.trailInactive && len - out.trailInactive.start >= inset + radius)
-                out.stops.push({ pos: len - inset, active: false });
+                out.stops.push({ pos: len - inset });
         }
         return out;
     }
@@ -234,11 +234,11 @@ Item {
             drawSegment(ctx, segs.trailInactive, inactiveColor);
             drawSegment(ctx, segs.active, activeColor);
 
-            // End stop indicators (for continuous sliders).
+            // End stop indicators use active track color per Compose SliderDefaults.Track.
             const stopSize = root._spec.stopSize;
             for (let i = 0; i < segs.stops.length; ++i) {
                 const st = segs.stops[i];
-                drawDot(ctx, st.pos, st.active ? activeTickColor : inactiveTickColor, stopSize);
+                drawDot(ctx, st.pos, activeColor, stopSize);
             }
 
             // Discrete tick marks.
@@ -255,6 +255,11 @@ Item {
                     } else {
                         if (Math.abs(pos - root._endPos) < root._endGap + stopSize / 2) continue;
                     }
+                    let overlapsStop = false;
+                    for (let s = 0; s < segs.stops.length; ++s) {
+                        if (Math.abs(pos - segs.stops[s].pos) < stopSize) { overlapsStop = true; break; }
+                    }
+                    if (overlapsStop) continue;
                     const isActive = segs.active && pos >= segs.active.start && pos <= segs.active.end;
                     if (!isActive && !(segs.leadInactive && pos <= segs.leadInactive.end)
                             && !(segs.trailInactive && pos >= segs.trailInactive.start)) continue;

@@ -18,7 +18,7 @@ Rectangle {
             property int requests: 0
             property bool accept: true
             property bool rtl: false
-            M.Button { objectName: "before"; text: "Before" }
+            M.Button { objectName: "before"; onClick: () => {}; Text { text: "Before" } }
             Column {
                 LayoutMirroring.enabled: sample.rtl
                 LayoutMirroring.childrenInherit: true
@@ -37,7 +37,7 @@ Rectangle {
                     }
                 }
             }
-            M.Button { objectName: "after"; text: "After" }
+            M.Button { objectName: "after"; onClick: () => {}; Text { text: "After" } }
             T.AbstractButton {
                 id: row
                 objectName: "row"
@@ -81,7 +81,7 @@ Rectangle {
             compare(option(1).height, 48);
             compare(part(1,"Ring").width, 20);
             compare(part(1,"Ring").border.width, 2);
-            compare(part(1,"Dot").width, 10);
+            compare(part(1,"Dot").width, 12);
             compare(part(0,"Dot").width, 0);
             compare(part(1,"State").width, 40);
             tryVerify(() => Qt.colorEqual(part(1,"Ring").border.color, Theme.colors.primary));
@@ -166,12 +166,12 @@ Rectangle {
         function test_motion() {
             const dot = part(0,"Dot"), old = part(1,"Dot");
             sample.choice = 0;
-            tryVerify(() => dot.width > 0 && dot.width < 10 && old.width > 0 && old.width < 10);
+            tryVerify(() => dot.width > 0 && dot.width < 12 && old.width > 0 && old.width < 12);
             sample.choice = 3; sample.choice = 1;
-            tryCompare(dot, "width", 0); tryCompare(old, "width", 10);
+            tryCompare(dot, "width", 0); tryCompare(old, "width", 12);
             sample.visible = false; sample.choice = 0; sample.visible = true;
-            compare(dot.width, 10); compare(old.width, 0);
-            sample.choice = 3; tryCompare(part(3,"Dot"), "width", 10);
+            compare(dot.width, 12); compare(old.width, 0);
+            sample.choice = 3; tryCompare(part(3,"Dot"), "width", 12);
         }
         function test_parentInput() {
             const passive = item("passive"), row = item("row");

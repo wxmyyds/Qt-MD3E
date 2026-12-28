@@ -20,37 +20,42 @@ Item {
 
         function test_preview() {
             compare(get("pageHeading").text, "Loading indicator 加载指示器");
-            const current = get("currentLoadingIndicator");
-            verify(current instanceof M.LoadingIndicator && current.visible && current.active);
-            compare(current.contained, false);
-            compare(current.width, 48);
+            let current = get("currentLoadingIndicator");
+            verify(current instanceof M.LoadingIndicator && current.visible && !current.determinate);
+            compare(current.width, M.LoadingIndicatorDefaults.containerWidth);
+            compare(current.color, Theme.colors.primary);
+            verify(get("uncontainedSample") instanceof M.LoadingIndicator);
+            verify(get("containedSample") instanceof M.ContainedLoadingIndicator);
 
             get("loading-contained").click();
-            compare(current.contained, true);
+            current = get("currentLoadingIndicator");
+            verify(current instanceof M.ContainedLoadingIndicator);
             compare(current.indicatorColor, Theme.colors.onPrimaryContainer);
-
             get("loading-size-2").click();
             compare(current.width, 96);
             compare(current.height, 96);
-
             get("loading-determinate").click();
             verify(current.determinate);
-            get("loading-progress-4").click();
-            compare(current.clampedProgress, 1);
-
+            const step = get("loading-progress-4");
+            step.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+            verify(step.checked);
+            compare(current.progress, 1);
             get("loading-determinate").click();
             verify(!current.determinate);
-
             get("loading-running").click();
-            verify(!current.running && !current.active);
+            verify(!current.visible);
+            get("loading-delayed").click();
             get("loading-running").click();
-            verify(current.running && current.active);
+            verify(!current.visible);
+            tryVerify(() => current.visible);
 
             const btnIndicator = get("buttonLoadingIndicator");
-            verify(!btnIndicator.active);
+            verify(!btnIndicator.visible);
             get("loadingActionButton").click();
-            verify(!btnIndicator.active); // 200ms showDelay prevents immediate flash
-            tryVerify(() => btnIndicator.active, 500);
+            verify(!btnIndicator.visible && !get("loadingActionButton").enabled);
+            tryVerify(() => btnIndicator.visible, 1000);
+            tryVerify(() => !btnIndicator.visible && get("loadingActionButton").enabled, 2500);
         }
     }
 }

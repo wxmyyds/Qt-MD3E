@@ -20,7 +20,7 @@ ScrollView {
     signal pageRequested(string id)
     readonly property var optionLabels: ({
         filled: "填充", elevated: "抬升", tonal: "色调", outlined: "描边", text: "文字", standard: "标准", vibrant: "鲜明",
-        extraSmall: "超小", small: "小", medium: "中", large: "大", extraLarge: "超大", fab: "标准",
+        baseline: "基础", extraSmall: "超小", small: "小", medium: "中", large: "大", extraLarge: "超大", fab: "标准",
         round: "圆形", square: "方形", narrow: "窄", uniform: "等宽", default: "默认", wide: "宽",
         independent: "独立", single: "单选", multiple: "多选",
         primary: "主色", secondary: "次色", tertiary: "第三色",
@@ -51,7 +51,6 @@ ScrollView {
         property bool enabled: true
         property bool toggle: false
         onVariantChanged: if (variant === "text") toggle = false
-        onToggleChanged: if (!toggle) currentButton.checked = false
     }
     readonly property QtObject iconButton: QtObject {
         property string variant: "filled"
@@ -67,8 +66,6 @@ ScrollView {
         ]
         property int actionIndex: 0
         readonly property var action: actions[actionIndex]
-        onToggleChanged: if (!toggle) currentIconButton.checked = false
-        onActionIndexChanged: currentIconButton.checked = false
     }
 
     readonly property QtObject buttonGroup: QtObject {
@@ -109,7 +106,6 @@ ScrollView {
         property bool withIcon: true
         property bool expanded: true
         property bool rtl: false
-        property int clicks: 0
     }
 
     readonly property FabSettings fabMenu: FabSettings {
@@ -130,7 +126,6 @@ ScrollView {
     readonly property QtObject tooltip: QtObject {
         property bool showHeadline: true
         property int actions: 2
-        property bool expanded: false
         property string result: "尚未选择操作"
     }
 
@@ -215,6 +210,8 @@ ScrollView {
     readonly property QtObject appBar: QtObject {
         property string variant: "medium"
         readonly property bool withSearch: variant === "search"
+        property int searchAlignment: Qt.AlignHCenter
+        property bool adaptiveWidth: false
         property bool centered: false
         property bool subtitle: false
         property bool rtl: false
@@ -357,7 +354,7 @@ ScrollView {
     readonly property QtObject carousel: QtObject {
         property bool userScrollEnabled: true
         property string layout: "multiBrowse"
-        property real preferredItemWidth: 280
+        property real preferredItemWidth: Appearance.carousel.preferredItemWidth
         property real itemSpacing: layout === "fullScreen" ? 16 : 8
         property bool outlined: false
         property bool reducedMotion: false
@@ -681,575 +678,89 @@ ScrollView {
             }
         }
 
-        ColumnLayout {
+        ButtonExample {
+            objectName: "ButtonExample"
             visible: root.pageId === "Button"
             width: parent.width
-            spacing: 16
-
-            Text {
-                text: (root.button.toggle ? "切换按钮" : "默认按钮") + " · "
-                    + root.optionLabels[root.button.variant] + " / " + root.optionLabels[root.button.size] + " / " + root.optionLabels[root.button.shape]
-                    + (root.button.toggle ? (currentButton.checked ? " / 已选中" : " / 未选中") : "")
-                    + (root.button.enabled ? "" : " / 禁用") + " · 已点击 " + currentButton.clickCount + " 次"
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurface
-                font.family: Typography.titleMedium.family
-                font.pixelSize: Typography.titleMedium.pixelSize
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 168
-                radius: Appearance.rounding.large
-                color: root.previewColor
-                MD3EComponents.Button {
-                    id: currentButton
-                    objectName: "currentButton"
-                    property int clickCount: 0
-                    anchors.centerIn: parent
-                    text: root.button.toggle ? (checked ? "已收藏" : "收藏") : "保存"
-                    iconName: root.button.withIcon ? (checkable ? "favorite" : "save") : ""
-                    variant: root.button.variant
-                    size: root.button.size
-                    shape: root.button.shape
-                    checkable: root.button.toggle
-                    enabled: root.button.enabled
-                    onClicked: ++clickCount
-                }
-            }
-
-            Text {
-                text: "配色样式（点击切换）"
-                color: Theme.colors.onSurface
-                font.family: Typography.titleMedium.family
-                font.pixelSize: Typography.titleMedium.pixelSize
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 12
-                Repeater {
-                    model: ["elevated", "filled", "tonal", "outlined", "text"]
-                    delegate: MD3EComponents.Button {
-                        required property var modelData
-                        objectName: "variant-" + modelData
-                        text: root.optionLabels[modelData]
-                        iconName: root.button.withIcon ? "save" : ""
-                        variant: modelData
-                        shape: root.button.shape
-                        onClicked: root.button.variant = modelData
-                    }
-                }
-            }
-            Text {
-                text: "尺寸（点击切换）"
-                color: Theme.colors.onSurface
-                font.family: Typography.titleMedium.family
-                font.pixelSize: Typography.titleMedium.pixelSize
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 12
-                Repeater {
-                    model: ["extraSmall", "small", "medium", "large", "extraLarge"]
-                    delegate: MD3EComponents.Button {
-                        required property var modelData
-                        required property int index
-                        objectName: "size-" + modelData
-                        text: ["XS", "S", "M", "L", "XL"][index]
-                        iconName: root.button.withIcon ? "save" : ""
-                        variant: root.button.variant
-                        size: modelData
-                        shape: root.button.shape
-                        onClicked: root.button.size = modelData
-                    }
-                }
-            }
+            settings: root.button
+            icons: false
+            labels: root.optionLabels
         }
 
-        ColumnLayout {
+        ButtonExample {
+            objectName: "IconButtonExample"
+            visible: root.pageId === "IconButton"
+            width: parent.width
+            settings: root.iconButton
+            icons: true
+            labels: root.optionLabels
+        }
+
+        SplitButtonExample {
+            objectName: "SplitButtonExample"
             visible: root.pageId === "SplitButton"
             width: parent.width
-            spacing: 16
-            Flickable {
-                id: splitViewport
-                objectName: "splitViewport"
-                Layout.fillWidth: true
-                Layout.preferredHeight: currentSplit.implicitHeight + 64
-                contentWidth: currentSplit.implicitWidth > width ? currentSplit.implicitWidth + 12 : width
-                contentHeight: height
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.horizontal: ScrollBar {}
-                onWidthChanged: Qt.callLater(reveal)
-                onContentWidthChanged: Qt.callLater(reveal)
-                function reveal() {
-                    if (contentWidth <= width) {
-                        contentX = 0;
-                        return;
-                    }
-                    const button = root.Window.window?.activeFocusItem;
-                    if (!button || button.parent !== currentSplit)
-                        return;
-                    const left = currentSplit.x + button.x - 6;
-                    const right = left + button.width + 12;
-                    const target = right - left > width ? (left + right - width) / 2
-                        : Math.max(right - width, Math.min(left, contentX));
-                    contentX = Math.max(0, Math.min(contentWidth - width, target));
-                }
-                Connections {
-                    target: root.Window.window
-                    function onActiveFocusItemChanged() {
-                        if (currentSplit.visible)
-                            Qt.callLater(splitViewport.reveal);
-                    }
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Appearance.rounding.large
-                    color: root.previewColor
-                }
-                MD3EComponents.SplitButton {
-                    id: currentSplit
-                    objectName: "currentSplitButton"
-                    x: Math.round((splitViewport.contentWidth - width) / 2)
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "发送"
-                    menuText: "更多发送选项"
-                    iconOnly: root.splitButton.content === "icon"
-                    iconName: root.splitButton.content === "text" ? "" : "send"
-                    size: root.splitButton.size
-                    variant: root.splitButton.variant
-                    enabled: root.splitButton.enabled
-                    LayoutMirroring.enabled: root.splitButton.rtl
-                    menuVariant: root.splitButton.menuVariant
-                    selectionMode: root.splitButton.selectionMode
-                    items: root.splitButton.items
-                    onClicked: root.splitButton.result = "主操作 · 发送 × " + (++root.splitButton.clicks)
-                    onTriggered: path => {
-                        root.splitButton.result = "菜单 · " + items[path[0]].text;
-                    }
-                }
-            }
-            Text {
-                objectName: "splitStatus"
-                Layout.fillWidth: true
-                text: root.splitButton.result + (splitViewport.contentWidth > splitViewport.width
-                    ? "\n可横向滚动或收起属性面板查看完整按钮" : "")
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
+            settings: root.splitButton
         }
 
-        ColumnLayout {
+        ButtonGroupExample {
+            objectName: "ButtonGroupExample"
             visible: root.pageId === "ButtonGroup"
             width: parent.width
-            spacing: 16
-
-            Repeater {
-                model: ["standard", "connected"]
-                delegate: ColumnLayout {
-                    id: row
-                    required property string modelData
-                    Layout.fillWidth: true
-                    spacing: 8
-
-                    Text {
-                        text: (currentButtonGroup.connected ? "连接按钮组" : "标准按钮组")
-                            + " · " + root.optionLabels[currentButtonGroup.selectionMode] + " · 已选 " + currentButtonGroup.checkedButtons.length
-                        Layout.fillWidth: true
-                        wrapMode: Text.Wrap
-                        color: Theme.colors.onSurface
-                        font.family: Typography.titleMedium.family
-                        font.pixelSize: Typography.titleMedium.pixelSize
-                    }
-                    Flickable {
-                        id: groupViewport
-                        objectName: row.modelData + "GroupViewport"
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: currentButtonGroup.implicitHeight + 40
-                        contentWidth: Math.max(width, currentButtonGroup.implicitWidth + 36)
-                        contentHeight: height
-                        clip: true
-                        boundsBehavior: Flickable.StopAtBounds
-                        ScrollBar.horizontal: ScrollBar { }
-
-                        function revealButton() {
-                            const button = currentButtonGroup.buttons.find(b => b.activeFocus);
-                            if (!button)
-                                return;
-                            const left = button.mapToItem(contentItem, 0, 0).x - 6;
-                            const right = left + button.width + 12;
-                            contentX = Math.max(0, Math.min(contentWidth - width, Math.max(right - width, Math.min(contentX, left))));
-                        }
-                        onContentWidthChanged: Qt.callLater(revealButton)
-                        Connections {
-                            target: root.Window.window
-                            function onActiveFocusItemChanged() {
-                                if (currentButtonGroup.visible)
-                                    Qt.callLater(groupViewport.revealButton);
-                            }
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: Appearance.rounding.large
-                            color: root.previewColor
-                        }
-                        MD3EComponents.ButtonGroup {
-                            id: currentButtonGroup
-                            objectName: row.modelData + "ButtonGroup"
-                            variant: row.modelData
-                            size: root.buttonGroup.size
-                            shape: root.buttonGroup.shape
-                            selectionMode: root.buttonGroup.selectionMode === "default"
-                                ? (connected ? "single" : "independent") : root.buttonGroup.selectionMode
-                            selectionRequired: selectionMode !== "independent" && root.buttonGroup.selectionRequired
-                            mirrored: root.buttonGroup.mirrored
-                            LayoutMirroring.enabled: mirrored
-                            LayoutMirroring.childrenInherit: true
-                            onMirroredChanged: Qt.callLater(groupViewport.revealButton)
-                            enabled: root.buttonGroup.enabled
-                            x: (groupViewport.contentWidth - width) / 2
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            MD3EComponents.Button {
-                                text: "日间"
-                                variant: "tonal"
-                                iconName: "light_mode"
-                                checkable: true
-                            }
-                            MD3EComponents.Button {
-                                text: "专注"
-                                variant: "tonal"
-                                iconName: "center_focus_strong"
-                                checkable: true
-                            }
-                            MD3EComponents.IconButton {
-                                text: "收藏"
-                                iconName: "favorite"
-                                variant: "tonal"
-                                checkable: true
-                            }
-                        }
-                    }
-                }
-            }
-            Text {
-                text: "方向键移动焦点，空格或回车激活。空间不足时可横向滚动。"
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodySmall.family
-                font.pixelSize: Typography.bodySmall.pixelSize
-            }
+            settings: root.buttonGroup
         }
 
-        ColumnLayout {
+        FabExample {
+            objectName: "FloatingActionButtonExample"
             visible: root.pageId === "FloatingActionButton"
             width: parent.width
-            spacing: 16
-
-            Text {
-                objectName: "fabStatus"
-                text: root.optionLabels[currentFab.size] + " · " + root.optionLabels[currentFab.variant] + " · 标高 " + currentFab.elevation
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
-            Rectangle {
-                objectName: "fabPreviewSurface"
-                Layout.fillWidth: true
-                Layout.preferredHeight: 240
-                radius: Appearance.rounding.large
-                color: root.previewColor
-                MD3EComponents.FloatingActionButton {
-                    id: currentFab
-                    objectName: "currentFloatingActionButton"
-                    anchors.centerIn: parent
-                    text: "创建内容"
-                    iconName: "add"
-                    size: root.floatingActionButton.size
-                    variant: root.floatingActionButton.variant
-                    enabled: root.floatingActionButton.enabled
-                }
-            }
-            Text {
-                objectName: "fabSizeReference"
-                text: "FAB 56 × 56　·　Medium 80 × 80　·　Large 96 × 96"
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
-            Text {
-                text: "悬停或聚焦显示动作提示；空格或回车执行主要操作。"
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodySmall.family
-                font.pixelSize: Typography.bodySmall.pixelSize
-            }
+            settings: root.floatingActionButton
+            extended: false
+            labels: root.optionLabels
         }
 
-        ColumnLayout {
+        FabExample {
+            objectName: "ExtendedFloatingActionButtonExample"
             visible: root.pageId === "ExtendedFloatingActionButton"
             width: parent.width
-            spacing: 16
-
-            Text {
-                Layout.fillWidth: true
-                text: root.optionLabels[extended.size] + " · " + root.optionLabels[extended.variant] + " · 标高 " + extended.elevation
-                    + " · 已激活 " + root.extendedFab.clicks + " 次"
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 240
-                radius: Appearance.rounding.large
-                color: root.previewColor
-                MD3EComponents.ExtendedFloatingActionButton {
-                    id: extended
-                    objectName: "currentExtendedFab"
-                    anchors.centerIn: parent
-                    text: "新建文档"
-                    iconName: root.extendedFab.withIcon ? "add" : ""
-                    size: root.extendedFab.size
-                    variant: root.extendedFab.variant
-                    enabled: root.extendedFab.enabled
-                    expanded: root.extendedFab.expanded
-                    LayoutMirroring.enabled: root.extendedFab.rtl
-                    onClicked: root.extendedFab.clicks++
-                }
-            }
-            MD3EComponents.Button {
-                objectName: "extendedFab-expand"
-                Layout.alignment: Qt.AlignHCenter
-                variant: "tonal"
-                enabled: extended.hasIcon
-                text: extended.effectiveExpanded ? "收起为图标" : "展开文字"
-                onClicked: root.extendedFab.expanded = !root.extendedFab.expanded
-            }
-            Text {
-                Layout.fillWidth: true
-                text: "Small 56　·　Medium 80　·　Large 96\n仅收起时显示操作提示。移除图标后始终显示文字。"
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
+            settings: root.extendedFab
+            extended: true
+            labels: root.optionLabels
         }
 
-        ColumnLayout {
+        FabMenuExample {
+            objectName: "FloatingActionButtonMenuExample"
             visible: root.pageId === "FloatingActionButtonMenu"
             width: parent.width
-            spacing: 16
-
-            Text {
-                objectName: "fabMenuStatus"
-                text: "新建 · " + root.fabMenu.result
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(180, Math.min(500, root.availableHeight - 156))
-                radius: Appearance.rounding.large
-                color: root.previewColor
-                MD3EComponents.FloatingActionButtonMenu {
-                    objectName: "currentFabMenu"
-                    anchors.bottom: parent.bottom
-                    anchors.right: parent.right
-                    anchors.margins: 24
-                    LayoutMirroring.enabled: root.fabMenu.rtl
-                    text: "新建"
-                    closeText: "关闭新建菜单"
-                    iconName: "add"
-                    size: root.fabMenu.size
-                    variant: root.fabMenu.variant
-                    enabled: root.fabMenu.enabled
-                    actions: root.fabMenu.actions.slice(0, root.fabMenu.count)
-                    onTriggered: index => root.fabMenu.result = actions[index].text
-                }
-            }
-            Text {
-                Layout.fillWidth: true
-                text: "点击 + 展开，按 Tab 或方向键选择操作。按 Esc 或点菜单外部关闭。"
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
+            settings: root.fabMenu
         }
 
-        ColumnLayout {
+        TooltipExample {
+            objectName: "TooltipExample"
             visible: root.pageId === "Tooltip"
             width: parent.width
-            spacing: 16
-
-            Text {
-                text: "普通工具提示用于补充图标按钮的简短标签；丰富工具提示可提供说明和最多两个操作。"
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 300
-                radius: Appearance.rounding.large
-                color: root.previewColor
-
-                RowLayout {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: parent.top
-                    anchors.topMargin: 64
-                    spacing: 32
-
-                    MD3EComponents.IconButton {
-                        objectName: "plainTooltipAnchor"
-                        text: "格式设置"
-                        iconName: "tune"
-                        variant: "tonal"
-                    }
-                    MD3EComponents.Button {
-                        id: richTooltipAnchor
-                        objectName: "richTooltipAnchor"
-                        text: root.tooltip.expanded ? "隐藏说明" : "显示说明"
-                        variant: "filled"
-                        onClicked: root.tooltip.expanded = !root.tooltip.expanded
-
-                        MD3EComponents.Tooltip {
-                            objectName: "richTooltipPreview"
-                            target: richTooltipAnchor
-                            width: Math.min(implicitWidth, root.availableWidth - 24)
-                            variant: "rich"
-                            persistent: true
-                            requested: root.tooltip.expanded
-                            onClosed: root.tooltip.expanded = false
-                            headline: root.tooltip.showHeadline ? "快速编辑" : ""
-                            supportingText: "选中文字后，可调整字号、颜色和对齐方式。"
-                            action1Text: root.tooltip.actions > 0 ? "了解更多" : ""
-                            action2Text: root.tooltip.actions === 2 ? "关闭" : ""
-                            onAction1Triggered: root.tooltip.result = "了解更多"
-                            onAction2Triggered: root.tooltip.result = "关闭"
-                        }
-                    }
-                }
-            }
-            Text {
-                objectName: "tooltipActionStatus"
-                text: root.tooltip.result
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodySmall.family
-                font.pixelSize: Typography.bodySmall.pixelSize
-            }
-            Text {
-                text: "悬停、长按或用 Tab 聚焦图标查看短提示。点击右侧按钮打开详细说明，有操作时按 Tab 进入。"
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodySmall.family
-                font.pixelSize: Typography.bodySmall.pixelSize
-            }
+            settings: root.tooltip
         }
 
-        ColumnLayout {
+        BadgeExample {
+            objectName: "BadgeExample"
             visible: root.pageId === "Badge"
             width: parent.width
-            spacing: 16
+            settings: root.badge
+        }
 
-            Text {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: currentBadge.active ? notifications.Accessible.description : "无未读通知"
-                color: Theme.colors.onSurface
-                font.family: Typography.titleMedium.family
-                font.pixelSize: Typography.titleMedium.pixelSize
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 168
-                radius: Appearance.rounding.large
-                color: root.previewColor
+        CardExample {
+            objectName: "CardExample"
+            visible: root.pageId === "Card"
+            width: parent.width
+            settings: root.card
+        }
 
-                MD3EComponents.IconButton {
-                    id: notifications
-                    objectName: "badgeHost"
-                    anchors.centerIn: parent
-                    text: "通知"
-                    iconName: "notifications"
-                    variant: "standard"
-                    size: "medium"
-                    Accessible.description: !currentBadge.active ? "" : root.badge.value === undefined ? "有新通知"
-                        : typeof root.badge.value === "number" ? root.badge.value + " 条未读通知" : "状态：" + currentBadge.displayText
-                    onClicked: root.badge.shown = false
-
-                    Item {
-                        id: iconBounds
-                        z: 1
-                        anchors.centerIn: parent
-                        width: notifications.effectiveIconSize
-                        height: width
-                        LayoutMirroring.enabled: root.badge.rtl
-                        MD3EComponents.Badge {
-                            id: currentBadge
-                            objectName: "currentBadge"
-                            target: iconBounds
-                            value: root.badge.value
-                            shown: root.badge.shown
-                        }
-                    }
-                }
-            }
-            Text {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: "点击通知图标标为已读，选择下方示例重新显示。"
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodySmall.family
-                font.pixelSize: Typography.bodySmall.pixelSize
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 12
-                Repeater {
-                    model: [
-                        { label: "圆点", value: undefined }, { label: "1", value: 1 },
-                        { label: "12", value: 12 }, { label: "999", value: 999 },
-                        { label: "1200", value: 1200 }, { label: "NEW", value: "NEW" },
-                        { label: "0", value: 0 }
-                    ]
-                    delegate: ColumnLayout {
-                        id: example
-                        required property var modelData
-                        spacing: 4
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 20
-                            MD3EComponents.Badge {
-                                anchors.centerIn: parent
-                                value: example.modelData.value
-                            }
-                        }
-                        MD3EComponents.Button {
-                            objectName: "badge-" + text
-                            text: example.modelData.label
-                            size: "extraSmall"
-                            variant: root.badge.value === example.modelData.value ? "tonal" : "text"
-                            onClicked: {
-                                root.badge.value = example.modelData.value;
-                                root.badge.shown = root.badge.value !== 0;
-                            }
-                        }
-                    }
-                }
-            }
+        MenuExample {
+            objectName: "MenuExample"
+            visible: root.pageId === "Menu"
+            width: parent.width
+            settings: root.menu
         }
 
         DatePickerExample {
@@ -1410,9 +921,9 @@ ScrollView {
             backdrop: root.previewColor
         }
 
-        CheckBoxExample {
+        CheckboxExample {
             width: parent.width
-            visible: root.pageId === "CheckBox"
+            visible: root.pageId === "Checkbox"
             settings: root.checkBox
             backdrop: root.previewColor
         }
@@ -1424,276 +935,5 @@ ScrollView {
             backdrop: root.previewColor
         }
 
-        ColumnLayout {
-            visible: root.pageId === "Card"
-            width: parent.width
-            spacing: 16
-
-            Text {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: !root.card.enabled ? "卡片已禁用，不响应操作"
-                    : root.card.dragged ? "拖动状态预览，不响应点击"
-                    : root.card.clickable ? "点击整张卡片，或聚焦后按空格或回车" : "卡片仅承载内容，请点击卡内按钮"
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: currentCard.implicitHeight + 64
-                radius: Appearance.rounding.large
-                color: root.previewColor
-
-                MD3EComponents.Card {
-                    id: currentCard
-                    objectName: "currentCard"
-                    anchors.centerIn: parent
-                    width: Math.max(0, Math.min(360, parent.width - 48))
-                    variant: root.card.variant
-                    clickable: root.card.clickable
-                    enabled: root.card.enabled
-                    dragged: root.card.dragged
-                    LayoutMirroring.enabled: root.card.rtl
-                    LayoutMirroring.childrenInherit: true
-                    Accessible.name: "查看湖畔徒步行程"
-                    onClicked: root.card.activate("整卡")
-
-                    ColumnLayout {
-                        spacing: 12
-                        Rectangle {
-                            Layout.fillWidth: true
-                            implicitHeight: 96
-                            radius: Appearance.rounding.small
-                            color: Theme.colors.tertiaryContainer
-                            MaterialSymbol {
-                                anchors.centerIn: parent
-                                iconSize: 48
-                                text: "landscape"
-                                color: Theme.colors.onTertiaryContainer
-                                Accessible.ignored: true
-                            }
-                        }
-                        Text {
-                            Layout.fillWidth: true
-                            text: "湖畔徒步"
-                            color: currentCard.contentColor
-                            font.family: Typography.titleLarge.family
-                            font.pixelSize: Typography.titleLarge.pixelSize
-                            wrapMode: Text.Wrap
-                        }
-                        Text {
-                            Layout.fillWidth: true
-                            text: "周六上午 9:00 从北门出发，沿湖步道全程约 6 公里。"
-                            color: Theme.colors.onSurfaceVariant
-                            font.family: Typography.bodyMedium.family
-                            font.pixelSize: Typography.bodyMedium.pixelSize
-                            wrapMode: Text.Wrap
-                        }
-                        MD3EComponents.Button {
-                            objectName: "cardDetails"
-                            Layout.alignment: Qt.AlignRight
-                            visible: !currentCard.clickable
-                            text: "查看行程"
-                            onClicked: root.card.activate("卡内按钮")
-                        }
-                    }
-                }
-            }
-            Text {
-                objectName: "cardStatus"
-                text: root.card.result
-                color: Theme.colors.onSurfaceVariant
-                font.family: Typography.bodyMedium.family
-                font.pixelSize: Typography.bodyMedium.pixelSize
-            }
-        }
-
-        ColumnLayout {
-            visible: root.pageId === "Menu"
-            width: parent.width
-            spacing: 16
-
-            Flow {
-                Layout.fillWidth: true
-                spacing: 8
-                Repeater {
-                    model: root.menu.examples
-                    delegate: MD3EComponents.Button {
-                        required property var modelData
-                        required property int index
-                        objectName: "menu-example-" + modelData.key
-                        text: modelData.label
-                        size: "extraSmall"
-                        variant: root.menu.exampleIndex === index ? "tonal" : "text"
-                        onClicked: root.menu.exampleIndex = index
-                    }
-                }
-            }
-            Rectangle {
-                id: menuArea
-                objectName: "menuArea"
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(168, Math.min(320, root.availableHeight - 208))
-                radius: Appearance.rounding.large
-                color: root.previewColor
-
-                MD3EComponents.Button {
-                    id: menuTrigger
-                    objectName: "menuTrigger"
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: parent.top
-                    anchors.topMargin: 20
-                    LayoutMirroring.enabled: root.menu.rtl
-                    text: root.menu.example.title
-                    iconName: "arrow_drop_down"
-                    down: pressed || currentMenu.visible
-                    onClicked: currentMenu.open()
-                    Keys.onDownPressed: currentMenu.open()
-                    Keys.onUpPressed: currentMenu.open()
-
-                    MD3EComponents.Menu {
-                        id: currentMenu
-                        objectName: "currentMenu"
-                        target: menuTrigger
-                        variant: root.menu.variant
-                        selectionMode: root.menu.example.mode
-                        items: root.menu.example.items
-                        onTriggered: path => {
-                            let entries = items;
-                            const labels = [];
-                            for (const index of path) {
-                                const entry = entries[index];
-                                labels.push(entry.text);
-                                entries = entry.children;
-                            }
-                            menuStatus.text = "最近操作 · " + labels.join(" › ");
-                        }
-                    }
-                }
-                Text {
-                    anchors.top: menuTrigger.bottom
-                    anchors.topMargin: 12
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: parent.width - 32
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.Wrap
-                    visible: !currentMenu.visible
-                    text: "点击按钮的不同位置，或在此区域右键打开菜单"
-                    color: Theme.colors.onSurfaceVariant
-                    font.family: Typography.bodyMedium.family
-                    font.pixelSize: Typography.bodyMedium.pixelSize
-                }
-                TapHandler {
-                    acceptedButtons: Qt.RightButton
-                    onTapped: point => {
-                        const pos = menuArea.mapToItem(menuTrigger, point.position);
-                        currentMenu.popup(pos.x, pos.y);
-                    }
-                }
-            }
-            Text {
-                id: menuStatus
-                objectName: "menuStatus"
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: "尚未选择"
-                color: Theme.colors.onSurface
-                font.family: Typography.titleMedium.family
-                font.pixelSize: Typography.titleMedium.pixelSize
-            }
-        }
-
-        ColumnLayout {
-            visible: root.pageId === "IconButton"
-            width: parent.width
-            spacing: 16
-
-            Text {
-                text: (root.iconButton.toggle ? "切换图标按钮" : "默认图标按钮") + " · "
-                    + root.optionLabels[root.iconButton.variant] + " / " + root.optionLabels[root.iconButton.size]
-                    + " / " + root.optionLabels[root.iconButton.shape] + " / " + root.optionLabels[root.iconButton.widthOption]
-                    + (root.iconButton.toggle ? (currentIconButton.checked ? " / 已选中" : " / 未选中") : "")
-                    + (root.iconButton.enabled ? "" : " / 禁用") + " · 已点击 " + currentIconButton.clickCount + " 次"
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                color: Theme.colors.onSurface
-                font.family: Typography.titleMedium.family
-                font.pixelSize: Typography.titleMedium.pixelSize
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 168
-                radius: Appearance.rounding.large
-                color: root.previewColor
-
-                MD3EComponents.IconButton {
-                    id: currentIconButton
-                    objectName: "currentIconButton"
-                    property int clickCount: 0
-                    anchors.centerIn: parent
-                    text: root.iconButton.action.label
-                    iconName: root.iconButton.action.icon
-                    variant: root.iconButton.variant
-                    size: root.iconButton.size
-                    widthOption: root.iconButton.widthOption
-                    shape: root.iconButton.shape
-                    checkable: root.iconButton.toggle
-                    enabled: root.iconButton.enabled
-                    onClicked: ++clickCount
-                }
-            }
-            Repeater {
-                model: [
-                    { key: "variant", title: "配色样式", options: ["filled", "tonal", "outlined", "standard"] },
-                    { key: "size", title: "尺寸", options: ["extraSmall", "small", "medium", "large", "extraLarge"] },
-                    { key: "widthOption", title: "宽度", options: ["narrow", "uniform", "wide"] }
-                ]
-                delegate: ColumnLayout {
-                    id: section
-                    required property var modelData
-                    Layout.fillWidth: true
-                    spacing: 12
-
-                    Text {
-                        text: section.modelData.title + "（点击切换）"
-                        color: Theme.colors.onSurface
-                        font.family: Typography.titleMedium.family
-                        font.pixelSize: Typography.titleMedium.pixelSize
-                    }
-                    Flow {
-                        Layout.fillWidth: true
-                        spacing: 16
-                        Repeater {
-                            model: section.modelData.options
-                            delegate: ColumnLayout {
-                                id: sample
-                                required property string modelData
-                                readonly property string key: section.modelData.key
-                                spacing: 4
-                                MD3EComponents.IconButton {
-                                    objectName: "icon-" + sample.key + "-" + sample.modelData
-                                    Layout.alignment: Qt.AlignHCenter
-                                    text: "切换" + section.modelData.title + "为 " + root.optionLabels[sample.modelData]
-                                    iconName: root.iconButton.action.icon
-                                    variant: sample.key === "variant" ? sample.modelData : root.iconButton.variant
-                                    shape: root.iconButton.shape
-                                    size: sample.key === "size" ? sample.modelData : root.iconButton.size
-                                    widthOption: sample.key === "widthOption" ? sample.modelData : root.iconButton.widthOption
-                                    onClicked: root.iconButton[sample.key] = sample.modelData
-                                }
-                                Text {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    text: root.optionLabels[sample.modelData]
-                                    color: Theme.colors.onSurfaceVariant
-                                    font.family: Typography.labelSmall.family
-                                    font.pixelSize: Typography.labelSmall.pixelSize
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }

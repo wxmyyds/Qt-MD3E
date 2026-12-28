@@ -1,5 +1,7 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import MD3E.Icons
 import MD3E.Theme
 import MD3E.Components as M
 
@@ -45,7 +47,7 @@ ColumnLayout {
                 id: directory
                 objectName: "appBarDirectory"
                 width: list.width
-                y: !bar.item ? 0 : bar.item instanceof M.AppBarWithSearch
+                y: !bar.item ? 0 : bar.item instanceof M.SearchTopAppBar
                     ? Appearance.appBar.smallHeight : bar.item.expandedHeight
                 Repeater {
                     objectName: "appBarRows"
@@ -68,7 +70,8 @@ ColumnLayout {
             id: bar
             objectName: "appBarLoader"
             width: parent.width
-            sourceComponent: ({ small: smallBar, medium: mediumBar, large: largeBar,
+            sourceComponent: ({ small: example.settings.centered ? centeredBar : smallBar,
+                                medium: mediumBar, large: largeBar,
                                 search: searchBar })[example.settings.variant]
         }
     }
@@ -113,22 +116,19 @@ ColumnLayout {
         id: home
         M.IconButton {
             objectName: "appBarHome"
-            variant: "standard"
-            text: "打开设计令牌"
-            iconName: "home"
-            onClicked: example.pageRequested("tokens")
+            Accessible.name: "打开设计令牌"
+            onClick: () => example.pageRequested("tokens")
+            MaterialSymbol { text: "home" }
         }
     }
     Component {
         id: sortAction
-        M.IconButton {
+        M.IconToggleButton {
             objectName: "appBarSort"
-            variant: "standard"
-            text: "反转目录顺序"
-            iconName: "sort"
-            checkable: true
+            Accessible.name: "反转目录顺序"
             checked: example.reversed
-            onToggled: example.reversed = checked
+            onCheckedChange: value => example.reversed = value
+            MaterialSymbol { text: "sort"; rotation: example.reversed ? 180 : 0 }
         }
     }
     Component {
@@ -136,7 +136,16 @@ ColumnLayout {
         M.TopAppBar {
             title: heading
             subtitle: example.settings.subtitle ? subheading : null
-            titleHorizontalAlignment: example.alignment
+            navigationIcon: home
+            actions: sortAction
+            scrollBehavior: behavior.item
+        }
+    }
+    Component {
+        id: centeredBar
+        M.CenterAlignedTopAppBar {
+            title: heading
+            subtitle: example.settings.subtitle ? subheading : null
             navigationIcon: home
             actions: sortAction
             scrollBehavior: behavior.item
@@ -166,7 +175,9 @@ ColumnLayout {
     }
     Component {
         id: searchBar
-        M.AppBarWithSearch {
+        M.SearchTopAppBar {
+            searchBarHorizontalAlignment: example.settings.searchAlignment
+            searchBarWidth: example.settings.adaptiveWidth ? M.SearchBarWidth.adaptive() : M.SearchBarWidth.Bounded
             navigationIcon: home
             actions: sortAction
             scrollBehavior: M.SearchBarDefaults.EnterAlwaysSearchBarScrollBehavior { flickable: list }
@@ -188,31 +199,33 @@ ColumnLayout {
             Component {
                 id: back
                 M.IconButton {
-                    variant: "standard"
-                    text: "关闭搜索"
-                    iconName: example.settings.rtl ? "arrow_forward" : "arrow_back"
-                    onClicked: searchState.animateToCollapsed()
+                    Accessible.name: "关闭搜索"
+                    onClick: () => searchState.animateToCollapsed()
+                    MaterialSymbol { text: example.settings.rtl ? "arrow_forward" : "arrow_back" }
                 }
             }
             M.ExpandedDockedSearchBarWithGap {
                 state: searchState
                 inputField: editor
-                content: M.List {
+                content: ListView {
                     id: results
                     objectName: "appBarResults"
-                    implicitHeight: Math.max(Appearance.list.oneLineHeight, contentHeight)
+                    implicitHeight: Math.max(1, count) * Appearance.list.oneLineHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
                     Accessible.name: "匹配页面 · " + count + " 个"
                     model: example.entries.filter(page => (page.name + " " + page.label).toLowerCase()
                         .includes(query.text.trim().toLowerCase()))
                     delegate: M.ListItem {
+                        id: result
                         required property var modelData
-                        text: modelData.name + " · " + modelData.label
-                        containerColor: "transparent"
-                    }
-                    onActivated: index => {
-                        const pageId = model[index].id;
-                        searchState.animateToCollapsed();
-                        example.pageRequested(pageId);
+                        width: results.width
+                        content: Text { text: result.modelData.name + " · " + result.modelData.label }
+                        colors: M.ListItemDefaults.colors({ containerColor: "transparent" })
+                        onClick: () => {
+                            searchState.animateToCollapsed();
+                            example.pageRequested(result.modelData.id);
+                        }
                     }
                     Text {
                         anchors.centerIn: parent

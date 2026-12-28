@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import MD3E.Components as M
 import QtMD3E.Gallery
 
 Item {
@@ -16,49 +17,60 @@ Item {
         }
         function test_preview() {
             verify(gallery.pages.some(page => page.id === "Chip"));
-            const chip = control("currentChip"), menu = control("chipMenu");
-            tryVerify(() => chip.visible && chip.valid && chip.width >= 96);
+            let chip = control("currentChip");
+            const menu = control("chipMenu");
+            const popup = findChild(menu, "dropdownMenuPopup");
+            verify(chip instanceof M.FilterChip && chip.visible);
+            verify(menu instanceof M.DropdownMenu);
             mouseClick(chip, 20, 24);
-            verify(control("chip-checked").checked);
+            verify(chip.selected && control("chip-checked").checked);
+            compare(findChild(chip, "chipLeading").item.text, "check");
             mouseClick(findChild(chip, "chipAction"));
-            tryVerify(() => menu.opened);
+            tryVerify(() => popup.opened && menu.expanded);
             const win = gallery.Window.window.contentItem;
-            tryVerify(() => !!findChild(win, "menuItem-1"));
-            mouseClick(findChild(win, "menuItem-1"));
-            tryCompare(chip, "text", "电子表格");
-            tryVerify(() => !menu.visible);
+            tryVerify(() => !!findChild(win, "chipMenuItem-1"));
+            mouseClick(findChild(win, "chipMenuItem-1"));
+            tryCompare(chip.Accessible, "name", "电子表格");
+            tryVerify(() => !popup.visible && !menu.expanded);
             control("chip-compactMenu").click();
             mouseClick(chip, 5, 24);
-            tryVerify(() => menu.opened);
+            tryVerify(() => popup.opened);
             keyClick(Qt.Key_Escape);
-            tryVerify(() => !menu.visible);
+            tryVerify(() => !popup.visible && !menu.expanded);
+            control("chip-checked").click();
             control("chip-input").click();
-            verify(chip.input && chip.hasAvatar && chip.split);
+            chip = control("currentChip");
+            verify(chip instanceof M.InputChip && !!chip.avatar);
             mouseClick(findChild(chip, "chipAction"));
             verify(!chip.visible);
             mouseClick(control("chipRestore"));
             verify(chip.visible);
             control("chip-avatar").click();
-            verify(!chip.hasAvatar && chip.iconName.length > 0);
+            verify(!chip.avatar && !!chip.leadingIcon);
             control("chip-filter").click();
             control("chip-none").click();
             control("chip-elevated").click();
+            chip = control("currentChip");
             control("chip-rtl").click();
             gallery.width = 900;
-            tryVerify(() => chip.elevated && chip.mirrored && !chip.hasTrailing);
+            tryVerify(() => chip instanceof M.ElevatedFilterChip && chip.mirrored && !chip.trailingIcon);
+            control("chip-dragged").click();
+            verify(chip.interactionSource.dragged);
+            control("chip-dragged").click();
             const a = control("filterChip-0"), b = control("filterChip-1");
             tryVerify(() => control("filterChip-5").y > a.y);
             mouseClick(b);
-            verify(a.checked && b.checked);
+            verify(a.selected && b.selected);
             control("chip-single").click();
             compare(a.Accessible.role, Accessible.RadioButton);
             mouseClick(b);
-            verify(!a.checked && b.checked);
+            verify(!a.selected && b.selected);
             const recipient = control("recipient-0");
+            verify(recipient instanceof M.InputChip);
             recipient.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Delete);
             tryVerify(() => !findChild(gallery, "recipient-3"));
-            compare(control("recipient-0").text, "陈青");
+            compare(findChild(control("recipient-0"), "chipLabel").item.text, "陈青");
             control("chipReset").click();
             tryVerify(() => !!findChild(gallery, "recipient-3"));
         }

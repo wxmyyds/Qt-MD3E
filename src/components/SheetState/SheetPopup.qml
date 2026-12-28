@@ -6,15 +6,12 @@ T.Popup {
     id: popup
     required property Item owner
     property color scrimColor: ColorScheme.applyAlpha(owner._spec.scrimColor, owner._spec.scrimOpacity)
-    readonly property QtObject properties: QtObject {
-        property bool shouldDismissOnBackPress: true
-        property bool shouldDismissOnClickOutside: true
-    }
+    property ModalBottomSheetProperties properties: ModalBottomSheetProperties {}
     property bool ready: false
     readonly property bool available: ready && !!owner.sheetState && owner.sheetState._ready && owner.visible && owner.enabled && !!owner.Window.window
     Component.onCompleted: ready = true
     onAvailableChanged: {
-        if (available && owner.sheetState.targetValue === SheetState.Hidden && !owner.sheetState._present)
+        if (available && owner.sheetState.targetValue === SheetValue.Hidden && !owner.sheetState._present)
             owner.sheetState.show();
     }
     readonly property bool showing: available && owner.sheetState._present
@@ -37,7 +34,7 @@ T.Popup {
         open();
     }
     function activate() {
-        if (!opened || !activeFocus || !available || owner.sheetState.targetValue === SheetState.Hidden) return;
+        if (!opened || !activeFocus || !available || owner.sheetState.targetValue === SheetValue.Hidden) return;
         owner._panel._focusFirst(keyboard ? Qt.TabFocusReason : Qt.OtherFocusReason);
     }
     onOpened: Qt.callLater(activate)
@@ -58,7 +55,7 @@ T.Popup {
             objectName: "sheetScrim"
             anchors.fill: parent
             color: popup.scrimColor
-            opacity: !!owner.sheetState && owner.sheetState.targetValue !== SheetState.Hidden ? 1 : 0
+            opacity: !!owner.sheetState && owner.sheetState.targetValue !== SheetValue.Hidden ? 1 : 0
             Behavior on opacity {
                 NumberAnimation {
                     duration: owner._spec.scrimMotion.duration
@@ -68,7 +65,7 @@ T.Popup {
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: if (popup.properties.shouldDismissOnClickOutside) owner.sheetState._request(SheetState.Hidden, true)
+                onClicked: if (popup.properties.shouldDismissOnClickOutside) owner.sheetState._request(SheetValue.Hidden, true)
             }
         }
     }

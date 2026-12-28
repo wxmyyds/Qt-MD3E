@@ -8,7 +8,7 @@ SearchSurface {
     readonly property real extent: controller ? controller._extent : 0
     visible: !!controller && controller._present
     readonly property bool exiting: !!controller && controller._present && !controller._dragging
-        && controller.targetValue === SheetState.Hidden
+        && controller.targetValue === SheetValue.Hidden
     // The opener may remain disabled until the sheet is hidden. Keep focus on
     // the host during exit unless the user has already moved into the page.
     property bool inputBlocked: false

@@ -1,8 +1,11 @@
 import QtQuick
 
 SliderScale {
+    id: root
     property real startValue: 0
     property real endValue: 1
+    property alias activeRangeStart: root.startValue
+    property alias activeRangeEnd: root.endValue
     readonly property real coercedStartValueAsFraction: _fraction(startValue)
     readonly property real coercedEndValueAsFraction: _fraction(endValue)
 

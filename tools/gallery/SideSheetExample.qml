@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import MD3E.Theme
+import MD3E.Icons
 import MD3E.Components as M
 
 ColumnLayout {
@@ -29,11 +30,11 @@ ColumnLayout {
 
     property bool keyboardEntry: false
     function focusStandard() {
-        if (!modal && standard.visible && standard.state.targetValue === M.SheetState.Expanded)
+        if (!modal && standard.visible && standard.sheetState.targetValue === M.SheetValue.Expanded)
             standard.nextItemInFocusChain(true).forceActiveFocus(keyboardEntry ? Qt.TabFocusReason : Qt.OtherFocusReason);
     }
     function showStandard() {
-        standard.state.show();
+        standard.sheetState.show();
         Qt.callLater(focusStandard);
     }
 
@@ -49,18 +50,18 @@ ColumnLayout {
         city = draft;
         stop = 0;
         if (modal) modalLoader.item.sheetState.hide();
-        else standard.state.hide();
+        else standard.sheetState.hide();
     }
 
     // Transfer an open filter, including its draft, when the host changes mode.
     onModalChanged: {
         if (!visible || !standard || !modalLoader) return;
         if (modal) {
-            const opened = standard.state.targetValue === M.SheetState.Expanded;
-            standard.state.hide();
+            const opened = standard.sheetState.targetValue === M.SheetValue.Expanded;
+            standard.sheetState.hide();
             modalLoader.active = opened;
         } else if (modalLoader.active) {
-            const opened = modalLoader.item.sheetState.targetValue === M.SheetState.Expanded;
+            const opened = modalLoader.item.sheetState.targetValue === M.SheetValue.Expanded;
             keyboardEntry = keyboardEntry || !!Window.window.activeFocusItem?.visualFocus;
             modalLoader.active = false;
             if (opened) {
@@ -121,16 +122,15 @@ ColumnLayout {
                     id: openButton
                     objectName: "openSideSheet"
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "筛选城市"
-                    enabled: example.modal || !standard.state.isVisible || standard.state.targetValue === M.SheetState.Hidden
-                    onClicked: example.open()
+                    Text { text: "筛选城市" }
+                    enabled: example.modal || !standard.sheetState.isVisible || standard.sheetState.targetValue === M.SheetValue.Hidden
+                    onClick: () => example.open()
                 }
-                M.Button {
+                M.FilledTonalButton {
                     objectName: "sideSheetNext"
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "下一景点"
-                    variant: "tonal"
-                    onClicked: example.stop++
+                    Text { text: "下一景点" }
+                    onClick: () => example.stop++
                 }
             }
         }
@@ -139,7 +139,7 @@ ColumnLayout {
             id: standard
             objectName: "standardSideSheet"
             visible: !example.modal
-            onVisibleChanged: if (!example.visible) state.hide()
+            onVisibleChanged: if (!example.visible) sheetState.hide()
             x: example.settings.rtl ? 0 : preview.width - width
             width: implicitWidth
             height: preview.height
@@ -158,14 +158,14 @@ ColumnLayout {
             active: false
             onVisibleChanged: if (!visible) active = false
             function unloadHidden() {
-                if (item?.sheetState.targetValue === M.SheetState.Hidden && !item.sheetState.isAnimationRunning)
+                if (item?.sheetState.targetValue === M.SheetValue.Hidden && !item.sheetState.isAnimationRunning)
                     active = false;
             }
             sourceComponent: M.ModalSideSheet {
                 sheetState: M.SheetState {
-                    enabledValues: [M.SheetState.Hidden, M.SheetState.Expanded]
+                    enabledValues: [M.SheetValue.Hidden, M.SheetValue.Expanded]
                     onIsAnimationRunningChanged: if (!isAnimationRunning) Qt.callLater(modalLoader.unloadHidden)
-                    onCurrentValueChanged: if (currentValue === M.SheetState.Hidden) Qt.callLater(modalLoader.unloadHidden)
+                    onCurrentValueChanged: if (currentValue === M.SheetValue.Hidden) Qt.callLater(modalLoader.unloadHidden)
                 }
                 sheetWidth: example.settings.sheetWidth
                 detached: example.settings.detached
@@ -183,10 +183,9 @@ ColumnLayout {
         id: back
         M.IconButton {
             objectName: "sideSheetBack"
-            variant: "standard"
-            text: "返回筛选"
-            iconName: example.settings.rtl ? "arrow_forward" : "arrow_back"
-            onClicked: example.editing = false
+            Accessible.name: "返回筛选"
+            MaterialSymbol { text: example.settings.rtl ? "arrow_forward" : "arrow_back" }
+            onClick: () => example.editing = false
         }
     }
 
@@ -195,24 +194,25 @@ ColumnLayout {
         Column {
             id: options
             spacing: 4
-            M.Button {
+            M.FilledTonalButton {
                 objectName: "sideSheetChooseCity"
                 visible: example.settings.withBack && !example.editing
                 width: options.width
-                text: "城市：" + (example.draft < 0 ? "不限" : example.trips[example.draft][0])
-                variant: "tonal"
-                onClicked: example.editing = true
+                Text { text: "城市：" + (example.draft < 0 ? "不限" : example.trips[example.draft][0]) }
+                onClick: () => example.editing = true
             }
             Repeater {
                 model: example.settings.withBack && !example.editing ? 0
                     : example.settings.longContent ? example.trips.length : 3
-                delegate: M.Button {
+                delegate: M.TextButton {
+                    id: city
                     required property int index
                     objectName: "sideSheetCity-" + index
                     width: options.width
-                    text: example.trips[index][0]
-                    variant: example.draft === index ? "tonal" : "text"
-                    onClicked: example.draft = index
+                    colors: example.draft === index ? M.ButtonDefaults.filledTonalButtonColors() : M.ButtonDefaults.textButtonColors()
+                    Accessible.selected: example.draft === index
+                    onClick: () => example.draft = index
+                    Text { text: example.trips[city.index][0] }
                 }
             }
         }
@@ -222,18 +222,15 @@ ColumnLayout {
         id: buttons
         Row {
             spacing: 8
-            M.Button {
+            M.TextButton {
                 objectName: "sideSheetReset"
-                text: "重置"
-                variant: "text"
-                size: "small"
-                onClicked: example.draft = -1
+                Text { text: "重置" }
+                onClick: () => example.draft = -1
             }
             M.Button {
                 objectName: "sideSheetApply"
-                text: "应用"
-                size: "small"
-                onClicked: example.apply()
+                Text { text: "应用" }
+                onClick: () => example.apply()
             }
         }
     }

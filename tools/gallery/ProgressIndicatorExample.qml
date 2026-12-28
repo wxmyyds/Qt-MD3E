@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import MD3E.Theme
@@ -11,6 +12,10 @@ ColumnLayout {
     readonly property real selectedThickness: settings.thick ? 8 : spec.activeThickness
     readonly property var circularScales: [0.6, 1, 1.8]
     readonly property real selectedScale: circularScales[settings.sizeIndex] ?? 1
+    readonly property bool circular: settings.variant === "circular"
+    readonly property real progress: settings.indeterminate ? NaN : animatedProgress
+    readonly property string progressLabel: settings.indeterminate ? "正在加载页面" : "文件传输进度"
+    readonly property real syncProgress: uploadBusy ? uploadProgress : 1
     property real animatedProgress: settings.progress
     property bool uploadBusy: false
     property real uploadProgress: NaN
@@ -23,6 +28,14 @@ ColumnLayout {
             easing.bezierCurve: Appearance.curves.standard
         }
     }
+
+    Timer {
+        id: delay
+        interval: 200
+        running: example.visible && example.settings.indeterminate && example.settings.running && example.settings.delayed
+    }
+
+    Timer { id: submitTimer; interval: 1500 }
 
     FrameAnimation {
         id: uploadAnim
@@ -50,8 +63,8 @@ ColumnLayout {
             + " · " + (example.settings.wavy ? "波浪（Wavy）" : "平直（Flat）")
             + " · " + (example.settings.indeterminate
                 ? (!example.settings.running ? "已停止"
-                    : !currentIndicator.active ? "等待延迟显示（200 ms）" : "不确定加载中")
-                : "确定进度 " + Math.round(currentIndicator.clampedProgress * 100) + "%")
+                    : delay.running ? "等待延迟显示（200 ms）" : "不确定加载中")
+                : "确定进度 " + Math.round(example.animatedProgress * 100) + "%")
             + " · 线宽 " + example.selectedThickness + " dp"
         color: Theme.colors.onSurface
         font.family: Typography.bodyLarge.family
@@ -60,34 +73,69 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: example.settings.variant === "circular"
-            ? Math.max(168, currentIndicator.height + 64)
+        implicitHeight: example.circular
+            ? Math.max(168, indicator.height + 64)
             : 136
         radius: 24
         color: example.backdrop
         LayoutMirroring.enabled: example.settings.rtl
         LayoutMirroring.childrenInherit: true
 
-        M.ProgressIndicator {
-            id: currentIndicator
-            objectName: "currentProgressIndicator"
+        Loader {
+            id: indicator
             anchors.centerIn: parent
-            variant: example.settings.variant
-            wavy: example.settings.wavy
-            strokeWidth: example.selectedThickness
-            trackThickness: example.selectedThickness
-            trackVisible: example.settings.trackVisible
-            stopIndicatorVisible: example.settings.stopIndicatorVisible
-            running: example.settings.running
-            showDelay: example.settings.delayed ? 200 : 0
-            progress: example.settings.indeterminate ? NaN : example.animatedProgress
-            width: isCircular
-                ? Math.round(implicitWidth * example.selectedScale)
-                : Math.max(spec.minimumLinearWidth, parent.width - 64)
-            height: isCircular
-                ? Math.round(implicitHeight * example.selectedScale)
-                : implicitHeight
-            Accessible.name: example.settings.indeterminate ? "正在加载页面" : "文件传输进度"
+            visible: !example.settings.indeterminate || (example.settings.running && !delay.running)
+            width: example.circular ? Math.round(implicitWidth * example.selectedScale)
+                : Math.max(example.spec.minimumLinearWidth, parent.width - 64)
+            height: example.circular ? width : implicitHeight
+            sourceComponent: example.circular ? (example.settings.wavy ? circularWavy : circularFlat)
+                : (example.settings.wavy ? linearWavy : linear)
+            Component {
+                id: linear
+                M.LinearProgressIndicator {
+                    objectName: "currentProgressIndicator"
+                    progress: example.progress
+                    strokeWidth: example.selectedThickness
+                    trackStrokeWidth: example.selectedThickness
+                    trackColor: example.settings.trackVisible ? M.ProgressIndicatorDefaults.linearTrackColor : "transparent"
+                    drawStopIndicator: example.settings.stopIndicatorVisible
+                    Accessible.name: example.progressLabel
+                }
+            }
+            Component {
+                id: linearWavy
+                M.LinearWavyProgressIndicator {
+                    objectName: "currentProgressIndicator"
+                    progress: example.progress
+                    strokeWidth: example.selectedThickness
+                    trackStrokeWidth: example.selectedThickness
+                    trackColor: example.settings.trackVisible ? M.WavyProgressIndicatorDefaults.trackColor : "transparent"
+                    drawStopIndicator: example.settings.stopIndicatorVisible
+                    Accessible.name: example.progressLabel
+                }
+            }
+            Component {
+                id: circularFlat
+                M.CircularProgressIndicator {
+                    objectName: "currentProgressIndicator"
+                    progress: example.progress
+                    strokeWidth: example.selectedThickness
+                    trackStrokeWidth: example.selectedThickness
+                    trackColor: example.settings.trackVisible ? M.ProgressIndicatorDefaults.circularDeterminateTrackColor : "transparent"
+                    Accessible.name: example.progressLabel
+                }
+            }
+            Component {
+                id: circularWavy
+                M.CircularWavyProgressIndicator {
+                    objectName: "currentProgressIndicator"
+                    progress: example.progress
+                    strokeWidth: example.selectedThickness
+                    trackStrokeWidth: example.selectedThickness
+                    trackColor: example.settings.trackVisible ? M.WavyProgressIndicatorDefaults.trackColor : "transparent"
+                    Accessible.name: example.progressLabel
+                }
+            }
         }
     }
 
@@ -97,7 +145,9 @@ ColumnLayout {
         spacing: 8
 
         Text {
-            text: "切换确定进度（0% 仅显示轨道，开始后先显示起点圆点；波浪形状在 ≤10% 与 ≥95% 时自动收平）"
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            text: "切换确定进度（波浪形状在 ≤10% 与 ≥95% 时自动收平）"
             color: Theme.colors.onSurfaceVariant
             font.family: Typography.bodyMedium.family
             font.pixelSize: Typography.bodyMedium.pixelSize
@@ -108,14 +158,15 @@ ColumnLayout {
             spacing: 8
             Repeater {
                 model: [0, 0.02, 0.08, 0.35, 0.65, 0.96, 1]
-                delegate: M.Button {
+                delegate: M.OutlinedToggleButton {
+                    id: step
                     required property real modelData
                     required property int index
                     objectName: "progress-step-" + index
-                    size: "extraSmall"
-                    text: Math.round(modelData * 100) + "%"
-                    variant: Math.abs(example.settings.progress - modelData) < 0.005 ? "tonal" : "outlined"
-                    onClicked: example.settings.progress = modelData
+                    buttonSize: M.ToggleButtonSize.extraSmall
+                    checked: Math.abs(example.settings.progress - step.modelData) < 0.001
+                    onCheckedChange: () => example.settings.progress = modelData
+                    Text { text: Math.round(step.modelData * 100) + "%" }
                 }
             }
         }
@@ -151,38 +202,53 @@ ColumnLayout {
                     Text {
                         Layout.fillWidth: true
                         text: "从不确定平滑过渡到确定进度（卡片边缘）"
+                        wrapMode: Text.Wrap
                         color: Theme.colors.onSurface
                         font.family: Typography.bodyMedium.family
                         font.pixelSize: Typography.bodyMedium.pixelSize
                     }
-                    M.Button {
+                    M.FilledTonalButton {
                         objectName: "handoffDemoButton"
-                        size: "extraSmall"
-                        variant: "tonal"
-                        text: example.uploadBusy ? "同步中…" : "模拟同步"
+                        minContainerHeight: M.ButtonDefaults.extraSmallContainerHeight
+                        shapes: M.ButtonDefaults.shapesFor(minContainerHeight)
+                        Text { text: example.uploadBusy ? "同步中…" : "模拟同步" }
                         enabled: !example.uploadBusy
-                        onClicked: {
+                        onClick: () => {
                             uploadAnim.elapsed = 0;
                             example.uploadProgress = NaN;
                             example.uploadBusy = true;
                         }
                     }
                 }
-                M.ProgressIndicator {
-                    objectName: "handoffProgressIndicator"
+                Loader {
                     Layout.fillWidth: true
-                    Layout.leftMargin: spec.linearEdgeInset
-                    Layout.rightMargin: spec.linearEdgeInset
-                    wavy: example.settings.wavy
-                    running: example.uploadBusy
-                    progress: example.uploadBusy ? example.uploadProgress : 1
-                    Accessible.name: "正在同步数据"
+                    Layout.leftMargin: example.spec.linearEdgeInset
+                    Layout.rightMargin: example.spec.linearEdgeInset
+                    sourceComponent: example.settings.wavy ? syncWave : syncFlat
+                    Component {
+                        id: syncWave
+                        M.LinearWavyProgressIndicator {
+                            objectName: "handoffProgressIndicator"
+                            progress: example.syncProgress
+                            Accessible.name: "正在同步数据"
+                        }
+                    }
+                    Component {
+                        id: syncFlat
+                        M.LinearProgressIndicator {
+                            objectName: "handoffProgressIndicator"
+                            progress: example.syncProgress
+                            Accessible.name: "正在同步数据"
+                        }
+                    }
                 }
             }
 
-            RowLayout {
+            GridLayout {
                 Layout.fillWidth: true
-                spacing: 24
+                columns: width >= 440 ? 2 : 1
+                columnSpacing: 24
+                rowSpacing: 16
 
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -195,17 +261,14 @@ ColumnLayout {
                     }
                     RowLayout {
                         spacing: 16
-                        M.ProgressIndicator {
+                        M.LinearWavyProgressIndicator {
                             objectName: "linearSample"
-                            width: 140
-                            wavy: true
+                            Layout.preferredWidth: 140
                             progress: 0.6
                             Accessible.name: "下载文章进度"
                         }
-                        M.ProgressIndicator {
+                        M.CircularWavyProgressIndicator {
                             objectName: "circularSample"
-                            variant: "circular"
-                            wavy: true
                             progress: 0.6
                             Accessible.name: "缓冲音频进度"
                         }
@@ -222,32 +285,19 @@ ColumnLayout {
                         font.pixelSize: Typography.bodyMedium.pixelSize
                     }
                     M.Button {
-                        id: submitBtn
                         objectName: "inButtonSample"
-                        text: "正在提交表单"
-                        contentItem: Row {
-                            spacing: 8
-                            M.ProgressIndicator {
-                                objectName: "inButtonProgress"
-                                anchors.verticalCenter: parent.verticalCenter
-                                variant: "circular"
-                                width: 20
-                                height: 20
-                                wavy: false
-                                trackVisible: false
-                                color: Theme.colors.onPrimary
-                                progress: NaN
-                                Accessible.name: "正在提交表单"
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: submitBtn.text
-                                color: Theme.colors.onPrimary
-                                font.family: Typography.labelLarge.family
-                                font.pixelSize: Typography.labelLarge.pixelSize
-                                font.weight: Typography.labelLarge.weight
-                            }
+                        onClick: () => submitTimer.start()
+                        enabled: !submitTimer.running
+                        M.CircularProgressIndicator {
+                            objectName: "inButtonProgress"
+                            visible: submitTimer.running
+                            Layout.preferredWidth: 20
+                            Layout.preferredHeight: 20
+                            trackColor: "transparent"
+                            color: parent.contentColor
+                            Accessible.name: "正在提交表单"
                         }
+                        Text { text: submitTimer.running ? "正在提交表单" : "提交表单" }
                     }
                 }
             }

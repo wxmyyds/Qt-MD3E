@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import MD3E.Theme
-import MD3E.Components as MD3EComponents
 
 // 主题模式、种子颜色、配色方案与引擎控制，直接写入真实的 MD3E.Theme 单例。
 ColumnLayout {
@@ -30,17 +29,17 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
 
-        MD3EComponents.Button {
+        PanelOption {
             Layout.fillWidth: true
             text: "浅色"
-            variant: !Theme.dark ? "filled" : "text"
-            onClicked: Theme.setThemeMode("light")
+            checked: !Theme.dark
+            onClick: () => Theme.setThemeMode("light")
         }
-        MD3EComponents.Button {
+        PanelOption {
             Layout.fillWidth: true
             text: "深色"
-            variant: Theme.dark ? "filled" : "text"
-            onClicked: Theme.setThemeMode("dark")
+            checked: Theme.dark
+            onClick: () => Theme.setThemeMode("dark")
         }
     }
 
@@ -129,17 +128,17 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 8
-        MD3EComponents.Button {
+        PanelOption {
             Layout.fillWidth: true
             text: "2021"
-            variant: Theme.colorSpec === 2021 ? "filled" : "text"
-            onClicked: Theme.setColorSpec(2021)
+            checked: Theme.colorSpec === 2021
+            onClick: () => Theme.setColorSpec(2021)
         }
-        MD3EComponents.Button {
+        PanelOption {
             Layout.fillWidth: true
             text: "2025"
-            variant: Theme.colorSpec === 2025 ? "filled" : "text"
-            onClicked: Theme.setColorSpec(2025)
+            checked: Theme.colorSpec === 2025
+            onClick: () => Theme.setColorSpec(2025)
         }
     }
 
@@ -156,20 +155,20 @@ ColumnLayout {
         spacing: 8
         Repeater {
             model: Theme.availableEngines
-            delegate: MD3EComponents.Button {
+            delegate: PanelOption {
                 required property var modelData
                 Layout.fillWidth: true
                 text: modelData
-                variant: Theme.engineName.toLowerCase().indexOf(modelData.toLowerCase()) !== -1 ? "filled" : "text"
-                onClicked: Theme.setColorEngineName(modelData)
+                checked: Theme.engineName.toLowerCase().indexOf(modelData.toLowerCase()) !== -1
+                onClick: () => Theme.setColorEngineName(modelData)
             }
         }
     }
-    MD3EComponents.Button {
+    PanelOption {
         objectName: "resetTheme"
         Layout.fillWidth: true
         text: "重置主题"
-        variant: "tonal"
-        onClicked: Theme.reset()
+        checked: true
+        onClick: () => Theme.reset()
     }
 }

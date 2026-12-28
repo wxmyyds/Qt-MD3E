@@ -158,7 +158,8 @@ Rectangle {
             mousePress(sw);
             verify(!ring.visible && !source.focused && source.pressed);
             verify(part(sw, "Ripple").active);
-            compare(h.width, 28);
+            tryVerify(() => h.width > 16);
+            tryCompare(h, "width", 28);
             mouseRelease(sw);
             verify(!ring.visible && !source.pressed);
             compare(sw.calls, 4);

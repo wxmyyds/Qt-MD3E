@@ -8,6 +8,7 @@ ColumnLayout {
     id: example
     required property QtObject settings
     required property color backdrop
+    property int notificationChoice: 0
     readonly property var sortLabels: ["相关度", "最近更新", "最多收藏"]
     spacing: 16
     LayoutMirroring.enabled: settings.rtl
@@ -111,7 +112,8 @@ ColumnLayout {
                     width: rows.width
                     height: Appearance.radioButton.minimumTarget
                     text: modelData
-                    checked: index === 0
+                    checked: example.notificationChoice === index
+                    onClicked: example.notificationChoice = index
                     hoverEnabled: true
                     enabled: index !== 1 || !example.settings.disableSecond
                     focusPolicy: checked || (index === 0 && example.settings.disableSecond
@@ -126,7 +128,7 @@ ColumnLayout {
                             const next = notifications.itemAt((index + count + n * step) % count);
                             if (!next.enabled) continue;
                             next.forceActiveFocus(step > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason);
-                            next.checked = true;
+                            example.notificationChoice = next.index;
                             return;
                         }
                     }
@@ -139,9 +141,9 @@ ColumnLayout {
                         selected: row.checked
                         onClick: null
                         interactionSource: QtObject {
-                            property bool hovered: row.hovered
-                            property bool focused: row.visualFocus
-                            property bool pressed: row.down
+                            readonly property bool hovered: row.hovered
+                            readonly property bool focused: row.visualFocus
+                            readonly property bool pressed: row.down
                         }
                     }
                     contentItem: Label {
