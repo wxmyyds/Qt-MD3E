@@ -41,6 +41,7 @@ ColumnLayout {
     required property QtObject navigationRail
     required property QtObject tabs
     required property QtObject textField
+    required property QtObject toolbar
     required property QtObject search
     required property QtObject appBar
     required property QtObject bottomSheet
@@ -1206,6 +1207,60 @@ ColumnLayout {
                 checkable: true
                 checked: root.textField[modelData]
                 onToggled: root.textField[modelData] = checked
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: root.pageId === "Toolbar"
+        Layout.fillWidth: true
+        spacing: 6
+        Text {
+            text: "播放队列 · 工具栏"
+            color: Theme.colors.onSurfaceVariant
+            font.family: Typography.labelMedium.family
+            font.pixelSize: Typography.labelMedium.pixelSize
+        }
+        Repeater {
+            model: [
+                { key: "direction", values: ["horizontal", "vertical", "docked"], labels: ["横向", "纵向", "停靠"] },
+                { key: "variant", values: ["standard", "vibrant"], labels: ["标准", "鲜明"] },
+                { key: "scrollMode", values: ["static", "collapse", "exit"], labels: ["固定", "滚动收起", "滚动出屏"] }
+            ]
+            delegate: RowLayout {
+                id: options
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: options.modelData.values
+                    delegate: MD3EComponents.Button {
+                        required property string modelData
+                        required property int index
+                        objectName: "toolbar-" + modelData
+                        Layout.fillWidth: true
+                        visible: modelData !== "collapse" || root.toolbar.floating
+                        text: options.modelData.labels[index]
+                        size: "extraSmall"
+                        variant: root.toolbar[options.modelData.key] === modelData ? "tonal" : "text"
+                        onClicked: root.toolbar[options.modelData.key] = modelData
+                    }
+                }
+            }
+        }
+        Repeater {
+            model: ["expanded", "showFab", "enabled"]
+            delegate: MD3EComponents.Button {
+                required property string modelData
+                required property int index
+                objectName: "toolbar-" + modelData
+                Layout.fillWidth: true
+                visible: root.toolbar.floating || modelData === "enabled"
+                text: ["展开", "显示悬浮操作按钮", "启用全部示例"][index]
+                size: "extraSmall"
+                checkable: true
+                checked: root.toolbar[modelData]
+                onToggled: root.toolbar[modelData] = checked
             }
         }
     }

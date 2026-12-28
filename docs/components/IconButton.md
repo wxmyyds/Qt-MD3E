@@ -61,6 +61,7 @@ M.IconButton {
 | `outlined` | 透明 / `onSurfaceVariant` | 同普通 | `inverseSurface` / `inverseOnSurface` |
 | `standard` | 透明 / `onSurfaceVariant` | 同普通 | 透明 / `primary` |
 
+- 在[工具栏](HorizontalFloatingToolbar.md)内，`standard` / `tonal` 默认透明底并使用工具栏内容色，选中保持圆形：标准工具栏用 `secondaryContainer` / `onSecondaryContainer`，鲜明工具栏用 `surfaceContainer` / `onSurface`。按下形变和显式颜色覆盖仍保留；工具栏外遵循上表。
 - `containerColor`、`contentColor`、`outlineColor` 可覆盖启用态。`stateLayerColor`、`rippleColor` 默认跟随实际 `contentColor`，可独立覆盖。自定义时保持图标相对背景至少 3:1 的对比度。
 
 - 禁用时图标为 `onSurface` 38%，有填充的容器为 `onSurface` 10%，透明底保持透明，原有描边为 `outlineVariant`。透明度分别由 `Appearance.iconButton.disabledContentOpacity` 和 `disabledContainerOpacity` 控制。禁用后无输入反馈。

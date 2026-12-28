@@ -202,6 +202,16 @@ ScrollView {
         property bool enabled: true
         property bool rtl: false
     }
+    readonly property QtObject toolbar: QtObject {
+        property string variant: "standard"
+        property string direction: "horizontal"
+        property bool expanded: true
+        property bool showFab: true
+        property bool enabled: true
+        property string scrollMode: "static"
+        readonly property bool floating: direction !== "docked"
+        onFloatingChanged: if (!floating && scrollMode === "collapse") scrollMode = "static"
+    }
     readonly property QtObject appBar: QtObject {
         property string variant: "medium"
         readonly property bool withSearch: variant === "search"
@@ -1288,6 +1298,12 @@ ScrollView {
                 width: parent.width
                 settings: root.textField
             }
+        }
+
+        ToolbarsExample {
+            width: parent.width
+            visible: root.pageId === "Toolbar"
+            settings: root.toolbar
         }
 
         AppBarExample {

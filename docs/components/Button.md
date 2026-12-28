@@ -63,6 +63,7 @@ M.Button {
 | `outlined` | 透明 / `onSurfaceVariant` | 同普通 | `inverseSurface` / `inverseOnSurface`，无描边 |
 | `text` | 透明 / `primary` | 不支持 | 不支持 |
 
+- 在[工具栏](HorizontalFloatingToolbar.md)内，`text` 样式默认使用所在工具栏的内容色，不改变填充、描边按钮的强调色；显式 `contentColor` 覆盖保留。
 - `containerColor`、`contentColor`、`outlineColor` 可覆盖启用态，默认描边为 `outlineVariant`。`stateLayerColor`、`rippleColor` 默认跟随实际 `contentColor`，也可独立覆盖。`shadowColor` 默认 `shadow`。
 - `elevation` 可覆盖投影使用的标高（逻辑像素）。独立 `elevated` 按钮静止、聚焦和按下为 1，悬停升至 3；`tonal` 和切换式 `filled` 仅悬停时为 1。数值 1 和 3 分别取自 `Appearance.button.restingElevation` 和 `hoveredElevation`。[ButtonGroup](ButtonGroup.md) 内的按钮悬停不额外抬升。
 - 普通 `filled`、`outlined` 和 `text` 默认不绘制阴影。虽然 `filled` 悬停令牌为系统层级 1，本库按[普通与切换按钮的状态图](https://m3.material.io/components/buttons/specs)区分两者：普通 `filled` 只显示悬停状态层。这是本库的[标高表现](https://m3.material.io/styles/elevation)选择，不是所有平台的强制规则。
