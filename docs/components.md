@@ -108,7 +108,7 @@
 | [BottomAppBarDefaults](components/BottomAppBarDefaults.md) | 停靠栏默认值 | 内容内距、排列、ExitAlwaysScrollBehavior |
 | [BottomAppBarState](components/BottomAppBarState.md) | 停靠栏滚动状态 | 偏移、边界和收起比例 |
 | [BottomAppBarScrollBehavior](components/BottomAppBarScrollBehavior.md) | 停靠栏滚动行为 | Flickable、拖动、半程吸附 |
-| [FloatingToolbarDefaults](components/FloatingToolbarDefaults.md) | 悬浮栏默认值及配套项 | 配色工厂、Standard/VibrantFloatingActionButton、滚动阈值助手 |
+| [FloatingToolbarDefaults](components/FloatingToolbarDefaults.md) | 悬浮栏默认值及配套项 | 标准 / 鲜明配色工厂与配套 FAB、按净位移请求展开与收起 |
 | [FloatingToolbarColors](components/FloatingToolbarColors.md) | 悬浮栏颜色 | 标准 / 鲜明栏体与 FAB 四个颜色字段 |
 | [FloatingToolbarState](components/FloatingToolbarState.md) | 悬浮栏位置状态 | 出屏偏移和布局行程 |
 | [FloatingToolbarScrollBehavior](components/FloatingToolbarScrollBehavior.md) | 悬浮栏整栏出屏 | 纵向滚动驱动四个方向移出 |

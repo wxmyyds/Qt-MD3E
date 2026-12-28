@@ -28,9 +28,9 @@ M.HorizontalFloatingToolbar {
 | floatingActionButton | Component，null | 有 FAB 模式，建议用 FloatingToolbarDefaults.StandardFloatingActionButton / VibrantFloatingActionButton。与两端插槽互斥，不混用。 |
 | floatingActionButtonPosition | FloatingToolbarHorizontalFabPosition，End | 逻辑起侧或尾侧；RTL 镜像。 |
 | colors | FloatingToolbarColors，标准主题色 | 标准 / 鲜明工厂见 [FloatingToolbarDefaults](FloatingToolbarDefaults.md)。 |
-| contentPadding | 对象，四边 8 | start / top / end / bottom，逻辑方向。 |
+| contentPadding | 对象，四边 8 | start / top / end / bottom，按逻辑方向，跨轴在扣除内距后的区域内居中。 |
 | shape | real，全圆角 | 容器圆角半径，实际限制在短边的一半内。 |
-| animationSpec | QtObject，FastSpatial | duration、type、bezierCurve，控制展开 / 收起。 |
+| animationSpec | QtObject，FastSpatial | 仅带 FAB 时使用，包含 duration、type、bezierCurve。无 FAB 时按官方重载使用主题默认动效。 |
 | expandedShadowElevation | real，6 | 展开时栏体投影标高。 |
 | collapsedShadowElevation | real，无 FAB 为 6、有 FAB 为 0 | 收起时栏体投影标高。为 0 可去掉栏体投影，不改变 FAB。 |
 | scrollBehavior | FloatingToolbarScrollBehavior，null | 固定，或 [整栏滚动出屏](FloatingToolbarScrollBehavior.md)。 |
@@ -39,9 +39,9 @@ M.HorizontalFloatingToolbar {
 
 栏高至少 64 dp，全圆角，内部项间隔 4 dp，四边内距 8 dp，子操作最小目标 48×48 dp。宿主留横向至少 16 dp 外边距；宽度不能大于可用区域，空间不足由宿主菜单收纳。自定义子项用 implicitWidth / implicitHeight 或 Layout.preferredWidth / preferredHeight 定义自然尺寸，不自行设置受管理的坐标或 anchors。不要在悬浮栏中使用方形填充图标按钮。
 
-无 FAB 模式：expanded 为 false 时，两端插槽沿主轴收缩，保留主操作；隐藏操作不接受鼠标或 Tab，焦点移到主操作。
+无 FAB 模式：展开高度同时容纳主操作和两端内容。expanded 为 false 时，两端插槽各自在自己的区域内收缩，保留主操作；收起时焦点移到主操作。两端操作完全展开前不参与鼠标、触摸、键盘或无障碍导航。
 
-有 FAB 模式：展开栏高 64 dp，外部布局跨轴保留 80 dp；FAB 56×56 dp，与栏间隔 8 dp。收起只显示 80×80 dp FAB，圆角 16→20 dp，图标 24→28 dp；保留完整布局占位及 FAB 所在边，避免重新锚定跳动。主操作的焦点转交 FAB，不把鼠标来源改成键盘焦点环。展开不会主动抢回焦点。
+有 FAB 模式：展开栏高 64 dp，外部布局跨轴保留 80 dp；FAB 56×56 dp，与栏间隔 8 dp。收起只显示 80×80 dp FAB，圆角 16→20 dp，图标 24→28 dp；保留完整布局占位及 FAB 所在边，避免重新锚定跳动。主操作的焦点转交 FAB，保留键盘或鼠标焦点来源。重新展开不会主动抢回焦点。FAB 在 Start 时先于主操作进入 Tab 顺序，在 End 时位于最后。
 
 配色、状态层、键盘及无障碍与 [FlexibleBottomAppBar](FlexibleBottomAppBar.md) 相同，标准 / 鲜明的选中项与 FAB 色见 [FloatingToolbarColors](FloatingToolbarColors.md)。工具栏容器无交互状态层，不因子按钮悬停提升整个栏体投影。独立栏体默认 6 dp 可见投影，和 FAB 的 1→3 dp 独立投影分别绘制。背景区分充分时可把两个 shadowElevation 都设为 0。
 

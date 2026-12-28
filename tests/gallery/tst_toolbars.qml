@@ -93,12 +93,15 @@ Item {
             verify(bar instanceof M.FlexibleBottomAppBar && menu instanceof M.Menu);
             compare(bar.width, bar.parent.width);
             compare(bar.height, 64);
-            const content = get("toolbarContent", bar);
-            for (let i = 0; i < content._items.length; ++i) {
-                const item = content._items[i];
-                compare(item.width, 48); compare(item.height, 48); compare(item.y, 8);
-                if (i > 0) verify(item.x > content._items[i - 1].x);
+            function checkOrder() {
+                const actions = Array.from(bar.content).filter(item => item instanceof M.IconButton);
+                compare(actions.length, bar.directCount + 1);
+                compare(actions[actions.length - 1], more);
+                tryVerify(() => actions.every((item, i) => item.width === 48 && item.height === 48
+                    && item.y === 8 && (i === 0 || item.x > actions[i - 1].x)));
+                compare(more.mapToItem(bar, more.width, 0).x, bar.width - bar.contentPadding.end);
             }
+            checkOrder();
             const hidden = menu.items.length;
             const action = menu.items[0].text;
             reveal(bar);
@@ -113,9 +116,11 @@ Item {
             verify(!menu.items.some(entry => entry.text === action));
             const promoted = bar.content.find(item => item instanceof M.IconButton && item.text === action);
             verify(!!promoted && promoted.visible);
+            checkOrder();
             verify(promoted.mapToItem(bar, 0, 0).x + promoted.width <= more.mapToItem(bar, 0, 0).x);
             gallery.inspectorOpen = true;
             tryVerify(() => menu.items.length === hidden);
+            checkOrder();
         }
 
         function test_fabAndMainAction() {
@@ -147,8 +152,12 @@ Item {
             choose("vertical");
             const vertical = get("toolbarVertical");
             verify(vertical instanceof M.VerticalFloatingToolbar && vertical.visible && !bar.visible);
-            compare(vertical.height, 64);
+            tryCompare(vertical, "height", 64);
+            const current = player.current;
             choose("expanded");
+            mouseClick(get("toolbarPlay", vertical));
+            compare(player.current, current);
+            compare(player.playing, playing);
             tryVerify(() => vertical.height > 64 && vertical.height < 168);
             choose("expanded");
             choose("expanded");
@@ -191,7 +200,7 @@ Item {
                            direction + ": " + pos + ", viewport " + player.width + "×" + player.height + ", offset " + bar.scrollBehavior.state.offset + ", limit " + bar.scrollBehavior.state.offsetLimit);
                 }
                 list.contentY = 20;
-                verify(get("toolbarPlay", bar).enabled);
+                tryCompare(get("toolbarPlay", bar), "enabled", true);
                 verify(bar.mapToItem(player, 0, 0).y < player.height && bar.mapToItem(player, 0, 0).x < player.width);
             }
             choose("horizontal");

@@ -1,5 +1,4 @@
 import QtQuick
-import MD3E.Theme
 
 QtObject {
     id: root
@@ -10,37 +9,40 @@ QtObject {
     property real collapseScrollDistanceThreshold: FloatingToolbarDefaults.scrollDistanceThreshold
     signal expand()
     signal collapse()
-    property real _previous: 0
+    property real _previousY: 0
     property real _distance: 0
     property bool _ready: false
-    function _position() {
-        if (!flickable) return 0;
-        const range = Math.max(0, flickable.contentHeight + flickable.topMargin + flickable.bottomMargin - flickable.height);
-        const position = Math.max(0, Math.min(range, flickable.contentY - flickable.originY + flickable.topMargin));
-        return reverseLayout ? range - position : position;
+    function _reset() {
+        _previousY = flickable?.contentY ?? 0;
+        _distance = 0;
     }
-    function _reset() { _previous = _position(); _distance = 0; }
     function _scroll() {
         if (!_ready || !flickable) return;
-        const position = _position(), delta = position - _previous;
-        _previous = position;
+        // A ListView can update its estimated origin and range before emitting
+        // contentYChanged. Clamp both endpoints against the same current bounds.
+        const top = flickable.originY - flickable.topMargin;
+        const bottom = Math.max(top, flickable.originY + flickable.contentHeight + flickable.bottomMargin - flickable.height);
+        const y = flickable.contentY;
+        const delta = Math.max(top, Math.min(bottom, y)) - Math.max(top, Math.min(bottom, _previousY));
+        _previousY = y;
         if (!delta) return;
-        if ((_distance > 0) !== (delta > 0)) _distance = 0;
-        _distance += delta;
-        if (expanded && _distance >= Math.max(0, collapseScrollDistanceThreshold)) { _distance = 0; collapse(); }
-        else if (!expanded && -_distance >= Math.max(0, expandScrollDistanceThreshold)) { _distance = 0; expand(); }
+        // Measure net travel from the last extreme, not consecutive same-sign events.
+        const travel = expanded !== reverseLayout ? delta : -delta;
+        _distance = Math.max(0, _distance + travel);
+        const threshold = expanded ? collapseScrollDistanceThreshold : expandScrollDistanceThreshold;
+        if (travel <= 0 || _distance < Math.max(0, threshold)) return;
+        _distance = 0;
+        if (expanded) collapse();
+        else expand();
     }
     onExpandedChanged: _distance = 0
+    onExpandScrollDistanceThresholdChanged: _distance = 0
+    onCollapseScrollDistanceThresholdChanged: _distance = 0
     onFlickableChanged: _reset()
     onReverseLayoutChanged: _reset()
     Component.onCompleted: { _reset(); _ready = true; }
     readonly property Connections _events: Connections {
         target: root.flickable
         function onContentYChanged() { root._scroll(); }
-        function onOriginYChanged() { root._reset(); }
-        function onContentHeightChanged() { root._reset(); }
-        function onHeightChanged() { root._reset(); }
-        function onTopMarginChanged() { root._reset(); }
-        function onBottomMarginChanged() { root._reset(); }
     }
 }

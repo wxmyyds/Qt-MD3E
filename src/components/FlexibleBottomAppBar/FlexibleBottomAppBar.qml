@@ -5,7 +5,7 @@ Item {
     id: root
     default property alias content: items.content
     property color containerColor: BottomAppBarDefaults.containerColor
-    property color contentColor: Qt.colorEqual(containerColor, Appearance.toolbar.vibrantContainerColor) ? Appearance.toolbar.vibrantContentColor : Appearance.toolbar.standardContentColor
+    property color contentColor: _spec.contentColorFor(containerColor)
     property var contentPadding: BottomAppBarDefaults.flexibleContentPadding
     property var horizontalArrangement: BottomAppBarDefaults.flexibleHorizontalArrangement
     property real expandedHeight: BottomAppBarDefaults.flexibleBottomAppBarHeight
@@ -42,11 +42,12 @@ Item {
         x: root.windowInsets.x + (root.LayoutMirroring.enabled ? root.contentPadding.end : root.contentPadding.start)
         y: root.windowInsets.y + root.contentPadding.top
         arrangement: root.horizontalArrangement
-        available: root.enabled && root.visible && root._offset === 0
+        // The bottom inset and the space below the actions can scroll away first.
+        available: root.enabled && root.visible && root.height >= y + (height + implicitHeight) / 2
+        onAvailableChanged: Qt.callLater(navigation.reconcile)
         colorsContext: root._toolbarPalette
     }
     Keys.onPressed: event => navigation.navigate(event)
-    on_OffsetChanged: navigation.reconcile()
     ToolbarNavigation { id: navigation; owner: root; targets: [items]; fallback: null }
     DragHandler {
         target: null

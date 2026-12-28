@@ -2,18 +2,18 @@ import QtQuick
 import QtQuick.Templates as T
 import MD3E.Theme
 import MD3E.Color
+import MD3E.Icons
 
 T.AbstractButton {
     id: root
     required property var onClick
-    property Component content: null
+    required property Component content
     property real shape: _spec.fabRadius + (1 - _progress) * (_spec.mediumFabRadius - _spec.fabRadius)
-    property color containerColor: _colors?.fabContainerColor ?? (_vibrant ? _spec.vibrantFabContainerColor : _spec.standardFabContainerColor)
-    property color contentColor: _colors?.fabContentColor ?? (_vibrant ? _spec.vibrantFabContentColor : _spec.standardFabContentColor)
+    property color containerColor: _vibrant ? _spec.vibrantFabContainerColor : _spec.standardFabContainerColor
+    property color contentColor: _vibrant ? _spec.vibrantFabContentColor : _spec.standardFabContentColor
     property QtObject interactionSource: null
     property bool _vibrant: false
     readonly property QtObject _spec: Appearance.toolbar
-    readonly property QtObject _colors: parent && "_toolbarFabColors" in parent ? parent._toolbarFabColors : null
     readonly property real _progress: parent && "_toolbarFabProgress" in parent ? parent._toolbarFabProgress : 1
     readonly property real _side: _spec.fabSize + (1 - _progress) * (_spec.mediumFabSize - _spec.fabSize)
     readonly property real _iconSize: _spec.fabIcon + (1 - _progress) * (_spec.mediumFabIcon - _spec.fabIcon)
@@ -41,6 +41,7 @@ T.AbstractButton {
         valid: true
         tokens: root._spec
         radius: root.shape
+        animateSurface: false
         focusIndicatorColor: root._spec.focusColor
         stateLayerColor: root._ink
         rippleColor: root._ink
@@ -48,17 +49,22 @@ T.AbstractButton {
         SurfaceShadow {
             objectName: "toolbarFabShadow"
             targetElevation: root._elevation
-            leftCorner: surface.radius
+            leftCorner: surface.topLeftRadius
             tint: root._spec.shadowColor
         }
     }
     contentItem: Loader {
         sourceComponent: root.content
         readonly property color contentColor: root._ink
+        readonly property real iconSize: root._iconSize
         onLoaded: {
-            if ("color" in item) item.color = Qt.binding(() => root._ink);
-            if ("iconSize" in item) item.iconSize = Qt.binding(() => root._iconSize);
-            item.Accessible.ignored = true;
+            const symbol = item as MaterialSymbol;
+            if (symbol) {
+                symbol.color = Qt.binding(() => root._ink);
+                symbol.iconSize = Qt.binding(() => root._iconSize);
+            }
+            const visual = item as Item;
+            if (visual) visual.Accessible.ignored = true;
         }
     }
 }

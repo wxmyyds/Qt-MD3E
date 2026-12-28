@@ -28,32 +28,40 @@ Item {
     readonly property bool _negativeExit: !!scrollBehavior && (scrollBehavior.exitDirection === FloatingToolbarExitDirection.Top || scrollBehavior.exitDirection === (_rtl ? FloatingToolbarExitDirection.End : FloatingToolbarExitDirection.Start))
     readonly property real _offset: scrollBehavior?._offset ?? 0
     readonly property real _travel: !parent ? 0 : _horizontalExit ? (_negativeExit ? x + width : parent.width - x) : (_negativeExit ? y + height : parent.height - y)
-    readonly property bool _exposed: enabled && visible && _offset === 0
+    // An offset may only consume the margin between the toolbar and its exit edge.
+    readonly property bool _exposed: enabled && visible
+        && (_offset === 0 || _travel + _offset >= (_horizontalExit ? width : height))
     readonly property QtObject _toolbarPalette: QtObject {
         readonly property color contentColor: root.colors.toolbarContentColor
         readonly property color selectedContainerColor: root.colors._vibrant ? root._spec.vibrantSelectedContainerColor : root._spec.standardSelectedContainerColor
         readonly property color selectedContentColor: root.colors._vibrant ? root._spec.vibrantSelectedContentColor : root._spec.standardSelectedContentColor
     }
     property bool _ready: false
+    // Compose exposes animationSpec only on the overload with a FAB.
+    readonly property QtObject _motion: _fab ? animationSpec : FloatingToolbarDefaults.animationSpec()
     property real _progress: expanded ? 1 : 0
     Behavior on _progress {
         enabled: root._ready && root.visible && root.enabled
         NumberAnimation {
-            duration: root.animationSpec?.duration ?? 0
-            easing.type: root.animationSpec?.type ?? Easing.Linear
-            easing.bezierCurve: root.animationSpec?.bezierCurve ?? []
+            duration: root._motion.duration
+            easing.type: root._motion.type
+            easing.bezierCurve: root._motion.bezierCurve
         }
     }
     readonly property real _fraction: Math.max(0, Math.min(1, _progress))
     readonly property real _spatial: Math.max(0, _progress)
     readonly property real _main: _vertical ? items.implicitHeight : items.implicitWidth
-    readonly property real _leading: !_fab && leading.item ? (_vertical ? leading.item.implicitHeight : leading.item.implicitWidth) + _spec.itemSpacing : 0
-    readonly property real _trailing: !_fab && trailing.item ? (_vertical ? trailing.item.implicitHeight : trailing.item.implicitWidth) + _spec.itemSpacing : 0
+    readonly property real _leading: leading.extent
+    readonly property real _trailing: trailing.extent
     readonly property real _head: _vertical ? contentPadding.top : contentPadding.start
     readonly property real _tail: _vertical ? contentPadding.bottom : contentPadding.end
     readonly property real _natural: _main + _head + _tail + _leading + _trailing
     readonly property real _length: _fab ? _natural * _spatial : _main + _head + _tail + (_leading + _trailing) * _spatial
-    readonly property real _cross: Math.max(_spec.containerSize, (_vertical ? items.implicitWidth + contentPadding.start + contentPadding.end : items.implicitHeight + contentPadding.top + contentPadding.bottom))
+    readonly property real _crossStart: !_vertical ? contentPadding.top : _rtl ? contentPadding.end : contentPadding.start
+    readonly property real _crossEnd: !_vertical ? contentPadding.bottom : _rtl ? contentPadding.start : contentPadding.end
+    readonly property real _cross: Math.max(_spec.containerSize, _crossStart + _crossEnd
+        + Math.max(_vertical ? items.implicitWidth : items.implicitHeight, leading.cross * _fraction, trailing.cross * _fraction))
+    function crossPosition(size) { return _crossStart + (_cross - _crossStart - _crossEnd - size) / 2; }
     readonly property real _fabSide: _spec.fabSize + (1 - _fraction) * (_spec.mediumFabSize - _spec.fabSize)
     readonly property real _outerLength: _fab ? Math.max(_spec.mediumFabSize, _natural + _spec.fabGap + _spec.fabSize) : _length
     readonly property real _outerCross: _fab ? Math.max(_cross, _spec.mediumFabSize) : _cross
@@ -90,57 +98,74 @@ Item {
         }
         MouseArea { anchors.fill: parent }
     }
+    // Keep the native Tab chain in logical order, including when the FAB moves.
+    Item { id: firstSlot; z: 1 }
+
+    // Each end reveals only its own share of the animated span. The Loader
+    // keeps its natural size and cannot overlap the retained actions.
+    component Edge: Item {
+        required property bool leadingEdge
+        property alias sourceComponent: loader.sourceComponent
+        readonly property real extent: loader.item ? (root._vertical ? loader.height : loader.width) + root._spec.itemSpacing : 0
+        readonly property real cross: root._vertical ? loader.width : loader.height
+        readonly property real span: (root._vertical ? loader.height : loader.width) * root._fraction
+        readonly property real inset: leadingEdge ? root._head : root._tail
+        readonly property bool atStart: root._vertical ? leadingEdge : leadingEdge !== root._rtl
+        readonly property bool _toolbarExposed: root._exposed && root.expanded && root._fraction === 1
+        enabled: _toolbarExposed
+        clip: root._fraction < 1
+        opacity: root._fraction
+        width: root._vertical ? cross : span
+        height: root._vertical ? span : cross
+        x: root._vertical ? root.crossPosition(width) : atStart ? inset : parent.width - inset - width
+        y: !root._vertical ? root.crossPosition(height) : atStart ? inset : parent.height - inset - height
+        Loader {
+            id: loader
+            readonly property color contentColor: root.colors.toolbarContentColor
+            width: item?.implicitWidth ?? 0
+            height: item?.implicitHeight ?? 0
+            x: !root._vertical && parent.atStart ? parent.width - width : 0
+            y: root._vertical && parent.atStart ? parent.height - height : 0
+        }
+    }
     Item {
         id: mask
         objectName: "toolbarViewport"
         x: surface.x; y: surface.y
         width: surface.width; height: surface.height
         clip: root._fraction < 1
-        readonly property bool _toolbarExposed: root._exposed && (!root._fab || root.expanded)
+        readonly property bool _toolbarExposed: root._exposed && (!root._fab || (root.expanded && root._fraction === 1))
         enabled: _toolbarExposed
-        Loader {
+        Edge {
             id: leading
-            readonly property color contentColor: root.colors.toolbarContentColor
             objectName: "toolbarLeading"
+            leadingEdge: true
             sourceComponent: root._fab ? null : root.leadingContent
-            width: item?.implicitWidth ?? 0
-            height: item?.implicitHeight ?? 0
-            readonly property bool _toolbarExposed: root.expanded && root._exposed
-            enabled: _toolbarExposed
-            x: root._vertical ? (mask.width - width) / 2 : root._rtl ? mask.width - root.contentPadding.start - width : root.contentPadding.start
-            y: root._vertical ? root.contentPadding.top : (mask.height - height) / 2
-            opacity: root._fraction
         }
         ToolbarItems {
             id: items
             objectName: "toolbarContent"
             vertical: root._vertical
             colorsContext: root._toolbarPalette
-            available: root._exposed && (!root._fab || root.expanded)
+            available: mask._toolbarExposed
             width: implicitWidth; height: implicitHeight
-            x: root._vertical ? (mask.width - width) / 2 : root._rtl ? mask.width - root.contentPadding.start - root._leading * root._spatial - width : root.contentPadding.start + root._leading * root._spatial
-            y: root._vertical ? root.contentPadding.top + root._leading * root._spatial : (mask.height - height) / 2
+            readonly property real start: root._head + root._leading * root._spatial
+            x: root._vertical ? root.crossPosition(width) : root._rtl ? mask.width - start - width : start
+            y: root._vertical ? start : root.crossPosition(height)
         }
-        Loader {
+        Edge {
             id: trailing
-            readonly property color contentColor: root.colors.toolbarContentColor
             objectName: "toolbarTrailing"
+            leadingEdge: false
             sourceComponent: root._fab ? null : root.trailingContent
-            width: item?.implicitWidth ?? 0
-            height: item?.implicitHeight ?? 0
-            readonly property bool _toolbarExposed: root.expanded && root._exposed
-            enabled: _toolbarExposed
-            x: root._vertical ? (mask.width - width) / 2 : root._rtl ? root.contentPadding.end : mask.width - root.contentPadding.end - width
-            y: root._vertical ? mask.height - root.contentPadding.bottom - height : (mask.height - height) / 2
-            opacity: root._fraction
         }
     }
     Loader {
         id: fab
         objectName: "toolbarFab"
+        parent: root._fabFirst ? firstSlot : root
         sourceComponent: root.floatingActionButton
         readonly property real _toolbarFabProgress: root._fraction
-        readonly property FloatingToolbarColors _toolbarFabColors: root.colors
         readonly property bool _toolbarExposed: root._exposed
         enabled: _toolbarExposed
         width: root._fab ? root._fabSide : 0

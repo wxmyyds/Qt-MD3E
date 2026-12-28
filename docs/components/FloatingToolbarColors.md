@@ -11,7 +11,7 @@
 | fabContainerColor | secondaryContainer | tertiaryContainer |
 | fabContentColor | onSecondaryContainer | onTertiaryContainer |
 
-标准 / 鲜明工厂分别为 FloatingToolbarDefaults.standardFloatingToolbarColors(overrides = {})、vibrantFloatingToolbarColors(overrides = {})；组件直接使用 FloatingToolbarColors {} 时默认标准色。
+标准 / 鲜明工厂分别为 FloatingToolbarDefaults.standardFloatingToolbarColors(overrides = {})、vibrantFloatingToolbarColors(overrides = {})；组件直接使用 FloatingToolbarColors {} 时默认标准色。配套 FAB 按其自身标准 / 鲜明变体取默认值。若要使用自定义配色对象中的 FAB 色，将按钮的 containerColor、contentColor 显式绑定到该对象的 fabContainerColor、fabContentColor。
 
 copy(overrides = {}) 复制调用时四个字段及配色风格，不修改原对象，返回独立 FloatingToolbarColors。复制的字段为当前值；若要实时跟随主题，使用原对象绑定或工厂。
 

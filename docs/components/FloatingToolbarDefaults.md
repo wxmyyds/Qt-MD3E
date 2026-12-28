@@ -19,7 +19,7 @@
 
 ## 配套 FAB
 
-StandardFloatingActionButton / VibrantFloatingActionButton 为公开内联类型，映射同名 Compose 函数，不改变独立 [FloatingActionButton](FloatingActionButton.md)。必填 onClick 函数；content 为 Component；shape 可覆盖圆角；containerColor / contentColor 默认随宿主 colors，显式值保留；interactionSource 可传可写 hovered / focused / pressed 的 QtObject。无障碍名称使用 Accessible.name。
+StandardFloatingActionButton / VibrantFloatingActionButton 为公开内联类型，映射同名 Compose 函数，不改变独立 [FloatingActionButton](FloatingActionButton.md)。onClick 函数和 content（Component）必填；shape 可覆盖圆角；containerColor / contentColor 默认使用相应 FAB 变体的主题色，独立于宿主配色，显式值保留；interactionSource 可传可写 hovered / focused / pressed 的 QtObject。无障碍名称使用 Accessible.name。
 
 ```qml
 import QtQuick
@@ -38,7 +38,7 @@ M.HorizontalFloatingToolbar {
 }
 ```
 
-展开时 FAB 为 56 dp、圆角 16、图标 24；收起到 80 dp、圆角 20、图标 28。标准色 secondaryContainer / onSecondaryContainer；鲜明色 tertiaryContainer / onTertiaryContainer。一般 content 的根项需正确提供尺寸；根项有 color / iconSize 时由 helper 设置，复杂内容从父级 contentColor 读取。自定义 FAB Component 由宿主保证内部内容尺寸和无障碍。
+展开时 FAB 为 56 dp、圆角 16、图标 24；收起到 80 dp、圆角 20、图标 28。标准色 secondaryContainer / onSecondaryContainer；鲜明色 tertiaryContainer / onTertiaryContainer。仅以 MaterialSymbol 为根项时自动设置颜色和图标尺寸。其他自定义内容可绑定 parent.contentColor 和 parent.iconSize，组件不改写其同名属性。自定义 FAB Component 由宿主保证内部内容尺寸和无障碍。
 
 配套 FAB 单独绘制投影：展开静止 / 聚焦 / 按下 1 dp、悬停 3 dp；收起为 3 dp、悬停 6 dp。栏体仍为 6 dp，不因按钮状态抬升。禁用无投影，内容 38%、容器 10%；键盘焦点环 3 dp、间隔 2 dp。投影和配色采用工具栏专用令牌及官网全部图示，不照搬 Compose 的部分 TODO 默认。
 
@@ -46,7 +46,7 @@ M.HorizontalFloatingToolbar {
 
 ExitAlwaysScrollBehavior { exitDirection: ...; flickable: ... } 映射官方 exitAlwaysScrollBehavior 工厂，见 [FloatingToolbarScrollBehavior](FloatingToolbarScrollBehavior.md)。
 
-VerticalNestedScroll 为 Modifier.floatingToolbarVerticalNestedScroll 的 QML 对象适配，不是可视容器：expanded 必填 bool，flickable 默认 null，reverseLayout 默认 false；expandScrollDistanceThreshold / collapseScrollDistanceThreshold 默认 40 dp；expand() / collapse() 信号映射 onExpand / onCollapse。宿主接收请求后更新 expanded，助手不强写外部状态。改变方向重新累计，边界回弹不算反向滚动。不要给同一工具栏同时接阈值收起助手和整栏移出行为。
+VerticalNestedScroll 为 Modifier.floatingToolbarVerticalNestedScroll 的 QML 对象适配，不是可视容器：expanded 必填 bool，flickable 默认 null，reverseLayout 默认 false；expandScrollDistanceThreshold / collapseScrollDistanceThreshold 默认 40 dp；expand() / collapse() 信号映射 onExpand / onCollapse。宿主接收请求后更新 expanded，助手不强写外部状态。按实际滚动净位移累计，短暂反向只抵消已累计的位移。列表高度或原点估算变化不重置进度，边界回弹不计入位移。更换滚动源、reverseLayout、阈值或展开状态时重新累计。不要给同一工具栏同时接阈值收起助手和整栏移出行为。
 
 ```qml
 import QtQuick

@@ -412,6 +412,27 @@ QtObject {
         property color standardFabContentColor: Theme.colors.onSecondaryContainer
         property color vibrantFabContainerColor: Theme.colors.tertiaryContainer
         property color vibrantFabContentColor: Theme.colors.onTertiaryContainer
+
+        function contentColorFor(background) {
+            if (Qt.colorEqual(background, standardContainerColor)) return standardContentColor;
+            if (Qt.colorEqual(background, vibrantContainerColor)) return vibrantContentColor;
+            const c = Theme.colors;
+            if (Qt.colorEqual(background, c.inverseSurface)) return c.inverseOnSurface;
+            for (const role of ["primary", "secondary", "tertiary", "error", "primaryContainer",
+                                "secondaryContainer", "tertiaryContainer", "errorContainer"]) {
+                if (Qt.colorEqual(background, c[role]))
+                    return c["on" + role[0].toUpperCase() + role.slice(1)];
+            }
+            for (const role of ["surface", "surfaceDim", "surfaceBright", "surfaceContainerLowest",
+                                "surfaceContainerLow", "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest"]) {
+                if (Qt.colorEqual(background, c[role])) return c.onSurface;
+            }
+            for (const role of ["primary", "secondary", "tertiary"]) {
+                if (Qt.colorEqual(background, c[role + "Fixed"]) || Qt.colorEqual(background, c[role + "FixedDim"]))
+                    return c["on" + role[0].toUpperCase() + role.slice(1) + "Fixed"];
+            }
+            return standardContentColor;
+        }
         property color disabledColor: Theme.colors.onSurface
         property color focusColor: Theme.colors.secondary
         property color shadowColor: Theme.colors.shadow

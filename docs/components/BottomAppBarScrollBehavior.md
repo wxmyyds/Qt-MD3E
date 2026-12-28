@@ -13,7 +13,7 @@
 | snapAnimationSpec | QtObject，FastSpatial 350 ms；null 关闭半程吸附 |
 | isPinned | 只读 false |
 
-共享项目已有 AppBarScrollBehavior，排除边界回弹；内容惯性由原生 Flickable 处理，不二次启动 fling 或暴露无效 flingAnimationSpec。Qt 不提供 Compose nestedScrollConnection 事件消费链。拖动栏释放后只吸附，不给列表附加惯性。
+共享项目已有 AppBarScrollBehavior，排除边界回弹；内容惯性由原生 Flickable 处理，不二次启动 fling 或暴露无效 flingAnimationSpec。Qt 不提供 Compose nestedScrollConnection 事件消费链。拖动栏释放后只吸附，不给列表附加惯性。启用吸附时，不足行程 1% 的偏移在滚动结束时归零。关闭吸附时，操作行未被裁切仍可交互。
 
 每个行为只绑定一个栏。修改安全区 / 栏高时保留收起比例；禁用滚动或移除行为时不修改业务层 contentY。辅助技术启用时宿主应使用 null，保留控件访问。组件不自动探测 Android 触摸探索，也未用真实读屏软件验证。
 

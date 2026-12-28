@@ -51,7 +51,12 @@ QtObject {
         if (!canScroll || !_barState || _limit >= 0 || !snapAnimationSpec
                 || _mode === AppBarScrollBehavior.Pinned) return;
         const fraction = _barState._fraction;
-        if (fraction < 0.01 || fraction === 1) return;
+        // A short flick must settle at the endpoint, not leave a residual offset.
+        if (fraction < 0.01) {
+            _barState._barOffset = 0;
+            return;
+        }
+        if (fraction === 1) return;
         _snap.to = fraction < 0.5 ? 0 : _limit;
         _snap.duration = snapAnimationSpec.duration;
         _snap.easing.type = snapAnimationSpec.type;

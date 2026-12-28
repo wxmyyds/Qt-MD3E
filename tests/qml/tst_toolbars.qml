@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
+import QtQuick.Layouts
 import MD3E.Components as M
 import MD3E.Theme
 import MD3E.Icons
@@ -44,14 +45,14 @@ Rectangle {
     Component {
         id: combined
         M.HorizontalFloatingToolbar {
-            id: bar
+            id: withFab
             x: 48; y: 80; expanded: true
             property int clicks: 0
             property bool rtl: false
             LayoutMirroring.enabled: rtl
             floatingActionButton: M.FloatingToolbarDefaults.StandardFloatingActionButton {
                 Accessible.name: "Create"
-                onClick: () => ++bar.clicks
+                onClick: () => ++withFab.clicks
                 content: MaterialSymbol { text: "add" }
             }
             M.IconButton { objectName: "one"; text: "Undo"; iconName: "undo"; variant: "standard" }
@@ -82,14 +83,47 @@ Rectangle {
     Component {
         id: repeated
         M.FlexibleBottomAppBar {
+            id: repeatedBar
             x: 30; y: 180; width: 500
             property int count: 3
             M.IconButton { objectName: "first"; text: "First"; iconName: "play_arrow"; variant: "standard" }
             Repeater {
-                model: parent.parent.count
+                objectName: "repeatedActions"
+                model: repeatedBar.count
                 M.IconButton { required property int index; objectName: "generated"+index; text: "Repeat "+index; iconName: "add"; variant: "standard" }
             }
             M.IconButton { objectName: "last"; text: "Last"; iconName: "more_vert"; variant: "standard" }
+        }
+    }
+    Component {
+        id: editorBar
+        M.HorizontalFloatingToolbar {
+            expanded: true
+            x: 30; y: 60
+            floatingActionButton: M.FloatingToolbarDefaults.StandardFloatingActionButton {
+                onClick: () => {}
+                Accessible.name: "Add"
+                content: Item {
+                    readonly property color color: "red"
+                    readonly property real iconSize: 12
+                }
+            }
+            M.TextField {
+                objectName: "field"
+                state: QtObject { property string text: "abc" }
+            }
+        }
+    }
+    Component {
+        id: variableList
+        ListView {
+            width: 240; height: 150
+            model: 500
+            cacheBuffer: 0
+            delegate: Item {
+                required property int index
+                width: 240; height: 10 + (index % 4) * 5
+            }
         }
     }
     Component { id: floatScroll; M.FloatingToolbarDefaults.ExitAlwaysScrollBehavior { exitDirection: M.FloatingToolbarExitDirection.Bottom } }
@@ -120,13 +154,18 @@ Rectangle {
             const last = get(d, "three"); compare(get(d, "one").mapToItem(d, 0, 0).x, 16);
             compare(last.mapToItem(d, last.width, 0).x, d.width - 16);
             d.horizontalArrangement = M.BottomAppBarDefaults.flexibleFixedHorizontalArrangement;
-            compare(get(d, "two").x - get(d, "one").x, 80);
+            tryVerify(() => get(d, "two").x - get(d, "one").x === 80);
+            compare(get(d, "one").mapToItem(d, 0, 0).x, 146);
+            d.horizontalArrangement = "spaceAround";
+            tryVerify(() => get(d, "one").mapToItem(d, 0, 0).x === 70);
+            d.horizontalArrangement = "spaceEvenly";
+            tryVerify(() => get(d, "one").mapToItem(d, 0, 0).x === 97);
         }
         function test_dynamicContentAndTextInput() {
             const h=make(horizontal),before=h.width;
             const one=get(h,"one"),three=get(h,"three");
-            three.visible=false;compare(h.width,before-52);
-            three.visible=true;compare(h.width,before);
+            three.visible=false;tryCompare(h,"width",before-52);
+            three.visible=true;tryCompare(h,"width",before);
             const custom=Qt.createQmlObject('import QtQuick; import MD3E.Components as M; M.Button { text: "Custom"; variant: "text" }',h.content[0].parent);
             tryVerify(()=>h.width>before);
             compare(custom.contentColor,Theme.colors.onSurfaceVariant);
@@ -147,7 +186,34 @@ Rectangle {
             d.expandedHeight = -2; compare(d.height, 88);
             d.expandedHeight = Infinity; compare(d.height, 88);
             d.rtl = true;
-            verify(get(d, "one").mapToItem(d, 0, 0).x > get(d, "two").mapToItem(d, 0, 0).x);
+            tryVerify(() => get(d, "one").mapToItem(d, 0, 0).x > get(d, "two").mapToItem(d, 0, 0).x);
+        }
+        function test_crossAxis() {
+            const h = make(ends, {contentPadding: {start:8, end:8, top:0, bottom:32}});
+            compare(h.height, 80);
+            for (const name of ["lead", "one", "tail"])
+                compare(get(h, name).mapToItem(h, 0, 0).y, 0);
+            const v = make(vertical, {contentPadding: {start:0, end:32, top:8, bottom:8}});
+            compare(v.width, 80);
+            compare(get(v, "one").mapToItem(v, 0, 0).x, 0);
+            v.LayoutMirroring.enabled = true;
+            tryVerify(() => get(v, "one").mapToItem(v, 0, 0).x === 32);
+            get(h, "lead").size = "large";
+            tryVerify(() => get(h, "lead").height > 48);
+            tryCompare(h, "height", get(h, "lead").height + 32);
+            compare(get(h, "lead").mapToItem(h, 0, 0).y, 0);
+            get(v, "one").Layout.preferredWidth = 100;
+            tryCompare(v, "width", 132);
+            compare(get(v, "two").mapToItem(v, 0, 0).x, 58);
+        }
+        function test_detachedButton() {
+            const h = make(horizontal);
+            const button = Qt.createQmlObject('import QtQuick; import MD3E.Components as M; M.Button { text: "A" }', h.content[0].parent);
+            tryVerify(() => button.x > 0);
+            button.parent = scene;
+            button.text = "A much longer button label outside the toolbar";
+            tryCompare(button, "width", button.implicitWidth);
+            button.destroy();
         }
         function test_mirroring() {
             const h = make(horizontal, {rtl:true});
@@ -160,6 +226,16 @@ Rectangle {
         function test_colors_data() { return [{tag:"light"},{tag:"dark"}]; }
         function test_colors(data) {
             Theme.setThemeMode(data.tag);
+            const d = make(docked);
+            for (const [background, foreground] of [["primary", "onPrimary"], ["error", "onError"],
+                    ["tertiaryContainer", "onTertiaryContainer"], ["surfaceContainer", "onSurfaceVariant"],
+                    ["inverseSurface", "inverseOnSurface"], ["surfaceBright", "onSurface"]]) {
+                d.containerColor = Theme.colors[background];
+                compare(get(d, "one").contentColor, Theme.colors[foreground]);
+            }
+            d.contentColor = "red";
+            d.containerColor = Theme.colors.primary;
+            compare(get(d, "one").contentColor, "#ff0000");
             const h = make(horizontal), one=get(h,"one"), toggle=get(h,"two");
             compare(get(h,"toolbarSurface").color, Theme.colors.surfaceContainer);
             compare(one.contentColor,Theme.colors.onSurfaceVariant);
@@ -201,12 +277,116 @@ Rectangle {
             verify(main.activeFocus);verify(main.visualFocus);
             h.expanded=true;tryCompare(h,"width",168);verify(lead.enabled&&tail.enabled);
         }
+        function test_expansionHitTargets() {
+            const h = make(ends, {expanded:false});
+            const main = get(h, "one"), tail = get(h, "tail"), lead = get(h, "lead");
+            let mainClicks = 0, otherClicks = 0;
+            main.clicked.connect(() => ++mainClicks);
+            for (const action of [lead, tail]) action.clicked.connect(() => ++otherClicks);
+            h.expanded = true;
+            compare(h._progress, 0);
+            mouseClick(main);
+            compare(mainClicks, 1);
+            verify(!tail.enabled && !lead.enabled && tail.Accessible.ignored);
+            tryVerify(() => h._progress > 0 && h._progress < 1);
+            const touch = touchEvent(main);
+            touch.press(0, main, 24, 24).commit();
+            touch.release(0, main, 24, 24).commit();
+            tryCompare(main, "pressed", false);
+            compare(mainClicks, 2);
+            h.expanded = false;
+            h.expanded = true;
+            mouseClick(main);
+            compare(mainClicks, 3);
+            compare(otherClicks, 0);
+            tryCompare(h, "_progress", 1);
+            mouseClick(tail);
+            compare(otherClicks, 1);
+        }
+        function test_animationOverloads() {
+            const custom = Appearance.animation.expressiveEffects;
+            const h = make(ends, {animationSpec:custom});
+            const f = make(combined, {animationSpec:custom});
+            compare(h._motion, M.FloatingToolbarDefaults.animationSpec());
+            compare(f._motion, custom);
+            const behavior = make(floatScroll);
+            ignoreWarning(/FloatingToolbarScrollBehavior.snapAnimationSpec must not be null/);
+            behavior.snapAnimationSpec = null;
+            compare(behavior.snapAnimationSpec, Appearance.animation.expressiveEffects);
+        }
+        function test_editorFocus_data() { return [{tag:"single", single:true}, {tag:"multi", single:false}]; }
+        function test_editorFocus(data) {
+            const h = make(editorBar);
+            const fab = get(h, "toolbarFab").item;
+            compare(fab.contentItem.item.color, "#ff0000");
+            compare(fab.contentItem.item.iconSize, 12);
+            if (data.single) get(h, "field").lineLimits = M.TextFieldLineLimits.SingleLine;
+            const editor = get(h, "fieldEditor");
+            editor.forceActiveFocus(Qt.TabFocusReason);
+            editor.cursorPosition = 2;
+            keyClick(Qt.Key_Left);
+            compare(editor.cursorPosition, 1);
+            h.expanded = false;
+            tryCompare(fab, "activeFocus", true);
+            verify(fab.visualFocus);
+            h.expanded = true;
+            tryCompare(h, "_progress", 1);
+            mouseClick(editor);
+            verify(editor.activeFocus);
+            h.expanded = false;
+            tryCompare(fab, "activeFocus", true);
+            verify(!fab.visualFocus);
+        }
+        function test_fabFirstTabOrder() {
+            for (const factory of [combined, verticalCombined]) {
+                const h = make(factory);
+                h.floatingActionButtonPosition = factory === combined
+                    ? M.FloatingToolbarHorizontalFabPosition.Start : M.FloatingToolbarVerticalFabPosition.Top;
+                const fab = get(h, "toolbarFab").item, first = get(h, "one"), last = get(h, "two");
+                mouseClick(fab);
+                if (factory === combined) compare(h.clicks, 1);
+                compare(fab.nextItemInFocusChain(true), first);
+                compare(first.nextItemInFocusChain(false), fab);
+                fab.forceActiveFocus(Qt.TabFocusReason);
+                keyClick(Qt.Key_Tab); verify(first.activeFocus);
+                keyClick(Qt.Key_Tab); verify(last.activeFocus);
+                keyClick(Qt.Key_Backtab); verify(first.activeFocus);
+                keyClick(Qt.Key_Backtab); verify(fab.activeFocus);
+                h.floatingActionButtonPosition = factory === combined
+                    ? M.FloatingToolbarHorizontalFabPosition.End : M.FloatingToolbarVerticalFabPosition.Bottom;
+                compare(last.nextItemInFocusChain(true), fab);
+                compare(fab.nextItemInFocusChain(false), last);
+                h.visible = false;
+            }
+        }
+        function test_customFocus() {
+            const h = make(combined);
+            const custom = Qt.createQmlObject('import QtQuick; Item { implicitWidth:48; implicitHeight:48; activeFocusOnTab:true; Accessible.name:"Custom" }', h.content[0].parent);
+            get(h, "two").forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Right);
+            verify(custom.activeFocus);
+            h.expanded = false;
+            tryCompare(get(h, "toolbarFab").item, "activeFocus", true);
+            verify(get(h, "toolbarFab").item.visualFocus);
+            verify(custom.Accessible.ignored);
+            h.expanded = true;
+            tryCompare(h, "_progress", 1);
+            verify(!custom.Accessible.ignored);
+        }
         function test_fabCollapse() {
             const h=make(combined),one=get(h,"one"),slot=get(h,"toolbarFab"),fab=slot.item;
             compare(h.width,180);compare(h.height,80);compare(fab.width,56);compare(fab.shape,16);
             compare(fab.containerColor,Theme.colors.secondaryContainer);
+            h.colors = M.FloatingToolbarDefaults.vibrantFloatingToolbarColors();
+            compare(fab.containerColor,Theme.colors.secondaryContainer);
+            compare(fab.contentItem.item.iconSize, 24);
             one.forceActiveFocus(Qt.TabFocusReason);
-            h.expanded=false;tryCompare(fab,"width",80);compare(fab.shape,20);
+            h.expanded=false;
+            tryVerify(() => fab.width > 56 && fab.width < 80);
+            compare(get(h, "toolbarFabSurface").topLeftRadius, fab.shape);
+            compare(get(h, "toolbarFabShadow").leftCorner, fab.shape);
+            tryCompare(fab,"width",80);compare(fab.shape,20);
+            compare(fab.contentItem.item.iconSize, 28);
             verify(!one.enabled);verify(fab.enabled&&fab.activeFocus&&fab.visualFocus);
             keyClick(Qt.Key_Return);compare(h.clicks,1);
             h.expanded=true;tryCompare(fab,"width",56);verify(one.enabled);verify(fab.activeFocus);
@@ -219,6 +399,8 @@ Rectangle {
             const h=make(verticalCombined),slot=get(h,"toolbarFab"),fab=slot.item;
             compare(h.width,80);compare(h.height,180);compare(slot.y,h.height-slot.height);
             compare(get(h,"toolbarSurface").width,64);
+            compare(fab.containerColor,Theme.colors.tertiaryContainer);
+            compare(fab.contentColor,Theme.colors.onTertiaryContainer);
             h.floatingActionButtonPosition=M.FloatingToolbarVerticalFabPosition.Top;
             compare(slot.y,0);compare(get(h,"toolbarSurface").y,64);
             fab.containerColor="red";h.colors=M.FloatingToolbarDefaults.vibrantFloatingToolbarColors();
@@ -234,11 +416,33 @@ Rectangle {
             verify(view.contentY>0&&view.contentY<100);
             view.contentY=500;view.flick(0,-240);tryCompare(view,"moving",false);
             tryCompare(behavior.state,"offset",behavior.state.offsetLimit);
-            behavior.snapAnimationSpec=null;view.contentY-=30;compare(behavior.state.offset,behavior.state.offsetLimit+30);
+            behavior.snapAnimationSpec=Appearance.animation.expressiveFastSpatial;
+            view.contentY-=30;compare(behavior.state.offset,behavior.state.offsetLimit+30);
+        }
+        function test_shortFlick() {
+            const scroll = make(floatScroll, {flickable:view});
+            const h = make(horizontal, {scrollBehavior:scroll});
+            const action = get(h, "one");
+            view.flick(0, -65);
+            tryCompare(view, "moving", false);
+            verify(view.contentY > 0 && view.contentY < -scroll.state.offsetLimit / 100);
+            tryCompare(scroll.state, "offset", 0);
+            verify(action.enabled);
+            mouseClick(action);
+            compare(h.clicks, 1);
+            const bottom = make(bottomScroll, {snapAnimationSpec:null});
+            const dock = make(docked, {scrollBehavior:bottom});
+            bottom.state.heightOffset = -1;
+            verify(get(dock, "one").enabled);
+            bottom.state.heightOffset = -64;
+            verify(!get(dock, "one").enabled);
         }
         function test_focusExitAndRestore() {
-            const behavior=make(floatScroll,{flickable:view}),h=make(horizontal,{scrollBehavior:behavior});
+            const behavior = make(floatScroll, {flickable:view});
+            const h = make(horizontal, {scrollBehavior:behavior, y:scene.height - 80});
             const one=get(h,"one");one.forceActiveFocus(Qt.TabFocusReason);
+            view.contentY = 1;
+            verify(one.enabled && one.activeFocus);
             view.contentY=80;wait(20);verify(!one.activeFocus);verify(!one.enabled);
             view.contentY=0;verify(one.enabled);verify(!one.activeFocus);
             one.forceActiveFocus(Qt.TabFocusReason);keyClick(Qt.Key_Right);verify(get(h,"two").activeFocus);
@@ -250,7 +454,7 @@ Rectangle {
             compare(scroll.state.offsetLimit,-(scene.height-h.y));
             view.contentY=60;compare(scroll.state.offset,-60);
             compare(h.mapToItem(scene,0,0).y,h.y+60);
-            verify(!get(h,"one").enabled);
+            verify(get(h,"one").enabled); // The entire toolbar is still inside the viewport.
             view.contentY=30;compare(scroll.state.offset,-30);
             h.y=120;compare(scroll.state.offsetLimit,-500);compare(scroll.state.offset,-30/540*500);
             view.contentY=0;compare(scroll.state.offset,0);verify(get(h,"one").enabled);
@@ -274,19 +478,27 @@ Rectangle {
             compare(h.mapToItem(scene,0,0).x,h.x+20);
         }
         function test_repeaterGeometry() {
-            const h=make(repeated),first=get(h,"first"),last=get(h,"last");
-            function check(){
-                const children=get(h,"toolbarContent")._items;
-                compare(first.x,0);compare(last.x,420);
-                let previous=-1;
-                for(const child of children) {
-                    compare(child.width,48);compare(child.height,48);compare(child.y,8);
-                    verify(child.x>previous);previous=child.x;
+            const h = make(repeated), first = get(h, "first"), last = get(h, "last");
+            const actions = get(h, "repeatedActions");
+            for (const count of [3, 5, 1, 4, 0, 3]) {
+                if (count === 4) h.visible = false;
+                h.count = count;
+                h.visible = true;
+                compare(actions.count, count);
+                const expected = [first];
+                for (let i = 0; i < count; ++i) expected.push(get(h, "generated" + i));
+                expected.push(last);
+                tryVerify(() => expected.every((item, i) => Math.abs(item.x - i * 420 / (count + 1)) < 1));
+                compare(last.x, 420);
+                first.forceActiveFocus(Qt.TabFocusReason);
+                for (let i = 1; i < expected.length; ++i) {
+                    const child = expected[i];
+                    compare(child.width, 48); compare(child.height, 48); compare(child.y, 8);
+                    compare(expected[i - 1].nextItemInFocusChain(true), child);
+                    keyClick(Qt.Key_Right);
+                    verify(child.activeFocus, child.objectName);
                 }
             }
-            check();h.count=5;wait(0);check();h.count=1;wait(0);check();
-            h.visible=false;h.count=4;wait(0);h.visible=true;wait(0);check();
-            h.count=0;wait(0);check();h.count=3;wait(0);check();
         }
         function test_dragAndDisabledMotion() {
             const behavior=make(bottomScroll,{flickable:view}),bar=make(docked,{scrollBehavior:behavior});
@@ -320,6 +532,34 @@ Rectangle {
             listener.flickable=null;view.contentY=300;compare(collapses,1);
             listener.flickable=view;view.contentY=339;compare(collapses,1);view.contentY=340;compare(collapses,2);
         }
+        function test_netScroll() {
+            const listener = make(expansion, {flickable:view});
+            let count = 0;
+            listener.collapse.connect(() => ++count);
+            view.contentY = 30;
+            view.contentY = 26;
+            view.contentY = 39;
+            compare(count, 0);
+            view.contentY = 40;
+            compare(count, 1);
+            listener.reverseLayout = true;
+            view.contentY = 0;
+            compare(count, 2);
+        }
+        function test_variableHeightScroll() {
+            const list = make(variableList);
+            const listener = make(expansion, {flickable:list});
+            let collapses = 0, estimates = 0;
+            listener.collapse.connect(() => { ++collapses; listener.expanded = false; });
+            list.contentHeightChanged.connect(() => ++estimates);
+            for (let i = 1; i <= 22; ++i) {
+                list.contentY = i * 10;
+                list.forceLayout();
+                wait(10);
+            }
+            verify(estimates > 0);
+            compare(collapses, 1);
+        }
         function test_render_data() { return [{tag:"light"},{tag:"dark"}]; }
         function test_render(data) {
             Theme.setThemeMode(data.tag);
@@ -330,6 +570,15 @@ Rectangle {
             let image=grabImage(scene);
             verify(image.pixel(p.x,p.y)!==scene.color,"toolbar shadow");verify(image.pixel(q.x,q.y)!==scene.color,"FAB shadow");
             mouseMove(fab);wait(220);compare(fab._elevation,3);compare(get(h,"toolbarShadow").targetElevation,6);
+            const hover = grabImage(scene);
+            compare(hover.pixel(p.x,p.y),image.pixel(p.x,p.y));
+            verify(hover.pixel(q.x,q.y).toString() !== image.pixel(q.x,q.y).toString(), "FAB hover shadow");
+            fab.forceActiveFocus(Qt.TabFocusReason);
+            tryVerify(() => get(fab, "toolbarFabSurfaceFocus").visible);
+            tryCompare(get(fab, "toolbarFabSurfaceState"), "activeState", "focused");
+            mousePress(fab);
+            verify(fab.pressed && get(fab, "toolbarFabSurfaceRipple").active);
+            mouseRelease(fab);
             h.expandedShadowElevation=0;mouseMove(scene,2,2);wait(220);
             image=grabImage(scene);compare(image.pixel(p.x,p.y),scene.color);verify(image.pixel(q.x,q.y)!==scene.color,"independent FAB shadow");
         }

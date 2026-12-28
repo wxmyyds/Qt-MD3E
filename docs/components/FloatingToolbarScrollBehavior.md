@@ -11,9 +11,9 @@
 | flickable | 原生纵向 Flickable，null |
 | canScroll | bool，true，控制是否消费观察到的实际位移 |
 | reverseLayout | bool，false，反向列表从底端计算 |
-| snapAnimationSpec | QtObject，DefaultEffects 200 ms；null 禁用吸附 |
+| snapAnimationSpec | 非空 QtObject，DefaultEffects 200 ms；传入 null 会报告参数错误并恢复默认值 |
 
-边界回弹排除在位移之外。继承项目共用 AppBarScrollBehavior；正文的惯性和减速交给 Flickable，不额外启动一轮惯性。直接拖动栏时仅沿 exitDirection 的轴运动，释放按半程吸附。QML 通过属性绑定状态与 transform，不暴露 Compose Modifier / nestedScrollConnection，也不提供无效的 flingAnimationSpec。
+边界回弹排除在位移之外。继承项目共用 AppBarScrollBehavior；正文的惯性和减速交给 Flickable，不额外启动一轮惯性。直接拖动栏时仅沿 exitDirection 的轴运动，释放按半程吸附。滚动结束时若位移不足行程的 1%，直接归零并恢复交互。QML 通过属性绑定状态与 transform，不暴露 Compose Modifier / nestedScrollConnection，也不提供无效的 flingAnimationSpec。
 
 ```qml
 import QtQuick
@@ -37,4 +37,4 @@ Item {
 }
 ```
 
-父 Item 是定位和出屏边界；不要把栏嵌入正文的滚动内容项中。离屏开始后隐藏操作退出输入及无障碍焦点链，现有焦点移出；恢复不主动夺取焦点。辅助技术启用时由宿主移除行为并保持 expanded，保证操作可达。Qt 不模拟 Android 触摸探索服务，未用真实读屏验证。
+父 Item 是定位和出屏边界；不要把栏嵌入正文的滚动内容项中。仅移动到边距内时仍可交互；栏体开始越过出屏边界后，操作退出输入及无障碍焦点链，现有焦点移出。恢复不主动夺取焦点。辅助技术启用时由宿主移除行为并保持 expanded，保证操作可达。Qt 不模拟 Android 触摸探索服务，未用真实读屏验证。

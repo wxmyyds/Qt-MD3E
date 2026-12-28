@@ -13,45 +13,60 @@ Item {
     readonly property QtObject _toolbarPalette: colorsContext
     readonly property bool _toolbarExposed: available
     readonly property color contentColor: colorsContext?.contentColor ?? Appearance.toolbar.standardContentColor
-    readonly property var _items: Array.from(host.children).filter(c => !(c instanceof Repeater) && (c.visible || !root.visible))
-    readonly property var _sizes: _items.map(c => ({w: Math.max(0, c.Layout.preferredWidth >= 0 ? c.Layout.preferredWidth : c.implicitWidth), h: Math.max(0, c.Layout.preferredHeight >= 0 ? c.Layout.preferredHeight : c.implicitHeight)}))
-    readonly property real _spacing: typeof arrangement === "object" ? Math.max(0, arrangement.spacing ?? 0) : 0
-    readonly property real _length: _sizes.reduce((n, s) => n + (vertical ? s.h : s.w), 0)
-    readonly property real _natural: _length + Math.max(0, _items.length - 1) * _spacing
-    readonly property real _cross: _sizes.reduce((n, s) => Math.max(n, vertical ? s.w : s.h), 0)
-    implicitWidth: vertical ? _cross : _natural
-    implicitHeight: vertical ? _natural : _cross
     enabled: available
-    readonly property var _slots: {
-        const span = vertical ? height : width, count = _items.length;
-        const extra = Math.max(0, span - _natural);
-        let gap = _spacing, start = 0;
-        if (arrangement === "spaceBetween") gap = count > 1 ? extra / (count - 1) : 0;
-        else if (arrangement === "spaceEvenly") { gap = extra / (count + 1); start = gap; }
-        else if (arrangement === "spaceAround") { gap = count ? extra / count : 0; start = gap / 2; }
-        else {
-            const alignment = typeof arrangement === "object" ? arrangement.alignment : arrangement;
-            start = alignment === Qt.AlignHCenter || alignment === "center" ? extra / 2 : alignment === Qt.AlignRight || alignment === "end" ? extra : 0;
+
+    // GridLayout owns the delegate order and geometry. Only the distributed
+    // arrangements need the sum of the action widths to compute their gaps.
+    readonly property bool _distributed: ["spaceBetween", "spaceEvenly", "spaceAround"].includes(arrangement)
+    readonly property var _alignment: typeof arrangement === "object" ? arrangement.alignment : arrangement
+    readonly property real _spacing: typeof arrangement === "object" ? Math.max(0, arrangement.spacing ?? 0) : 0
+    readonly property var _measured: {
+        if (!_distributed) return null;
+        let used = 0, count = 0;
+        for (const child of host.children) {
+            if (child instanceof Repeater || (!child.visible && root.visible)) continue;
+            const preferred = child.Layout.preferredWidth;
+            const natural = preferred >= 0 ? preferred : Math.ceil(child.implicitWidth);
+            used += Math.max(child.Layout.minimumWidth, Math.min(child.Layout.maximumWidth, natural));
+            ++count;
         }
-        const rtl = !vertical && LayoutMirroring.enabled;
-        return _sizes.map(s => {
-            const w = s.w, h = s.h;
-            const slot = {x: vertical ? (width - w) / 2 : rtl ? width - start - w : start,
-                          y: vertical ? start : (height - h) / 2, w, h};
-            start += (vertical ? h : w) + gap;
-            return slot;
-        });
+        return {used, count};
     }
-    // This container owns geometry. Replacing Binding targets while Repeater
-    // children change would restore obsolete coordinates on surviving children.
-    function _layout() {
-        for (let i = 0; i < _items.length; ++i) {
-            const child = _items[i], slot = _slots[i];
-            child.x = slot.x; child.y = slot.y;
-            child.width = slot.w; child.height = slot.h;
+    readonly property real _gap: {
+        if (!_measured) return _spacing;
+        const gaps = _measured.count + (arrangement === "spaceBetween" ? -1 : arrangement === "spaceEvenly" ? 1 : 0);
+        return gaps > 0 ? Math.max(0, width - _measured.used) / gaps : 0;
+    }
+    readonly property real _start: {
+        const extra = Math.max(0, width - host.implicitWidth);
+        if (_alignment === "end" || _alignment === Qt.AlignRight) return extra;
+        if (_alignment === "center" || _alignment === Qt.AlignHCenter
+                || arrangement === "spaceEvenly" || arrangement === "spaceAround") return extra / 2;
+        return 0;
+    }
+    implicitWidth: _measured ? _measured.used : host.implicitWidth
+    implicitHeight: host.implicitHeight
+
+    // GridLayout centers rows vertically but defaults to left alignment in a column.
+    Instantiator {
+        model: root.vertical ? host.children : null
+        delegate: Binding {
+            required property var modelData
+            target: modelData.Layout
+            property: "alignment"
+            value: Qt.AlignCenter
         }
     }
-    on_SlotsChanged: _layout()
-    Component.onCompleted: _layout()
-    Item { id: host; anchors.fill: parent; readonly property color contentColor: root.contentColor }
+    GridLayout {
+        id: host
+        readonly property color contentColor: root.contentColor
+        flow: root.vertical ? GridLayout.LeftToRight : GridLayout.TopToBottom
+        columns: root.vertical ? 1 : -1
+        rows: root.vertical ? -1 : 1
+        rowSpacing: root._spacing
+        columnSpacing: root._gap
+        x: root.LayoutMirroring.enabled ? root.width - width - root._start : root._start
+        width: implicitWidth
+        height: root.height
+    }
 }

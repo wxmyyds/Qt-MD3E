@@ -10,15 +10,25 @@ Item {
     property bool vertical: false
     property Item _lastFocus
     property bool _keyboard: false
-    readonly property var _controls: {
+    // Read the current visual tree at key time: Repeater can restack a delegate
+    // after emitting childrenChanged, without changing the set of controls.
+    function controls() {
         const result = [];
         function collect(item) {
             if (!item) return;
-            if (item instanceof T.AbstractButton || item instanceof TextInput || item instanceof TextEdit) { result.push(item); return; }
+            if (item instanceof T.AbstractButton || item instanceof TextInput || item instanceof TextEdit) {
+                result.push(item);
+                return;
+            }
+            if (item.activeFocusOnTab) result.push(item);
             for (const child of item.children) collect(child);
         }
         for (const item of targets) collect(item);
         return result;
+    }
+    function keyboardFocus(item) {
+        if (item instanceof T.Control) return item.visualFocus;
+        return "focusReason" in item && [Qt.TabFocusReason, Qt.BacktabFocusReason, Qt.ShortcutFocusReason].includes(item.focusReason);
     }
     function contains(parent, item) {
         for (let p = item; p; p = p.parent) if (p === parent) return true;
@@ -33,7 +43,7 @@ Item {
         const current = owner.Window.window?.activeFocusItem;
         const previous = current && contains(owner, current) ? current : (!current || !current.parent ? _lastFocus : null);
         if (!previous || exposed(previous)) return;
-        const available = _controls.filter(c => exposed(c) && c.enabled && c.visible);
+        const available = controls().filter(c => exposed(c) && c.enabled && c.visible);
         const target = fallback && exposed(fallback) ? available.find(c => contains(fallback, c)) : available[0];
         if (target) {
             target.forceActiveFocus(_keyboard ? Qt.TabFocusReason : Qt.OtherFocusReason);
@@ -50,7 +60,7 @@ Item {
             const item = nav.owner.Window.window.activeFocusItem;
             if (item && nav.contains(nav.owner, item)) {
                 nav._lastFocus = item;
-                if (item instanceof T.Control) nav._keyboard = item.visualFocus;
+                nav._keyboard = nav.keyboardFocus(item);
             } else if (item?.parent) nav._lastFocus = null;
         }
     }
@@ -61,27 +71,33 @@ Item {
         const forwardKey = vertical ? Qt.Key_Down : owner.LayoutMirroring.enabled ? Qt.Key_Left : Qt.Key_Right;
         const backwardKey = vertical ? Qt.Key_Up : owner.LayoutMirroring.enabled ? Qt.Key_Right : Qt.Key_Left;
         if (![forwardKey, backwardKey].includes(event.key)) return;
-        const controls = _controls.filter(c => exposed(c) && c.visible && c.enabled);
-        const at = controls.indexOf(focus);
-        if (at < 0 || !controls.length) return;
+        const available = controls().filter(c => exposed(c) && c.visible && c.enabled);
+        const at = available.indexOf(focus);
+        if (at < 0) return;
         const forward = event.key === forwardKey;
-        controls[(at + (forward ? 1 : -1) + controls.length) % controls.length].forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
+        const next = available[(at + (forward ? 1 : -1) + available.length) % available.length];
+        next.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
+        _keyboard = true;
         event.accepted = true;
     }
     Repeater {
-        model: nav._controls
+        model: nav.controls()
         delegate: Item {
             required property var modelData
             Connections {
                 target: modelData
                 ignoreUnknownSignals: true
-                function onFocusReasonChanged() { if (modelData.activeFocus) nav._keyboard = modelData.visualFocus; }
+                function onFocusReasonChanged() { if (modelData.activeFocus) nav._keyboard = nav.keyboardFocus(modelData); }
             }
             PointHandler {
                 parent: modelData
                 target: null
                 acceptedButtons: Qt.AllButtons
-                onActiveChanged: if (active && modelData instanceof T.Control) modelData.focusReason = Qt.MouseFocusReason
+                onActiveChanged: {
+                    if (!active) return;
+                    nav._keyboard = false;
+                    if (modelData instanceof T.Control) modelData.focusReason = Qt.MouseFocusReason;
+                }
             }
             Binding { target: modelData.Accessible; property: "ignored"; when: !nav.exposed(modelData); value: true }
         }
