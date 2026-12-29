@@ -150,6 +150,27 @@ Item {
             gallery.currentId = "Button";
         }
 
+        function test_railScrollLifetime() {
+            gallery.currentId = "NavigationRail";
+            verify(control("currentNavigationRail").visible);
+            gallery.currentId = "Badge";
+            tryVerify(() => !findChild(gallery, "currentNavigationRail"));
+            control("badge-NEW").click();
+            gallery.currentId = "NavigationRail";
+            tryVerify(() => !findChild(gallery, "currentBadge"));
+            const tracks = control("navigationRailPage");
+            tryVerify(() => tracks.contentHeight > tracks.height + 32);
+            tracks.contentY = 32;
+            gallery.currentId = "Badge";
+            compare(control("currentBadgeText").text, "NEW");
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "currentBadge"));
+            gallery.currentId = "NavigationRail";
+            compare(control("navigationRailPage"), tracks);
+            compare(tracks.contentY, 32);
+            gallery.currentId = "Button";
+        }
+
         function test_pendingPreviewAction() {
             gallery.currentId = "LoadingIndicator";
             const action = control("loadingActionButton");
@@ -184,6 +205,18 @@ Item {
             compare(control("ButtonExample"), example);
             compare(example.clicks, clicks);
             verify(button.visible);
+            const icons = control("IconButtonExample");
+            gallery.currentId = "IconButton";
+            control("currentIconButton").click();
+            compare(icons.clicks, 1);
+            gallery.currentId = "Divider";
+            verify(control("horizontalDivider").visible);
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "horizontalDivider"));
+            gallery.currentId = "IconButton";
+            compare(control("IconButtonExample"), icons);
+            compare(icons.clicks, 1);
+            gallery.currentId = "Button";
         }
 
         function test_invalidSeedAndReset() {

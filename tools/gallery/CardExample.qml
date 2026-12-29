@@ -8,6 +8,7 @@ import MD3E.Icons
 ColumnLayout {
     id: root
     required property QtObject settings
+    function canRelease() { return true; }
     spacing: 16
     QtObject {
         id: interactions
