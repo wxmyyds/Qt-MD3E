@@ -37,12 +37,34 @@ Item {
                 gallery.currentId = page.id;
                 compare(heading.text, page.name + " " + page.label);
                 compare(label.text, "页面：" + page.label);
+                compare(!!control("pageOptions").item, page.id !== "tokens", page.id);
             }
-            gallery.currentId = "Button";
+            gallery.currentId = "DatePicker";
             compare(control("date-modal").text, "模态日期选择器");
+            gallery.currentId = "TimePicker";
             compare(control("time-input").text, "输入式时间选择器");
+            gallery.currentId = "Chip";
             compare(control("chip-filter").text, "筛选标签");
+            gallery.currentId = "Card";
             compare(control("card-variant-filled").text, "填充卡片");
+            gallery.currentId = "Button";
+        }
+
+        function test_optionsLifetime() {
+            gallery.currentId = "Button";
+            const options = control("pageOptions");
+            const old = control("squareMode");
+            const initial = old.checked;
+            old.click();
+            compare(old.checked, !initial);
+            gallery.currentId = "tokens";
+            compare(options.item, null);
+            tryVerify(() => !findChild(gallery, "squareMode"));
+            gallery.currentId = "Button";
+            const restored = control("squareMode");
+            compare(restored.checked, !initial);
+            restored.click();
+            compare(restored.checked, initial);
         }
 
         function test_collapsedInspectorLeavesTabOrder() {

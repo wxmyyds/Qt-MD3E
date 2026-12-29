@@ -57,6 +57,8 @@ cmake --build build-gallery --target Qt-MD3E-Gallery
 ./build-gallery/bin/Qt-MD3E-Gallery
 ```
 
+页面设置保存在 `ComponentPage`。右侧属性区只创建当前页面的操作项，切换页面时销毁上一组控件，切回时从设置恢复；主题控制区不随页面切换销毁。
+
 ## 增删组件与示例
 
 1. 在 `src/components/<Name>/<Name>.qml` 定义公开类型。同目录中的其他 QML 文件为内部类型。名称以大写字母开头，在模块内唯一。当前只扫描这一层，不收集嵌套目录、脚本或其他资源。
