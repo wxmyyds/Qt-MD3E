@@ -574,7 +574,8 @@ FocusScope {
                 required property int index
                 readonly property int dayNum: index - grid.offset + 1
                 readonly property bool inside: dayNum >= 1 && dayNum <= grid.totalDays
-                readonly property alias button: dayCell
+                // Qt 6.8 can misresolve an alias inside an inline component's delegate.
+                readonly property DayButton button: dayCell
                 width: root._spec.cell
                 height: root._spec.cell
 
