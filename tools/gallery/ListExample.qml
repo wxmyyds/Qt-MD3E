@@ -44,6 +44,7 @@ ColumnLayout {
     // position nor the velocity, including when the user reverses mid-flight.
     FrameAnimation {
         id: motion
+        objectName: "readingExpansionMotion"
         property real progress: 0
         property real velocity: 0
         readonly property real stiffness: Appearance.fastSpatial.stiffness
@@ -55,10 +56,10 @@ ColumnLayout {
             velocity = 0;
             progress = example.expanded ? 1 : 0;
         }
-        onTriggered: {
+        onTriggered: advance(frameTime)
+        function advance(t) {
             const goal = example.expanded ? 1 : 0;
             const x = progress - goal;
-            const t = frameTime;
             const c = Math.cos(frequency * t);
             const s = frequency ? Math.sin(frequency * t) / frequency : t;
             const decay = Math.exp(-damping * t);

@@ -129,19 +129,24 @@ Item {
             const parent = get("readingItem-0");
             const viewport = get("readingPlan-0");
             const input = findChild(parent, "listItemInput");
-            let reversedAt = 0, peak = 0;
-            function reverse() {
-                peak = Math.max(peak, viewport.height);
-                if (!reversedAt && viewport.height >= parent.height / 2) {
-                    reversedAt = viewport.height;
-                    input.click();
-                }
-            }
-            viewport.heightChanged.connect(reverse);
+            const motion = get("readingExpansionMotion");
             mouseClick(parent);
-            tryVerify(() => reversedAt > 0 && viewport.height === 0);
-            viewport.heightChanged.disconnect(reverse);
-            verify(peak > reversedAt, "反向后应保留速度，先减速再收起");
+            // A late frame can skip the peak entirely. Sample the same spring
+            // at 60 Hz across the reversal, then let the real clock finish it.
+            motion.pause();
+            motion.advance(1 / 60);
+            motion.advance(1 / 60);
+            tryVerify(() => viewport.height >= parent.height / 2);
+            const reversedAt = viewport.height;
+            const velocity = motion.velocity;
+            verify(velocity > 0);
+            input.click();
+            compare(motion.velocity, velocity);
+            motion.advance(1 / 60);
+            verify(motion.velocity > 0 && motion.velocity < velocity);
+            verify(viewport.height > reversedAt, "反向后应保留速度，先减速再收起");
+            motion.resume();
+            tryVerify(() => !motion.running && viewport.height === 0);
             mouseClick(parent);
             mouseClick(parent);
             mouseClick(parent);
