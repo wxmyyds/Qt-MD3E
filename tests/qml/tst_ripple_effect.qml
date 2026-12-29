@@ -109,8 +109,8 @@ Rectangle {
                 width: 40, height: 40, color: "red", shapeRadius: 20, effectOpacity: 1
             });
             let paints = 0;
-            r.children[0].painted.connect(() => ++paints);
             r.startAt(0, 0);
+            r.children[0].item.painted.connect(() => ++paints);
             tryCompare(r, "progress", 1);
             tryVerify(() => grabImage(surface).red(20, 20) > 245);
             wait(60);
@@ -198,6 +198,42 @@ Rectangle {
             wait(120);
             verify(!r.active);
             compare(r.alpha, 0);
+        }
+
+        function test_inkLifetime_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_inkLifetime(data) {
+            const r = createTemporaryObject(rippleComponent, surface, {
+                color: data.tag === "light" ? "black" : "white", effectOpacity: 1,
+                expandDuration: 120, fadeInDuration: 60, fadeOutDuration: 160
+            });
+            surface.color = data.tag === "light" ? "white" : "black";
+            const ink = r.children[0];
+            const x = Math.round(r.width / 2 * Screen.devicePixelRatio);
+            const y = Math.round(r.height / 2 * Screen.devicePixelRatio);
+            const center = () => grabImage(surface).pixel(x, y).toString();
+            const backdrop = surface.color.toString();
+            compare(ink.item, null);
+            tryCompare(surface, "visible", true);
+            tryVerify(() => center() === backdrop);
+            r.startAt(60, 24);
+            const first = ink.item;
+            verify(!!first);
+            tryVerify(() => center() === r.color.toString());
+            r.finish();
+            tryVerify(() => r.alpha > 0 && r.alpha < 1);
+            r.startAt(30, 12);
+            compare(ink.item, first);
+            compare(r.centerX, 30);
+            r.enabled = false;
+            compare(ink.item, null);
+            tryVerify(() => center() === backdrop);
+            r.enabled = true;
+            r.startAt(60, 24);
+            tryVerify(() => center() === r.color.toString());
+            r.finish();
+            tryCompare(ink, "item", null);
+            tryVerify(() => center() === backdrop);
+            surface.color = "black";
         }
 
         function test_instantMotion() {
