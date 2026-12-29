@@ -225,7 +225,11 @@ Item {
             const target = Date.UTC(2037, 5, 1);
             rp.state.displayedMonthMillis = target;
             tryVerify(() => firstMonth() === target);
-            mouseWheel(list, list.width / 2, list.height / 2, 0, -1500);
+            // Cross the month boundary with one wheel notch, independent of flick velocity.
+            const month = list.itemAt(10, list.contentY + 0.5);
+            list.contentY = month.y + month.height - 1;
+            compare(firstMonth(), target);
+            mouseWheel(list, list.width / 2, list.height / 2, 0, -120, Qt.NoButton);
             tryVerify(() => firstMonth() > target && !list.moving);
             compare(rp.state.displayedMonthMillis, firstMonth());
             const scrolled = firstMonth();

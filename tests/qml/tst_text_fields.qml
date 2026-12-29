@@ -206,8 +206,8 @@ Rectangle {
             verify(label.progress > 0 && label.progress < 1);
             verify(hint.reveal > 0 && hint.reveal < 1);
             mouseClick(other, 30, 25); wait(25); mouseClick(f, 30, 30);
-            tryCompare(label, "progress", 1);
-            tryCompare(hint, "opacity", 1);
+            // tryCompare uses a numeric tolerance and can accept the penultimate frame.
+            tryVerify(() => label.progress === 1 && hint.opacity === 1);
             compare(label.y + label.height / 2, 16);
             compare(f._rowOpacity, 1);
             compare(label.item.font.pixelSize, 12);
