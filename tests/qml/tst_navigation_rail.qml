@@ -8,9 +8,12 @@ import MD3E.Components as M
 Rectangle {
     id: scene
     width: 720; height: 680
-    color: Theme.colors.background
+    color: Theme.colors.surface
 
-    M.Button { id: opener; x: 470; y: 80; onClick: () => {}; Text { text: "Open" } }
+    FocusScope {
+        x: 290; y: 80; width: opener.width; height: opener.height
+        M.Button { id: opener; onClick: () => {}; Text { text: "Open" } }
+    }
 
     Component {
         id: standardRailFactory
@@ -153,6 +156,49 @@ Rectangle {
             verify(home.activeFocus && !dis.activeFocus);
             keyClick(Qt.Key_Return);
             compare(rail.current, 0);
+        }
+
+        function test_modalFocus_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_modalFocus(data) {
+            Theme.setThemeMode(data.tag);
+            const rail = createTemporaryObject(modalRailFactory, scene, { hideOnCollapse: true });
+            const popup = part(rail, "modalWideRailPopup");
+            const surface = opener.background;
+            function ringPixel() {
+                const p = surface.mapToItem(scene, surface.width / 2, -surface.tokens.focusOffset - 1);
+                return grabImage(scene).pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+            }
+            mouseMove(scene, 700, 660);
+            opener.forceActiveFocus(Qt.TabFocusReason);
+            opener.focusReason = Qt.TabFocusReason;
+            tryVerify(() => opener.visualFocus && Qt.colorEqual(ringPixel(), surface.focusIndicatorColor));
+            rail.state.expand();
+            tryVerify(() => popup.opened && popup.activeFocus && !rail.state.isAnimating);
+            verify(!opener.activeFocus);
+            keyClick(Qt.Key_Escape);
+            tryVerify(() => !popup.visible && !rail._modalOpen);
+            verify(opener.activeFocus && opener.visualFocus);
+            tryVerify(() => Qt.colorEqual(ringPixel(), surface.focusIndicatorColor));
+
+            mouseClick(opener);
+            rail.state.expand();
+            tryVerify(() => popup.opened && popup.activeFocus && !rail.state.isAnimating);
+            rail.state.collapse();
+            tryVerify(() => !popup.visible);
+            verify(opener.activeFocus && !opener.visualFocus);
+            tryVerify(() => Qt.colorEqual(ringPixel(), scene.color));
+        }
+
+        function test_modalFocusTransferred() {
+            const rail = createTemporaryObject(modalRailFactory, scene, { hideOnCollapse: true });
+            const popup = part(rail, "modalWideRailPopup");
+            opener.forceActiveFocus(Qt.TabFocusReason);
+            rail.state.snapTo(M.WideNavigationRailValue.Expanded);
+            tryVerify(() => popup.opened && popup.activeFocus);
+            scene.forceActiveFocus(Qt.OtherFocusReason);
+            rail.state.snapTo(M.WideNavigationRailValue.Collapsed);
+            tryVerify(() => !popup.visible);
+            compare(scene.Window.window.activeFocusItem, scene);
         }
 
         function test_modalRail() {

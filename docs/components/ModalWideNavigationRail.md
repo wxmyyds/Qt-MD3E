@@ -18,4 +18,4 @@
 | `expandedHeaderTopPadding` | `real`，0 | 展开时增加的顶部内距。 |
 | `expandedProperties` | [ModalWideNavigationRailProperties](ModalWideNavigationRailProperties.md) | 控制 Esc、外部点击关闭，默认均允许。 |
 
-展开宽 220–360 dp，使用 `surfaceContainer`，遮罩为 32% 的 `scrim`，随展开进度淡入。调用 `state.expand()` 打开；选择项不会自动关闭，按需在回调中同时切换页面和调用 `state.collapse()`。模态期间背景不接收输入。上下键移焦，空格或 Enter 激活。请为开关按钮提供 `Accessible.name`，并在关闭后让焦点回到合理的触发点。
+展开宽 220–360 dp，使用 `surfaceContainer`，遮罩为 32% 的 `scrim`，随展开进度淡入。调用 `state.expand()` 打开；选择项不会自动关闭，按需在回调中同时切换页面和调用 `state.collapse()`。模态期间背景不接收输入。上下键移焦，空格或 Enter 激活。请为开关按钮提供 `Accessible.name`。弹窗记录打开前的焦点项及其焦点原因；关闭时恢复同一窗口内仍可见、可用的触发项及其键盘焦点环。若焦点已交给其他控件或弹窗，不会抢回。
