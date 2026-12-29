@@ -20,15 +20,15 @@ T.AbstractButton {
     readonly property real _cw: containerSize.width
     readonly property real _ch: containerSize.height
     readonly property real _defaultIconSize: IconButtonDefaults.iconSizeFor(_ch)
-    readonly property color _hostContentColor: {
+    readonly property color _resolvedContentColor: {
+        if (!enabled) return colors.disabledContentColor;
+        if (!colors._followHostContentColor) return colors.contentColor;
         for (let p = parent; p; p = p.parent) {
             if ("_toolbarPalette" in p && p._toolbarPalette) return p._toolbarPalette.contentColor;
             if ("contentColor" in p && p.contentColor !== undefined) return p.contentColor;
         }
         return colors.contentColor;
     }
-    readonly property color _resolvedContentColor: !enabled ? colors.disabledContentColor
-        : colors._followHostContentColor ? _hostContentColor : colors.contentColor
     readonly property color _resolvedContainerColor: enabled ? colors.containerColor : colors.disabledContainerColor
     readonly property var _targetShape: shapes ? (enabled && down ? shapes.pressedShape : shapes.shape) : shape
 

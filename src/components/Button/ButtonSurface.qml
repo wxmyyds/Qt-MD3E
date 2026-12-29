@@ -16,17 +16,19 @@ Rectangle {
     property bool animateSurface: true
 
     readonly property bool mirrored: control.mirrored || LayoutMirroring.enabled
-    readonly property QtObject toolbar: {
-        for (let p = control.parent; p; p = p.parent)
-            if ("_toolbarPalette" in p) return p._toolbarPalette;
-        return null;
-    }
     readonly property real focusOutset: control.visualFocus ? tokens.focusOffset + tokens.focusThickness : 0
     property bool _ready: false
     Component.onCompleted: _ready = true
 
     // A resize along the longer edge does not change any corner's limit.
     readonly property real _cornerLimit: Math.min(width, height) / 2
+
+    // Only callers inheriting toolbar colors should observe the ancestor chain.
+    function toolbarPaletteFor(item) {
+        for (let p = item; p; p = p.parent)
+            if ("_toolbarPalette" in p) return p._toolbarPalette;
+        return null;
+    }
 
     function _resolveCorner(spec, key, fallbackKey) {
         const limit = _cornerLimit;

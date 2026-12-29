@@ -30,7 +30,10 @@ T.AbstractButton {
     readonly property real _padBottom: contentPadding?.bottom ?? 0
     readonly property color _resolvedContentColor: {
         if (!enabled) return colors.disabledContentColor;
-        if (_useToolbarContentColor && surface.toolbar) return surface.toolbar.contentColor;
+        if (_useToolbarContentColor) {
+            const palette = surface.toolbarPaletteFor(parent);
+            if (palette) return palette.contentColor;
+        }
         return colors.contentColor;
     }
     readonly property color _resolvedContainerColor: enabled ? colors.containerColor : colors.disabledContainerColor

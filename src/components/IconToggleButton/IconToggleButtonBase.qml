@@ -26,20 +26,16 @@ FocusScope {
     readonly property real _cw: containerSize.width
     readonly property real _ch: containerSize.height
     readonly property real _defaultIconSize: IconButtonDefaults.iconSizeFor(_ch)
-    readonly property QtObject _toolbar: {
-        for (let p = parent; p; p = p.parent)
-            if ("_toolbarPalette" in p) return p._toolbarPalette;
-        return null;
-    }
+    readonly property QtObject _toolbar: colors._followToolbarColors ? surface.toolbarPaletteFor(parent) : null
     readonly property color _resolvedContentColor: {
         if (!enabled) return colors.disabledContentColor;
-        if (colors._followToolbarColors && _toolbar)
+        if (_toolbar)
             return checked ? _toolbar.selectedContentColor : _toolbar.contentColor;
         return checked ? colors.checkedContentColor : colors.contentColor;
     }
     readonly property color _resolvedContainerColor: {
         if (!enabled) return colors.disabledContainerColor;
-        if (colors._followToolbarColors && _toolbar)
+        if (_toolbar)
             return checked ? _toolbar.selectedContainerColor : "transparent";
         return checked ? colors.checkedContainerColor : colors.containerColor;
     }
