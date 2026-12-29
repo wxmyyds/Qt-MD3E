@@ -27,8 +27,11 @@ Rectangle {
     property bool _ready: false
     Component.onCompleted: _ready = true
 
+    // A resize along the longer edge does not change any corner's limit.
+    readonly property real _cornerLimit: Math.min(width, height) / 2
+
     function _resolveCorner(spec, key, fallbackKey) {
-        const limit = Math.min(width, height) / 2;
+        const limit = _cornerLimit;
         if (typeof spec === "number")
             return Math.max(0, Math.min(spec >= 9000 ? limit : spec, limit));
         if (spec && typeof spec === "object") {
@@ -58,10 +61,10 @@ Rectangle {
     // Qt 6.8's software renderer checks only radius for opaque occlusion.
     // Keep the four explicit corner radii authoritative, even when asymmetric.
     radius: Math.max(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius)
-    topLeftRadius: Math.max(0, Math.min(_tl, width / 2, height / 2))
-    topRightRadius: Math.max(0, Math.min(_tr, width / 2, height / 2))
-    bottomRightRadius: Math.max(0, Math.min(_br, width / 2, height / 2))
-    bottomLeftRadius: Math.max(0, Math.min(_bl, width / 2, height / 2))
+    topLeftRadius: Math.max(0, Math.min(_tl, _cornerLimit))
+    topRightRadius: Math.max(0, Math.min(_tr, _cornerLimit))
+    bottomRightRadius: Math.max(0, Math.min(_br, _cornerLimit))
+    bottomLeftRadius: Math.max(0, Math.min(_bl, _cornerLimit))
 
     Behavior on color {
         enabled: surface._ready && surface.animateSurface

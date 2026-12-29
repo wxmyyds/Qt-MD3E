@@ -22,6 +22,16 @@ Rectangle {
         }
     }
     Component {
+        id: asymmetricFactory
+        M.Button {
+            x: 24; y: 24; width: 144
+            onClick: () => {}
+            property bool rtl: false
+            LayoutMirroring.enabled: rtl
+            shape: ({ topStart: 0, topEnd: 18, bottomStart: 16, bottomEnd: 0 })
+        }
+    }
+    Component {
         id: sourceFactory
         QtObject {
             property bool original: false
@@ -214,6 +224,37 @@ Rectangle {
             tryVerify(() => findChild(action, "buttonSurfaceFocus").visible);
             keyClick(Qt.Key_Return);
             compare(action.clicks, 2);
+        }
+
+        function test_cornerLimit_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_cornerLimit(data) {
+            Theme.setThemeMode(data.tag);
+            mouseMove(host, host.width - 2, host.height - 2);
+            const button = createTemporaryObject(asymmetricFactory, host);
+            const bg = button.background;
+            function cornersMatch() {
+                const image = grabImage(host);
+                function pixel(x, y) {
+                    const p = bg.mapToItem(host, x, y);
+                    return image.pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                }
+                const left = button.rtl ? host.color : bg.color;
+                const right = button.rtl ? bg.color : host.color;
+                return Qt.colorEqual(pixel(1, 1), left) && Qt.colorEqual(pixel(bg.width - 2, 1), right)
+                    && Qt.colorEqual(pixel(1, bg.height - 2), right) && Qt.colorEqual(pixel(bg.width - 2, bg.height - 2), left);
+            }
+            tryVerify(() => bg.topRightRadius === 18 && bg.bottomLeftRadius === 16 && cornersMatch());
+            const initial = grabImage(host);
+            button.width = 168;
+            tryVerify(cornersMatch);
+            button.width = 24;
+            tryVerify(() => bg.topRightRadius === 12 && bg.bottomLeftRadius === 12 && cornersMatch());
+            button.rtl = true;
+            tryVerify(() => bg.topLeftRadius === 12 && bg.bottomRightRadius === 12 && cornersMatch());
+            button.width = 144;
+            tryVerify(() => bg.topLeftRadius === 18 && bg.bottomRightRadius === 16 && cornersMatch());
+            button.rtl = false;
+            tryVerify(() => initial.equals(grabImage(host)));
         }
 
         function test_interactionSourceLifetime() {
