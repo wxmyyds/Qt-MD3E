@@ -105,6 +105,28 @@ Rectangle {
             compare(one.colors.contentColor, Theme.colors.onSurface);
         }
 
+        function test_cornerRepaint_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_cornerRepaint(data) {
+            Theme.setThemeMode(data.tag);
+            mouseMove(scene, 440, 460);
+            const row = createTemporaryObject(sharedRow, scene, {
+                width: 180, shapes: M.ListItemDefaults.shapes({ shape: 0 })
+            });
+            const surface = findChild(row, "listItemSurface");
+            function corner(x) {
+                const p = row.mapToItem(scene, x, row.height - 2);
+                return grabImage(scene).pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+            }
+            compare(corner(1), surface.color);
+            row.shapes.shape = { bottomStart: 18, bottomEnd: 0 };
+            tryVerify(() => surface.bottomLeftRadius === 18);
+            compare(corner(1), scene.color);
+            compare(corner(row.width - 2), surface.color);
+            row.shapes.shape = 0;
+            tryVerify(() => surface.bottomLeftRadius === 0);
+            compare(corner(1), surface.color);
+        }
+
         function test_sharedInteraction_data() { return [{ tag: "light" }, { tag: "dark" }]; }
         function test_sharedInteraction(data) {
             Theme.setThemeMode(data.tag);

@@ -152,6 +152,8 @@ FocusScope {
         objectName: "listItemSurface"
         anchors.fill: parent
         color: root._containerColor
+        // Qt 6.8 software occlusion checks radius, not the individual corners.
+        radius: Math.max(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius)
         topLeftRadius: Math.max(0, Math.min(root._tl, width / 2, height / 2))
         topRightRadius: Math.max(0, Math.min(root._tr, width / 2, height / 2))
         bottomRightRadius: Math.max(0, Math.min(root._br, width / 2, height / 2))
