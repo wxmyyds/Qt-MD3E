@@ -62,6 +62,28 @@ Rectangle {
         }
     }
 
+    Component {
+        id: sharedRow
+        M.ListItem {
+            id: row
+            x: 16; y: 16; width: 380
+            onClick: () => {}
+            property QtObject source: QtObject {
+                property bool externalHover: false
+                property bool hovered: externalHover
+                property bool focused: false
+                property bool pressed: false
+            }
+            headlineContent: Text { text: "Notifications" }
+            leadingContent: M.Checkbox {
+                objectName: "passiveCheckbox"
+                checked: false
+                onCheckedChange: null
+                interactionSource: row.interactionSource
+            }
+        }
+    }
+
     TestCase {
         name: "Lists"
         when: windowShown
@@ -81,6 +103,39 @@ Rectangle {
             verify(three.height >= 88);
             compare(one.colors.containerColor, Theme.colors.surface);
             compare(one.colors.contentColor, Theme.colors.onSurface);
+        }
+
+        function test_sharedInteraction_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_sharedInteraction(data) {
+            Theme.setThemeMode(data.tag);
+            const row = createTemporaryObject(sharedRow, scene);
+            const box = findChild(row, "passiveCheckbox");
+            const layer = findChild(box, "checkboxState");
+            function hasCheckboxTint() {
+                const image = grabImage(scene);
+                function pixel(x) {
+                    const p = layer.mapToItem(scene, x, layer.height / 2);
+                    return image.pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                }
+                // Compare the state layer's rim with the same row just outside it.
+                return !Qt.colorEqual(pixel(5), pixel(-5));
+            }
+            mouseMove(row, 180, 24);
+            tryVerify(() => row._hovered && !layer.hovered);
+            tryVerify(() => !hasCheckboxTint());
+            row.interactionSource = row.source;
+            verify(row.source.hovered && layer.hovered);
+            tryVerify(hasCheckboxTint);
+            mousePress(row, 180, 24);
+            verify(row.source.pressed && box._pressed);
+            mouseRelease(row, 180, 24);
+            verify(!row.source.pressed && !box._pressed);
+            row.onClick = null;
+            verify(!row.source.hovered && !layer.hovered);
+            row.source.externalHover = true;
+            verify(row._hovered && layer.hovered);
+            row.interactionSource = null;
+            verify(!row._hovered && !layer.hovered && row.source.hovered);
         }
 
         function test_segmentedSelectionAndShapes() {

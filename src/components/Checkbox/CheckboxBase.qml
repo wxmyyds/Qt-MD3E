@@ -83,9 +83,9 @@ FocusScope {
         }
     }
 
-    Binding { target: root.interactionSource; when: root._interactive && !!target; property: "hovered"; value: root._hovered }
-    Binding { target: root.interactionSource; when: root._interactive && !!target; property: "focused"; value: root._focused }
-    Binding { target: root.interactionSource; when: root._interactive && !!target; property: "pressed"; value: root._pressed }
+    Binding { target: root.interactionSource; when: root._interactive; property: "hovered"; value: root._hovered }
+    Binding { target: root.interactionSource; when: root._interactive; property: "focused"; value: root._focused }
+    Binding { target: root.interactionSource; when: root._interactive; property: "pressed"; value: root._pressed }
 
     StateLayer {
         id: layer
