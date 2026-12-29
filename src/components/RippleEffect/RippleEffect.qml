@@ -134,13 +134,12 @@ Item {
         }
 
         onVisibleChanged: if (visible) requestPaint()
-        onWidthChanged: if (visible) requestPaint()
-        onHeightChanged: if (visible) requestPaint()
         onPaint: {
+            if (!visible) return;
             const ctx = getContext("2d");
             ctx.reset();
             ctx.clearRect(0, 0, width, height);
-            if (!root.active || width <= 0 || height <= 0)
+            if (width <= 0 || height <= 0)
                 return;
 
             if (root.bounded) {

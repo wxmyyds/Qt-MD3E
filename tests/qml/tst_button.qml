@@ -207,6 +207,44 @@ Rectangle {
             compare(action.clicks, 2);
         }
 
+        function test_lazyEffects_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_lazyEffects(data) {
+            Theme.setThemeMode(data.tag);
+            mouseMove(host, host.width - 2, host.height - 2);
+            const button = createTemporaryObject(filledFactory, host);
+            const shadow = findChild(button, "buttonShadow");
+            const ripple = findChild(button, "buttonSurfaceRipple");
+            const ink = ripple.children[0];
+            wait(200);
+            verify(!shadow.context && !ink.context);
+            const initial = grabImage(host);
+            const initialWidth = button.width;
+            button.width = initialWidth + 32;
+            wait(50);
+            verify(!shadow.context && !ink.context);
+            const pos = button.background.mapToItem(host, button.background.width / 2, button.background.height + 1);
+            const x = Math.round(pos.x * Screen.devicePixelRatio);
+            const y = Math.round(pos.y * Screen.devicePixelRatio);
+            const backdrop = host.color.toString();
+            compare(grabImage(host).pixel(x, y).toString(), backdrop);
+            mouseMove(button);
+            tryVerify(() => grabImage(host).pixel(x, y).toString() !== backdrop);
+            verify(!!shadow.context && !ink.context);
+            wait(220);
+            const hover = grabImage(host);
+            mousePress(button);
+            tryVerify(() => !!ink.context && ripple.alpha > 0 && !hover.equals(grabImage(host)));
+            mouseRelease(button);
+            button.visible = false;
+            mouseMove(host, host.width - 2, host.height - 2);
+            button.width = initialWidth;
+            wait(240);
+            button.visible = true;
+            tryVerify(() => initial.equals(grabImage(host)));
+            mouseMove(button);
+            tryVerify(() => !!shadow.context && shadow.visible);
+        }
+
         function test_dynamicSlots_data() { return [{ tag: "light" }, { tag: "dark" }]; }
         function test_dynamicSlots(data) {
             Theme.setThemeMode(data.tag);
