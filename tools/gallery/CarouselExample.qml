@@ -72,6 +72,8 @@ ColumnLayout {
         enabled: example.settings.enabled && example.visible
         Rectangle { anchors.fill: parent; z: -1; color: example.backdrop }
         sourceComponent: {
+            if (example.settings.reducedMotion && !example.portrait && example.settings.layout !== "uncontainedMultiAspectRatio")
+                return uncontained;
             switch (example.settings.layout) {
             case "uncontained": return uncontained;
             case "centerAlignedHero": return centered;
@@ -87,6 +89,8 @@ ColumnLayout {
             objectName: "currentCarousel"
             Accessible.name: "自然风景"
             state: browseState
+            flingBehavior: example.settings.layout === "hero" ? M.CarouselDefaults.singleAdvanceFlingBehavior
+                                                             : M.CarouselDefaults.multiBrowseFlingBehavior
             preferredItemWidth: example.settings.layout === "hero"
                 ? Math.max(1, width - Appearance.carousel.smallWidth - itemSpacing) : example.settings.preferredItemWidth
             itemSpacing: example.settings.itemSpacing
@@ -100,7 +104,8 @@ ColumnLayout {
             objectName: "currentCarousel"
             Accessible.name: "自然风景"
             state: browseState
-            itemWidth: example.settings.preferredItemWidth
+            itemWidth: example.settings.layout === "hero" || example.settings.layout === "centerAlignedHero"
+                ? Math.max(1, width - Appearance.carousel.smallWidth - itemSpacing) : example.settings.preferredItemWidth
             itemSpacing: example.settings.itemSpacing
             userScrollEnabled: example.settings.userScrollEnabled
             content: landscape
@@ -125,6 +130,7 @@ ColumnLayout {
             readonly property rect mask: parent.carouselItemDrawInfo.maskRect
             Landscape {
                 sceneIndex: tile.parent.itemIndex
+                imageWidth: tile.width
                 x: tile.mask.x
                 width: tile.mask.width
                 height: tile.height
@@ -169,21 +175,25 @@ ColumnLayout {
     component Landscape: Item {
         id: art
         required property int sceneIndex
+        property real imageWidth: width
         readonly property var scene: example.scenes[sceneIndex]
         readonly property real corner: Math.min(Appearance.carousel.radius, width / 2, height / 2)
         enabled: sceneIndex !== 1 || !example.settings.disableSecond
-        opacity: enabled ? 1 : Appearance.carousel.disabledOpacity
+        clip: true
+        // Keep the illustration at its natural layout size. The moving mask
+        // reveals a slice of the same texture instead of rescaling the artwork.
         Canvas {
-            anchors.fill: parent
+            objectName: "carouselArtwork-" + art.sceneIndex
+            anchors.centerIn: parent
+            width: art.imageWidth
+            height: art.height
+            opacity: art.enabled ? 1 : Appearance.carousel.disabledOpacity
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
                 ctx.clearRect(0, 0, width, height);
-                ctx.beginPath();
-                ctx.roundedRect(0, 0, width, height, art.corner, art.corner);
-                ctx.clip();
                 const sky = ctx.createLinearGradient(0, 0, 0, height * 0.65);
                 sky.addColorStop(0, art.scene.sky);
                 sky.addColorStop(1, art.scene.haze);
@@ -209,6 +219,17 @@ ColumnLayout {
                 }
             }
         }
+        // The inner edge of this border cuts out just the four corners.
+        // It works with both the scene graph and the Qt software renderer.
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -Appearance.carousel.radius
+            color: "transparent"
+            border.color: example.backdrop
+            border.width: Appearance.carousel.radius
+            radius: art.corner + border.width
+            antialiasing: true
+        }
         M.Card {
             objectName: "carouselItem-" + art.sceneIndex
             anchors.fill: parent
@@ -227,6 +248,7 @@ ColumnLayout {
             anchors.bottom: parent.bottom
             anchors.margins: 18
             visible: art.width >= 78
+            opacity: art.enabled ? 1 : Appearance.carousel.disabledOpacity
             text: art.width >= 116 ? art.scene.text : art.scene.text.slice(-2)
             color: "white"
             font.family: Typography.labelLarge.family

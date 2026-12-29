@@ -1,15 +1,13 @@
 import QtQuick
-import MD3E.Theme
 
 QtObject {
-    id: root
-    property var shape: Appearance.menu.groupRadius
-    property var inactiveShape: Appearance.shapes.small
+    required property var shape
+    required property var inactiveShape
 
     function copy(overrides = {}) {
-        return MenuDefaults.groupShapes(Object.assign({
-            shape: root.shape,
-            inactiveShape: root.inactiveShape
-        }, overrides));
+        return MenuDefaults.groupShapes({
+            shape: overrides.shape ?? shape,
+            inactiveShape: overrides.inactiveShape ?? inactiveShape
+        });
     }
 }

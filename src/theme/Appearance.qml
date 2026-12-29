@@ -824,6 +824,11 @@ QtObject {
         property real outlineWidth: 1
         property real disabledOpacity: 0.38
         property int snapDuration: root.durations.expressiveFastSpatial
+        property real snapStiffness: 400
+        property real maxFlickPagesPerSecond: 9
+        property real decelerationPagesPerSecondSquared: 10
+        property real wheelLineHeight: 16
+        property int wheelSettleDelay: 100
     }
 
     readonly property QtObject card: QtObject {
@@ -961,31 +966,32 @@ QtObject {
         property real minimumWidth: 112
         property real maximumWidth: 280
         property real edge: 8
-        property real offset: 4
+        property real verticalMargin: 48
+        property real verticalPadding: 8
         property real padding: 4
+        property real supportingInset: 2
         property real groupPadding: 2
-        property real groupSpacing: 4
-        property real gap: 2
-        property real radius: 16
-        property real groupRadius: 16
-        property real inactiveRadius: 8
-        property real activeRadius: radius
+        property real groupSpacing: 2
+        property real groupLabelHeight: 32
+        property real groupLabelEndPadding: 4
+        property real groupRadius: root.shapes.large
+        property real inactiveRadius: root.shapes.small
         property real disabledOpacity: 0.38
-        property real innerRadius: 4
-        property real itemRadius: 12
-        property real selectedRadius: 12
+        property real innerRadius: root.shapes.extraSmall
+        property real itemRadius: root.shapes.medium
+        property real selectedRadius: root.shapes.medium
         property real focusThickness: 3
+        property real focusInset: 2
+        property color focusColor: Theme.colors.secondary
         property real itemHeight: 44
         property real targetHeight: 48
         property real iconSize: 20
+        property real classicIconSize: 24
         property real spacing: 8
-        property real horizontalPadding: 16
-        property real verticalPadding: 8
+        property real horizontalPadding: 12
+        property real itemVerticalPadding: 12
         property real scrollWidth: 4
-        property real shadowBlur: 6
-        property real shadowOffset: 2
-        property real shadowOpacity: 0.22
-        property int hoverDelay: 200
+        property color scrollColor: Theme.colors.outline
         property QtObject label: Typography.labelLarge
         property QtObject supporting: Typography.bodyMedium
         property QtObject trailing: Typography.labelLarge

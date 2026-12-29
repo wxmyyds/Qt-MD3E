@@ -132,6 +132,81 @@ Rectangle {
             compare(c.state.currentItem, 2);
         }
 
+        function test_longDragAndRelease_data() {
+            return [{ tag: "light" }, { tag: "dark", rtl: true }];
+        }
+        function test_longDragAndRelease(data) {
+            Theme.setThemeMode(data.tag);
+            const c = createTemporaryObject(multiBrowseFactory, scene, { preferredItemWidth: 120, itemSpacing: 8 });
+            c.state.itemCount = 60;
+            c.LayoutMirroring.enabled = !!data.rtl;
+            wait(40);
+            const start = data.rtl ? 16 : 404, direction = data.rtl ? 1 : -1;
+            mousePress(c, start, 96, Qt.LeftButton);
+            for (let i = 1; i <= 18; ++i)
+                mouseMove(c, start + direction * i * 20, 96, 12, Qt.LeftButton);
+            verify(c.state.isScrollInProgress);
+            fuzzyCompare(c._scrollOffset, 360, 1);
+            const atRelease = c.state.currentItem;
+            verify(atRelease >= 2);
+            mouseRelease(c, start + direction * 360, 96, Qt.LeftButton, Qt.NoModifier, 160);
+            tryCompare(c.state, "isScrollInProgress", false);
+            compare(c.state.currentItem, atRelease);
+            fuzzyCompare(c.state.currentItemOffsetFraction, 0, 0.001);
+
+            c.state.scrollToItem(0);
+            mouseDrag(c, start, 96, direction * 320, 0, Qt.LeftButton);
+            tryCompare(c.state, "isScrollInProgress", false);
+            verify(c.state.currentItem >= 2 && c.state.currentItem <= 3);
+        }
+
+        function test_wheelBurstAndEndPositions() {
+            const c = createTemporaryObject(multiBrowseFactory, scene, { itemSpacing: 8, preferredItemWidth: 132 });
+            c.state.itemCount = 60;
+            wait(30);
+            verify(c._arrangement.largeCount > 1);
+            for (let i = 0; i < 5; ++i)
+                mouseWheel(c, 120, 90, 0, -120, Qt.NoButton, Qt.NoModifier, 4);
+            tryCompare(c.state, "isScrollInProgress", false);
+            compare(c.state.currentItem, 5);
+            mouseWheel(c, 120, 90, 0, 240, Qt.NoButton);
+            tryCompare(c.state, "isScrollInProgress", false);
+            compare(c.state.currentItem, 3);
+            c.state.scrollToItem(58);
+            const before = c._itemMetrics(59);
+            const previousOffset = c._scrollOffset;
+            mouseWheel(c, 120, 90, 0, -120, Qt.NoButton);
+            tryCompare(c.state, "isScrollInProgress", false);
+            compare(c.state.currentItem, 59);
+            verify(c._scrollOffset > previousOffset);
+            const last = c._itemMetrics(59);
+            verify(last.visibleWidth > before.visibleWidth);
+            fuzzyCompare(last.x + last.visibleWidth, c.width, 0.01);
+            fuzzyCompare(c._maxScroll, 60 * c._step - c.itemSpacing - c.width, 0.01);
+            verify(!findChild(c, "tile-0"));
+        }
+
+        function test_slowDragThresholdAndFreeScroll() {
+            const c = createTemporaryObject(multiBrowseFactory, scene);
+            wait(20);
+            function slowDrag() {
+                mousePress(c, 300, 80, Qt.LeftButton);
+                for (let i = 1; i <= 6; ++i) mouseMove(c, 300 - i * 10, 80, 20, Qt.LeftButton);
+                mouseRelease(c, 240, 80, Qt.LeftButton, Qt.NoModifier, 180);
+                tryCompare(c.state, "isScrollInProgress", false);
+            }
+            slowDrag();
+            compare(c._scrollOffset, 0);
+            c.flingBehavior = M.CarouselDefaults.noSnapFlingBehavior;
+            slowDrag();
+            fuzzyCompare(c._scrollOffset, 60, 1);
+            c.state.animateScrollToItem(6);
+            tryVerify(() => c.state.isScrollInProgress);
+            c.state.scrollToItem(1);
+            compare(c.state.currentItem, 1);
+            verify(!c.state.isScrollInProgress);
+        }
+
         function test_uncontainedAndCenteredHero() {
             const uc = createTemporaryObject(uncontainedFactory, scene);
             wait(10);

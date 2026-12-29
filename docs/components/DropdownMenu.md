@@ -2,18 +2,14 @@
 
 [Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [QML 源码](../../src/components/DropdownMenu/DropdownMenu.qml) · [示例场景](../../tools/screenshots/Menu/DropdownMenu.qml)
 
-锚定父项的菜单容器。`expanded` 由宿主控制，`onDismissRequest` 请求关闭。直接放入菜单项；需要分组时使用 `DropdownMenuPopup`。
+传统菜单，父 `Item` 是定位锚点。默认内容插槽直接接收菜单项、分隔线或 `Repeater`。触发控件放在菜单外。
+
+- 必填：`expanded: bool`、`onDismissRequest: () => void`。点选菜单项后是否关闭由宿主决定。
+- `offset: point`：默认 `Qt.point(0, 0)`，在 RTL 下水平偏移反向。
+- `scrollState: QtObject`：可读写 `value`，默认对象提供只读 `maxValue`、`isScrollInProgress`。超高内容在弹窗内滚动。
+- `properties`：默认 `MenuDefaults.defaultMenuProperties`，控制 `focusable`、`dismissOnBackPress`、`dismissOnClickOutside`。
+- `shape`、`containerColor`、`tonalElevation`、`shadowElevation` 默认取 [MenuDefaults](MenuDefaults.md) 的同名值。`border` 默认为 `null`，可传 `{ width, color }`。
+
+需要分组时使用 [DropdownMenuPopup](DropdownMenuPopup.md)。
 
 ![Menu · DropdownMenu 的使用场景](../screenshots/Menu/DropdownMenu.png)
-
-**必填** · `bool`：`expanded`
-
-**默认插槽** · `content`
-
-**属性**
-
-- `var`：`onDismissRequest`
-- `point`：`offset`
-- `real`：`shape`、`tonalElevation`、`shadowElevation`
-- `color`：`containerColor`
-- `QtObject`：`properties`

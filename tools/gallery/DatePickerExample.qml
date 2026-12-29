@@ -91,6 +91,8 @@ ColumnLayout {
         M.DatePicker {
             objectName: "currentDatePicker"
             LayoutMirroring.enabled: example.settings.rtl
+            colors: example.docked ? M.DatePickerDefaults.colors({ containerColor: "transparent" })
+                                   : M.DatePickerDefaults.colors()
             state: M.DatePickerState {
                 initialSelectedDateMillis: example.startDate
                 initialDisplayMode: example.input ? M.DisplayMode.Input : M.DisplayMode.Picker
@@ -126,7 +128,7 @@ ColumnLayout {
         padding: 0
         focus: true
         onOpened: pages.contentY = 0
-        background: Rectangle { radius: M.DatePickerDefaults.shape; color: Theme.colors.surfaceContainerHigh }
+        background: Rectangle { radius: Appearance.datePicker.dockedRadius; color: Theme.colors.surfaceContainerHigh }
         contentItem: ColumnLayout {
             spacing: 0
             Flickable {

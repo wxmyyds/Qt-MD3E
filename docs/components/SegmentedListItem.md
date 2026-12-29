@@ -6,4 +6,4 @@
 
 ![分段列表项](../screenshots/List/Variants.png)
 
-它支持与 [ListItem](ListItem.md) 相同的 `content`、前后插槽、`onClick`、`selected`、`checked` 和回调属性。父布局负责以 `ListItemDefaults.segmentedGap`（2 dp）分隔条目。
+它支持与 [ListItem](ListItem.md) 相同的 `content`、前后插槽、`onClick`、`selected`、`checked` 和回调属性。父布局负责以 `ListItemDefaults.segmentedGap`（2 dp）分隔条目。[展开分组](List.md#展开与收起)时，父项和每个子项都是独立条目，按组内位置和数量调用 `segmentedShapes(index, count)`。

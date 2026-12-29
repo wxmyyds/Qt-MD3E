@@ -49,6 +49,48 @@ Item {
             tryCompare(panel, "opened", false);
         }
 
+        function test_panelCorners_data() {
+            return [{ tag: "light" }, { tag: "dark" }];
+        }
+        function test_panelCorners(data) {
+            Theme.setThemeMode(data.tag);
+            function check(picker, radius) {
+                tryVerify(() => picker.width > 0 && picker.height > 0);
+                waitForRendering(picker);
+                const origin = picker.mapToItem(scene, 0, 0);
+                const image = grabImage(scene);
+                const pixel = (x, y) => image.pixel(Math.round(origin.x + x), Math.round(origin.y + y));
+                const fill = Theme.colors.surfaceContainerHigh;
+                compare(pixel(picker.width / 2, 2), fill);
+                for (const x of [2, picker.width - 3]) {
+                    verify(!Qt.colorEqual(pixel(x, 2), fill), "Missing top corner at x=" + x);
+                    compare(pixel(x, radius + 2), fill);
+                }
+            }
+            choose("docked");
+            mouseClick(get("dateOpen"));
+            const panel = get("datePanel");
+            tryCompare(panel, "opened", true);
+            compare(panel.background.radius, Appearance.datePicker.dockedRadius);
+            check(overlay("currentDatePicker"), Appearance.datePicker.dockedRadius);
+            panel.close();
+            tryCompare(panel, "opened", false);
+            for (const variant of ["modal", "input"]) {
+                choose(variant);
+                for (const range of [false, true]) {
+                    if (get("date-range").checked !== range) choose("range");
+                    const picker = openModal();
+                    compare(picker instanceof M.DateRangePicker, range);
+                    compare(picker.state.displayMode, variant === "input" ? M.DisplayMode.Input : M.DisplayMode.Picker);
+                    check(picker, M.DatePickerDefaults.shape);
+                    get("datePickerDialog").close();
+                    tryCompare(get("datePickerDialog"), "opened", false);
+                }
+            }
+            choose("range");
+            choose("docked");
+        }
+
         function test_preview() {
             compare(get("pageHeading").text, "Date pickers 日期选择器");
             const field = get("dateField"), result = get("dateResult");

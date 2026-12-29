@@ -35,6 +35,9 @@ Item {
             control("chip-compactMenu").click();
             mouseClick(chip, 5, 24);
             tryVerify(() => popup.opened);
+            const category = findChild(win, "chipMenuItem-1");
+            verify(category.selected);
+            compare(findChild(category, "menuItemLeading").item.text, "check");
             keyClick(Qt.Key_Escape);
             tryVerify(() => !popup.visible && !menu.expanded);
             control("chip-checked").click();

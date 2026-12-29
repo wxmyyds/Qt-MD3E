@@ -33,33 +33,30 @@ ColumnLayout {
         implicitHeight: 280
         radius: Appearance.rounding.large
         color: Theme.colors.surfaceBright
-        Item {
-            id: anchor
+        LayoutMirroring.enabled: root.settings.rtl
+        LayoutMirroring.childrenInherit: true
+        M.Button {
+            id: trigger
+            objectName: "menuTrigger"
             anchors.horizontalCenter: parent.horizontalCenter
             y: 24
-            width: trigger.width
-            height: trigger.height
-            LayoutMirroring.enabled: root.settings.rtl
-            LayoutMirroring.childrenInherit: true
-            M.Button {
-                id: trigger
-                objectName: "menuTrigger"
-                onClick: () => { menu.offset = Qt.point(0, 4); root.open = true; }
-                Keys.onDownPressed: onClick()
-                Keys.onUpPressed: onClick()
-                Text { text: root.settings.example.title }
-                MaterialSymbol { text: "arrow_drop_down" }
-            }
-            ExampleMenu {
-                id: menu
-                objectName: "currentMenu"
-                expanded: root.open
-                entries: root.settings.example.items
-                mode: root.settings.example.mode
-                vibrant: root.settings.variant === "vibrant"
-                onDismissRequest: () => root.open = false
-                onPicked: label => status.text = "最近操作 · " + label
-            }
+            onClick: () => { menu.parent = trigger; root.open = true; }
+            Keys.onDownPressed: onClick()
+            Keys.onUpPressed: onClick()
+            Text { text: root.settings.example.title }
+            MaterialSymbol { text: "arrow_drop_down" }
+        }
+        Item { id: contextAnchor }
+        ExampleMenu {
+            id: menu
+            objectName: "currentMenu"
+            parent: trigger
+            expanded: root.open
+            entries: root.settings.example.items
+            mode: root.settings.example.mode
+            vibrant: root.settings.variant === "vibrant"
+            onDismissRequest: () => root.open = false
+            onPicked: label => status.text = "最近操作 · " + label
         }
         Text {
             anchors.centerIn: parent
@@ -70,8 +67,9 @@ ColumnLayout {
         TapHandler {
             acceptedButtons: Qt.RightButton
             onTapped: point => {
-                const pos = area.mapToItem(anchor, point.position);
-                menu.offset = Qt.point(root.settings.rtl ? anchor.width - pos.x : pos.x, pos.y - anchor.height);
+                contextAnchor.x = point.position.x;
+                contextAnchor.y = point.position.y;
+                menu.parent = contextAnchor;
                 root.open = true;
             }
         }

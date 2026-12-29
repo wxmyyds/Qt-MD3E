@@ -7,16 +7,18 @@ Item {
     height: 440
     property int settleMs: 700
 
+    Item { id: anchor; x: 126; y: 140 }
     M.DropdownMenu {
         id: menu
+        parent: anchor
         expanded: true
-        offset: Qt.point(120, 80)
+        onDismissRequest: () => menu.expanded = false
 
         M.DropdownMenuItem {
             onClick: () => menu.expanded = false
             text: Component { Text { text: qsTr("Open") } }
             leadingIcon: Component { MaterialSymbol { text: "folder_open" } }
-            trailingContent: Component { M.MenuDefaults.DropdownMenuItemTrailingLabel { text: "Ctrl+O" } }
+            trailingIcon: M.MenuDefaults.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+O" } }
         }
         M.DropdownMenuItem {
             onClick: () => menu.expanded = false

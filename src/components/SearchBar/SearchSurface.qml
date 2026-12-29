@@ -14,7 +14,10 @@ Rectangle {
     }
     SurfaceShadow {
         targetElevation: surface.shadowElevation
-        leftCorner: surface.topLeftRadius
+        topLeftCorner: surface.topLeftRadius
+        topRightCorner: surface.topRightRadius
+        bottomLeftCorner: surface.bottomLeftRadius
+        bottomRightCorner: surface.bottomRightRadius
         tint: surface.shadowColor
     }
 }

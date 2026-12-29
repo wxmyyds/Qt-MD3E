@@ -159,6 +159,32 @@ Item {
             compare(rp.state.selectedEndDateMillis, Date.UTC(2024, 1, 22));
         }
 
+        function test_dialogSurface_data() { return [{tag: "light"}, {tag: "dark"}]; }
+        function test_dialogSurface(data) {
+            Theme.setThemeMode(data.tag);
+            const dlg = createTemporaryObject(dialogFactory, scene);
+            dlg.open();
+            tryCompare(dlg, "opened", true);
+            const panel = get(win.contentItem, "datePickerContainer");
+            function checkCorners(rounded, fill) {
+                waitForRendering(panel.parent);
+                const image = grabImage(win.contentItem);
+                const origin = panel.mapToItem(win.contentItem, 0, 0);
+                const pixel = (x, y) => image.pixel(Math.round(origin.x + x), Math.round(origin.y + y));
+                compare(pixel(panel.width / 2, 2), fill);
+                for (const x of [2, panel.width - 3])
+                    compare(Qt.colorEqual(pixel(x, 2), fill), !rounded);
+            }
+            checkCorners(true, Theme.colors.surfaceContainerHigh);
+            dlg.shape = 0;
+            checkCorners(false, Theme.colors.surfaceContainerHigh);
+            dlg.shape = 36;
+            panel.parent.colors.containerColor = Theme.colors.primaryContainer;
+            checkCorners(true, Theme.colors.primaryContainer);
+            dlg.close();
+            tryCompare(dlg, "opened", false);
+        }
+
         function test_datePickerDialog() {
             const dlg = createTemporaryObject(dialogFactory, scene);
             dlg.visibleInOverlay = true;

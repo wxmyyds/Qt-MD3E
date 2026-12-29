@@ -80,9 +80,11 @@ M.DatePickerDialog {
 
 `confirmButton` 必填，`dismissButton` 可选，内容使用默认插槽放置 `DatePicker` 或 `DateRangePicker`。`open()`/`close()` 控制弹层；也可绑定 `visibleInOverlay`，`opened` 只读表示弹层是否打开。确认按钮由调用方关闭并读取状态；`onDismissRequest` 只在弹层自身因 Esc、点击外部或关闭策略关闭时触发。
 
-`properties` 是 Qt 对 `DialogProperties` 的适配对象，支持 `dismissOnBackPress` 和 `dismissOnClickOutside`。`shape` 默认 28dp，`tonalElevation` 默认 0，模态遮罩使用主题 `scrim` 角色。这里采用 Qt 的 `visibleInOverlay` 而不是覆盖 `Item.state`，这是为避免与 Qt Quick 状态机冲突的适配差异。
+`properties` 是 Qt 对 `DialogProperties` 的适配对象，支持 `dismissOnBackPress` 和 `dismissOnClickOutside`。`shape` 默认 28dp，`tonalElevation` 默认 0，模态遮罩使用主题 `scrim` 角色。单日、范围和输入模式共用对话框的圆角表面。面板指定独立背景色时，顶部两角仍跟随对话框的 `shape`。这里采用 Qt 的 `visibleInOverlay` 而不是覆盖 `Item.state`，这是为避免与 Qt Quick 状态机冲突的适配差异。
 
 ## 尺寸、状态与无障碍
+
+内嵌面板不强制宿主形状。停靠形态由宿主的 `Popup` 提供 `surfaceContainerHigh` 背景和 `Appearance.datePicker.dockedRadius`（默认 16dp）圆角，内部 `DatePicker` 指定 `colors: M.DatePickerDefaults.colors({ containerColor: "transparent" })`，让面板滚动时仍保留弹窗轮廓。
 
 默认面板宽 360dp；头部单日 120dp、范围 128dp，日期单元格热区 48dp，选中指示器为 40dp 圆形。容器、选中、范围、今日和禁用状态均由 `DatePickerColors` 控制；组件不额外为日期选择器创建一套私有输入框，而是复用库内 `OutlinedTextField`。
 

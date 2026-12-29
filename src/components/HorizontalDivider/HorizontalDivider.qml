@@ -8,6 +8,8 @@ Item {
 
     implicitWidth: parent ? parent.width : 0
     implicitHeight: line.weight
+    // Fill the allocated width without feeding the previous width back into intrinsic measurement.
+    Layout.preferredWidth: 0
     Layout.fillWidth: true
     Accessible.ignored: true
 

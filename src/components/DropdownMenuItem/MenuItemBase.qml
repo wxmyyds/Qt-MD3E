@@ -10,114 +10,104 @@ FocusScope {
 
     required property Component text
     property Component leadingIcon: null
-    property Component activeLeadingIcon: null
-    property Component trailingIcon: null
     property Component trailingContent: null
     property Component supportingText: null
-    property var contentPadding: _expressive
-        ? MenuDefaults.dropdownMenuSelectableItemContentPadding
-        : MenuDefaults.dropdownMenuItemContentPadding
+    property var horizontalArrangement: MenuDefaults.dropdownMenuItemHorizontalArrangement
+    property var contentPadding: _expressive ? MenuDefaults.dropdownMenuSelectableItemContentPadding
+                                             : MenuDefaults.dropdownMenuItemContentPadding
     property QtObject interactionSource: null
 
-    property bool _expressive: false
-    property bool _checkableMode: false
-    property bool _selectableMode: false
+    readonly property bool _isMenuItem: true
+    readonly property alias _input: input
+    property bool _expressive: true
+    required property int _role
+    required property var _shapeSpec
+    required property QtObject _colors
+    required property var _activateFn
     property bool _selectedState: false
-    property var _activateFn: null
-    property var _shapeSpec: 0
-    property MenuItemColors _classicColors: null
-    property SelectableMenuItemColors _selectableColors: null
-
+    property Component _activeLeadingIcon: null
+    property Component _trailing: trailingContent
+    readonly property bool _choice: _role === Accessible.CheckBox || _role === Accessible.RadioButton
+    readonly property bool _hasSupporting: _expressive && supportingText !== null
+    readonly property bool _hasLeading: leadingIcon !== null || _activeLeadingIcon !== null
+    readonly property bool _reveal: !leadingIcon && _activeLeadingIcon !== null
+    readonly property bool _rtl: LayoutMirroring.enabled
+    readonly property QtObject _spec: Appearance.menu
+    readonly property bool _available: enabled && visible
     readonly property alias hovered: input.hovered
     readonly property alias down: input.down
     readonly property alias visualFocus: input.visualFocus
 
-    readonly property bool _rtl: LayoutMirroring.enabled
-    readonly property Component _effTrailing: trailingContent ? trailingContent : trailingIcon
-    readonly property Component _effLeading: (_selectedState && activeLeadingIcon)
-        ? activeLeadingIcon
-        : (_selectedState && (_checkableMode || _selectableMode) && !leadingIcon ? defaultCheckIcon : leadingIcon)
+    // Disabled wins even on a checked/selected item. Supporting text shares
+    // the label's content color, not that of the trailing slot.
+    readonly property color _containerColor: !_expressive ? "transparent" : !enabled
+        ? _colors.disabledContainerColor : _selectedState ? _colors.selectedContainerColor : _colors.containerColor
+    readonly property color _textColor: !enabled ? _colors.disabledTextColor
+        : _selectedState ? _colors.selectedTextColor : _colors.textColor
+    readonly property color _leadingColor: !enabled ? _colors.disabledLeadingIconColor
+        : _selectedState ? _colors.selectedLeadingIconColor : _colors.leadingIconColor
+    readonly property color _trailingColor: !_choice ? (enabled ? _colors.trailingIconColor : _colors.disabledTrailingIconColor)
+        : !enabled ? _colors.disabledTrailingContentColor : _selectedState ? _colors.selectedTrailingContentColor : _colors.trailingContentColor
 
-    readonly property color _containerColor: _selectableColors
-        ? _selectableColors.resolveContainer(enabled, _selectedState)
-        : "transparent"
-    readonly property color _textColor: _selectableColors
-        ? _selectableColors.resolveText(enabled, _selectedState)
-        : (_classicColors ? _classicColors.resolveText(enabled) : Theme.colors.onSurface)
-    readonly property color _leadingColor: _selectableColors
-        ? _selectableColors.resolveLeading(enabled, _selectedState)
-        : (_classicColors ? _classicColors.resolveLeading(enabled) : Theme.colors.onSurfaceVariant)
-    readonly property color _trailingColor: _selectableColors
-        ? _selectableColors.resolveTrailing(enabled, _selectedState)
-        : (_classicColors ? _classicColors.resolveTrailing(enabled) : Theme.colors.onSurfaceVariant)
-
-    readonly property real _padStart: contentPadding?.start ?? 12
-    readonly property real _padEnd: contentPadding?.end ?? 12
-    readonly property real _padTop: contentPadding?.top ?? (_expressive ? 12 : 0)
-    readonly property real _padBot: contentPadding?.bottom ?? (_expressive ? 12 : 0)
-    readonly property real _gap: 12
+    readonly property real _padStart: contentPadding.start ?? 0
+    readonly property real _padEnd: contentPadding.end ?? 0
+    readonly property real _padTop: contentPadding.top ?? 0
+    readonly property real _padBottom: contentPadding.bottom ?? 0
+    readonly property real _outerX: _expressive ? _spec.padding : 0
+    readonly property real _outerY: _hasSupporting ? _spec.supportingInset : 0
+    readonly property real _gap: typeof horizontalArrangement === "number" ? horizontalArrangement
+        : (horizontalArrangement.spacing ?? _spec.spacing)
+    readonly property real _startGap: !_hasLeading ? 0 : !_expressive ? _spec.horizontalPadding
+        : (horizontalArrangement.leadingSpacing ?? _gap)
+    readonly property real _endGap: !_trailing ? 0 : !_expressive ? _spec.horizontalPadding
+        : (horizontalArrangement.trailingSpacing ?? _gap)
+    readonly property real _leadingSize: _expressive ? MenuDefaults.leadingIconSize : _spec.classicIconSize
+    readonly property real _trailingSize: _expressive ? MenuDefaults.trailingIconSize : _spec.classicIconSize
+    // Intrinsic measurement must not depend on the width assigned by the menu.
+    readonly property real _naturalText: Math.max(textSlot.implicitWidth, supportingSlot.implicitWidth)
+    readonly property real _naturalTrailing: _trailing
+        ? Math.max(_trailingSize, trailingSlot.item?.implicitWidth || trailingSlot.width) : 0
+    readonly property real _surfaceHeight: Math.max(_expressive ? _spec.itemHeight : _spec.targetHeight,
+        _padTop + Math.max(leadingBox.height, labels.height, trailingSlot.height) + _padBottom)
+    // Compose applies sizeIn to the row, inside the Expressive surface's horizontal inset.
+    implicitWidth: 2 * _outerX + Math.min(_spec.maximumWidth, Math.max(_spec.minimumWidth, Math.ceil(
+        _padStart + leadingBox.width + _startGap + _naturalText + _endGap + _naturalTrailing + _padEnd)))
+    implicitHeight: Math.ceil(2 * _outerY + Math.max(_spec.targetHeight, _surfaceHeight))
+    Layout.fillWidth: true
+    Layout.minimumHeight: implicitHeight
+    LayoutMirroring.childrenInherit: true
+    Accessible.ignored: true
 
     property bool _ready: false
     Component.onCompleted: _ready = true
-
-    function _corner(spec, key, fallbackKey) {
-        const limit = Math.min(width, height) / 2;
-        if (typeof spec === "number") return Math.max(0, Math.min(spec, limit));
-        if (spec && typeof spec === "object") {
-            let v = spec[key];
-            if (v === undefined && fallbackKey) v = spec[fallbackKey];
-            return Math.max(0, Math.min(v ?? 0, limit));
-        }
-        return 0;
+    function _corner(key) {
+        const value = typeof _shapeSpec === "number" ? _shapeSpec : _shapeSpec[key];
+        return Math.max(0, Math.min(value ?? 0, surface.width / 2, surface.height / 2));
     }
-
-    property real _tl: _corner(_shapeSpec, _rtl ? "topEnd" : "topStart", "topLeft")
-    property real _tr: _corner(_shapeSpec, _rtl ? "topStart" : "topEnd", "topRight")
-    property real _br: _corner(_shapeSpec, _rtl ? "bottomStart" : "bottomEnd", "bottomRight")
-    property real _bl: _corner(_shapeSpec, _rtl ? "bottomEnd" : "bottomStart", "bottomLeft")
-
-    component CornerAnim: NumberAnimation {
-        duration: Appearance.fastSpatial.duration
+    component Spatial: NumberAnimation {
+        duration: Appearance.menu.motion.duration
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Appearance.fastSpatial.curve
+        easing.bezierCurve: Appearance.menu.motion.curve
     }
-    Behavior on _tl { enabled: root._ready; CornerAnim {} }
-    Behavior on _tr { enabled: root._ready; CornerAnim {} }
-    Behavior on _br { enabled: root._ready; CornerAnim {} }
-    Behavior on _bl { enabled: root._ready; CornerAnim {} }
-
-    implicitWidth: Math.min(280, Math.max(112, Math.ceil(
-        _padStart
-        + (_effLeading ? 20 + _gap : 0)
-        + Math.max(textSlot.implicitWidth, supportingSlot.implicitWidth)
-        + (_effTrailing ? _gap + trailingSlot.implicitWidth : 0)
-        + _padEnd
-    )))
-    implicitHeight: Math.max(48, Math.ceil(_padTop + Math.max(20, textCol.implicitHeight) + _padBot))
-    Layout.fillWidth: true
-    Accessible.ignored: true
-
-    Component {
-        id: defaultCheckIcon
-        MaterialSymbol { text: "check"; iconSize: 20 }
+    component Effects: NumberAnimation {
+        duration: Appearance.menu.effectsMotion.duration
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Appearance.menu.effectsMotion.curve
     }
-
-    function _styleSlot(item, colorFn, styleObj, defaultIconSz) {
-        if (!item) return;
-        if (!(item instanceof T.Control)) item.Accessible.ignored = true;
-        if (item instanceof MaterialSymbol) {
-            if (Qt.colorEqual(item.color, "#000000"))
-                item.color = Qt.binding(colorFn);
-            if (defaultIconSz > 0 && item.iconSize === 22)
-                item.iconSize = defaultIconSz;
-        } else if (item instanceof Text) {
-            if (Qt.colorEqual(item.color, "#000000"))
-                item.color = Qt.binding(colorFn);
-            item.font.family = Qt.binding(() => styleObj.family);
-            item.font.pixelSize = Qt.binding(() => styleObj.pixelSize);
-            item.font.weight = Qt.binding(() => styleObj.weight);
-            item.font.letterSpacing = Qt.binding(() => styleObj.letterSpacing);
-            item.elide = Text.ElideRight;
+    component Slot: Loader {
+        id: slot
+        required property color contentColor
+        property QtObject textStyle: Appearance.menu.label
+        property real iconSize: 0
+        visible: active
+        onLoaded: {
+            if (item instanceof Text) {
+                MenuDefaults._styleText(item, slot);
+            } else if (item instanceof MaterialSymbol) {
+                item.Accessible.ignored = true;
+                if (Qt.colorEqual(item.color, "black")) item.color = Qt.binding(() => slot.contentColor);
+                if (iconSize > 0 && item.iconSize === 22) item.iconSize = Qt.binding(() => slot.iconSize);
+            }
         }
     }
 
@@ -126,28 +116,36 @@ FocusScope {
         objectName: "menuItemInput"
         anchors.fill: parent
         focus: true
-        enabled: root.enabled
-        hoverEnabled: true
+        hoverEnabled: root._available
         focusPolicy: Qt.StrongFocus
-        Accessible.role: root._checkableMode ? Accessible.CheckBox : (root._selectableMode ? Accessible.RadioButton : Accessible.MenuItem)
-        Accessible.checkable: root._checkableMode || root._selectableMode
+        // Keep the whole 48dp target interactive around the 44dp surface.
+        leftInset: root._outerX
+        rightInset: root._outerX
+        topInset: root._outerY + Math.max(0, (root._spec.targetHeight - root._surfaceHeight) / 2)
+        bottomInset: topInset
+        leftPadding: leftInset + (root._rtl ? root._padEnd : root._padStart)
+        rightPadding: rightInset + (root._rtl ? root._padStart : root._padEnd)
+        topPadding: topInset + root._padTop
+        bottomPadding: bottomInset + root._padBottom
+        Accessible.role: root._role
+        Accessible.checkable: root._choice
         Accessible.checked: root._selectedState
+        Accessible.selected: root._role === Accessible.RadioButton && root._selectedState
         Accessible.name: root.Accessible.name || (textSlot.item instanceof Text ? textSlot.item.text : "")
+        Accessible.description: root.Accessible.description || [
+            supportingSlot.item instanceof Text ? supportingSlot.item.text : "",
+            trailingSlot.item instanceof Text ? trailingSlot.item.text : trailingSlot.item?._description
+        ].filter(Boolean).join(", ")
 
-        HoverHandler { enabled: root.enabled; cursorShape: Qt.PointingHandCursor }
+        HoverHandler { enabled: root._available; cursorShape: Qt.PointingHandCursor }
         PointHandler {
-            enabled: root.enabled
+            enabled: root._available
             onActiveChanged: if (active) input.focusReason = Qt.MouseFocusReason
         }
-
-        onClicked: {
-            if (typeof root._activateFn === "function")
-                root._activateFn();
-        }
-        onPressed: itemRipple.startAt(pressX, pressY)
+        onClicked: if (root._available && typeof root._activateFn === "function") root._activateFn()
+        onPressed: itemRipple.startAt(pressX - surface.x, pressY - surface.y)
         onReleased: itemRipple.finish()
         onCanceled: itemRipple.clear()
-
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                 input.focusReason = Qt.TabFocusReason;
@@ -156,125 +154,142 @@ FocusScope {
             if (!event.isAutoRepeat) input.click();
         }
 
-        Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: root.enabled && input.hovered }
-        Binding { target: root.interactionSource; when: !!target; property: "focused"; value: root.enabled && input.visualFocus }
-        Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: root.enabled && input.down }
+        Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: root._available && input.hovered }
+        Binding { target: root.interactionSource; when: !!target; property: "focused"; value: root._available && input.visualFocus }
+        Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: root._available && input.down }
 
         background: Rectangle {
+            id: surface
             objectName: "menuItemSurface"
             color: root._containerColor
-            topLeftRadius: root._tl
-            topRightRadius: root._tr
-            bottomRightRadius: root._br
-            bottomLeftRadius: root._bl
+            topLeftRadius: root._corner(root._rtl ? "topEnd" : "topStart")
+            topRightRadius: root._corner(root._rtl ? "topStart" : "topEnd")
+            bottomRightRadius: root._corner(root._rtl ? "bottomStart" : "bottomEnd")
+            bottomLeftRadius: root._corner(root._rtl ? "bottomEnd" : "bottomStart")
+            Behavior on topLeftRadius { enabled: root._ready && root.visible; Spatial {} }
+            Behavior on topRightRadius { enabled: root._ready && root.visible; Spatial {} }
+            Behavior on bottomRightRadius { enabled: root._ready && root.visible; Spatial {} }
+            Behavior on bottomLeftRadius { enabled: root._ready && root.visible; Spatial {} }
+            Behavior on color {
+                enabled: root._ready && root.visible
+                ColorAnimation {
+                    duration: Appearance.menu.effectsMotion.duration
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.menu.effectsMotion.curve
+                }
+            }
 
             StateLayer {
                 objectName: "menuItemState"
                 anchors.fill: parent
-                topLeftRadius: parent.topLeftRadius
-                topRightRadius: parent.topRightRadius
-                bottomRightRadius: parent.bottomRightRadius
-                bottomLeftRadius: parent.bottomLeftRadius
-                hovered: root.enabled && input.hovered
-                focused: root.enabled && input.visualFocus
+                enabled: root._available
+                topLeftRadius: surface.topLeftRadius
+                topRightRadius: surface.topRightRadius
+                bottomRightRadius: surface.bottomRightRadius
+                bottomLeftRadius: surface.bottomLeftRadius
+                hovered: input.hovered
+                focused: input.visualFocus
                 color: root._textColor
             }
-
             RippleEffect {
                 id: itemRipple
                 objectName: "menuItemRipple"
                 anchors.fill: parent
-                enabled: root.enabled && root.visible
-                topLeftRadius: parent.topLeftRadius
-                topRightRadius: parent.topRightRadius
-                bottomRightRadius: parent.bottomRightRadius
-                bottomLeftRadius: parent.bottomLeftRadius
+                enabled: root._available
+                topLeftRadius: surface.topLeftRadius
+                topRightRadius: surface.topRightRadius
+                bottomRightRadius: surface.bottomRightRadius
+                bottomLeftRadius: surface.bottomLeftRadius
                 color: root._textColor
             }
-
             Rectangle {
                 objectName: "menuItemFocus"
-                visible: root.enabled && input.visualFocus
+                visible: root._available && input.visualFocus
                 anchors.fill: parent
-                anchors.margins: 2
-                topLeftRadius: Math.max(0, parent.topLeftRadius - 2)
-                topRightRadius: Math.max(0, parent.topRightRadius - 2)
-                bottomRightRadius: Math.max(0, parent.bottomRightRadius - 2)
-                bottomLeftRadius: Math.max(0, parent.bottomLeftRadius - 2)
+                anchors.margins: root._spec.focusInset
+                topLeftRadius: Math.max(0, surface.topLeftRadius - anchors.margins)
+                topRightRadius: Math.max(0, surface.topRightRadius - anchors.margins)
+                bottomRightRadius: Math.max(0, surface.bottomRightRadius - anchors.margins)
+                bottomLeftRadius: Math.max(0, surface.bottomLeftRadius - anchors.margins)
                 color: "transparent"
-                border.width: Appearance.menu.focusThickness
-                border.color: Theme.colors.secondary
+                border.width: root._spec.focusThickness
+                border.color: root._spec.focusColor
             }
         }
 
         contentItem: Item {
-            LayoutMirroring.enabled: root._rtl
-            LayoutMirroring.childrenInherit: true
+            id: row
+            readonly property real freeWidth: Math.max(0, width - leadingBox.width - root._startGap - root._endGap)
+            readonly property real trailingWidth: Math.min(root._naturalTrailing,
+                freeWidth - Math.min(root._naturalText, freeWidth / 2))
 
-            Loader {
-                id: leadingSlot
-                objectName: "menuItemLeading"
-                active: root._effLeading !== null
-                visible: active
-                width: 20
-                height: 20
-                anchors.left: parent.left
-                anchors.leftMargin: root._padStart
+            Item {
+                id: leadingBox
+                // Only the selected-only icon expands. Two supplied icons swap
+                // in place; with neither supplied there is no placeholder.
+                property real expansion: root._reveal && !root._selectedState ? 0 : 1
+                readonly property real fullWidth: Math.max(root._leadingSize, leadingSlot.width)
+                x: root._rtl ? row.width - width : 0
+                width: root._hasLeading ? Math.max(0, expansion * fullWidth) : 0
+                height: leadingSlot.height
                 anchors.verticalCenter: parent.verticalCenter
-                sourceComponent: root._effLeading
-                readonly property color contentColor: root._leadingColor
-                onLoaded: root._styleSlot(item, () => root._leadingColor, Typography.labelLarge, 20)
+                clip: root._reveal
+                Behavior on expansion { enabled: root._ready && root.visible && root._reveal; Spatial {} }
+
+                Slot {
+                    id: leadingSlot
+                    objectName: "menuItemLeading"
+                    x: (leadingBox.fullWidth - width) / 2 + (root._rtl ? 0 : leadingBox.width - leadingBox.fullWidth)
+                    active: root._hasLeading && (!root._reveal || root._selectedState || leadingBox.expansion !== 0 || opacity > 0)
+                    sourceComponent: root._activeLeadingIcon && (root._selectedState || root._reveal)
+                        ? root._activeLeadingIcon : root.leadingIcon
+                    opacity: root._reveal && !root._selectedState ? 0 : 1
+                    Behavior on opacity { enabled: root._ready && root.visible && root._reveal; Effects {} }
+                    contentColor: root._leadingColor
+                    iconSize: root._leadingSize
+                }
             }
 
-            Column {
-                id: textCol
-                readonly property real leftOff: root._padStart + (leadingSlot.visible ? 20 + root._gap : 0)
-                readonly property real rightOff: root._padEnd + (trailingSlot.visible ? trailingSlot.width + root._gap : 0)
-                anchors.left: parent.left
-                anchors.leftMargin: leftOff
-                anchors.right: parent.right
-                anchors.rightMargin: rightOff
+            Item {
+                id: labels
+                x: root._rtl ? row.trailingWidth + root._endGap : leadingBox.width + root._startGap
+                width: Math.max(0, row.freeWidth - row.trailingWidth)
+                height: textSlot.height + supportingSlot.height
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 2
-
-                Loader {
+                Slot {
                     id: textSlot
                     objectName: "menuItemText"
                     width: parent.width
                     sourceComponent: root.text
-                    readonly property color contentColor: root._textColor
-                    onLoaded: {
-                        root._styleSlot(item, () => root._textColor, Typography.labelLarge, 0);
-                        if (item instanceof Text) item.width = Qt.binding(() => textSlot.width);
-                    }
+                    contentColor: root._textColor
                 }
-
-                Loader {
+                Slot {
                     id: supportingSlot
                     objectName: "menuItemSupporting"
-                    active: root.supportingText !== null
-                    visible: active
+                    active: root._hasSupporting
+                    y: textSlot.height
                     width: parent.width
                     sourceComponent: root.supportingText
-                    readonly property color contentColor: root._trailingColor
-                    onLoaded: {
-                        root._styleSlot(item, () => root._trailingColor, Typography.bodyMedium, 0);
-                        if (item instanceof Text) item.width = Qt.binding(() => supportingSlot.width);
-                    }
+                    contentColor: root._textColor
+                    textStyle: Appearance.menu.supporting
                 }
             }
-
-            Loader {
+            Slot {
                 id: trailingSlot
                 objectName: "menuItemTrailing"
-                active: root._effTrailing !== null
-                visible: active
-                anchors.right: parent.right
-                anchors.rightMargin: root._padEnd
+                active: root._trailing !== null
+                onLoaded: {
+                    if (item instanceof Text || item.implicitWidth > 0) {
+                        const caption = item;
+                        caption.width = Qt.binding(() => Math.min(caption.implicitWidth, row.trailingWidth));
+                    }
+                }
+                x: (root._rtl ? 0 : row.width - row.trailingWidth) + (row.trailingWidth - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
-                sourceComponent: root._effTrailing
-                readonly property color contentColor: root._trailingColor
-                onLoaded: root._styleSlot(item, () => root._trailingColor, Typography.labelLarge, 24)
+                sourceComponent: root._trailing
+                contentColor: root._trailingColor
+                textStyle: Appearance.menu.trailing
+                iconSize: root._trailingSize
             }
         }
     }

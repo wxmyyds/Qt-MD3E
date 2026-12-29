@@ -110,6 +110,7 @@ ColumnLayout {
                 expanded: example.menuOpen
                 onDismissRequest: () => example.menuOpen = false
                 Repeater {
+                    id: categories
                     model: ["文档", "电子表格", "演示文稿"]
                     delegate: M.SelectableDropdownMenuItem {
                         id: menuItem
@@ -117,6 +118,8 @@ ColumnLayout {
                         required property int index
                         objectName: "chipMenuItem-" + index
                         text: Text { text: menuItem.modelData }
+                        shapes: M.MenuDefaults.itemShape(index, categories.count)
+                        selectedLeadingIcon: MaterialSymbol { text: "check" }
                         selected: example.category === modelData
                         onClick: () => {
                             example.category = modelData;

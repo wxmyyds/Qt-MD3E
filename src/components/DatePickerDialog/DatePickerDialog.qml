@@ -74,6 +74,7 @@ Item {
 
             Item {
                 id: bodyHost
+                readonly property Item _datePickerDialog: root
                 width: parent.width
                 height: Math.max(0, parent.height - actionsRow.height - 16)
                 clip: true

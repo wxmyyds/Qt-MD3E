@@ -43,6 +43,8 @@ M.ListItem {
 
 `ListItem` 默认 `ListItemDefaults.shapes()`；Expressive 静止形状为 4 dp，悬停 12 dp，按下/聚焦/选中/拖动 16 dp。`SegmentedListItem` 必须传入 `shapes`，通常使用 `ListItemDefaults.segmentedShapes(index, count)`，外侧角 16 dp、内侧角 4 dp。两者都可以独立使用，不要求 `index`、模型或专用父控件。
 
+普通和分段列表项的默认底色都是 `surface`。展开不等于选中。要展示可单独操作的子项，请由父视图插入独立列表项，而不是把子项拼入 `supportingContent`。参见[展开与收起](List.md#展开与收起)。
+
 默认颜色覆盖正常、禁用、选中和拖动四组状态。禁用内容使用 38% `onSurface`，选中使用 `secondaryContainer/onSecondaryContainer`，拖动使用 `tertiaryContainer/onTertiaryContainer`；拖动标高默认为 8 dp。形状动画采用快速空间动效，颜色动画采用效果动效。
 
 ## 输入与无障碍

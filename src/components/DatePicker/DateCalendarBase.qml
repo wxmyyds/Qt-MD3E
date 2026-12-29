@@ -137,7 +137,18 @@ FocusScope {
     Rectangle {
         objectName: "datePickerContainer"
         anchors.fill: parent
+        // A dialog owns its surface, even when a Loader wraps the calendar.
+        // An explicit panel color may differ, but must follow its top corners.
+        readonly property Item dialog: {
+            for (let host = root.parent; host; host = host.parent) {
+                if ("_datePickerDialog" in host) return host._datePickerDialog;
+            }
+            return null;
+        }
         color: root.colors.containerColor
+        visible: !dialog || !Qt.colorEqual(color, dialog.colors.containerColor)
+        topLeftRadius: dialog ? dialog.shape : 0
+        topRightRadius: topLeftRadius
     }
 
     // Header (Title + Headline + Mode toggle + Divider)

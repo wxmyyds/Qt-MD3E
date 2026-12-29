@@ -6,4 +6,4 @@
 
 ![Carousel 变体](../screenshots/Carousel/Variants.png)
 
-`HorizontalMultiBrowseCarousel` 与 `HorizontalCenteredHeroCarousel` 默认使用单项吸附；`HorizontalUncontainedCarousel` 默认不吸附。组件接受 `flingBehavior` 覆盖默认策略。
+`HorizontalMultiBrowseCarousel` 与 `HorizontalCenteredHeroCarousel` 默认使用单项吸附；`HorizontalUncontainedCarousel` 默认不吸附。单项吸附按松手时的位置限制惯性距离，不限制拖动过程。设置 `flingBehavior: M.CarouselDefaults.multiBrowseFlingBehavior` 可以让轮播在甩动后跨多项减速再吸附；`noSnapFlingBehavior` 保留自然滑行终点。

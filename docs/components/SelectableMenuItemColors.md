@@ -2,10 +2,12 @@
 
 [Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [QML 源码](../../src/components/SelectableMenuItemColors/SelectableMenuItemColors.qml) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
 
-为单选和多选菜单项配置容器、正文、前置图标和尾部内容的普通、禁用、已选三组配色。
+标准和鲜艳菜单的单选、多选配色。建议用 `MenuDefaults.selectableItemColors()` 或 `selectableItemVibrantColors()` 构造，`copy(overrides)` 按指定属性复制配色。直接构造时以下 `color` 属性均为必填。
+
+- 普通：`containerColor`、`textColor`、`leadingIconColor`、`trailingContentColor`。
+- 禁用：`disabledContainerColor`、`disabledTextColor`、`disabledLeadingIconColor`、`disabledTrailingContentColor`。
+- 已选：`selectedContainerColor`、`selectedTextColor`、`selectedLeadingIconColor`、`selectedTrailingContentColor`。
+
+禁用配色优先于已选配色。
 
 ![Menu · SelectableMenuItemColors 的使用场景](../screenshots/Menu/DropdownMenuPopup.png)
-
-**属性** · `color`：`containerColor`、`textColor`、`leadingIconColor`、`trailingContentColor`、`disabledContainerColor`、`disabledTextColor`、`disabledLeadingIconColor`、`disabledTrailingContentColor`、`selectedContainerColor`、`selectedTextColor`、`selectedLeadingIconColor`、`selectedTrailingContentColor`
-
-**方法** · `copy(overrides)`

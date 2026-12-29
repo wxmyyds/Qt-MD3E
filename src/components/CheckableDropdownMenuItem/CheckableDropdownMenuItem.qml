@@ -4,19 +4,14 @@ MenuItemBase {
     id: root
     required property bool checked
     required property var onCheckedChange
+    required property MenuItemShapes shapes
     property Component checkedLeadingIcon: null
-    property MenuItemShapes shapes: MenuDefaults.itemShapes()
     property SelectableMenuItemColors colors: MenuDefaults.selectableItemColors()
-    readonly property bool _isMenuItem: true
 
-    _expressive: true
-    _checkableMode: true
+    _role: Accessible.CheckBox
     _selectedState: checked
-    activeLeadingIcon: checkedLeadingIcon
-    _shapeSpec: shapes ? shapes.resolve(checked) : 12
-    _selectableColors: colors
-    _activateFn: () => {
-        if (typeof root.onCheckedChange === "function")
-            root.onCheckedChange(!root.checked);
-    }
+    _activeLeadingIcon: checkedLeadingIcon
+    _shapeSpec: checked ? shapes.selectedShape : shapes.shape
+    _colors: colors
+    _activateFn: () => root.onCheckedChange(!root.checked)
 }

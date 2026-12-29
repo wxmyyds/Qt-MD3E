@@ -47,7 +47,7 @@ Rectangle {
 
             M.DropdownMenuPopup {
                 expanded: wrap.menuOpen
-                onDismissRequest: wrap.menuOpen = false
+                onDismissRequest: () => wrap.menuOpen = false
                 M.DropdownMenuGroup {
                     shapes: M.MenuDefaults.groupShape(0, 1)
                     M.DropdownMenuItem {

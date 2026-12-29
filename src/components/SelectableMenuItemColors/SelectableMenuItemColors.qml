@@ -1,50 +1,33 @@
 import QtQuick
-import MD3E.Color
-import MD3E.Theme
 
 QtObject {
-    id: root
-    readonly property color _disabledInk: ColorScheme.applyAlpha(Theme.colors.onSurface, Appearance.menu.disabledOpacity)
-    readonly property color _disabledFill: ColorScheme.applyAlpha(Theme.colors.onSurface, 0.12)
-
-    property color containerColor: "transparent"
-    property color textColor: Theme.colors.onSurface
-    property color leadingIconColor: Theme.colors.onSurfaceVariant
-    property color trailingContentColor: Theme.colors.onSurfaceVariant
-    property color disabledContainerColor: "transparent"
-    property color disabledTextColor: _disabledInk
-    property color disabledLeadingIconColor: _disabledInk
-    property color disabledTrailingContentColor: _disabledInk
-    property color selectedContainerColor: Theme.colors.tertiaryContainer
-    property color selectedTextColor: Theme.colors.onTertiaryContainer
-    property color selectedLeadingIconColor: Theme.colors.onTertiaryContainer
-    property color selectedTrailingContentColor: Theme.colors.onTertiaryContainer
-
-    function resolveContainer(enabled, selected) {
-        if (!enabled) return selected ? _disabledFill : disabledContainerColor;
-        return selected ? selectedContainerColor : containerColor;
-    }
-    function resolveText(enabled, selected) {
-        if (!enabled) return disabledTextColor;
-        return selected ? selectedTextColor : textColor;
-    }
-    function resolveLeading(enabled, selected) {
-        if (!enabled) return disabledLeadingIconColor;
-        return selected ? selectedLeadingIconColor : leadingIconColor;
-    }
-    function resolveTrailing(enabled, selected) {
-        if (!enabled) return disabledTrailingContentColor;
-        return selected ? selectedTrailingContentColor : trailingContentColor;
-    }
+    required property color textColor
+    required property color containerColor
+    required property color leadingIconColor
+    required property color trailingContentColor
+    required property color disabledTextColor
+    required property color disabledContainerColor
+    required property color disabledLeadingIconColor
+    required property color disabledTrailingContentColor
+    required property color selectedTextColor
+    required property color selectedContainerColor
+    required property color selectedLeadingIconColor
+    required property color selectedTrailingContentColor
 
     function copy(overrides = {}) {
-        const fields = [
-            "containerColor", "textColor", "leadingIconColor", "trailingContentColor",
-            "disabledContainerColor", "disabledTextColor", "disabledLeadingIconColor", "disabledTrailingContentColor",
-            "selectedContainerColor", "selectedTextColor", "selectedLeadingIconColor", "selectedTrailingContentColor"
-        ];
-        const base = {};
-        for (const f of fields) base[f] = root[f];
-        return MenuDefaults.selectableItemColors(Object.assign(base, overrides));
+        return MenuDefaults.selectableItemColors({
+            textColor: overrides.textColor ?? textColor,
+            containerColor: overrides.containerColor ?? containerColor,
+            leadingIconColor: overrides.leadingIconColor ?? leadingIconColor,
+            trailingContentColor: overrides.trailingContentColor ?? trailingContentColor,
+            disabledTextColor: overrides.disabledTextColor ?? disabledTextColor,
+            disabledContainerColor: overrides.disabledContainerColor ?? disabledContainerColor,
+            disabledLeadingIconColor: overrides.disabledLeadingIconColor ?? disabledLeadingIconColor,
+            disabledTrailingContentColor: overrides.disabledTrailingContentColor ?? disabledTrailingContentColor,
+            selectedTextColor: overrides.selectedTextColor ?? selectedTextColor,
+            selectedContainerColor: overrides.selectedContainerColor ?? selectedContainerColor,
+            selectedLeadingIconColor: overrides.selectedLeadingIconColor ?? selectedLeadingIconColor,
+            selectedTrailingContentColor: overrides.selectedTrailingContentColor ?? selectedTrailingContentColor
+        });
     }
 }

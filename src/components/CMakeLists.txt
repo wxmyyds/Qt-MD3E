@@ -112,6 +112,8 @@ set(component_files
     DropdownMenuItem/DropdownMenuItem.qml
     DropdownMenuItem/MenuItemBase.qml
     DropdownMenuPopup/DropdownMenuPopup.qml
+    DropdownMenuPopup/MenuPopupBase.qml
+    DropdownMenuPopupPositionProvider/DropdownMenuPopupPositionProvider.qml
     ElevatedButton/ElevatedButton.qml
     ElevatedCard/ElevatedCard.qml
     ElevatedFilterChip/ElevatedFilterChip.qml

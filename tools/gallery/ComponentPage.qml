@@ -391,9 +391,9 @@ ScrollView {
                 { text: "移至回收站", iconName: "delete" }
             ] },
             { key: "grouped", label: "分组操作", title: "编辑操作", mode: "action", items: [
-                { text: "撤销", iconName: "undo", trailingText: "Ctrl+Z" },
+                { text: "撤销", iconName: "undo", trailingText: "Ctrl+Z", groupLabel: "历史记录" },
                 { text: "重做", iconName: "redo", trailingText: "Ctrl+Y", enabled: false },
-                { text: "剪切", iconName: "content_cut", trailingText: "Ctrl+X", groupBreak: "gap" },
+                { text: "剪切", iconName: "content_cut", trailingText: "Ctrl+X", groupBreak: "gap", groupLabel: "编辑" },
                 { text: "复制", iconName: "content_copy", trailingText: "Ctrl+C" },
                 { text: "粘贴", iconName: "content_paste", trailingText: "Ctrl+V" },
                 { text: "更多操作", iconName: "more_horiz", children: [
