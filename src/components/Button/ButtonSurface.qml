@@ -14,8 +14,6 @@ Rectangle {
     required property var targetShape
     property QtObject shapeMotion: Appearance.animation.expressiveEffects
     property bool animateSurface: true
-    property real activeOverlayOpacity: 0
-    property color activeOverlayColor: stateLayerColor
 
     readonly property bool mirrored: control.mirrored || LayoutMirroring.enabled
     readonly property QtObject toolbar: {
@@ -123,21 +121,10 @@ Rectangle {
             event.accepted = true;
     }
 
-    Rectangle {
-        objectName: surface.objectName + "ActiveOverlay"
-        anchors.fill: parent
-        visible: surface.activeOverlayOpacity > 0
-        opacity: surface.activeOverlayOpacity
-        color: surface.activeOverlayColor
-        topLeftRadius: surface.topLeftRadius
-        topRightRadius: surface.topRightRadius
-        bottomRightRadius: surface.bottomRightRadius
-        bottomLeftRadius: surface.bottomLeftRadius
-        Accessible.ignored: true
-    }
-
+    // Keep focus, state and ripple above any variant-specific fill at z = 0.
     Rectangle {
         objectName: surface.objectName + "Focus"
+        z: 1
         visible: surface.control.enabled && surface.control.visualFocus
         anchors.fill: parent
         anchors.margins: -surface.focusOutset
@@ -154,6 +141,7 @@ Rectangle {
 
     StateLayer {
         objectName: surface.objectName + "State"
+        z: 1
         anchors.fill: parent
         topLeftRadius: surface.topLeftRadius
         topRightRadius: surface.topRightRadius
@@ -168,6 +156,7 @@ Rectangle {
     RippleEffect {
         id: ripple
         objectName: surface.objectName + "Ripple"
+        z: 1
         anchors.fill: parent
         enabled: surface.control.enabled && surface.valid && surface.control.visible
         color: surface.rippleColor
