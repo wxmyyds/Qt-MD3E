@@ -1,4 +1,5 @@
 import QtQuick
+import MD3E.Icons
 import MD3E.Theme
 
 Item {
@@ -75,7 +76,7 @@ Item {
                 y: (panel.header - height) / 2
                 active: !!root.navigationIcon && panel.width >= Appearance.iconButton.minimumTarget + closeButton.width + 2 * root._spec.navigationPadding
                 sourceComponent: root.navigationIcon
-                onLoaded: if (item instanceof IconButton) item.contentColor = Qt.binding(() => root.iconColor)
+                readonly property color contentColor: root.iconColor
             }
             AppBarLabel {
                 id: title
@@ -99,11 +100,10 @@ Item {
                 readonly property real edge: Math.max(0, Math.min(panel.pad - (width - root._spec.iconSize) / 2, panel.width - width))
                 x: root._rtl ? edge : panel.width - width - edge
                 y: (panel.header - height) / 2
-                variant: "standard"
-                iconName: "close"
-                text: qsTr("关闭")
-                contentColor: root.iconColor
-                onClicked: panel.controller._request(SheetState.Hidden, true)
+                colors: IconButtonDefaults.iconButtonColors({ contentColor: root.iconColor })
+                Accessible.name: qsTr("关闭")
+                onClick: () => panel.controller._request(SheetValue.Hidden, true)
+                MaterialSymbol { text: "close" }
             }
             SheetScroll {
                 id: scroll
@@ -116,7 +116,7 @@ Item {
                 width: parent.width
                 height: Math.max(0, panel.height - y - panel.footer)
             }
-            Divider {
+            HorizontalDivider {
                 objectName: "sideSheetActionDivider"
                 visible: root.showDivider && panel.footer > 0
                 width: parent.width
@@ -131,10 +131,9 @@ Item {
                 x: panel.startX(panel.pad, width)
                 y: panel.height - (panel.footer + height + root._spec.actionsBottom - root._spec.actionsTop) / 2
             }
-            Divider {
+            VerticalDivider {
                 objectName: "sideSheetEdge"
                 visible: root.showDivider && !root._modal && !root.detached
-                orientation: Qt.Vertical
                 x: root._rtl ? panel.width - width : 0
                 height: parent.height
                 color: root.dividerColor

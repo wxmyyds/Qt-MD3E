@@ -29,13 +29,10 @@ Column {
     Component { id: search; MaterialSymbol { text: "search"; fill: 0 } }
     component ClearAction: M.IconButton {
         required property Item field
-        text: "清空输入"
+        Accessible.name: "清空输入"
         objectName: "textfield-cancel"
-        iconName: "cancel"
-        iconFill: 0
-        variant: "standard"
-        contentColor: parent.contentColor
-        onClicked: {
+        MaterialSymbol { objectName: "textfield-cancel-icon"; text: "cancel"; fill: 0 }
+        onClick: () => {
             nextItemInFocusChain(false).forceActiveFocus(Qt.OtherFocusReason);
             field.state.text = "";
         }
@@ -139,7 +136,7 @@ Column {
     Component { id: perPerson; Text { text: "/ 人" } }
     Component {
         id: clearButton
-        ClearAction { objectName: "textfield-clear"; field: filled; text: "清空人均预算" }
+        ClearAction { objectName: "textfield-clear"; field: filled; Accessible.name: "清空人均预算" }
     }
 
     Heading { text: "描边式 · 多行" }

@@ -6,6 +6,7 @@ FocusScope {
     id: root
 
     required property RangeSliderState state
+
     property int sliderSize: SliderDefaults.XSmall
     property SliderColors colors: SliderColors {}
     property bool showValueIndicator: false
@@ -81,16 +82,22 @@ FocusScope {
     }
 
     function _emitRange(start, next) {
+        let nextStart = state.startValue;
+        let nextEnd = state.endValue;
         if (start) {
-            next = Math.min(next, state.endValue);
-            if (next === state.startValue) return;
-            state.startValue = next;
+            nextStart = Math.min(next, nextEnd);
+            if (nextStart === state.startValue) return;
         } else {
-            next = Math.max(next, state.startValue);
-            if (next === state.endValue) return;
-            state.endValue = next;
+            nextEnd = Math.max(next, nextStart);
+            if (nextEnd === state.endValue) return;
         }
+        if (start) state.startValue = nextStart;
+        else state.endValue = nextEnd;
         valueChange(state.startValue, state.endValue);
+    }
+
+    function _finishValueChange() {
+        valueChangeFinished();
     }
 
     function _select(start) {
@@ -200,7 +207,7 @@ FocusScope {
         Accessible.name: root.Accessible.name ? (root.Accessible.name + " start") : "Range start"
         onAdjust: next => {
             root._emitRange(true, next);
-            root.valueChangeFinished();
+            root._finishValueChange();
         }
     }
 
@@ -253,7 +260,7 @@ FocusScope {
         Accessible.name: root.Accessible.name ? (root.Accessible.name + " end") : "Range end"
         onAdjust: next => {
             root._emitRange(false, next);
-            root.valueChangeFinished();
+            root._finishValueChange();
         }
     }
 
@@ -368,7 +375,7 @@ FocusScope {
         onReleased: {
             if (!root._dragState) return;
             root._cancelDrag();
-            root.valueChangeFinished();
+            root._finishValueChange();
         }
         onCanceled: root._cancelDrag()
     }

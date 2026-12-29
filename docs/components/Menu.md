@@ -1,102 +1,134 @@
 # Menu 菜单
 
-[返回组件总览](../components.md) · [Menu.qml](../../src/components/Menu/Menu.qml)
+[组件总览](../components.md) · M3 [Overview](https://m3.material.io/components/menus/overview) · [Guidelines](https://m3.material.io/components/menus/guidelines) · [Specs](https://m3.material.io/components/menus/specs) · [Accessibility](https://m3.material.io/components/menus/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary)
 
-从控件或指定坐标打开临时操作、单选或多选列表，支持分组和级联子菜单。菜单不自带触发按钮；从 FAB 展开相关操作时用 [FloatingActionButtonMenu](FloatingActionButtonMenu.md)。
+菜单显示一组临时操作或选项。新界面用 [DropdownMenuPopup](DropdownMenuPopup.md) 与 [DropdownMenuGroup](DropdownMenuGroup.md) 组合 Expressive 垂直菜单。只需一个传统菜单表面时使用 [DropdownMenu](DropdownMenu.md)。两者都以父 `Item` 为锚点，锚点移动时菜单随之定位。宿主通过 `expanded` 控制开合。按 Esc 或点击外部只会触发 `onDismissRequest`；若宿主不更新 `expanded`，菜单会保持打开。点击菜单项后是否关闭也由宿主决定。
 
-官方依据（Material Design 3 Expressive）：[概览](https://m3.material.io/components/menus/overview) · [使用指南](https://m3.material.io/components/menus/guidelines) · [规格与令牌](https://m3.material.io/components/menus/specs) · [无障碍](https://m3.material.io/components/menus/accessibility)
+## Expressive 菜单
 
-## 用法
+![分组、复选和单选菜单](../screenshots/Menu/DropdownMenuPopup.png)
 
 ```qml
 import QtQuick
 import MD3E.Components as M
+import MD3E.Icons
 
-M.Button {
-    id: trigger
-    text: "文件操作"
-    down: pressed || fileMenu.visible
-    onClicked: fileMenu.open()
-    Keys.onDownPressed: fileMenu.open()
-    Keys.onUpPressed: fileMenu.open()
+Item {
+    id: page
+    width: 420; height: 420
+    property bool menuOpen: false
+    property bool showGrid: true
 
-    M.Menu {
-        id: fileMenu
-        target: trigger
-        items: [
-            { text: "打开", iconName: "folder_open", trailingText: "Ctrl+O" },
-            { text: "查看评论", iconName: "comment", badge: 3 },
-            { text: "导出", groupBreak: "gap", children: [
-                { text: "PDF 文档" }, { text: "图片", supportingText: "PNG 格式" }
-            ] },
-            { text: "打印", enabled: false, groupBreak: "divider" }
-        ]
-        onTriggered: path => console.log(path.join("/")) // 导出 → 图片：2/1
+    M.Button {
+        id: trigger
+        x: 48; y: 56
+        onClick: () => page.menuOpen = true
+        Text { text: "视图" }
+    }
+    M.DropdownMenuPopup {
+        parent: trigger
+        expanded: page.menuOpen
+        onDismissRequest: () => page.menuOpen = false
+        popupPositionProvider: M.MenuDefaults.rememberDropdownMenuPopupPositionProvider(M.MenuAnchorPosition.Below)
+
+        M.DropdownMenuGroup {
+            shapes: M.MenuDefaults.groupShape(0, 2)
+            M.MenuDefaults.DropdownMenuGroupLabel { Text { text: "显示" } }
+            M.CheckableDropdownMenuItem {
+                shapes: M.MenuDefaults.itemShape(0, 1)
+                text: Text { text: "显示网格" }
+                supportingText: Text { text: "对齐到单元格" }
+                checked: page.showGrid
+                checkedLeadingIcon: MaterialSymbol { text: "check" }
+                onCheckedChange: value => page.showGrid = value
+            }
+        }
+        Item { implicitHeight: M.MenuDefaults.groupSpacing }
+        M.DropdownMenuGroup {
+            shapes: M.MenuDefaults.groupShape(1, 2)
+            M.DropdownMenuItem {
+                shape: M.MenuDefaults.itemShape(0, 1).shape
+                text: Text { text: "还原视图" }
+                trailingContent: M.MenuDefaults.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+0" } }
+                onClick: () => { page.showGrid = true; page.menuOpen = false; }
+            }
+        }
     }
 }
 ```
 
-与 Qt Quick Controls 同时使用时，建议如上加模块别名。触发控件负责点击、长按、右键和快捷键的绑定。对按钮绑定 `down` 可在打开期间保持按下外观。
+- [DropdownMenuItem](DropdownMenuItem.md) 执行一次操作。传 `shape` 使用 Expressive 布局，尾部插槽为 `trailingContent`，可放图标、徽标或快捷键文本。文字标签本身不注册快捷键，需要宿主处理 `Shortcut`。
+- [CheckableDropdownMenuItem](CheckableDropdownMenuItem.md) 以 `checked` / `onCheckedChange(value)` 表示多选；[SelectableDropdownMenuItem](SelectableDropdownMenuItem.md) 以 `selected` / `onClick()` 配合共享索引表示单选。两者都需要 `shapes`，默认不生成勾号。需要勾号时分别传 `checkedLeadingIcon`、`selectedLeadingIcon`。
+- 首尾组用 `MenuDefaults.groupShape(index, count)`；菜单项按**组内**下标调用 `itemShape(index, count)`。普通操作取返回值的 `.shape`，选择项直接传完整对象。组标题、分隔线都不计入项数。
+- 组内可用 [HorizontalDivider](HorizontalDivider.md)，按 `horizontalDividerPadding` 留左右 12、上下 2 dp。不同组用 2 dp 的 `groupSpacing` 显式隔开。长菜单按 M3 Guidelines 用一个连续组，不混用可滚动内容和组间空隙。
 
-## 公开接口
+## 传统菜单
 
-| 接口 | 行为 |
-| --- | --- |
-| `target: Item`、`items: var` | 必填，分别指定触发控件和非空菜单项数组。 |
-| `open()` | 在点击或长按回调中以首次按下点为锚点，松手前移动不改变锚点。键盘或非指针调用以目标控件定位，不复用上次点击。 |
-| `popup(x, y)` | 使用 `target` 的局部坐标。其他区域的右键位置可用 `area.mapToItem(target, point.position)` 转换。 |
-| `close()`、`closed()` | 关闭全部层级，退出过渡完成后发出 `closed()`。`visible` 包括过渡过程，`opened` 表示入场完成。 |
-| `valid`、`available` | 只读。前者检查数据、配色和选择模式，后者还要求菜单启用、目标启用且可见并已接入窗口。目标隐藏、禁用或被替换会关闭菜单。 |
-| `triggered(path)`、`selectedPaths` | 激活叶项时发出从根到叶的零基索引数组。只读 `selectedPaths` 保存当前选中叶项的路径列表。 |
+![传统 DropdownMenu](../screenshots/Menu/DropdownMenu.png)
 
-### 菜单项与选择
+```qml
+import QtQuick
+import MD3E.Components as M
+import MD3E.Icons
 
-- 每项的 `text` 须为非空单行文字。`iconName`、`supportingText`、`trailingText`、`trailingIconName` 为可选字符串；`enabled` 和 `selected` 为可选布尔值。尾部文字不注册快捷键。
-- `badge` 按 [Badge](Badge.md) 的值规则显示，但省略时不显示圆点。无效徽标值只隐藏徽标，不会使菜单无效。
-- `children` 为同结构的非空数组，不可循环引用。父项用方向箭头代替尾部图标，只打开子菜单。`groupBreak` 可设为 `gap` 或 `divider`，在本项前分组，不可用于本层首项，不占索引。菜单项不支持嵌套独立操作控件。
+Item {
+    id: page
+    width: 360; height: 320
+    property bool menuOpen: false
+    M.Button {
+        id: trigger
+        x: 40; y: 56
+        onClick: () => page.menuOpen = true
+        Text { text: "文件" }
+    }
+    M.DropdownMenu {
+        parent: trigger
+        expanded: page.menuOpen
+        onDismissRequest: () => page.menuOpen = false
+        M.DropdownMenuItem {
+            text: Text { text: "打开文件" }
+            leadingIcon: MaterialSymbol { text: "folder_open" }
+            trailingIcon: M.MenuDefaults.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+O" } }
+            onClick: () => page.menuOpen = false
+        }
+        M.DropdownMenuItem {
+            text: Text { text: "打印" }
+            enabled: false
+            onClick: () => page.menuOpen = false
+        }
+    }
+}
+```
 
-`selectionMode` 应用于整棵菜单树。关闭再打开保留选择，不改写输入数据。更新时替换整个 `items` 数组；替换数组或改变模式会关闭菜单并根据 `selected` 重置选择。
+## 尺寸、配色与动效
 
-| 模式 | 激活叶项 | 初始选择 |
-| --- | --- | --- |
-| `action`（默认） | 开始关闭并发出 `triggered(path)` | 无 |
-| `single` | 替换选择并关闭 | 按数组顺序深度优先取首个预选叶项 |
-| `multiple` | 切换该项，保持打开 | 所有预选叶项 |
+- 所有可见项按图标、主辅标签中较宽者、尾部内容、间距和内边距计算自然宽度，弹层再按最大值统一分配。Compose 的 `sizeIn(112.dp, 280.dp)` 作用在内容行上。传统行宽 112–280 dp；Expressive 行外左右各留 4 dp，整体为 120–288 dp。受窗口宽度限制时普通 `Text` 自动换行并撑高所在行；自定义内容须提供可测的自然尺寸。
+- 传统菜单为 `surfaceContainer`，圆角 4 dp，上下各 8 dp，行高至少 48 dp。传统行的水平内边距与图文间距均为 12 dp，图标占位至少 24 dp。
+- Expressive 组上下各 2 dp，标题至少 32 dp。行表面至少 44 dp，触控高度至少 48 dp，默认内边距四边各 12 dp，图文间距 8 dp，图标占位 20 dp。含辅助文字时另加上下各 2 dp 外距。组外角 16、连接角 8 dp；项首尾外角 12、内角和独立项 4 dp，选中时 12 dp。组首次悬停后移出，圆角收至 8 dp。
+- 组和传统容器使用 `MenuDefaults.shadowElevation`（Level 2）绘制投影，`tonalElevation` 默认 0；不为每行重复投影，不压暗窗口。默认无边框，可传 `{ width, color }`。
 
-## 尺寸与布局
+| 样式 | 组容器 | 一般文字 / 图标 | 选中容器 / 内容 |
+| --- | --- | --- | --- |
+| 标准 | `surfaceContainerLow` | `onSurface` / `onSurfaceVariant` | `tertiaryContainer` / `onTertiaryContainer` |
+| 鲜艳 | `tertiaryContainer` | `onTertiaryContainer` | `tertiary` / `onTertiary` |
 
-菜单默认从锚点向下、向尾侧展开，空间不足时优先翻侧，再限制到窗口内。子菜单始终以父菜单项为锚点。只读 `rtl` 根据目标的镜像设置及应用布局方向计算。
+用 [MenuDefaults](MenuDefaults.md) 同时设置组和项的配色。禁用优先于选中，内容不透明度为 38%，包括尾部快捷键。悬停、键盘焦点和按下涟漪分别使用 8%、10%、10% 的状态反馈。
 
-`Appearance.menu` 集中管理默认值，单位为 Qt 逻辑像素：
+开合围绕锚点与弹层的相对位置，从 0.8 到 1 缩放并淡入，退出时反向过渡。缩放、形状和仅在选中时出现的图标宽度使用 `fastSpatial`；透明度、选中容器颜色用 `fastEffects`。同时提供普通与选中图标时原位替换。
 
-- 按最宽项计算面板宽度，默认范围 112～280，窗口边距 8。按下点和显式坐标不加偏移，控件锚点和级联面板间隔 4。正常外圆角 16，进入子菜单时父级变为 8，活动子菜单为 16。分组上下留白 2，组间空隙 2，相邻组的接合侧圆角为 8。
-- 单行视觉高度至少 44，操作目标至少 48。菜单项左右各缩进 4，内部左右留白各 12，内容间距 8，首尾图标 20。普通项圆角 4，首尾项朝向组外的一侧为 12，选中项四角均为 12。主文字和尾部文字用 `labelLarge`，辅助文字用 `bodySmall`。
+## 定位、输入与无障碍
 
-**规格取舍：** 官网垂直菜单尺寸图明确标出图文间距 8，`md.comp.menus.menu-item.between-space` 令牌指向 12。这里按垂直菜单图示使用 8；可通过 `Appearance.menu.spacing` 调整。
+- [MenuAnchorPosition](MenuAnchorPosition.md) 与 [DropdownMenuPopupPositionProvider](DropdownMenuPopupPositionProvider.md) 决定首选位置和翻转顺序。默认 `Below`、零偏移。传统菜单直接使用 `offset`。Expressive 水平安全边距 8 dp，传统菜单 0 dp；上下各预留 48 dp。超高时显示常驻滚动条，可用滚轮、拖动、键盘浏览。
+- 允许聚焦时，打开菜单会聚焦视口内第一个完整可见的可用项。传统菜单先恢复 `scrollState.value`；Expressive 弹层每次从顶部开始。滚动时若原焦点项仍完整可见，则保留焦点；若被裁切，则先把焦点移到滚动区域，停稳后再定位可用项。视口内没有完整可见的可用项时，Enter / Space 不触发操作。
+- 上下键或 Tab / Shift+Tab 循环移动，Home / End 定位首尾，输入首字母定位下一匹配项。键盘导航会将目标项滚入视口。Enter / Space 激活，Esc 或外部点击按 `properties` 请求关闭。分隔线、间隙和禁用项不参加键盘移动。
+- 菜单暴露 `Accessible.PopupMenu`；传统操作、Expressive 操作、多选、单选分别使用 `MenuItem`、`Button`、`CheckBox`、`RadioButton`。文本用于可访问名称，辅助文本与尾部标签用于描述，图标为装饰。自定义内容应设置 `Accessible.name`。
+- [Gallery](../../tools/gallery/ExampleMenu.qml) 用真实弹层组合桌面级联：以父菜单项为锚点，优先在 `End` 打开。鼠标悬停、点击或朝子菜单方向按键进入；反向键或 Esc 回到父项，RTL 下左右互换。右键菜单由宿主将锚点放在指针处。此组合不新增独立的子菜单 API。
 
-## 配色与状态
+## 版本依据与差异
 
-| `variant` | 背景 / 主文字 / 次要内容 | 选中背景 / 内容 |
-| --- | --- | --- |
-| `standard`（默认） | `surfaceContainerLow` / `onSurface` / `onSurfaceVariant` | `tertiaryContainer` / `onTertiaryContainer` |
-| `vibrant` | `tertiaryContainer` / `onTertiaryContainer` / `onTertiaryContainer` | `tertiary` / `onTertiary` |
+以 [Compose Material 3 1.5.0 源码包](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 的 `Menu.kt`、`MenuDefaults.kt`、`MenuPosition.kt`、[Android 实现](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-android/1.5.0/material3-android-1.5.0-sources.jar) 及[官方示例](https://github.com/androidx/androidx/blob/81a15b38f0c7/compose/material3/material3/samples/src/main/java/androidx/compose/material3/samples/MenuSamples.kt) 为依据。
 
-默认角色随浅色和深色主题更新。可覆盖 `containerColor`、`contentColor`、`secondaryColor`、`selectedContainerColor`、`selectedContentColor` 和 `focusIndicatorColor`（默认 `secondary`）。禁用内容用当前项内容色的 38% 不透明度（`Appearance.menu.disabledOpacity`）。禁用且已选中时 `standard` 的选中底色也降至 38%，`vibrant` 保留选中底色。
-
-选中项同时以形状、颜色和对勾标识。单选和多选都不为未选项留空列。没有前置图标时，未选项文字从 16 开始，选中后对勾展开，文字移到 44；已有前置图标的项在原位切换图标和对勾，不叠加第二列。RTL 从右侧计算。面板按可能出现的最宽内容测量，切换选择不改变面板宽度。
-
-- 主菜单与子菜单从锚点展开，缩放比例从 80% 过渡到 100%，不透明度独立变化。关闭时反向缩放，淡出后移除面板。
-- 本组件使用分段曲线近似弹簧动效。缩放、圆角和对勾占宽使用 FastSpatial（刚度 800、阻尼比 0.6、350 ms），不透明度和选中底色使用 FastEffects（刚度 3800、阻尼比 1、150 ms）。
-- 悬停和聚焦分别显示 8%、10% 状态层；指针按下时由 10% 有界涟漪接管，淡出完成前不叠加状态层。菜单不压暗背景，点击外部关闭且不穿透。
-
-## 交互与无障碍
-
-- 打开时聚焦首项，只有键盘导航显示焦点环。鼠标悬停独立显示悬停底色，不给普通项转移焦点；鼠标或触摸打开子菜单时也不显示焦点环。上下键或 Tab / Shift+Tab 循环，Home / End 到首尾，输入首字母查找下一匹配项。禁用项可以获得焦点但不能激活。分组空隙和分隔线不接受焦点。分隔线复用 [Divider](Divider.md)，两端按菜单行的内边距缩进，默认线厚 1、颜色 `outlineVariant`。
-- 单击、触摸、空格、Return 或数字键盘 Enter 激活。带子菜单的父项以实心三角形标识，RTL 下方向反转。悬停父项默认 200 ms 后展开，键盘操作取消待处理的悬停。子菜单打开期间，对应父项保持浅色高亮，逐级返回时依次解除。该高亮不表示选中，也不触发焦点环。左右键进入或退出子菜单，RTL 下反向。Esc 或系统返回键逐级关闭，全部关闭后焦点返回可用的目标。
-- 面板和菜单项分别使用 `Accessible.PopupMenu` 和 `Accessible.MenuItem`。名称采用可见文字，辅助信息、徽标原值和禁用提示放在描述中；选项暴露勾选状态，装饰图标不单独朗读。
-
-## Gallery 与限制
-
-Gallery 的「菜单」页提供标准操作、分组操作、单选、多选和长列表示例，可切换两种配色和 RTL。标准操作使用分隔线，分组操作使用间隙，二者均为 `action` 模式。选择「分组操作 → 更多操作 → 导出」可检查三级菜单。
-
-高度不足时列表可滚动，分组空隙改用分隔线。可滚动时指示条常驻在尾侧，避开上下圆角，RTL 时在左侧；内容放得下时隐藏。键盘焦点自动滚入视野。长文字超宽省略。当左右都放不下子菜单时，面板限制在窗口内，可能覆盖上级；紧凑窗口建议减少层级。组件不实现搜索框、底部面板或系统原生菜单。
+- M3 Specs 给出辅助文字 12、图文间距 12、顶部内距 8；按 Compose 默认关闭精确指针尺寸特性的实现，辅助文字用 `bodyMedium`（14），主文字、组标题和尾标签用 `labelLarge`（14），Expressive 图文间距 8、行内上下各 12 dp。
+- M3 Accessibility 建议打开时聚焦第一项。Compose 1.5.0 的传统菜单保留 `scrollState`，未规定恢复非零滚动位置时的初始焦点。Qt 在恢复位置后按视口选择第一项，避免激活屏幕外的操作。
+- M3 Accessibility 允许禁用项获焦。这里采用 Compose 禁用点击控件的行为，保留可访问的禁用状态，但跳过键盘激活。滚动条和桌面级联按 M3 与官方示例由 Qt Quick 实现；`DropdownMenuPopup` 本身没有 `scrollState` 参数。
+- QML 用默认内容插槽、`Component`、回调属性及 `Layout` 代替可组合函数参数和 `Modifier`。`DropdownMenuItem` 用是否显式传入 `shape` 区分两个重载。菜单在 Qt Quick 窗口内显示，不是系统原生菜单。

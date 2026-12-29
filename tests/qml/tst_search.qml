@@ -40,7 +40,7 @@ Rectangle {
         id: matches
         Item {
             implicitHeight: 600
-            M.Button { text: "First result"; objectName: "first"; x: 16; y: 12 }
+            M.Button { objectName: "first"; x: 16; y: 12; onClick: () => {}; Text { text: "First result" } }
         }
     }
     Loader {
@@ -104,7 +104,7 @@ Rectangle {
             compare(header.y, bar.y); compare(header.radius, 28);
             compare(panel.y, header.y + 58); compare(panel.radius, 12);
             compare(panel.width, header.width);
-            fuzzyCompare(panel.height, scene.Window.height * 2 / 3, 0.1);
+            fuzzyCompare(panel.height, scene.Window.height * 1 / 2, 0.1);
             mouseClick(scene, 4, 4); finish(M.SearchBarState.Collapsed);
             tryVerify(() => editor.activeFocus);
             verify(!findChild(editor, "searchFocus").visible);

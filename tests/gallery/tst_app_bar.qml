@@ -24,7 +24,7 @@ Item {
         function current() { return get("appBarLoader").item; }
 
         function cleanup() {
-            if (current() instanceof M.AppBarWithSearch) {
+            if (current() instanceof M.SearchTopAppBar) {
                 current().state.snapTo(0);
                 get("appBarInput", current()).textFieldState.text = "";
             }
@@ -38,7 +38,7 @@ Item {
             get("appBarFlickable").cancelFlick();
             get("appBarFlickable").contentY = 0;
             const sort = get("appBarSort", current());
-            if (sort.checked) sort.click();
+            if (sort.checked) mouseClick(sort);
             Theme.reset();
         }
 
@@ -68,13 +68,16 @@ Item {
             const title = get("appBarHeading", bar);
             const home = get("appBarHome", bar);
             const sort = get("appBarSort", bar);
-            verify(home instanceof M.IconButton && sort instanceof M.IconButton);
+            verify(home instanceof M.IconButton && sort instanceof M.IconToggleButton);
+            compare(home.Accessible.name, "打开设计令牌");
+            compare(sort.Accessible.name, "反转目录顺序");
             verify(home.mapToItem(bar, 0, 0).x < sort.mapToItem(bar, 0, 0).x);
             choose("rtl");
             verify(home.mapToItem(bar, 0, 0).x > sort.mapToItem(bar, 0, 0).x);
             compare(title.effectiveHorizontalAlignment, Text.AlignRight);
             choose("centered");
-            compare(title.effectiveHorizontalAlignment, Text.AlignHCenter);
+            if (data.tag === "small") verify(current() instanceof M.CenterAlignedTopAppBar);
+            compare(get("appBarHeading", current()).effectiveHorizontalAlignment, Text.AlignHCenter);
             choose("subtitle");
             tryCompare(directory, "y", data.height);
         }
@@ -86,9 +89,11 @@ Item {
             verify(rows.itemAt(0).text.includes(first));
             const sort = get("appBarSort", current());
             mouseClick(sort);
+            verify(sort.checked);
             tryVerify(() => rows.itemAt(0)?.text.includes(last));
             sort.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Space);
+            verify(!sort.checked);
             tryVerify(() => rows.itemAt(0)?.text.includes(first));
             mouseClick(get("appBarHome", current()));
             compare(gallery.currentId, "tokens");
@@ -136,7 +141,13 @@ Item {
             Theme.setDark(true);
             choose("search");
             const bar = current();
-            verify(bar instanceof M.AppBarWithSearch);
+            verify(bar instanceof M.SearchTopAppBar);
+            compare(bar.searchBarWidth, M.SearchBarWidth.Bounded);
+            compare(bar.searchBarHorizontalAlignment, Qt.AlignHCenter);
+            choose("align-0");
+            compare(bar.searchBarHorizontalAlignment, Qt.AlignLeft);
+            choose("adaptiveWidth");
+            compare(bar.searchBarWidth.maxWidth, Infinity);
             verify(!get("appbar-centered").visible && !get("appbar-subtitle").visible);
             verify(!get("appbar-pinned").visible && get("appbar-rtl").visible);
             choose("rtl");
@@ -157,13 +168,15 @@ Item {
             verify(editor !== collapsed && editor.visible);
             compare(editor.textFieldState, collapsed.textFieldState);
             const results = get("appBarResults", overlay);
-            verify(results instanceof M.List);
+            verify(results instanceof ListView);
             keyClick(Qt.Key_C);
             keyClick(Qt.Key_H);
             keyClick(Qt.Key_I);
             keyClick(Qt.Key_P);
             tryCompare(results, "count", 1);
-            tryVerify(() => results.itemAtIndex(0)?.rtl);
+            tryVerify(() => results.itemAtIndex(0) instanceof M.ListItem);
+            verify(results.itemAtIndex(0).LayoutMirroring.enabled);
+            verify(get("listItemHeadline", results.itemAtIndex(0)).item.text.includes("Chip"));
             keyClick(Qt.Key_Return);
             tryVerify(() => results.activeFocus);
             mouseClick(results.itemAtIndex(0));

@@ -52,20 +52,25 @@ Item {
                 for (const f of [empty, input]) {
                     verify(variant === "filled" ? f instanceof M.TextField : f instanceof M.OutlinedTextField);
                     compare(f.lineLimits, M.TextFieldLineLimits.SingleLine);
-                    compare(f.height, 56);
-                    compare(get("fieldLabel", f).x, 56);
+                    compare(f.height, variant === "outlined" ? 64 : 56);
+                    compare(get("fieldBox", f).height, 56);
+                    const label = get("fieldLabel", f);
+                    tryCompare(label, "x", variant === "outlined" && f.state.text ? 16 : 52);
                 }
                 compare(empty.state.text, "");
                 compare(input.state.text, "Input");
                 reveal(empty);
                 mouseClick(empty, 80, 28);
                 const clear = get("textfield-cancel", empty);
-                compare(clear.iconName, "cancel");
+                verify(clear instanceof M.IconButton);
+                compare(clear.Accessible.name, "清空输入");
+                compare(get("textfield-cancel-icon", clear).text, "cancel");
                 keyClick(Qt.Key_A);
                 compare(empty.state.text, "a");
                 mouseClick(clear);
                 compare(empty.state.text, "");
-                verify(get("fieldEditor", empty).activeFocus && !get("fieldFocus", empty).visible);
+                verify(get("fieldEditor", empty).activeFocus);
+                tryCompare(get("fieldLabel", empty), "labelMinimizedProgress", 1);
                 keyClick(Qt.Key_B);
                 compare(empty.state.text, "b");
                 empty.state.text = "";

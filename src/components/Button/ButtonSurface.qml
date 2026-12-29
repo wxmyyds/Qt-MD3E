@@ -6,118 +6,62 @@ Rectangle {
     id: surface
 
     required property T.AbstractButton control
-    required property bool valid
+    property bool valid: true
     required property QtObject tokens
-    required property color focusIndicatorColor
+    property color focusIndicatorColor: Theme.colors.secondary
     required property color stateLayerColor
     required property color rippleColor
+    property var targetShape: radius
+    property QtObject shapeMotion: Appearance.animation.expressiveEffects
+    property bool animateSurface: true
+    property real activeOverlayOpacity: 0
+    property color activeOverlayColor: stateLayerColor
 
-    // Context belongs to the toolbar, while explicit button color overrides remain intact.
+    readonly property bool mirrored: control.mirrored || LayoutMirroring.enabled
     readonly property QtObject toolbar: {
         for (let p = control.parent; p; p = p.parent)
             if ("_toolbarPalette" in p) return p._toolbarPalette;
         return null;
     }
     readonly property real focusOutset: control.visualFocus ? tokens.focusOffset + tokens.focusThickness : 0
-    readonly property var group: control.parent instanceof ButtonGroup ? control.parent : null
-    readonly property var slot: group ? group.slots[group.members.indexOf(control)] : null
-    property bool animateSurface: true
-    property bool active: false
-    property real preferredWidth: control.implicitWidth
-    property real minimumContentWidth: control.contentItem.implicitWidth
-    property real pressure: group && !group.connected && control.down && control.enabled && control.visible ? 1 : 0
+    property bool _ready: false
+    Component.onCompleted: _ready = true
 
-    Binding { target: surface.control; property: "size"; when: !!surface.group; value: surface.group?.size }
-    Binding { target: surface.control; property: "shape"; when: !!surface.group; value: surface.group?.shape }
-    Binding { target: surface.control; property: "checkable"; when: !!surface.group && surface.group.selectionMode !== "independent"; value: true }
-    Binding { target: surface.control; property: "width"; when: !!surface.slot; value: surface.slot?.width }
-    Binding { target: surface.control; property: "x"; when: !!surface.slot; value: surface.slot?.x }
-    Binding { target: surface.control; property: "y"; when: !!surface.slot; value: (surface.group?.height - surface.control.height) / 2 }
-    Binding { target: surface.control; property: "z"; when: !!surface.group && surface.control.visualFocus; value: 1 }
-
-    Binding {
-        target: surface.control
-        property: "enabled"
-        when: !surface.valid || (!!surface.group && !surface.group.valid)
-        value: false
+    function _resolveCorner(spec, key, fallbackKey) {
+        const limit = Math.min(width, height) / 2;
+        if (typeof spec === "number")
+            return Math.max(0, Math.min(spec >= 9000 ? limit : spec, limit));
+        if (spec && typeof spec === "object") {
+            let v = spec[key];
+            if (v === undefined && fallbackKey) v = spec[fallbackKey];
+            if (v === undefined) v = spec.radius ?? 0;
+            return Math.max(0, Math.min(v >= 9000 ? limit : v, limit));
+        }
+        return Math.max(0, Math.min(radius >= 9000 ? limit : radius, limit));
     }
 
-    onValidChanged: if (group) group.reconcile()
+    property real _tl: _resolveCorner(targetShape, mirrored ? "topEnd" : "topStart", "topLeft")
+    property real _tr: _resolveCorner(targetShape, mirrored ? "topStart" : "topEnd", "topRight")
+    property real _br: _resolveCorner(targetShape, mirrored ? "bottomStart" : "bottomEnd", "bottomRight")
+    property real _bl: _resolveCorner(targetShape, mirrored ? "bottomEnd" : "bottomStart", "bottomLeft")
 
-    Connections {
-        target: surface.control
-        function onCheckedChanged() {
-            if (surface.group)
-                surface.group.reconcile(surface.control);
-        }
-        function onEnabledChanged() {
-            if (surface.group && surface.control.enabled)
-                surface.group.reconcile();
-        }
-        function onVisibleChanged() {
-            if (surface.group && surface.control.visible)
-                surface.group.reconcile();
-            if (!surface.control.visible && surface.control.focus)
-                surface.control.focus = false;
-        }
-        function onActiveFocusChanged() {
-            if (surface.control.activeFocus && !surface.control.visible)
-                surface.control.focus = false;
-        }
-        function onDownChanged() {
-            if (!control.down) {
-                ripple.finish();
-                return;
-            }
-            const x = Math.max(0, Math.min(control.pressX - surface.x, surface.width));
-            const y = Math.max(0, Math.min(control.pressY - surface.y, surface.height));
-            ripple.startAt(x, y);
-        }
+    component CornerMotion: NumberAnimation {
+        duration: surface.shapeMotion.duration
+        easing.type: surface.shapeMotion.type
+        easing.bezierCurve: surface.shapeMotion.bezierCurve
     }
+    Behavior on _tl { enabled: surface._ready && surface.animateSurface; CornerMotion {} }
+    Behavior on _tr { enabled: surface._ready && surface.animateSurface; CornerMotion {} }
+    Behavior on _br { enabled: surface._ready && surface.animateSurface; CornerMotion {} }
+    Behavior on _bl { enabled: surface._ready && surface.animateSurface; CornerMotion {} }
 
-    Keys.onPressed: event => {
-        if (group && [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down].includes(event.key)) {
-            event.accepted = true;
-            group.navigate(control, event.key);
-            return;
-        }
-        if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter)
-            return;
-        event.accepted = true;
-        if (!event.isAutoRepeat && control.enabled && control.visible && valid)
-            control.click();
-    }
-    Keys.onReleased: event => {
-        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-            event.accepted = true;
-    }
+    topLeftRadius: Math.max(0, Math.min(_tl, width / 2, height / 2))
+    topRightRadius: Math.max(0, Math.min(_tr, width / 2, height / 2))
+    bottomRightRadius: Math.max(0, Math.min(_br, width / 2, height / 2))
+    bottomLeftRadius: Math.max(0, Math.min(_bl, width / 2, height / 2))
 
-    function corner(outer) {
-        if (!slot || !group.connected)
-            return surface.radius;
-        if (outer && group.shape === "round")
-            return height / 2;
-        if (control.enabled && control.down)
-            return group.sizeToken.pressed;
-        return control.checked ? height / 2 : group.sizeToken.inner;
-    }
-
-    component Spatial: NumberAnimation {
-        duration: Appearance.animation.expressiveFastSpatial.duration
-        easing.type: Appearance.animation.expressiveFastSpatial.type
-        easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
-    }
-    property real leftCorner: corner(slot?.left)
-    property real rightCorner: corner(slot?.right)
-    topLeftRadius: Math.max(0, Math.min(leftCorner, width / 2, height / 2))
-    bottomLeftRadius: topLeftRadius
-    topRightRadius: Math.max(0, Math.min(rightCorner, width / 2, height / 2))
-    bottomRightRadius: topRightRadius
-    Behavior on leftCorner { enabled: surface.animateSurface; Spatial {} }
-    Behavior on rightCorner { enabled: surface.animateSurface; Spatial {} }
-    Behavior on pressure { Spatial {} }
     Behavior on color {
-        enabled: surface.animateSurface
+        enabled: surface._ready && surface.animateSurface
         ColorAnimation {
             duration: Appearance.animation.expressiveEffects.duration
             easing.type: Appearance.animation.expressiveEffects.type
@@ -125,31 +69,93 @@ Rectangle {
         }
     }
 
+    Connections {
+        target: surface.control
+        function onVisibleChanged() {
+            if (!surface.control.visible) {
+                ripple.clear();
+                const p = surface.control.parent;
+                if (p instanceof FocusScope) {
+                    if (p.focus) p.focus = false;
+                } else if (surface.control.focus) {
+                    surface.control.focus = false;
+                }
+            }
+        }
+        function onActiveFocusChanged() {
+            if (surface.control.activeFocus && !surface.control.visible) {
+                const p = surface.control.parent;
+                if (p instanceof FocusScope) p.focus = false;
+                else surface.control.focus = false;
+            }
+        }
+        function onEnabledChanged() {
+            if (!surface.control.enabled) ripple.clear();
+        }
+        function onDownChanged() {
+            if (!surface.control.down) {
+                ripple.finish();
+                return;
+            }
+            const x = Math.max(0, Math.min(surface.control.pressX - surface.x, surface.width));
+            const y = Math.max(0, Math.min(surface.control.pressY - surface.y, surface.height));
+            ripple.startAt(x, y);
+        }
+    }
+
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+            surface.control.focusReason = Qt.TabFocusReason;
+        if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter)
+            return;
+        event.accepted = true;
+        if (!event.isAutoRepeat && surface.control.enabled && surface.control.visible && surface.valid)
+            surface.control.click();
+    }
+    Keys.onReleased: event => {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+            event.accepted = true;
+    }
+
+    Rectangle {
+        objectName: surface.objectName + "ActiveOverlay"
+        anchors.fill: parent
+        visible: surface.activeOverlayOpacity > 0
+        opacity: surface.activeOverlayOpacity
+        color: surface.activeOverlayColor
+        topLeftRadius: surface.topLeftRadius
+        topRightRadius: surface.topRightRadius
+        bottomRightRadius: surface.bottomRightRadius
+        bottomLeftRadius: surface.bottomLeftRadius
+        Accessible.ignored: true
+    }
+
     Rectangle {
         objectName: surface.objectName + "Focus"
-        visible: control.enabled && control.visualFocus
+        visible: surface.control.enabled && surface.control.visualFocus
         anchors.fill: parent
         anchors.margins: -surface.focusOutset
         color: "transparent"
-        radius: surface.radius - anchors.margins
         topLeftRadius: surface.topLeftRadius - anchors.margins
-        bottomLeftRadius: topLeftRadius
         topRightRadius: surface.topRightRadius - anchors.margins
-        bottomRightRadius: topRightRadius
+        bottomRightRadius: surface.bottomRightRadius - anchors.margins
+        bottomLeftRadius: surface.bottomLeftRadius - anchors.margins
         border.width: surface.tokens.focusThickness
         border.color: surface.focusIndicatorColor
+        antialiasing: true
+        Accessible.ignored: true
     }
 
     StateLayer {
         objectName: surface.objectName + "State"
         anchors.fill: parent
-        layerRadius: surface.radius
-        leftRadius: surface.topLeftRadius
-        rightRadius: surface.topRightRadius
-        visible: !ripple.active && control.enabled
-        hovered: control.hovered
-        pressed: surface.active
-        focused: control.visualFocus
+        topLeftRadius: surface.topLeftRadius
+        topRightRadius: surface.topRightRadius
+        bottomRightRadius: surface.bottomRightRadius
+        bottomLeftRadius: surface.bottomLeftRadius
+        enabled: surface.control.enabled
+        hovered: surface.control.hovered
+        focused: surface.control.visualFocus
         color: surface.stateLayerColor
     }
 
@@ -157,10 +163,11 @@ Rectangle {
         id: ripple
         objectName: surface.objectName + "Ripple"
         anchors.fill: parent
-        enabled: control.enabled && surface.valid && control.visible
+        enabled: surface.control.enabled && surface.valid && surface.control.visible
         color: surface.rippleColor
-        shapeRadius: surface.radius
-        leftRadius: surface.topLeftRadius
-        rightRadius: surface.topRightRadius
+        topLeftRadius: surface.topLeftRadius
+        topRightRadius: surface.topRightRadius
+        bottomRightRadius: surface.bottomRightRadius
+        bottomLeftRadius: surface.bottomLeftRadius
     }
 }

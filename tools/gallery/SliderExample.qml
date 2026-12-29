@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import MD3E.Theme
-import MD3E.Icons
 import MD3E.Components as M
 
 ColumnLayout {
@@ -12,10 +11,11 @@ ColumnLayout {
     LayoutMirroring.enabled: settings.rtl
     LayoutMirroring.childrenInherit: true
 
-    readonly property int resolvedSize: {
-        const idx = ["extraSmall", "small", "medium", "large", "extraLarge"].indexOf(settings.size);
-        return idx >= 0 ? idx : M.SliderDefaults.XSmall;
-    }
+    readonly property int resolvedSize: ({
+        extraSmall: M.SliderDefaults.XSmall, small: M.SliderDefaults.Small,
+        medium: M.SliderDefaults.Medium, large: M.SliderDefaults.Large,
+        extraLarge: M.SliderDefaults.XLarge
+    })[settings.size]
 
     // 实时音视频控制预览卡片：演示标准、居中、区间和垂直滑块的真实联动。
     Rectangle {
@@ -154,7 +154,7 @@ ColumnLayout {
                     }
                     Text {
                         objectName: "sliderRangeLabel"
-                        text: Math.round(rangeState.startValue) + " – " + Math.round(rangeState.endValue) + " Hz"
+                        text: Math.round(rangeState.activeRangeStart) + " – " + Math.round(rangeState.activeRangeEnd) + " Hz"
                         color: Theme.colors.primary
                         font.family: Typography.labelLarge.family
                         font.pixelSize: Typography.labelLarge.pixelSize
@@ -163,8 +163,8 @@ ColumnLayout {
 
                 M.RangeSliderState {
                     id: rangeState
-                    startValue: 20
-                    endValue: 80
+                    activeRangeStart: 20
+                    activeRangeEnd: 80
                     steps: example.settings.discrete ? 9 : 0
                     trackRange: Qt.point(0, 100)
                 }
@@ -180,6 +180,7 @@ ColumnLayout {
                     Accessible.name: "频率滤波范围"
                     track: M.SliderDefaults.Track {
                         rangeSliderState: rangeState
+                        enabled: freqRangeSlider.enabled
                         sliderSize: freqRangeSlider.sliderSize
                         colors: freqRangeSlider.colors
                         drawStopIndicator: example.settings.showStopIndicator

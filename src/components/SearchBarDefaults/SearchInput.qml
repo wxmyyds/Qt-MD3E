@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
+import MD3E.Icons
 import MD3E.Theme
 import MD3E.Color
 
@@ -22,15 +23,7 @@ T.TextField {
     readonly property real _start: leading.width + (leading.width ? 2 * _spec.actionPadding : _spec.textPadding)
     readonly property real _end: trailing.width + (trailing.width ? 2 * _spec.actionPadding : _spec.textPadding)
     property bool _pressed: false
-    readonly property QtObject colors: QtObject {
-        property color focusedTextColor: editor._spec.inputColor
-        property color unfocusedTextColor: editor._spec.inputColor
-        property color disabledTextColor: ColorScheme.applyAlpha(editor._spec.inputColor, editor._spec.disabledOpacity)
-        property color cursorColor: editor._spec.cursorColor
-        property color focusedPlaceholderColor: editor._spec.supportingColor
-        property color unfocusedPlaceholderColor: editor._spec.supportingColor
-        property color disabledPlaceholderColor: disabledTextColor
-    }
+    property TextFieldColors colors: SearchBarDefaults.inputFieldColors()
     implicitWidth: _spec.minWidth
     implicitHeight: _spec.barHeight
     leftPadding: _rtl ? _end + after.width : _start + before.width
@@ -105,7 +98,6 @@ T.TextField {
             layerRadius: editor.shape
             color: editor._spec.inputColor
             hovered: editor.hovered && !editor._expanded
-            visible: !ripple.active
         }
         RippleEffect {
             id: ripple
@@ -131,6 +123,12 @@ T.TextField {
         sourceComponent: editor.leadingIcon
         width: sourceComponent ? editor._spec.actionSize : 0
         height: editor._spec.actionSize
+        readonly property color contentColor: !editor.enabled ? editor.colors.disabledLeadingIconColor
+            : editor.activeFocus ? editor.colors.focusedLeadingIconColor : editor.colors.unfocusedLeadingIconColor
+        onLoaded: {
+            if (item instanceof MaterialSymbol && Qt.colorEqual(item.color, "#000000"))
+                item.color = Qt.binding(() => leading.contentColor);
+        }
     }
     Loader {
         id: before
@@ -167,5 +165,11 @@ T.TextField {
         sourceComponent: editor.trailingIcon
         width: sourceComponent ? editor._spec.actionSize : 0
         height: editor._spec.actionSize
+        readonly property color contentColor: !editor.enabled ? editor.colors.disabledTrailingIconColor
+            : editor.activeFocus ? editor.colors.focusedTrailingIconColor : editor.colors.unfocusedTrailingIconColor
+        onLoaded: {
+            if (item instanceof MaterialSymbol && Qt.colorEqual(item.color, "#000000"))
+                item.color = Qt.binding(() => trailing.contentColor);
+        }
     }
 }

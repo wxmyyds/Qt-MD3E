@@ -1,13 +1,17 @@
 # SnackbarDefaults 消息条默认值
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/snackbar/overview) · [指南](https://m3.material.io/components/snackbar/guidelines) · [规格](https://m3.material.io/components/snackbar/specs) · [无障碍](https://m3.material.io/components/snackbar/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/SnackbarDefaults) · [源码](../../src/components/SnackbarDefaults/SnackbarDefaults.qml)
+[组件总览](../components.md) · [Snackbar](Snackbar.md) · 官方 [SnackbarDefaults](https://developer.android.com/reference/kotlin/androidx/compose/material3/SnackbarDefaults)
 
-通过 `M.SnackbarDefaults` 直接读取。数值来自 [Appearance.snackbar](../../src/theme/Appearance.qml)。覆盖单个实例时使用 [Snackbar](Snackbar.md) 的对应属性。
+![消息条与操作示例](../screenshots/Snackbar/Variants.png)
 
-| 只读属性 | 默认值 |
+`M.SnackbarDefaults` 是单例，数值来自 `Appearance.snackbar`。覆盖单个消息条时使用 [Snackbar](Snackbar.md) 的对应属性。
+
+| 只读属性 | 默认角色 |
 | --- | --- |
-| `shape` | 4 dp，Qt 使用圆角半径表达形状 |
-| `color` | inverseSurface，对应 containerColor |
-| `contentColor` | inverseOnSurface |
-| `actionColor`、`actionContentColor` | inversePrimary |
-| `dismissActionContentColor` | inverseOnSurface |
+| `shape` | 4dp，小圆角。 |
+| `color` | `inverseSurface`。 |
+| `contentColor` | `inverseOnSurface`。 |
+| `actionColor`、`actionContentColor` | `inversePrimary`。 |
+| `dismissActionContentColor` | `inverseOnSurface`。 |
+
+源码：[`SnackbarDefaults.qml`](../../src/components/SnackbarDefaults/SnackbarDefaults.qml)。

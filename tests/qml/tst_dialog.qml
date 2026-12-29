@@ -1,231 +1,257 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
 import MD3E.Theme
+import MD3E.Icons
 import MD3E.Components as M
 
 Rectangle {
     id: scene
-    width: 800; height: 600; color: Theme.colors.surface
-    M.Button { id: trigger; text: "Open"; onClicked: suite.dialog.open() }
+    width: 800; height: 600
+    color: Theme.colors.surface
+
+    M.Button { id: trigger; x: 24; y: 24; onClick: () => suite.dialog.visibleInOverlay = true; Text { text: "Open" } }
+
     Component {
-        id: factory
-        M.Dialog {
-            id: example
-            title: "Save changes?"
-            supportingText: "The current version will be replaced."
+        id: alertFactory
+        M.AlertDialog {
+            id: dlg
             property int commits: 0
-            property int cancels: 0
-            property int closes: 0
-            property int rows: 0
-            onAccepted: ++commits
-            onRejected: ++cancels
-            onClosed: ++closes
-            Column {
-                Repeater {
-                    model: example.rows
-                    M.CheckBox {
-                        required property int index
-                        objectName: "choice" + index
-                        text: "Item " + index
-                        width: parent.width
-                    }
+            property int dismisses: 0
+            property string confirmLabel: "Confirm"
+            property string dismissLabel: "Cancel"
+            property bool hasIcon: false
+            onDismissRequest: () => ++dismisses
+            icon: dlg.hasIcon ? iconComp : null
+            title: Text { objectName: "dlgTitleText"; text: "Save changes?" }
+            text: Text { objectName: "dlgBodyText"; text: "The current version will be replaced." }
+            confirmButton: M.TextButton {
+                objectName: "dlgConfirmBtn"
+                onClick: () => { ++dlg.commits; dlg.visibleInOverlay = false; }
+                Text { text: dlg.confirmLabel }
+            }
+            dismissButton: M.TextButton {
+                objectName: "dlgDismissBtn"
+                onClick: () => { ++dlg.dismisses; dlg.visibleInOverlay = false; }
+                Text { text: dlg.dismissLabel }
+            }
+        }
+    }
+    Component { id: iconComp; MaterialSymbol { objectName: "dlgSymbol"; text: "delete" } }
+
+    Component {
+        id: basicFactory
+        M.BasicAlertDialog {
+            id: bdlg
+            property int dismisses: 0
+            onDismissRequest: () => ++dismisses
+            Rectangle {
+                objectName: "customCard"
+                width: 320; height: 180
+                radius: 28
+                color: Theme.colors.surfaceContainerHigh
+                M.Button {
+                    objectName: "customClose"
+                    anchors.centerIn: parent
+                    onClick: () => bdlg.visibleInOverlay = false
+                    Text { text: "Done" }
                 }
             }
         }
     }
+
+    Component { id: dateFactory; M.DatePickerDialog { confirmButton: Item { width: 80; height: 48 } } }
+    Component { id: timeFactory; M.TimePickerDialog { confirmButton: Item { width: 80; height: 48 } } }
+    Component { id: vibrantFactory; M.VibrantTimePickerDialog { confirmButton: Item { width: 80; height: 48 } } }
+
     TestCase {
         id: suite
         name: "Dialog"
         when: windowShown
-        property var dialog
+        property var dialog: null
+        property bool hostOpen: false
         readonly property var win: scene.Window.window
-        function get(name) {
-            const item = findChild(win.contentItem, "dialog" + name);
-            verify(!!item, name);
-            return item;
-        }
+
         function init() {
-            dialog = createTemporaryObject(factory, scene);
-            verify(dialog.valid);
+            dialog = createTemporaryObject(alertFactory, scene);
+            verify(!!dialog);
         }
         function cleanup() {
-            dialog.enabled = false;
-            tryVerify(() => !findChild(win.contentItem, "dialogPanel")?.visible);
+            hostOpen = false;
+            if (dialog) dialog.close();
+            tryVerify(() => !findChild(win.contentItem, "alertDialogSurface")?.visible);
             win.width = 800; win.height = 600;
             Theme.reset();
         }
+        function get(name) {
+            const o = findChild(win.contentItem, name);
+            verify(!!o, name);
+            return o;
+        }
         function show() {
-            dialog.open(); tryCompare(dialog, "opened", true);
-        }
-        function test_valid() {
-            dialog.variant = "other"; verify(!dialog.valid);
-            dialog.variant = "fullScreen"; dialog.alert = true; verify(!dialog.valid);
-            dialog.alert = false; dialog.title = ""; dialog.supportingText = ""; verify(!dialog.valid);
-            dialog.Accessible.name = "Settings"; verify(dialog.valid);
-            dialog.confirmText = ""; verify(!dialog.valid);
-            dialog.open(); verify(!dialog.opened);
-        }
-        function test_requiredAction() {
-            dialog.alert = true; dialog.cancelText = ""; dialog.confirmEnabled = false;
-            verify(!dialog.valid); dialog.open(); verify(!dialog.opened);
-            dialog.confirmEnabled = true; verify(dialog.valid);
-            dialog.alert = false; dialog.variant = "fullScreen"; dialog.cancelText = "Cancel";
-            dialog.keepEditingText = ""; verify(!dialog.valid);
-        }
-        function test_longAction() {
-            win.width = 320;
-            dialog.confirmText = "Remove all notifications from the current activity list";
-            dialog.cancelText = "Return to the activity list without changing anything";
-            show();
-            const actions = get("Actions"), ok = get("Confirm"), cancel = get("Cancel");
-            verify(actions.stacked);
-            for (const button of [ok, cancel]) {
-                verify(button.width <= actions.width);
-                verify(button.contentItem.contentHeight <= button.height);
-                compare(button.Accessible.name, button.text);
-            }
-            verify(ok.y + ok.height <= cancel.y);
-            mouseClick(cancel); tryCompare(dialog, "closes", 1);
-        }
-        function test_confirm() {
-            dialog.confirmEnabled = false;
-            show(); const button = get("Confirm");
-            verify(!button.enabled && get("Cancel").enabled);
-            dialog.accept(); verify(dialog.opened);
-            dialog.confirmEnabled = true;
-            let allow = false;
-            dialog.validate = () => allow;
-            mouseClick(button); verify(dialog.opened); compare(dialog.commits, 0);
-            allow = true; mouseClick(button); dialog.accept(); dialog.reject();
-            tryCompare(dialog, "closes", 1); compare(dialog.commits, 1); compare(dialog.cancels, 0);
-        }
-        function test_fullScreenValidation() {
-            dialog.variant = "fullScreen";
-            dialog.confirmEnabled = false;
-            let valid = false;
-            dialog.validate = () => valid;
-            show();
-            verify(get("Confirm").enabled);
-            mouseClick(get("Confirm"));
-            verify(dialog.opened && !dialog.commits);
-            valid = true;
-            dialog.accept();
-            tryCompare(dialog, "commits", 1);
-        }
-        function test_alert() {
-            dialog.alert = true; dialog.dismissOnClickOutside = true; dialog.cancelText = "";
-            show(); verify(!get("Cancel").visible);
-            mouseClick(scene, 8, 8); keyClick(Qt.Key_Escape); verify(dialog.opened);
-            verify(get("Confirm").activeFocus); keyClick(Qt.Key_Return);
-            tryCompare(dialog, "closes", 1); compare(dialog.commits, 1);
-        }
-        function test_scrim() {
-            mouseClick(trigger); tryCompare(dialog, "opened", true);
-            verify(get("Cancel").activeFocus && !get("Cancel").visualFocus);
-            mouseClick(scene, 6, 6); verify(dialog.opened);
-            dialog.dismissOnClickOutside = true;
-            mouseClick(get("Title")); verify(dialog.opened);
-            mouseClick(scene, 6, 6); tryCompare(dialog, "closes", 1); compare(dialog.cancels, 1);
-        }
-        function test_keys() {
-            dialog.rows = 1;
-            trigger.forceActiveFocus(Qt.TabFocusReason); keyClick(Qt.Key_Return);
+            dialog.visibleInOverlay = true;
             tryCompare(dialog, "opened", true);
-            const check = findChild(dialog.content, "choice0");
-            verify(check.visualFocus); keyClick(Qt.Key_Space); verify(check.checked);
-            keyClick(Qt.Key_Tab); verify(get("Cancel").activeFocus);
-            keyClick(Qt.Key_Tab); verify(get("Confirm").activeFocus);
-            keyClick(Qt.Key_Tab); verify(check.activeFocus);
-            keyClick(Qt.Key_Backtab, Qt.ShiftModifier); verify(get("Confirm").activeFocus);
-            keyClick(Qt.Key_Escape); tryCompare(dialog, "closes", 1);
-            verify(trigger.activeFocus); compare(dialog.cancels, 1);
         }
-        function test_scroll() {
-            dialog.rows = 25; show();
-            const scroll = get("Scroll"), title = get("Title"), actions = get("Actions");
-            const top = title.y, bottom = actions.y;
-            verify(scroll.interactive);
-            mouseWheel(scroll, 40, 50, 0, -120); tryVerify(() => scroll.contentY > 0);
-            compare(title.y, top); compare(actions.y, bottom);
-            const last = findChild(dialog.content, "choice24");
-            last.forceActiveFocus(Qt.TabFocusReason);
-            tryVerify(() => last.activeFocus && !scroll.moving);
-            verify(last.mapToItem(scroll, 0, 0).y >= 0);
-            // Fractional wheel offsets can introduce round-off in the mapped bottom edge.
-            fuzzyCompare(last.mapToItem(scroll, 0, last.height).y, scroll.height, 0.000001);
-            keyClick(Qt.Key_Tab); verify(get("Cancel").activeFocus);
+
+        function test_alertDialogAnatomyAndColors_data() {
+            return [{ tag: "light", rtl: false }, { tag: "dark", rtl: true }];
         }
-        function test_reading() {
-            dialog.supportingText = "Long description.\n".repeat(90); show();
-            const scroll = get("Scroll");
-            keyClick(Qt.Key_PageDown); compare(scroll.contentY, scroll.height);
-            keyClick(Qt.Key_PageUp); compare(scroll.contentY, 0);
-        }
-        function test_fullScreenScroll_data() { return test_style_data(); }
-        function test_fullScreenScroll(data) {
+        function test_alertDialogAnatomyAndColors(data) {
             Theme.setThemeMode(data.tag);
-            win.width = 400; dialog.variant = "fullScreen"; dialog.rows = 25;
             dialog.LayoutMirroring.enabled = data.rtl;
+            dialog.hasIcon = true;
             show();
-            const scroll = get("Scroll"), title = get("Title"), description = get("Description");
-            const top = title.y;
-            compare(scroll.y, Appearance.dialog.headerHeight);
-            compare(scroll.y + scroll.height, win.height);
-            compare(description.mapToItem(scroll, 0, 0).y, Appearance.dialog.padding);
-            const header = get("Header");
-            compare(header.height, scroll.y);
-            compare(header.color, Theme.colors.surface);
-            scroll.contentY = Appearance.dialog.padding;
-            tryCompare(header, "color", Theme.colors.surfaceContainer);
-            compare(title.color, Theme.colors.onSurface); compare(title.y, top);
-            compare(description.mapToItem(scroll, 0, 0).y, 0);
-            scroll.contentY = 0;
-            tryCompare(header, "color", Theme.colors.surface);
+            const surf = get("alertDialogSurface");
+            const title = get("dlgTitleText");
+            const body = get("dlgBodyText");
+            const sym = get("dlgSymbol");
+            const ok = get("dlgConfirmBtn");
+            const cancel = get("dlgDismissBtn");
+
+            verify(surf.width >= 280 && surf.width <= 560);
+            verify(surf.height > 0);
+            verify(ok.mapToItem(surf, 0, ok.height).y <= surf.height - 23);
+            compare(surf.radius, 28);
+            compare(surf.color, Theme.colors.surfaceContainerHigh);
+            compare(sym.color, Theme.colors.secondary);
+            compare(sym.iconSize, 24);
+            compare(title.color, Theme.colors.onSurface);
+            compare(title.horizontalAlignment, Text.AlignHCenter);
+            compare(body.color, Theme.colors.onSurfaceVariant);
+            compare(ok.mapToItem(surf, 0, 0).x < cancel.mapToItem(surf, 0, 0).x, data.rtl);
+
+            dialog.enabled = false;
+            tryCompare(dialog, "visibleInOverlay", false);
         }
-        function test_explicitFullScreen() {
-            dialog.variant = "fullScreen"; dialog.rows = 1; show();
-            const panel = get("Panel"), check = findChild(dialog.content, "choice0");
-            verify(dialog.fullScreen && get("Close").activeFocus);
-            mouseClick(check); verify(check.checked);
-            for (const width of [400, 599, 600, 1280, 800]) {
-                win.width = width;
-                tryCompare(panel, "width", width);
-                compare(panel.height, win.height); compare(panel.radius, 0);
-                compare(panel.color, Theme.colors.surface);
-                verify(dialog.fullScreen && !get("Scrim").visible && !get("Cancel").visible);
-                verify(get("Close").visible && check.checked);
+
+        function test_stackedLongActions() {
+            win.width = 320;
+            dialog.confirmLabel = "Remove all notifications from the current activity list";
+            dialog.dismissLabel = "Return to the activity list without changing anything";
+            show();
+            const ok = get("dlgConfirmBtn"), cancel = get("dlgDismissBtn");
+            verify(ok.mapToItem(win.contentItem, 0, 0).y !== cancel.mapToItem(win.contentItem, 0, 0).y);
+            mouseClick(cancel);
+            tryCompare(dialog, "visibleInOverlay", false);
+            compare(dialog.dismisses, 1);
+        }
+
+        function test_dismissPoliciesAndConfirm() {
+            dialog.properties.dismissOnClickOutside = false;
+            dialog.properties.dismissOnBackPress = false;
+            show();
+            mouseClick(scene, 8, 8);
+            keyClick(Qt.Key_Escape);
+            verify(dialog.opened);
+
+            dialog.properties.dismissOnClickOutside = true;
+            mouseClick(scene, 8, 8);
+            tryCompare(dialog, "visibleInOverlay", false);
+            compare(dialog.dismisses, 1);
+
+            show();
+            mouseClick(get("dlgConfirmBtn"));
+            tryCompare(dialog, "visibleInOverlay", false);
+            compare(dialog.commits, 1);
+        }
+
+        function test_openCloseAndDismiss() {
+            dialog.open();
+            tryCompare(dialog, "opened", true);
+            verify(dialog.visibleInOverlay);
+            dialog.close();
+            tryCompare(dialog, "opened", false);
+            tryVerify(() => !findChild(win.contentItem, "alertDialogSurface")?.visible);
+            compare(dialog.dismisses, 0);
+            dialog.open();
+            tryCompare(dialog, "opened", true);
+            keyClick(Qt.Key_Escape);
+            tryCompare(dialog, "dismisses", 1);
+            verify(!dialog.visibleInOverlay);
+        }
+
+        function test_hostBinding_data() {
+            return [
+                { tag: "alert", factory: alertFactory },
+                { tag: "basic", factory: basicFactory },
+                { tag: "date", factory: dateFactory },
+                { tag: "time", factory: timeFactory },
+                { tag: "vibrant", factory: vibrantFactory }
+            ];
+        }
+        function test_hostBinding(data) {
+            const bound = createTemporaryObject(data.factory, scene);
+            let requests = 0;
+            bound.visibleInOverlay = Qt.binding(() => suite.hostOpen);
+            bound.onDismissRequest = () => {
+                ++requests;
+                suite.hostOpen = false;
+            };
+            function reopen() {
+                suite.hostOpen = true;
+                tryCompare(bound, "opened", true);
             }
-            mouseClick(get("Close")); tryCompare(dialog, "closes", 1);
+            reopen();
+            keyClick(Qt.Key_Escape);
+            tryCompare(suite, "hostOpen", false);
+            verify(!bound.visibleInOverlay);
+            compare(requests, 1);
+
+            Theme.setThemeMode("dark");
+            reopen();
+            mouseClick(scene, 8, 8);
+            tryCompare(suite, "hostOpen", false);
+            verify(!bound.visibleInOverlay);
+            compare(requests, 2);
+
+            reopen();
+            suite.hostOpen = false;
+            tryCompare(bound, "visibleInOverlay", false);
+            reopen();
+            bound.close();
+            tryCompare(bound, "visibleInOverlay", false);
+            suite.hostOpen = false;
+            reopen();
+            compare(requests, 2);
+            suite.hostOpen = false;
+            tryCompare(bound, "visibleInOverlay", false);
         }
-        function test_dirty() {
-            dialog.variant = "fullScreen"; dialog.dirty = true; show();
-            keyClick(Qt.Key_Escape); tryVerify(() => win.activeFocusItem?.text === dialog.keepEditingText);
-            dialog.accept(); compare(dialog.commits, 0);
-            keyClick(Qt.Key_Escape); tryVerify(() => get("Close").activeFocus);
-            verify(dialog.opened); compare(dialog.cancels, 0);
-            dialog.reject(); tryVerify(() => win.activeFocusItem?.text === dialog.keepEditingText);
-            keyClick(Qt.Key_Tab); compare(win.activeFocusItem.text, dialog.discardText);
-            keyClick(Qt.Key_Return); tryCompare(dialog, "closes", 1); compare(dialog.cancels, 1);
+
+        function test_interruptedExit() {
+            dialog.visibleInOverlay = Qt.binding(() => suite.hostOpen);
+            hostOpen = true;
+            tryCompare(dialog, "opened", true);
+            keyClick(Qt.Key_Escape);
+            verify(!dialog.opened && dialog.visibleInOverlay);
+            // Reopen before the exit finishes; the abandoned dismissal must not
+            // close the new dialog or be delivered by a subsequent host close.
+            hostOpen = false;
+            hostOpen = true;
+            tryCompare(dialog, "opened", true);
+            hostOpen = false;
+            tryCompare(dialog, "visibleInOverlay", false);
+            compare(dialog.dismisses, 0);
+            hostOpen = true;
+            tryCompare(dialog, "opened", true);
+            dialog.enabled = false;
+            tryCompare(dialog, "visibleInOverlay", false);
+            hostOpen = false;
+            dialog.enabled = true;
+            hostOpen = true;
+            tryCompare(dialog, "opened", true);
+            compare(dialog.dismisses, 0);
         }
-        function test_style_data() { return [{tag: "light", rtl: false}, {tag: "dark", rtl: true}]; }
-        function test_style(data) {
-            Theme.setThemeMode(data.tag); dialog.LayoutMirroring.enabled = data.rtl;
-            dialog.iconName = "delete"; dialog.preferredWidth = 200;
-            show(); const p = get("Panel"), ok = get("Confirm"), cancel = get("Cancel");
-            compare(p.width, 280); compare(p.radius, 28); compare(p.color, Theme.colors.surfaceContainerHigh);
-            compare(p.Accessible.role, Accessible.Dialog); compare(p.Accessible.name, dialog.title);
-            compare(get("Title").horizontalAlignment, Text.AlignHCenter);
-            compare(ok.x < cancel.x, data.rtl); verify(ok.height >= 48);
-            dialog.confirmText = "Permanently remove"; dialog.cancelText = "Keep editing";
-            verify(ok.y < cancel.y); dialog.preferredWidth = 720; compare(p.width, 560);
-            dialog.enabled = false; tryCompare(dialog, "closes", 1);
-        }
-        function test_motion() {
-            dialog.open(); const panel = get("Panel");
-            tryVerify(() => panel.scale > 0.9 && panel.scale < 1);
-            tryCompare(dialog, "opened", true); compare(panel.scale, 1);
-            dialog.reject(); tryVerify(() => panel.parent.opacity < 1 || !panel.visible);
-            tryCompare(dialog, "closes", 1);
+
+        function test_basicAlertDialog() {
+            const b = createTemporaryObject(basicFactory, scene);
+            b.visibleInOverlay = true;
+            tryCompare(b, "opened", true);
+            const card = get("customCard");
+            compare(card.width, 320);
+            compare(card.radius, 28);
+            keyClick(Qt.Key_Escape);
+            tryCompare(b, "visibleInOverlay", false);
+            compare(b.dismisses, 1);
         }
     }
 }

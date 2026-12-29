@@ -14,6 +14,28 @@ QtObject {
         property int large: 24
     }
 
+    readonly property QtObject shapes: QtObject {
+        property int none: 0
+        property int extraSmall: 4
+        property int small: 8
+        property int medium: 12
+        property int large: 16
+        property int largeIncreased: 20
+        property int extraLarge: 28
+        property int extraLargeIncreased: 32
+        property int extraExtraLarge: 48
+        property int full: 9999
+    }
+
+    readonly property QtObject elevation: QtObject {
+        readonly property int level0: 0
+        readonly property int level1: 1
+        readonly property int level2: 3
+        readonly property int level3: 6
+        readonly property int level4: 8
+        readonly property int level5: 12
+    }
+
     readonly property QtObject rounding: QtObject {
         property int extraSmall: 4
         property int small: 12
@@ -65,7 +87,8 @@ QtObject {
         readonly property int hoverStateLayerDuration: 15
         readonly property int focusStateLayerDuration: 45
         readonly property int pressedStateLayerDuration: 15
-        readonly property int draggedStateLayerDuration: 15
+        readonly property int draggedStateLayerDuration: 45
+        readonly property int draggedStateLayerFadeOutDuration: 150
         readonly property int stateLayerFadeOutDuration: 15
         readonly property real hoverStateLayerOpacity: 0.08
         readonly property real focusStateLayerOpacity: 0.10
@@ -229,6 +252,12 @@ QtObject {
         property color selectedContentColor: Theme.colors.onSecondaryContainer
     }
 
+    readonly property color dividerColor: Theme.colors.outlineVariant
+
+    function contentColorFor(background) {
+        return toolbar.contentColorFor(background);
+    }
+
     readonly property QtObject divider: QtObject {
         property color color: Theme.colors.outlineVariant
         property real thickness: 1
@@ -287,10 +316,10 @@ QtObject {
         property color handleColor: Theme.colors.primary
         property color activeTrackColor: Theme.colors.primary
         property color inactiveTrackColor: Theme.colors.secondaryContainer
-        property color activeTickColor: Theme.colors.onPrimary
-        property color inactiveTickColor: Theme.colors.onSecondaryContainer
+        property color activeTickColor: Theme.colors.secondaryContainer
+        property color inactiveTickColor: Theme.colors.primary
         property color disabledColor: Theme.colors.onSurface
-        property color disabledActiveTickColor: Theme.colors.inverseOnSurface
+        property color disabledActiveTickColor: Theme.colors.onSurface
         property color valueIndicatorColor: Theme.colors.inverseSurface
         property color valueIndicatorTextColor: Theme.colors.inverseOnSurface
         property color focusColor: Theme.colors.secondary
@@ -318,7 +347,7 @@ QtObject {
         property color contentColor: Theme.colors.onSurface
         property color headlineColor: Theme.colors.onSurfaceVariant
         property color iconColor: Theme.colors.onSurfaceVariant
-        property color dividerColor: Theme.colors.outline
+        property color dividerColor: Theme.colors.outlineVariant
         property color scrimColor: Theme.colors.scrim
         property real scrimOpacity: 0.32
         property QtObject showMotion: root.animation.expressiveDefaultSpatial
@@ -334,7 +363,7 @@ QtObject {
         property real corner: 28
         property real handleWidth: 32
         property real handleHeight: 4
-        property real handlePadding: 16
+        property real handlePadding: 22
         property real handleTarget: 48
         property real handleOpacity: 0.4
         property real focusOffset: 2
@@ -366,6 +395,7 @@ QtObject {
         property real actionGap: 8
         property real radius: 28
         property real icon: 24
+        property real iconSize: 24
         property real headerHeight: 56
         property real divider: root.divider.thickness
         property real scrimOpacity: 0.32
@@ -383,7 +413,8 @@ QtObject {
         property real floatingShape: 9999
         property real horizontalMargin: 16
         property real verticalMargin: 24
-        property real floatingElevation: 6
+        property real floatingElevation: 0
+        property real floatingWithFabElevation: 1
         property real fabGap: 8
         property real fabSize: 56
         property real mediumFabSize: 80
@@ -391,8 +422,8 @@ QtObject {
         property real mediumFabRadius: 20
         property real fabIcon: 24
         property real mediumFabIcon: 28
-        property real fabElevation: 1
-        property real fabHoverElevation: 3
+        property real fabElevation: 3
+        property real fabHoverElevation: 6
         property real mediumFabElevation: 3
         property real mediumFabHoverElevation: 6
         property real scrollThreshold: 40
@@ -401,15 +432,15 @@ QtObject {
         property real disabledOpacity: 0.38
         property real disabledContainerOpacity: 0.10
         property color standardContainerColor: Theme.colors.surfaceContainer
-        property color standardContentColor: Theme.colors.onSurfaceVariant
+        property color standardContentColor: Theme.colors.onSurface
         property color standardSelectedContainerColor: Theme.colors.secondaryContainer
         property color standardSelectedContentColor: Theme.colors.onSecondaryContainer
         property color vibrantContainerColor: Theme.colors.primaryContainer
         property color vibrantContentColor: Theme.colors.onPrimaryContainer
         property color vibrantSelectedContainerColor: Theme.colors.surfaceContainer
         property color vibrantSelectedContentColor: Theme.colors.onSurface
-        property color standardFabContainerColor: Theme.colors.secondaryContainer
-        property color standardFabContentColor: Theme.colors.onSecondaryContainer
+        property color standardFabContainerColor: Theme.colors.primaryContainer
+        property color standardFabContentColor: Theme.colors.onPrimaryContainer
         property color vibrantFabContainerColor: Theme.colors.tertiaryContainer
         property color vibrantFabContentColor: Theme.colors.onTertiaryContainer
 
@@ -447,6 +478,8 @@ QtObject {
         property int edge: 4
         property int titleInset: 16
         property int titleBottom: 12
+        property int mediumTitleBottom: 24
+        property int largeTitleBottom: 28
         property int searchGap: 8
         property int searchBreakpoint: 312
         property real searchWidthFraction: 0.5
@@ -489,6 +522,9 @@ QtObject {
         property real resultsGap: 2
         property real minResultsHeight: 240
         property real maxResultsRatio: 2 / 3
+        property real withGapMaxResultsRatio: 1 / 2
+        property real dockedShape: 28
+        property real fullScreenHorizontalPadding: 8
         property real focusOffset: 2
         property real focusThickness: 3
         property real disabledOpacity: 0.38
@@ -515,7 +551,7 @@ QtObject {
         property var minWidths: [100, 120, 186]
         property var horizontalPadding: [16, 16, 24]
         property real minimumHeight: 120
-        property real containerHeight: 200
+        property real containerHeight: 120
         property real itemHeight: 52
         property real minimumTarget: 48
         property real radius: 16
@@ -573,8 +609,9 @@ QtObject {
         property real yearHeight: 36
         property real margin: 12
         property real width: 7 * cell + 2 * margin
-        property real modalHeight: 524
+        property real modalHeight: 568
         property real header: 120
+        property real rangeHeader: 128
         property real dockedHeader: 64
         property real dockedRadius: 16
         property real modalRadius: 28
@@ -591,24 +628,21 @@ QtObject {
     }
 
     readonly property QtObject chip: QtObject {
-        property real disabledElevatedContainerOpacity: 0.12
         property real height: 32
         property real minimumTarget: 48
-        property real minimumSplitWidth: 88
         property real radius: 12
         property real pressedRadius: 8
         property real iconSize: 18
         property real avatarSize: 24
-        property real gap: 4
-        property real filterPadding: 16
-        property real inputPadding: 12
+        property real horizontalSpacing: 8
+        property real compactHorizontalSpacing: 4
         property real iconPadding: 8
         property real avatarPadding: 4
         property real outlineWidth: 1
         property real focusThickness: 3
         property real focusOffset: 2
         property real disabledContentOpacity: 0.38
-        property real disabledContainerOpacity: 0.10
+        property real disabledContainerOpacity: 0.12
         property real restingElevation: 1
         property real hoveredElevation: 3
         property real draggedElevation: 8
@@ -617,24 +651,40 @@ QtObject {
     readonly property QtObject textField: QtObject {
         property real minWidth: 280
         property real minHeight: 56
+        property real filledShape: 4
+        property real outlinedShape: 4
         property real radius: 12
         property real outlineWidth: 1
+        property real focusedOutlineWidth: 2
+        property real cutoutPadding: 4
         property real horizontalPadding: 16
         property real verticalPadding: 8
         property real inputPadding: 16
         property real iconSize: 24
         property real actionSize: 48
+        property real iconEdgePadding: 12
         property real iconGap: 16
         property real affixGap: 2
-        property real supportingGap: 2
+        property real supportingGap: 4
+        property real aboveLabelHorizontalPadding: 4
+        property real aboveLabelBottomPadding: 4
         property real supportingPadding: 16
         property real focusInset: 3
         property real focusThickness: 3
-        property real cursorWidth: 1
+        property real cursorWidth: 2
         property QtObject inputStyle: Typography.bodyLarge
-        property QtObject labelStyle: Typography.labelSmall
+        property QtObject labelStyle: Typography.bodySmall
         property real inputLineHeight: 24
         property real labelLineHeight: 16
+        property color filledContainerColor: Theme.colors.surfaceContainerHighest
+        property color filledUnfocusedIndicatorColor: Theme.colors.onSurfaceVariant
+        property color unfocusedIndicatorColor: Theme.colors.onSurfaceVariant
+        property color focusedIndicatorColor: Theme.colors.primary
+        property color focusedLabelColor: Theme.colors.primary
+        property color outlinedUnfocusedBorderColor: Theme.colors.outline
+        property color outlinedBorderColor: Theme.colors.outline
+        property color hoverOutlineColor: Theme.colors.onSurface
+        property color errorHoverOutlineColor: Theme.colors.onErrorContainer
         property color containerColor: Theme.colors.surfaceContainer
         property color outlineColor: Theme.colors.outlineVariant
         property color inputColor: Theme.colors.onSurface
@@ -649,7 +699,10 @@ QtObject {
         property color stateLayerColor: Theme.colors.onSurface
         property color errorStateLayerColor: Theme.colors.onError
         property color disabledColor: Theme.colors.onSurface
-        property real disabledContainerOpacity: 0.1
+        property real filledDisabledContainerOpacity: 0.04
+        property real disabledBorderOpacity: 0.12
+        property real disabledOutlineOpacity: 0.12
+        property real disabledContainerOpacity: 0.04
         property real disabledOpacity: 0.38
         property QtObject spatialMotion: root.fastSpatial
         property QtObject effectsMotion: root.fastEffects
@@ -658,17 +711,20 @@ QtObject {
 
     readonly property QtObject tabs: QtObject {
         property real height: 48
-        property real stackedHeight: 64
+        property real stackedHeight: 72
         property real iconSize: 24
         property real inlineSpacing: 8
+        property real stackedBaselineOffset: 14
+        property real stackedTwoLineBaselineOffset: 6
+        property real stackedIconBaselineDistance: 20
         property real horizontalPadding: 16
         property real edgePadding: 52
         property real minTabWidth: 90
-        property real indicatorInset: 2
+        property real indicatorInset: 0
         property real minIndicatorWidth: 24
         property real primaryIndicatorHeight: 3
         property real primaryIndicatorRadius: 3
-        property real secondaryIndicatorHeight: 2
+        property real secondaryIndicatorHeight: 3
         property real focusThickness: 3
         property real focusInset: 3
         property real focusRadius: 12
@@ -681,7 +737,7 @@ QtObject {
         property color interactionColor: Theme.colors.onSurface
         property color indicatorColor: Theme.colors.primary
         property color focusColor: Theme.colors.secondary
-        property color dividerColor: Theme.colors.surfaceContainerHighest
+        property color dividerColor: Theme.colors.outlineVariant
         property color disabledColor: Theme.colors.onSurface
         property real disabledOpacity: 0.38
         property QtObject spatialMotion: root.defaultSpatial
@@ -705,7 +761,7 @@ QtObject {
         property color focusIndicatorColor: Theme.colors.secondary
         property color checkedTrackColor: Theme.colors.primary
         property color checkedThumbColor: Theme.colors.onPrimary
-        property color checkedIconColor: Theme.colors.primary
+        property color checkedIconColor: Theme.colors.onPrimaryContainer
         property color checkedBorderColor: "transparent"
         property color checkedActiveThumbColor: Theme.colors.primaryContainer
         property color checkedStateLayerColor: Theme.colors.primary
@@ -730,7 +786,7 @@ QtObject {
         property real iconSize: 20
         property real iconPadding: 2
         property real strokeWidth: 2
-        property real dotSize: 10
+        property real dotSize: 12
         property real disabledOpacity: 0.38
         property real focusThickness: 3
         property real focusOffset: 2
@@ -758,25 +814,21 @@ QtObject {
 
     readonly property QtObject carousel: QtObject {
         property real preferredItemWidth: 280
-        property real itemHeight: 200
+        property real itemHeight: 220
+        property real anchorSize: 10
         property real smallWidth: 48
         property real minimumSmallWidth: 40
         property real maximumSmallWidth: 56
-        property real padding: 16
-        property real verticalPadding: 8
-        property real spacing: 8
-        property real pageSpacing: 16
+        property real spacing: 0
         property real radius: 28
-        property real pressedRadius: 24
-        property real focusThickness: 3
-        property real focusOffset: 2
         property real outlineWidth: 1
         property real disabledOpacity: 0.38
-        property real disabledOutlineOpacity: 0.12
-        property real hoveredElevation: 1
-        property real parallax: 0.12
         property int snapDuration: root.durations.expressiveFastSpatial
-        property int wheelIdleDelay: 100
+        property real snapStiffness: 400
+        property real maxFlickPagesPerSecond: 9
+        property real decelerationPagesPerSecondSquared: 10
+        property real wheelLineHeight: 16
+        property int wheelSettleDelay: 100
     }
 
     readonly property QtObject card: QtObject {
@@ -814,22 +866,30 @@ QtObject {
         property int dismissDelay: 1500
         property real minimumWidth: 40
         property real minimumHeight: 24
+        property real plainMaximumWidth: 200
         property real maximumWidth: 320
         property real horizontalPadding: 8
         property real verticalPadding: 4
         property real gap: 4
         property real edgePadding: 8
         property real cornerRadius: 4
-        property real richMinimumWidth: 200
-        property real richMinimumHeight: 60
+        property real radius: 4
+        property real caretWidth: 16
+        property real caretHeight: 8
+        property real richMinimumWidth: 40
+        property real richMinimumHeight: 24
         property real richHorizontalPadding: 16
         property real richTopPadding: 12
         property real richBottomPadding: 8
+        property real richNoActionBottomPadding: 16
         property real richTextSpacing: 4
         property real richActionGap: 12
         property real richSpacing: 8
         property real richElevation: 3
         property real richCornerRadius: 12
+        property real richRadius: 12
+        property QtObject titleTypography: Typography.titleSmall
+        property QtObject supportingTypography: Typography.bodyMedium
     }
 
     readonly property QtObject fab: QtObject {
@@ -842,14 +902,18 @@ QtObject {
         property real hoveredElevation: 8
         property real focusedElevation: 6
         property real pressedElevation: 6
+        property real loweredElevation: 1
+        property real loweredHoveredElevation: 3
         property real shadowBlur: 6
         property real shadowOffsetY: 3
         property var sizes: ({
+            small: { height: 40, icon: 24, radius: 12 },
             fab: { height: 56, icon: 24, radius: 16 },
             medium: { height: 80, icon: 28, radius: 20 },
             large: { height: 96, icon: 36, radius: 28 }
         })
         property var extendedSizes: ({
+            baseline: { height: 56, minWidth: 80, icon: 24, radius: 16, startPadding: 16, endPadding: 20, textPadding: 20, gap: 12, font: Typography.labelLarge },
             small: Object.assign({}, sizes.fab, { padding: 16, gap: 8, font: Typography.titleMedium }),
             medium: Object.assign({}, sizes.medium, { padding: 26, gap: 12, font: Typography.titleLarge }),
             large: Object.assign({}, sizes.large, { padding: 28, gap: 16, font: Typography.headlineSmall })
@@ -902,29 +966,34 @@ QtObject {
         property real minimumWidth: 112
         property real maximumWidth: 280
         property real edge: 8
-        property real offset: 4
+        property real verticalMargin: 48
+        property real verticalPadding: 8
         property real padding: 4
+        property real supportingInset: 2
         property real groupPadding: 2
-        property real gap: 2
-        property real radius: 16
-        property real inactiveRadius: 8
-        property real activeRadius: radius
+        property real groupSpacing: 2
+        property real groupLabelHeight: 32
+        property real groupLabelEndPadding: 4
+        property real groupRadius: root.shapes.large
+        property real inactiveRadius: root.shapes.small
         property real disabledOpacity: 0.38
-        property real itemRadius: 4
-        property real selectedRadius: 12
+        property real innerRadius: root.shapes.extraSmall
+        property real itemRadius: root.shapes.medium
+        property real selectedRadius: root.shapes.medium
+        property real focusThickness: 3
+        property real focusInset: 2
+        property color focusColor: Theme.colors.secondary
         property real itemHeight: 44
         property real targetHeight: 48
         property real iconSize: 20
+        property real classicIconSize: 24
         property real spacing: 8
-        property real horizontalPadding: 16
-        property real verticalPadding: 8
+        property real horizontalPadding: 12
+        property real itemVerticalPadding: 12
         property real scrollWidth: 4
-        property real shadowBlur: 6
-        property real shadowOffset: 2
-        property real shadowOpacity: 0.22
-        property int hoverDelay: 200
+        property color scrollColor: Theme.colors.outline
         property QtObject label: Typography.labelLarge
-        property QtObject supporting: Typography.bodySmall
+        property QtObject supporting: Typography.bodyMedium
         property QtObject trailing: Typography.labelLarge
         property real closedScale: 0.8
         property QtObject motion: root.fastSpatial
@@ -936,7 +1005,12 @@ QtObject {
         property real closeIcon: 20
         property real closeGap: 8
         property real itemGap: 4
-        property real edgePadding: 8
+        property real edgePadding: 16
+        property real itemHeight: 56
+        property real itemHorizontalPadding: 24
+        property real itemIconSpacing: 8
+        property real itemIconSize: 24
+        property QtObject itemFont: Typography.titleMedium
         property QtObject staggerMotion: root.slowEffects
         property QtObject itemMotion: root.fastSpatial
         property QtObject effectsMotion: root.fastEffects
@@ -970,19 +1044,28 @@ QtObject {
 
     readonly property QtObject button: QtObject {
         property real minWidth: 58
+        property real minHeight: 40
+        property real classicIconSize: 18
+        property real classicHorizontalPadding: 24
+        property real classicWithIconStartPadding: 16
+        property real classicVerticalPadding: 8
+        property real textButtonHorizontalPadding: 12
+        property real textButtonWithIconEndPadding: 16
         property real restingElevation: 1
         property real hoveredElevation: 3
         property real minimumTarget: 48
         property real focusThickness: 3
         property real focusOffset: 2
         property real disabledContainerOpacity: 0.10
+        property real tonalDisabledContainerOpacity: 0.12
+        property real disabledOutlineOpacity: 0.10
         property real disabledContentOpacity: 0.38
         property var sizes: ({
-            extraSmall: { height: 32, padding: 12, icon: 20, gap: 4, square: 12, pressed: 8, outline: 1, font: Typography.labelLarge },
-            small: { height: 40, padding: 16, icon: 20, gap: 8, square: 12, pressed: 8, outline: 1, font: Typography.labelLarge },
-            medium: { height: 56, padding: 24, icon: 24, gap: 8, square: 16, pressed: 12, outline: 1, font: Typography.titleMedium },
-            large: { height: 96, padding: 48, icon: 32, gap: 12, square: 28, pressed: 16, outline: 2, font: Typography.headlineSmall },
-            extraLarge: { height: 136, padding: 64, icon: 40, gap: 16, square: 28, pressed: 16, outline: 3, font: Typography.headlineLarge }
+            extraSmall: { height: 32, padding: 12, verticalPadding: 6, icon: 20, gap: 4, square: 12, pressed: 8, outline: 1, font: Typography.labelLarge },
+            small: { height: 40, padding: 16, verticalPadding: 10, icon: 20, gap: 8, square: 12, pressed: 8, outline: 1, font: Typography.labelLarge },
+            medium: { height: 56, padding: 24, verticalPadding: 16, icon: 24, gap: 8, square: 16, pressed: 12, outline: 1, font: Typography.titleMedium },
+            large: { height: 96, padding: 48, verticalPadding: 32, icon: 32, gap: 12, square: 28, pressed: 16, outline: 2, font: Typography.headlineSmall },
+            extraLarge: { height: 136, padding: 64, verticalPadding: 48, icon: 40, gap: 16, square: 28, pressed: 16, outline: 3, font: Typography.headlineLarge }
         })
     }
 

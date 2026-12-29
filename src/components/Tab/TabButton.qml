@@ -10,7 +10,7 @@ FocusScope {
     required property bool selected
     required property var onClick
     property color selectedContentColor: _row ? _row.contentColor : _spec.primaryContentColor
-    property color unselectedContentColor: _interacting ? _spec.interactionColor : _spec.inactiveColor
+    property color unselectedContentColor: selectedContentColor
     property QtObject interactionSource: null
 
     property Component _label
@@ -21,22 +21,23 @@ FocusScope {
     readonly property Item _row: parent && "tabStrip" in parent ? parent.tabStrip : null
     readonly property int _index: _row ? _row._items.indexOf(root) : -1
     readonly property var _bounds: _row?._positions[_index]
-    readonly property bool _interacting: input.hovered || input.visualFocus || input.down
     readonly property bool _stacked: !_leading && !!_label && !!_symbol && !_custom
     readonly property real _iconWidth: _symbol ? _spec.iconSize : 0
+    readonly property real _stackedGap: 4
     readonly property real _prefix: _leading ? _iconWidth + _spec.inlineSpacing : 0
     readonly property real _naturalWidth: _custom ? custom.implicitWidth
         : Math.max(_iconWidth, _prefix + (label.item?.implicitWidth ?? 0))
-    // The row measures before assigning widths; keep this independent of _bounds.
+
     function _measure(available) {
         if (_custom) return Math.min(available, _naturalWidth);
         const inner = Math.max(_iconWidth, available - 2 * _spec.horizontalPadding);
         return Math.min(available, _naturalWidth, inner);
     }
+
     readonly property real _contentWidth: _measure(width)
     readonly property bool _keyboardFocus: input.visualFocus
     readonly property real _contentHeight: _custom ? custom.height : _stacked
-        ? _iconWidth + label.height : Math.max(_iconWidth, label.height)
+        ? _iconWidth + _stackedGap + label.height : Math.max(_iconWidth, label.height)
     property color _activeColor: selected ? selectedContentColor : unselectedContentColor
     readonly property color _color: enabled ? _activeColor : ColorScheme.applyAlpha(_spec.disabledColor, _spec.disabledOpacity)
     property bool _ready: false
@@ -51,7 +52,7 @@ FocusScope {
         }
     }
 
-    implicitWidth: Math.max(_spec.height, _naturalWidth + 2 * _spec.horizontalPadding)
+    implicitWidth: _naturalWidth + 2 * _spec.horizontalPadding
     implicitHeight: Math.max(_stacked ? _spec.stackedHeight : _spec.height, _contentHeight)
     x: _bounds?.left ?? 0
     width: _bounds?.width ?? implicitWidth
@@ -74,7 +75,7 @@ FocusScope {
         Accessible.selectable: true
         HoverHandler { cursorShape: Qt.PointingHandCursor }
         PointHandler { onActiveChanged: if (active) input.focusReason = Qt.MouseFocusReason }
-        onClicked: root.onClick()
+        onClicked: if (typeof root.onClick === "function") root.onClick()
         onVisualFocusChanged: if (visualFocus && root._row) root._row._reveal(root._index, false)
         onPressed: ripple.startAt(pressX, pressY)
         onReleased: ripple.finish()
@@ -86,10 +87,9 @@ FocusScope {
                 event.accepted = true;
             } else if ([Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
                 focusReason = Qt.TabFocusReason;
-                if (event.isAutoRepeat) event.accepted = true;
-                else if (event.key !== Qt.Key_Space) {
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     event.accepted = true;
-                    click();
+                    if (!event.isAutoRepeat) click();
                 }
             }
         }
@@ -98,10 +98,8 @@ FocusScope {
                 objectName: "tabState"
                 anchors.fill: parent
                 color: root.selected ? root.selectedContentColor : root._spec.interactionColor
-                pressedColor: root.selectedContentColor
                 hovered: input.hovered
                 focused: input.visualFocus
-                pressed: input.down
             }
             RippleEffect {
                 id: ripple
@@ -120,7 +118,7 @@ FocusScope {
                 height: width
                 x: (parent.width - root._contentWidth) / 2 + (root._leading && input.mirrored
                     ? root._contentWidth - width : (root._leading ? 0 : (root._contentWidth - width) / 2))
-                y: (parent.height - (root._stacked ? root._contentHeight : height)) / 2
+                y: root._stacked ? label.y - root._stackedGap - height : (parent.height - height) / 2
                 onLoaded: {
                     item.Accessible.ignored = true;
                     if ("iconSize" in item) item.iconSize = Qt.binding(() => icon.width);
@@ -132,7 +130,11 @@ FocusScope {
                 objectName: "tabLabel"
                 sourceComponent: root._custom ? null : root._label
                 x: (parent.width - width + (input.mirrored ? -1 : 1) * root._prefix) / 2
-                y: root._stacked ? icon.y + icon.height : (parent.height - height) / 2
+                readonly property bool _twoLines: (item instanceof Text) && item.lineCount > 1
+                readonly property real _bottomMargin: _twoLines ? 6 : 10
+                y: root._stacked
+                    ? Math.max(root._iconWidth + root._stackedGap + 4, parent.height - height - _bottomMargin)
+                    : (parent.height - height) / 2
                 width: Math.min(item?.implicitWidth ?? 0, Math.max(0, root._contentWidth - root._prefix))
                 height: item ? Math.max(root._spec.lineHeight, item.implicitHeight) : 0
                 onLoaded: {

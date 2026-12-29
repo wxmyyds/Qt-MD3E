@@ -20,7 +20,7 @@ Item {
                 result.push(item);
                 return;
             }
-            if (item.activeFocusOnTab) result.push(item);
+            if (item.activeFocusOnTab && !(item instanceof FocusScope)) result.push(item);
             for (const child of item.children) collect(child);
         }
         for (const item of targets) collect(item);

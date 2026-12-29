@@ -1,25 +1,32 @@
 import QtQuick
 import MD3E.Theme
 
-// Shared by raised surfaces. Follow the painted corners, including connected buttons.
+// Shared by raised surfaces. Follow the painted corners, including asymmetric shapes.
 Canvas {
     id: shadow
     required property real targetElevation
     required property color tint
-    required property real leftCorner
+    property real leftCorner: 0
     property real rightCorner: leftCorner
+    property real topLeftCorner: leftCorner
+    property real bottomLeftCorner: leftCorner
+    property real topRightCorner: rightCorner
+    property real bottomRightCorner: rightCorner
+    property bool snapWhenDisabled: false
     property real elevation: targetElevation
     property real blur: elevation <= 1 ? 3 : Math.max(6, elevation)
     property real offsetY: elevation <= 1 ? 1 : Math.max(2, elevation / 2)
     readonly property real bleed: Math.ceil(blur + offsetY)
+    property bool _ready: false
+    Component.onCompleted: _ready = true
     anchors.fill: parent
     anchors.margins: -bleed
     z: -1
-    visible: targetElevation > 0
+    visible: elevation > 0.01
     Accessible.ignored: true
 
     Behavior on elevation {
-        enabled: shadow.targetElevation > 0
+        enabled: shadow._ready && shadow.enabled && !shadow.snapWhenDisabled
         NumberAnimation {
             duration: Appearance.animation.expressiveFastEffects.duration
             easing.type: Appearance.animation.expressiveFastEffects.type
@@ -29,8 +36,10 @@ Canvas {
     onVisibleChanged: if (visible) requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
-    onLeftCornerChanged: requestPaint()
-    onRightCornerChanged: requestPaint()
+    onTopLeftCornerChanged: requestPaint()
+    onBottomLeftCornerChanged: requestPaint()
+    onTopRightCornerChanged: requestPaint()
+    onBottomRightCornerChanged: requestPaint()
     onTintChanged: requestPaint()
     onElevationChanged: requestPaint()
     onBlurChanged: requestPaint()
@@ -40,14 +49,19 @@ Canvas {
         ctx.reset();
         ctx.clearRect(0, 0, width, height);
         const w = width - bleed, h = height - bleed;
-        if (w <= bleed || h <= bleed || elevation <= 0)
+        if (w <= bleed || h <= bleed || elevation <= 0.01)
             return;
+        const limit = Math.min(w - bleed, h - bleed) / 2;
+        const tl = Math.max(0, Math.min(topLeftCorner, limit));
+        const tr = Math.max(0, Math.min(topRightCorner, limit));
+        const br = Math.max(0, Math.min(bottomRightCorner, limit));
+        const bl = Math.max(0, Math.min(bottomLeftCorner, limit));
         ctx.beginPath();
-        ctx.moveTo(bleed + leftCorner, bleed);
-        ctx.arcTo(w, bleed, w, h, rightCorner);
-        ctx.arcTo(w, h, bleed, h, rightCorner);
-        ctx.arcTo(bleed, h, bleed, bleed, leftCorner);
-        ctx.arcTo(bleed, bleed, w, bleed, leftCorner);
+        ctx.moveTo(bleed + tl, bleed);
+        ctx.arcTo(w, bleed, w, h, tr);
+        ctx.arcTo(w, h, bleed, h, br);
+        ctx.arcTo(bleed, h, bleed, bleed, bl);
+        ctx.arcTo(bleed, bleed, w, bleed, tl);
         ctx.closePath();
         ctx.shadowColor = tint;
         ctx.shadowOffsetY = offsetY;

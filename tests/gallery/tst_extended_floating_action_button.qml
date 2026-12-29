@@ -1,56 +1,48 @@
 import QtQuick
 import QtTest
 import QtMD3E.Gallery
+import MD3E.Components as M
+import MD3E.Theme
 
 Item {
-    width: 1000
-    height: 700
-
-    Gallery {
-        id: gallery
-        anchors.fill: parent
-        currentId: "ExtendedFloatingActionButton"
-    }
+    id: scene
+    width: 1200
+    height: 840
+    Gallery { id: gallery; anchors.fill: parent; currentId: "ExtendedFloatingActionButton" }
 
     TestCase {
         name: "GalleryExtendedFloatingActionButton"
         when: windowShown
-
         function control(name) {
-            const item = findChild(gallery, name);
-            verify(item !== null, name);
+            const item = findChild(gallery.Window.window.contentItem, name);
+            verify(!!item, name);
             return item;
         }
 
         function test_preview() {
+            for (const [key, h] of [["baseline", 56], ["small", 56], ["medium", 80], ["large", 96]]) {
+                control("fab-size-" + key).click();
+                const fab = control("currentExtendedFab");
+                compare(fab.height, h);
+                tryVerify(() => fab.width > h);
+                control("extendedFab-expand").click();
+                tryCompare(fab, "width", h);
+                control("extendedFab-withIcon").click();
+                tryVerify(() => fab.width > h && !control("extendedFab-expand").enabled);
+                control("extendedFab-withIcon").click();
+                control("extendedFab-expand").click();
+            }
             const fab = control("currentExtendedFab");
-            const toggle = control("extendedFab-expand");
-            verify(fab.visible && fab.hasIcon && fab.effectiveExpanded);
-            mouseClick(toggle);
-            tryCompare(fab, "width", 80);
-            control("fab-size-small").click();
-            compare(fab.width, 56);
-            control("extendedFab-withIcon").click();
-            verify(!fab.hasIcon && !toggle.enabled && fab.effectiveExpanded);
-            control("extendedFab-withIcon").click();
-            verify(fab.hasIcon && toggle.enabled);
-            mouseClick(toggle);
-            control("fab-size-large").click();
             control("fab-variant-tertiary").click();
             control("extendedFab-rtl").click();
-            verify(fab.mirrored);
-            compare(fab.variant, "tertiary");
-            tryVerify(() => fab.width > 96 && fab.height === 96);
+            compare(fab.containerColor, Theme.colors.tertiary);
+            verify(fab.LayoutMirroring.enabled);
+            mouseClick(fab);
+            compare(control("ExtendedFloatingActionButtonExample").clicks, 1);
             control("fab-enablePreview").click();
             verify(!fab.enabled);
             gallery.currentId = "FloatingActionButton";
-            const standard = control("currentFloatingActionButton");
-            verify(!fab.visible && standard.enabled);
-            compare(standard.size, "medium");
-            compare(standard.variant, "primaryContainer");
-            gallery.currentId = "ExtendedFloatingActionButton";
-            compare(fab.size, "large");
-            verify(fab.visible && !fab.enabled);
+            verify(!fab.visible && control("currentFloatingActionButton").enabled);
         }
     }
 }

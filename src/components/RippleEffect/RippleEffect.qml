@@ -17,6 +17,10 @@ Item {
     property real shapeRadius: 0
     property real leftRadius: shapeRadius
     property real rightRadius: shapeRadius
+    property real topLeftRadius: leftRadius
+    property real bottomLeftRadius: leftRadius
+    property real topRightRadius: rightRadius
+    property real bottomRightRadius: rightRadius
 
     readonly property bool active: canvas.started
     readonly property real progress: canvas.travel
@@ -52,8 +56,10 @@ Item {
 
     onEnabledChanged: if (!enabled) clear()
     onColorChanged: if (active) canvas.requestPaint()
-    onLeftRadiusChanged: if (active) canvas.requestPaint()
-    onRightRadiusChanged: if (active) canvas.requestPaint()
+    onTopLeftRadiusChanged: if (active) canvas.requestPaint()
+    onBottomLeftRadiusChanged: if (active) canvas.requestPaint()
+    onTopRightRadiusChanged: if (active) canvas.requestPaint()
+    onBottomRightRadiusChanged: if (active) canvas.requestPaint()
     onCurrentRadiusChanged: if (active) canvas.requestPaint()
     onBoundedChanged: if (active) canvas.requestPaint()
     onCenterXChanged: if (active) canvas.requestPaint()
@@ -139,14 +145,16 @@ Item {
 
             if (root.bounded) {
                 const limit = Math.min(width, height) / 2;
-                const left = Math.max(0, Math.min(root.leftRadius, limit));
-                const right = Math.max(0, Math.min(root.rightRadius, limit));
+                const tl = Math.max(0, Math.min(root.topLeftRadius, limit));
+                const tr = Math.max(0, Math.min(root.topRightRadius, limit));
+                const br = Math.max(0, Math.min(root.bottomRightRadius, limit));
+                const bl = Math.max(0, Math.min(root.bottomLeftRadius, limit));
                 ctx.beginPath();
-                ctx.moveTo(left, 0);
-                ctx.arcTo(width, 0, width, height, right);
-                ctx.arcTo(width, height, 0, height, right);
-                ctx.arcTo(0, height, 0, 0, left);
-                ctx.arcTo(0, 0, width, 0, left);
+                ctx.moveTo(tl, 0);
+                ctx.arcTo(width, 0, width, height, tr);
+                ctx.arcTo(width, height, 0, height, br);
+                ctx.arcTo(0, height, 0, 0, bl);
+                ctx.arcTo(0, 0, width, 0, tl);
                 ctx.closePath();
                 ctx.clip();
             }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import MD3E.Components as M
+import MD3E.Theme
 import QtMD3E.Gallery
 
 Item {
@@ -28,6 +29,8 @@ Item {
             compare(notifications.Accessible.name, "允许通知");
             verify(notifications.checked && notifications.thumbContent === null);
             compare(get("soundIcon").text, "check");
+            compare(get("soundIcon").iconSize, Appearance.switchControl.iconSize);
+            compare(get("soundIcon").color, Theme.colors.onPrimaryContainer);
             compare(get("vibrationIcon").text, "close");
             verify(vibration.onCheckedChange === null);
 
@@ -38,7 +41,10 @@ Item {
             verify(sound.checked);
             compare(get("soundIcon").text, "check");
 
-            mouseClick(row, 10, row.height / 2);
+            mousePress(row, 10, row.height / 2);
+            verify(vibration.interactionSource.pressed);
+            mouseRelease(row, 10, row.height / 2);
+            verify(!vibration.interactionSource.pressed);
             verify(vibration.checked && get("switch-vibrate").checked);
             compare(get("vibrationIcon").text, "check");
             mouseClick(vibration);
@@ -66,6 +72,10 @@ Item {
             tryVerify(() => row.mirrored && vibration.x === 0 && notifications.x === 0 && sound.x === 0);
             mouseClick(vibration);
             verify(vibration.checked && row.checked);
+            tryCompare(get("vibrationIcon"), "color", vibration.colors.checkedIconColor);
+            row.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Return);
+            verify(!vibration.checked && !get("switch-vibrate").checked);
         }
     }
 }

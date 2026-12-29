@@ -1,30 +1,9 @@
-# SliderState 单值滑块状态
+# SliderState 滑块状态
 
-[组件总览](../components.md) · [Slider](Slider.md) · [VerticalSlider](VerticalSlider.md) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/SliderState) · [源码](../../src/components/SliderState/SliderState.qml)
+[Slider](Slider.md) · [VerticalSlider](VerticalSlider.md) · [SliderDefaults](SliderDefaults.md) · [截图](../screenshots/Slider/Variants.png)
 
-管理 [Slider](Slider.md) 与 [VerticalSlider](VerticalSlider.md) 的当前值、取值区间、步进数和拖动状态。
+`SliderState` 是非可视对象，公开 `value`、`steps`、`trackRange`、`shouldAutoSnap`、`coercedValueAsFraction` 和内部拖动元数据。`value` 与 `trackRange` 为 real，`trackRange` 用 `Qt.point(minimum, maximum)` 表达。
 
-## 示例
+![Slider 状态驱动的变体](../screenshots/Slider/Variants.png)
 
-```qml
-import QtQuick
-import MD3E.Components as M
-
-M.SliderState {
-    value: 40
-    steps: 4
-    trackRange: Qt.point(0, 100)
-}
-```
-
-## 接口
-
-| 属性 | 默认值与用法 |
-| --- | --- |
-| `value` | `0`；当前值，默认自动夹取至 `[trackRange.x, trackRange.y]` 并吸附到最近步进点 |
-| `steps` | `0`；区间端点之间的离散档位数（`steps = 4` 表示共 6 个可选值，必须 `>= 0`）；`0` 为连续模式 |
-| `trackRange` | `Qt.point(0, 1)`，对应 Compose Material 3 1.5.0 的闭区间，x 为最小值，y 为最大值，要求 x ≤ y；取值区间端点 |
-| `shouldAutoSnap` | `true`；设为 `false` 时允许程序写入非步进中间值（用于自定义过渡动画） |
-| `tickFractions` | 只读数组；离散模式下返回归一化刻度位置列表，连续模式为空数组 |
-| `coercedValueAsFraction` | 只读 `real`；当前值在区间中的归一化比例 `[0, 1]` |
-| `isDragging` | 只读 `bool`；当前是否处于指针拖动状态 |
+当 `steps > 0` 且 `shouldAutoSnap` 为 true 时，值会吸附到离散档位。组件在用户操作后更新状态并发出 `valueChange`；程序也可以直接绑定或设置 `state.value`。状态对象不创建界面、不处理焦点。

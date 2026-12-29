@@ -27,7 +27,7 @@ Item {
         target: root._controller
         function on_Dismissed() { root.dismissRequest(); }
         function onTargetValueChanged() {
-            if (root._controller.targetValue !== SheetState.Expanded) scroll.contentY = 0;
+            if (root._controller.targetValue !== SheetValue.Expanded) scroll.contentY = 0;
         }
     }
     Item {

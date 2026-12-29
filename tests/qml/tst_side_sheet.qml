@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtTest
 import MD3E.Theme
+import MD3E.Icons
 import MD3E.Components as M
 
 Item {
@@ -12,7 +13,7 @@ Item {
     property bool rtl: false
     LayoutMirroring.enabled: rtl
     LayoutMirroring.childrenInherit: true
-    M.Button { id: opener; x: 350; text: "Filters"; onClicked: scene.clicks++ }
+    M.Button { id: opener; x: 350; onClick: () => scene.clicks++; Text { text: "Filters" } }
     Component {
         id: header
         Text { text: "Places" }
@@ -21,21 +22,22 @@ Item {
         id: back
         M.IconButton {
             objectName: "goBack"
-            text: "Back"; iconName: scene.rtl ? "arrow_forward" : "arrow_back"; variant: "standard"
-            onClicked: scene.clicks++
+            Accessible.name: "Back"
+            onClick: () => scene.clicks++
+            MaterialSymbol { text: scene.rtl ? "arrow_forward" : "arrow_back" }
         }
     }
     Component {
         id: body
         Item {
             implicitHeight: width < 180 ? 1450 : 960
-            M.Button { objectName: "first"; text: "First" }
-            M.Button { objectName: "last"; text: "Last"; anchors.bottom: parent.bottom }
+            M.Button { objectName: "first"; onClick: () => {}; Text { text: "First" } }
+            M.Button { objectName: "last"; anchors.bottom: parent.bottom; onClick: () => {}; Text { text: "Last" } }
         }
     }
     Component {
         id: footer
-        M.Button { objectName: "apply"; text: "Apply"; variant: "text" }
+        M.TextButton { objectName: "apply"; onClick: () => {}; Text { text: "Apply" } }
     }
     Component {
         id: standard
@@ -57,8 +59,8 @@ Item {
     TestCase {
         name: "SideSheet"
         when: windowShown
-        readonly property int hidden: M.SheetState.Hidden
-        readonly property int expanded: M.SheetState.Expanded
+        readonly property int hidden: M.SheetValue.Hidden
+        readonly property int expanded: M.SheetValue.Expanded
         function make(template, args = {}) {
             const object = createTemporaryObject(template, scene, args);
             verify(!!object);
@@ -75,7 +77,7 @@ Item {
             Theme.reset();
         }
         function test_geometry() {
-            const sheet = make(standard), state = sheet.state;
+            const sheet = make(standard), state = sheet.sheetState;
             const panel = findChild(sheet, "sideSheetPanel");
             compare(sheet.width, 0); compare(state.requireOffset(), 256);
             verify(!panel.visible && state.hasExpandedState && !state.hasPartiallyExpandedState);
@@ -90,11 +92,11 @@ Item {
             const title = findChild(panel,"sideSheetHeadline"), close = findChild(panel,"sideSheetClose");
             compare(title.x, 24); compare(title.height, 28); compare(title.item.font.pixelSize, 22);
             compare(title.item.Accessible.role, Accessible.Heading);
-            compare(close.width, 48); compare(close.height, 48); compare(close.effectiveIconSize, 24);
+            compare(close.width, 48); compare(close.height, 48); compare(close._defaultIconSize, 24);
             compare(close.x + close.width / 2, panel.width - 36);
             compare(close.y + close.height / 2, 36); compare(title.x + title.width, close.x);
             const edge = findChild(panel, "sideSheetEdge");
-            verify(edge.visible); compare(edge.color, Theme.colors.outline);
+            verify(edge.visible); compare(edge.color, Theme.colors.outlineVariant);
             sheet.navigationIcon = back;
             const nav = findChild(panel, "sideSheetNavigation");
             compare(nav.x + nav.width / 2, 28); compare(title.x, 52);
@@ -111,7 +113,7 @@ Item {
         function test_narrowAndRtl() {
             scene.rtl = true;
             const sheet = make(standard, {navigationIcon: back});
-            sheet.state.show(); settled(sheet.state, expanded);
+            sheet.sheetState.show(); settled(sheet.sheetState, expanded);
             const panel = findChild(sheet, "sideSheetPanel"), title = findChild(panel, "sideSheetHeadline");
             compare(panel.mapToItem(scene,0,0).x, 0);
             compare(findChild(panel, "sideSheetClose").x, 12);
@@ -125,10 +127,10 @@ Item {
             compare(findChild(panel, "sideSheetScroll").height, 548);
             sheet.headline = null; sheet.content = null;
             verify(findChild(panel, "sideSheetClose").visible);
-            mouseClick(findChild(panel, "sideSheetClose")); settled(sheet.state, hidden);
+            mouseClick(findChild(panel, "sideSheetClose")); settled(sheet.sheetState, hidden);
         }
         function test_interrupt() {
-            const state = make(stateObject), sheet = make(standard, {state});
+            const state = make(stateObject), sheet = make(standard, {sheetState: state});
             verify(!state.hasPartiallyExpandedState);
             let rejected = false;
             try { state.partialExpand(); } catch (e) { rejected = true; }
@@ -148,7 +150,7 @@ Item {
             state.hide(); settled(state,hidden); compare(scene.dismissed,0);
         }
         function test_scroll() {
-            const sheet = make(standard); sheet.state.show(); settled(sheet.state, expanded);
+            const sheet = make(standard); sheet.sheetState.show(); settled(sheet.sheetState, expanded);
             const scroll = findChild(sheet,"sideSheetScroll"), close = findChild(sheet,"sideSheetClose");
             const actions = findChild(sheet, "sideSheetActions");
             const bottom = actions.y;
@@ -163,11 +165,11 @@ Item {
             keyClick(Qt.Key_Tab); const last = findChild(sheet,"last");
             verify(last.activeFocus && last.mapToItem(scroll,0,last.height).y <= scroll.height);
             keyClick(Qt.Key_Tab); verify(findChild(sheet,"apply").activeFocus);
-            keyClick(Qt.Key_Escape); settled(sheet.state,hidden); compare(scene.dismissed,1);
+            keyClick(Qt.Key_Escape); settled(sheet.sheetState,hidden); compare(scene.dismissed,1);
         }
         function test_reflow() {
             const sheet = make(standard);
-            sheet.state.show(); settled(sheet.state, expanded);
+            sheet.sheetState.show(); settled(sheet.sheetState, expanded);
             const scroll = findChild(sheet, "sideSheetScroll"), last = findChild(sheet, "last");
             last.forceActiveFocus(Qt.TabFocusReason);
             sheet.sheetWidth = 180;
@@ -181,7 +183,7 @@ Item {
             verify(findChild(sheet, "first").activeFocus);
         }
         function test_incompatibleState() {
-            const state = make(stateObject, {initialValue: M.SheetState.PartiallyExpanded});
+            const state = make(stateObject, {initialValue: M.SheetValue.PartiallyExpanded});
             ignoreWarning(/Side sheets do not support PartiallyExpanded/);
             const sheet = make(modal, {sheetState: state});
             mouseClick(opener);
@@ -215,7 +217,7 @@ Item {
             compare(panel.x, data.rtl ? 0 : 544); compare(panel.y, 0);
             compare(panel.topLeftRadius, data.rtl ? 0 : 16); compare(panel.topRightRadius, data.rtl ? 16 : 0);
             compare(panel.color, Theme.colors.surfaceContainerLow);
-            compare(close.contentColor, Theme.colors.onSurfaceVariant);
+            compare(close.colors.contentColor, Theme.colors.onSurfaceVariant);
             verify(close.activeFocus); verify(!findChild(panel,"sideSheetEdge").visible);
             compare(scrim.width,scene.width); fuzzyCompare(scrim.color.a,0.32,0.01);
             keyClick(Qt.Key_Backtab,Qt.ShiftModifier); verify(findChild(panel,"apply").activeFocus);

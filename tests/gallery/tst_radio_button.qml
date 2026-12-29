@@ -23,10 +23,15 @@ Item {
             get("radio-disableSecond").click();
             mouseClick(get("radioLabel-1")); verify(!b.enabled && !b.selected);
             mouseClick(a); keyClick(Qt.Key_Down); verify(c.selected);
+            verify(c.activeFocus && !a.selected && !b.selected);
+            tryCompare(findChild(c, "radioDot"), "width", 12);
             const first = get("radioIndicator-0"), last = get("radioIndicator-2");
             const row = get("radioRow-2");
             verify(first instanceof M.RadioButton && first.selected && first.onClick === null);
-            mouseClick(row, row.width - 5, 24); verify(last.selected && !first.selected);
+            mousePress(row, row.width - 5, 24);
+            verify(last.interactionSource.pressed);
+            mouseRelease(row, row.width - 5, 24);
+            verify(!last.interactionSource.pressed && last.selected && !first.selected);
             mouseClick(first); verify(first.selected && !last.selected);
             keyClick(Qt.Key_Down); verify(row.activeFocus && last.selected);
             keyClick(Qt.Key_Down); verify(first.selected && !last.selected);
@@ -40,6 +45,8 @@ Item {
             verify(label.x + label.width <= 0 && a.x + label.x >= 0);
             mouseClick(label); verify(a.selected);
             compare(get("radioResult").text, "当前排序：相关度");
+            keyClick(Qt.Key_Left);
+            verify(c.selected && c.activeFocus);
         }
     }
 }

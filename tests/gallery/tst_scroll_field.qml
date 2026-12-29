@@ -23,6 +23,7 @@ Item {
             const page = get("componentPage");
             tryVerify(() => value.visible && unit.visible && value.height === 200 && unit.height === 200);
             verify(value instanceof M.ScrollField && unit instanceof M.ScrollField);
+            compare(value.shape, M.ScrollFieldDefaults.shape);
             compare(value.state.selectedOption, 7);
             compare(unit.fieldAccessibilityDescription(unit.state.selectedOption), "minutes");
             compare(unit.width, Appearance.scrollField.minWidths[2]);
@@ -87,7 +88,10 @@ Item {
             compare(number.opacity, Appearance.scrollField.disabledOpacity);
             enabled.click(); get("scrollField-cancel").click();
             get("scrollField-compact").click();
-            tryVerify(() => value.height === 120 && unit.height === 120);
+            tryVerify(() => value.height === M.ScrollFieldDefaults.scrollFieldHeight && unit.height === M.ScrollFieldDefaults.scrollFieldHeight);
+            compare(value.height, 120);
+            compare(value.state.selectedOption, 42);
+            compare(unit.state.selectedOption, 2);
             get("scrollField-rtl").click();
             tryVerify(() => value.mapToItem(page, 0, 0).x > unit.mapToItem(page, 0, 0).x);
             gallery.width = 900; gallery.height = 560;

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
 import MD3E.Components as M
+import MD3E.Icons
 import MD3E.Theme
 
 Rectangle {
@@ -40,7 +41,7 @@ Rectangle {
         }
     }
     Component { id: mark; Text { objectName: "fieldMark"; text: "!" } }
-    Component { id: action; M.IconButton { text: "Action"; iconName: "close"; variant: "standard" } }
+    Component { id: action; M.IconButton { Accessible.name: "Action"; onClick: () => {}; MaterialSymbol { text: "close" } } }
     Component { id: note; Text { text: "Details about this field. ".repeat(12) } }
     TestCase {
         name: "TextFields"
@@ -62,53 +63,75 @@ Rectangle {
             Theme.setThemeMode(data.tag);
             const a = make(filled), b = make(outlined);
             compare(a.width, 280);
-            compare(a.height, 74);
-            compare(b.height, 56);
-            compare(a.shape, 12);
-            compare(get(a, "Helper").y, 58);
-            compare(get(a, "Helper").item.font.pixelSize, 11);
+            compare(a.height, 76);
+            compare(b.height, 64);
+            compare(get(b, "Box").y, 8);
+            compare(get(b, "Box").height, 56);
+            compare(a.shape.topStart, 4);
+            compare(a.shape.bottomStart, 0);
+            compare(b.shape, 4);
+            compare(get(a, "Helper").y, 60);
+            compare(get(a, "Helper").item.font.pixelSize, 12);
             compare(get(a, "Editor").font.pixelSize, 16);
             compare(get(a, "Label").x, 16);
-            compare(get(b, "Outline").border.width, 1);
-            compare(get(b, "Outline").border.color.toString(), Theme.colors.outlineVariant.toString());
+            compare(get(a, "Indicator").height, 1);
+            compare(get(a, "Indicator").color.toString(), Theme.colors.onSurfaceVariant.toString());
+            compare(get(b, "Outline").strokeColor.toString(), Theme.colors.outline.toString());
             compare(get(b, "Container").color.a, 0);
             wait(200);
             const image = grabImage(scene);
-            compare(image.pixel(a.x + 150, a.y + 52).toString(), Theme.colors.surfaceContainer.toString());
-            compare(image.pixel(b.x + 150, b.y + 52).toString(), Theme.colors.surface.toString());
-            for (const f of [a, b]) {
-                mouseMove(f, 80, 28);
-                tryCompare(get(f, "State"), "activeState", "hovered");
-                wait(220);
-                const x = f.x + 150, y = f.y + 44;
-                verify(grabImage(scene).pixel(x, y).toString() !== image.pixel(x, y).toString());
-                mouseClick(f, 80, 28);
-                compare(get(f, "State").activeState, "none");
-                compare(get(f, "Caret").width, 1);
-                tryCompare(get(f, "Label"), "progress", 1);
-                compare(get(f, "Label").item.font.pixelSize, 11);
-                compare(get(f, "Label").scale, 1);
-                compare(grabImage(scene).pixel(x, y).toString(), image.pixel(x, y).toString());
-            }
+            compare(image.pixel(a.x + 150, a.y + 40).toString(), Theme.colors.surfaceContainerHighest.toString());
+            compare(image.pixel(b.x + 150, b.y + 40).toString(), Theme.colors.surface.toString());
+
+            // Filled hover uses StateLayer; Outlined hover changes strokeColor
+            mouseMove(a, 80, 28);
+            tryCompare(get(a, "State"), "activeState", "hovered");
+            wait(220);
+            verify(grabImage(scene).pixel(a.x + 150, a.y + 40).toString() !== image.pixel(a.x + 150, a.y + 40).toString());
+            mouseClick(a, 80, 28);
+            compare(get(a, "State").activeState, "none");
+            compare(get(a, "Caret").width, 2);
+            tryCompare(get(a, "Label"), "progress", 1);
+            tryCompare(get(a, "Indicator"), "height", 2);
+            tryCompare(get(a, "Indicator"), "color", Theme.colors.primary);
+            tryCompare(get(a, "Label").item, "color", Theme.colors.primary);
+            compare(get(a, "Label").item.font.pixelSize, 12);
+            compare(get(a, "Label").scale, 1);
+
+            mouseMove(b, 80, 28);
+            tryCompare(get(b, "Outline"), "strokeColor", Theme.colors.onSurface);
+            mouseClick(b, 80, 28);
+            tryCompare(get(b, "Label"), "progress", 1);
+            tryCompare(get(b, "Outline"), "strokeColor", Theme.colors.primary);
+            tryCompare(b, "_strokeThickness", 2);
+            verify(get(b, "Outline").cutEnd > get(b, "Outline").cutStart);
+
+            // Error state (standard colors: container stays surfaceContainerHighest, error ink/indicator)
             a.trailingIcon = b.trailingIcon = mark;
             a.isError = b.isError = true;
-            tryCompare(get(a, "Container"), "color", Theme.colors.errorContainer);
-            tryCompare(get(b, "Outline").border, "color", Theme.colors.error);
+            tryCompare(get(a, "Container"), "color", Theme.colors.surfaceContainerHighest);
+            tryCompare(get(a, "Indicator"), "color", Theme.colors.error);
+            tryCompare(get(b, "Outline"), "strokeColor", Theme.colors.error);
             compare(get(a, "Editor").Accessible.name, "Name");
             compare(get(a, "Editor").Accessible.description, "Required");
             compare(get(a, "Helper").Accessible.role, Accessible.AlertMessage);
-            for (const [field, expected] of [[a, Theme.colors.onErrorContainer], [b, Theme.colors.error]]) {
-                tryCompare(get(field, "Label").item, "color", expected);
-                tryCompare(get(field, "Mark"), "color", expected);
+            for (const field of [a, b]) {
+                tryCompare(get(field, "Label").item, "color", Theme.colors.error);
+                tryCompare(get(field, "Mark"), "color", Theme.colors.error);
             }
             compare(get(a, "Helper").item.color.toString(), Theme.colors.error.toString());
             compare(get(a, "Editor").color.toString(), Theme.colors.onSurface.toString());
+
+            // Unfocused empty error keeps label expanded
+            scene.forceActiveFocus();
+            tryCompare(get(a, "Label"), "progress", 0);
+
             a.enabled = false;
-            tryVerify(() => Math.abs(get(a, "Container").color.a - 0.1) < 0.005);
+            tryVerify(() => Math.abs(get(a, "Container").color.a - 0.04) < 0.005);
             fuzzyCompare(get(a, "Editor").color.a, 0.38, 0.005);
             a.isError = false;
             a.enabled = true;
-            tryCompare(get(a, "Container"), "color", Theme.colors.surfaceContainer);
+            tryCompare(get(a, "Container"), "color", Theme.colors.surfaceContainerHighest);
         }
         function test_edit_data() { return [{tag: "single", single: true}, {tag: "multi", single: false}]; }
         function test_edit(data) {
@@ -143,31 +166,33 @@ Rectangle {
         function test_focus_data() { return test_edit_data(); }
         function test_focus(data) {
             const f = make(filled, {lineLimits: data.single ? M.TextFieldLineLimits.SingleLine : M.TextFieldLineLimits.Default});
-            const editor = get(f, "Editor"), ring = get(f, "Focus"), source = f.interactionSource;
+            const editor = get(f, "Editor"), ind = get(f, "Indicator"), source = f.interactionSource;
             mouseMove(f, 20, 20);
             tryVerify(() => source.hovered);
             compare(get(f, "State").activeState, "hovered");
             editor.forceActiveFocus(Qt.TabFocusReason);
-            verify(ring.visible && source.focused);
-            compare(ring.x, 3); compare(ring.border.width, 3);
+            verify(source.focused);
+            tryCompare(ind, "height", 2);
+            tryCompare(ind, "color", Theme.colors.primary);
             mousePress(f, 42, 34);
-            verify(source.pressed && !ring.visible);
+            verify(source.pressed);
             mouseRelease(f, 42, 34);
-            verify(!source.pressed && !ring.visible && source.focused);
+            verify(!source.pressed && source.focused);
             editor.forceActiveFocus(Qt.BacktabFocusReason);
             const touch = touchEvent(f);
             touch.press(0, f, 50, 36).commit();
             touch.release(0, f, 50, 36).commit();
-            tryVerify(() => !ring.visible && source.focused);
+            tryVerify(() => source.focused);
         }
         function test_order() {
             const f = make(filled, {leadingIcon: action, trailingIcon: action});
             const editor = get(f, "Editor");
+            compare(f._start, 52);
             const first = editor.nextItemInFocusChain(false), last = editor.nextItemInFocusChain(true);
             verify(first instanceof M.IconButton && last instanceof M.IconButton && first !== last);
             first.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Tab); verify(editor.activeFocus);
-            keyClick(Qt.Key_Tab); verify(last.activeFocus && !get(f, "Focus").visible);
+            keyClick(Qt.Key_Tab); verify(last.activeFocus && !f._focused);
         }
         function test_motion() {
             const f = make(filled), other = make(outlined), label = get(f, "Label"), hint = get(f, "Hint");
@@ -180,21 +205,20 @@ Rectangle {
             wait(32);
             verify(label.progress > 0 && label.progress < 1);
             verify(hint.reveal > 0 && hint.reveal < 1);
-            verify(hint.opacity <= f._rowOpacity);
-            mouseClick(other); wait(25); mouseClick(f, 30, 30);
-            tryCompare(label, "progress", 1);
-            tryCompare(hint, "opacity", 1);
+            mouseClick(other, 30, 25); wait(25); mouseClick(f, 30, 30);
+            // tryCompare uses a numeric tolerance and can accept the penultimate frame.
+            tryVerify(() => label.progress === 1 && hint.opacity === 1);
             compare(label.y + label.height / 2, 16);
             compare(f._rowOpacity, 1);
-            compare(label.item.font.pixelSize, 11);
+            compare(label.item.font.pixelSize, 12);
             keyClick(Qt.Key_A); compare(hint.opacity, 0);
-            mouseClick(other); compare(label.progress, 1);
+            mouseClick(other, 30, 25); compare(label.progress, 1);
             f.state.text = "";
             tryCompare(label, "progress", 0);
             f.labelPosition = M.TextFieldLabelPosition.inside(true);
             tryCompare(label, "progress", 1);
             f.labelPosition = M.TextFieldLabelPosition.above(Qt.AlignHCenter);
-            compare(get(f, "Box").y, 18);
+            compare(get(f, "Box").y, 20);
             fuzzyCompare(label.x + label.width * label.scale / 2, f.width / 2, 0.01);
             f.supportingText = note;
             tryVerify(() => get(f, "Helper").height > 16);
@@ -206,16 +230,16 @@ Rectangle {
             editor.forceActiveFocus(Qt.TabFocusReason);
             editor.cursorPosition = 1;
             f.lineLimits = M.TextFieldLineLimits.SingleLine;
-            verify(f._focused && get(f, "Focus").visible);
+            verify(f._focused);
             keyClick(Qt.Key_X);
             compare(f.state.text, "axb");
             f.lineLimits = M.TextFieldLineLimits.Default;
-            verify(f._focused && get(f, "Focus").visible);
+            verify(f._focused);
             keyClick(Qt.Key_Y);
             compare(f.state.text, "axyb");
             mouseClick(f, 80, 36);
             f.lineLimits = M.TextFieldLineLimits.SingleLine;
-            verify(f._focused && !get(f, "Focus").visible);
+            verify(f._focused);
         }
         function test_reduceVisibleLines() {
             const f = make(filled);
@@ -269,7 +293,7 @@ Rectangle {
             tryVerify(() => e.cursorRectangle.x < e.width / 2);
         }
         function test_defaults() {
-            const f = make(outlined);
+            const f = make(outlined, { labelPosition: M.TextFieldLabelPosition.inside() });
             const colors = M.OutlinedTextFieldDefaults.tonalColors({errorTextColor: "red"});
             const copy = colors.copy({unfocusedTextColor: "blue"});
             compare(copy.errorTextColor.toString(), "#ff0000");
@@ -279,6 +303,8 @@ Rectangle {
             f.contentPadding = M.OutlinedTextFieldDefaults.contentPaddingWithLabel(20, 12, 20, 12);
             compare(f.height, 64);
             compare(get(f, "Label").x, 20);
+            const std = M.OutlinedTextFieldDefaults.colors({focusedBorderColor: "green"});
+            compare(std.focusedIndicatorColor.toString(), "#008000");
             let caught = false;
             try { M.TextFieldLineLimits.multiLine(4, 1); } catch (e) { caught = e instanceof RangeError; }
             verify(caught);

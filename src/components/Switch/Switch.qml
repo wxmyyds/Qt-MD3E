@@ -167,7 +167,7 @@ FocusScope {
             Spatial { id: slide; target: handle; property: "position" }
             Spatial { id: resize; target: handle; property: "diameter" }
             onTargetPositionChanged: if (root._ready) slide.move(targetPosition, input.dragging)
-            onTargetDiameterChanged: if (root._ready) resize.move(targetDiameter, root._pressed)
+            onTargetDiameterChanged: if (root._ready) resize.move(targetDiameter, !root._interactive)
             readonly property real center: track.height / 2 + (track.width - track.height) * position
             x: (input.mirrored ? track.width - center : center) - width / 2
             y: (track.height - height) / 2
@@ -180,8 +180,7 @@ FocusScope {
                 layerRadius: width / 2
                 hovered: root._hovered
                 focused: root._focused
-                color: root.checked ? root._spec.checkedStateLayerColor : root._spec.uncheckedStateLayerColor
-                visible: !ripple.active
+                color: root.checked ? root.colors.checkedTrackColor : root._spec.uncheckedStateLayerColor
             }
             RippleEffect {
                 id: ripple
@@ -201,8 +200,12 @@ FocusScope {
                 height: width
                 radius: width / 2
                 antialiasing: true
-                property color fill: root._active ? (root.checked ? root._spec.checkedActiveThumbColor : root._spec.uncheckedActiveThumbColor)
-                    : root.checked ? root.colors.checkedThumbColor : root.colors.uncheckedThumbColor
+                readonly property bool _customThumb: root.checked
+                    ? !Qt.colorEqual(root.colors.checkedThumbColor, root._spec.checkedThumbColor)
+                    : !Qt.colorEqual(root.colors.uncheckedThumbColor, root._spec.uncheckedThumbColor)
+                property color fill: (root._active && !_customThumb)
+                    ? (root.checked ? root._spec.checkedActiveThumbColor : root._spec.uncheckedActiveThumbColor)
+                    : (root.checked ? root.colors.checkedThumbColor : root.colors.uncheckedThumbColor)
                 color: root.enabled ? fill : root.checked ? root.colors.disabledCheckedThumbColor : root.colors.disabledUncheckedThumbColor
                 Behavior on fill { enabled: root._animate; Fade {} }
                 Loader {

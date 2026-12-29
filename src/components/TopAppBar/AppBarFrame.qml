@@ -1,22 +1,23 @@
 import QtQuick
+import MD3E.Icons
 import MD3E.Theme
 
 Item {
     id: frame
-    property Component navigationIcon
-    property Component actions
-    property rect windowInsets
+    property Component navigationIcon: null
+    property Component actions: null
+    property rect windowInsets: Qt.rect(0, 0, 0, 0)
     property QtObject scrollBehavior: null
     readonly property QtObject _spec: Appearance.appBar
-    property rect _padding
+    property rect _padding: Qt.rect(0, 0, 0, 0)
     property real _fullHeight
-    property real _minimumHeight
+    property real _minimumHeight: 0
     property color _background
     property color _navigationColor
     property color _actionColor
-    property Component _middle
-    property real _tonalElevation
-    property real _shadowElevation
+    property Component _middle: null
+    property real _tonalElevation: 0
+    property real _shadowElevation: 0
     readonly property real _outerHeight: windowInsets.y + windowInsets.height + _padding.y + _padding.height + _fullHeight
     readonly property real _limit: _minimumHeight > 0 ? Math.min(0, _minimumHeight - _fullHeight) : -_outerHeight
     readonly property real _offset: scrollBehavior ? Math.max(_limit, Math.min(0, scrollBehavior._offset)) : 0
@@ -29,16 +30,19 @@ Item {
     readonly property real _rowHeight: _minimumHeight > 0 ? _minimumHeight : _fullHeight
     readonly property real _start: nav.item ? nav.width + _spec.edge : 0
     readonly property real _end: tail.item ? tail.width + _spec.edge : 0
+
     implicitWidth: Appearance.search.minWidth + _left + _right + _start + _end
     implicitHeight: _outerHeight + _offset
     clip: _offset < 0
     Accessible.role: Accessible.ToolBar
+
     Binding {
         target: frame.scrollBehavior
         property: "_limit"
         value: frame._limit
         when: frame.scrollBehavior !== null
     }
+
     SearchSurface {
         objectName: "appBarSurface"
         anchors.fill: parent
@@ -54,6 +58,7 @@ Item {
         }
         MouseArea { anchors.fill: parent }
     }
+
     DragHandler {
         target: null
         enabled: frame.enabled && frame.visible && !!frame.scrollBehavior?._draggable
@@ -71,23 +76,36 @@ Item {
             if (active && enabled) frame.scrollBehavior._barState._barOffset = startOffset + activeTranslation.y;
         }
     }
-    // Apply the slot color to standard buttons only; filled buttons own their contrast.
-    function _styleIcons(item: Item, leading: bool) {
-        if (item instanceof IconButton) {
-            item.contentColor = Qt.binding(() => item.isStandard && !item.selected
-                ? (leading ? frame._navigationColor : frame._actionColor) : item.defaultContentColor);
-        } else if (item instanceof Row) {
-            for (const child of item.children) _styleIcons(child, leading);
+
+    function _styleIcons(item, leading) {
+        if (!item) return;
+        const roleFn = () => leading ? frame._navigationColor : frame._actionColor;
+        if (item instanceof MaterialSymbol) {
+            if (Qt.colorEqual(item.color, "#000000"))
+                item.color = Qt.binding(roleFn);
+        } else if (item instanceof IconButton && !(item instanceof FilledIconButton)
+                   && !(item instanceof FilledTonalIconButton) && !(item instanceof OutlinedIconButton)) {
+            if (item.colors && Qt.colorEqual(item.colors.contentColor, Theme.colors.onSurfaceVariant)) {
+                item.colors = Qt.binding(() => IconButtonDefaults.iconButtonColors({
+                    contentColor: leading ? frame._navigationColor : frame._actionColor
+                }));
+            }
+        } else if (item.children) {
+            for (let i = 0; i < item.children.length; ++i)
+                _styleIcons(item.children[i], leading);
         }
     }
+
     Loader {
         id: nav
         x: frame._left + (frame._rtl ? frame._room - width - frame._spec.edge : frame._spec.edge)
         y: frame._rowY + (frame._rowHeight - height) / 2
         sourceComponent: frame.navigationIcon
         visible: frame.implicitHeight > 0
+        readonly property color contentColor: frame._navigationColor
         onLoaded: frame._styleIcons(item, true)
     }
+
     Loader {
         x: frame._left + (frame._rtl ? frame._end : frame._start)
         y: frame._rowY
@@ -96,12 +114,14 @@ Item {
         sourceComponent: frame._middle
         visible: frame.implicitHeight > 0
     }
+
     Loader {
         id: tail
         x: frame._left + (frame._rtl ? frame._spec.edge : frame._room - width - frame._spec.edge)
         y: frame._rowY + (frame._rowHeight - height) / 2
         sourceComponent: frame.actions
         visible: frame.implicitHeight > 0
+        readonly property color contentColor: frame._actionColor
         onLoaded: frame._styleIcons(item, false)
     }
 }

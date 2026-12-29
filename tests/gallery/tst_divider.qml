@@ -17,20 +17,32 @@ Item {
         }
         function test_preview() {
             compare(get("pageHeading").text, "Divider 分隔线");
-            const line = get("currentDivider");
-            verify(line instanceof M.Divider && line.visible);
-            compare(line.orientation, Qt.Horizontal);
-            compare(line.width, line.parent.width); compare(line.height, 1);
+            const line = get("horizontalDivider"), vertical = get("verticalDivider");
+            verify(line instanceof M.HorizontalDivider && line.visible);
+            verify(vertical instanceof M.VerticalDivider && !vertical.visible);
+            compare(line.width, line.parent.width);
+            compare(line.height, M.DividerDefaults.thickness);
             compare(line.color, Theme.colors.outlineVariant);
-            get("divider-startInset").click(); compare(line.startInset, 16);
-            get("divider-rtl").click(); verify(line.LayoutMirroring.enabled);
-            get("divider-endInset").click(); compare(line.endInset, 16);
-            get("divider-thick").click(); compare(line.height, 2);
-            get("divider-accent").click(); compare(line.color, Theme.colors.primary);
-            get("divider-vertical").click(); compare(line.orientation, Qt.Vertical);
-            compare(line.height, line.parent.height); compare(line.width, 2);
+            get("divider-startInset").click();
+            compare(line.x, 16);
+            compare(line.width, line.parent.width - 16);
+            get("divider-rtl").click();
+            compare(line.x, 0);
+            get("divider-endInset").click();
+            compare(line.width, line.parent.width - 32);
+            get("divider-thick").click();
+            compare(line.height, 2);
+            get("divider-accent").click();
+            compare(line.color, Theme.colors.primary);
+            get("divider-vertical").click();
+            verify(!line.visible && vertical.visible);
+            compare(vertical.y, 16);
+            compare(vertical.height, vertical.parent.height - 32);
+            compare(vertical.width, 2);
+            compare(vertical.color, Theme.colors.primary);
             compare(get("divider-startInset").text, "顶部缩进");
-            get("divider-vertical").click(); compare(line.height, 2);
+            get("divider-vertical").click();
+            verify(line.visible && !vertical.visible);
         }
     }
 }

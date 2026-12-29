@@ -35,13 +35,13 @@ Item {
             const scroll = get("sideSheetScroll", panel);
             tryVerify(() => city.visible && city.width > 0 && scroll.contentHeight >= 3 * city.height);
             mouseClick(city);
-            compare(city.variant, "tonal");
+            verify(city.Accessible.selected);
         }
 
         function modalPanel() {
             const loader = get("modalSideSheetLoader");
             tryVerify(() => loader.item instanceof M.ModalSideSheet);
-            settled(loader.item.sheetState, M.SheetState.Expanded);
+            settled(loader.item.sheetState, M.SheetValue.Expanded);
             const panel = get("sideSheetPanel", scene.Overlay.overlay);
             verify(get("sideSheetHeadline", panel).item.contentWidth > 0);
             return panel;
@@ -52,8 +52,8 @@ Item {
             const settings = get("componentPage").sideSheet;
             settings.variant = "standard";
             const sheet = get("standardSideSheet");
-            sheet.state.hide();
-            settled(sheet.state, M.SheetState.Hidden);
+            sheet.sheetState.hide();
+            settled(sheet.sheetState, M.SheetValue.Hidden);
             tryCompare(get("modalSideSheetLoader"), "active", false);
             gallery.width = scene.width;
             settings.sheetWidth = 256;
@@ -70,10 +70,10 @@ Item {
             const preview = get("sideSheetPreview"), body = get("sideSheetBody");
             const sheet = get("standardSideSheet");
             verify(sheet instanceof M.SideSheet);
-            compare(sheet.state.currentValue, M.SheetState.Hidden);
+            compare(sheet.sheetState.currentValue, M.SheetValue.Hidden);
             compare(body.width, preview.width);
             mouseClick(get("openSideSheet"));
-            settled(sheet.state, M.SheetState.Expanded);
+            settled(sheet.sheetState, M.SheetValue.Expanded);
             const panel = get("sideSheetPanel", sheet);
             compare(panel.width, 256);
             verify(get("sideSheetHeadline", panel).item.contentWidth > 0);
@@ -85,20 +85,20 @@ Item {
             verify(place.text !== previous);
             selectCity(panel, 1);
             const back = get("sideSheetBack", panel);
-            compare(back.iconName, "arrow_back");
+            compare(back.Accessible.name, "返回筛选");
             mouseClick(back);
             const summary = get("sideSheetChooseCity", panel);
-            tryVerify(() => summary.visible && summary.text.includes("苏州"));
+            tryVerify(() => summary.visible && summary.Accessible.name.includes("苏州"));
             mouseClick(get("sideSheetApply", panel));
-            settled(sheet.state, M.SheetState.Hidden);
+            settled(sheet.sheetState, M.SheetValue.Hidden);
             compare(body.width, preview.width);
             compare(get("sideSheetFilter").text, "苏州");
             compare(place.text, "拙政园");
             mouseClick(get("openSideSheet"));
-            settled(sheet.state, M.SheetState.Expanded);
+            settled(sheet.sheetState, M.SheetValue.Expanded);
             mouseClick(get("sideSheetReset", panel));
             mouseClick(get("sideSheetApply", panel));
-            settled(sheet.state, M.SheetState.Hidden);
+            settled(sheet.sheetState, M.SheetValue.Hidden);
             compare(get("sideSheetFilter").text, "全部城市");
         }
 
@@ -108,7 +108,7 @@ Item {
                 choose(key);
             const sheet = get("standardSideSheet"), preview = get("sideSheetPreview");
             mouseClick(get("openSideSheet"));
-            settled(sheet.state, M.SheetState.Expanded);
+            settled(sheet.sheetState, M.SheetValue.Expanded);
             verify(sheet.detached && !sheet.showDivider);
             const panel = get("sideSheetPanel", sheet), body = get("sideSheetBody");
             compare(panel.width, 320);
@@ -122,7 +122,7 @@ Item {
             tryVerify(() => scroll.contentHeight > scroll.height);
             verify(get("sideSheetReset", panel).x > get("sideSheetApply", panel).x);
             mouseClick(get("sideSheetClose", panel));
-            settled(sheet.state, M.SheetState.Hidden);
+            settled(sheet.sheetState, M.SheetValue.Hidden);
             compare(body.x, 0);
         }
 
@@ -164,7 +164,7 @@ Item {
             const apply = get("sideSheetApply", panel);
             apply.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Escape);
-            compare(loader.item.sheetState.targetValue, M.SheetState.Hidden);
+            compare(loader.item.sheetState.targetValue, M.SheetValue.Hidden);
             verify(loader.item.sheetState.isAnimationRunning);
             keyClick(Qt.Key_Space);
             mouseClick(apply);
@@ -176,17 +176,17 @@ Item {
             const close = get("sideSheetClose", sheet);
             open.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Space);
-            settled(sheet.state, M.SheetState.Expanded);
+            settled(sheet.sheetState, M.SheetValue.Expanded);
             verify(close.visualFocus);
             gallery.width = 920;
             const panel = modalPanel();
             get("sideSheetClose", panel).forceActiveFocus(Qt.TabFocusReason);
             gallery.width = scene.width;
             tryCompare(get("modalSideSheetLoader"), "active", false);
-            settled(sheet.state, M.SheetState.Expanded);
+            settled(sheet.sheetState, M.SheetValue.Expanded);
             verify(close.visualFocus);
             keyClick(Qt.Key_Return);
-            settled(sheet.state, M.SheetState.Hidden);
+            settled(sheet.sheetState, M.SheetValue.Hidden);
             verify(open.visualFocus);
         }
         function test_focusMovedDuringExit() {
@@ -194,12 +194,12 @@ Item {
             const sheet = get("standardSideSheet"), open = get("openSideSheet");
             open.forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Space);
-            settled(sheet.state, M.SheetState.Expanded);
+            settled(sheet.sheetState, M.SheetValue.Expanded);
             keyClick(Qt.Key_Return);
-            compare(sheet.state.targetValue, M.SheetState.Hidden);
+            compare(sheet.sheetState.targetValue, M.SheetValue.Hidden);
             const next = get("sideSheetNext");
             next.forceActiveFocus(Qt.TabFocusReason);
-            settled(sheet.state, M.SheetState.Hidden);
+            settled(sheet.sheetState, M.SheetValue.Hidden);
             verify(next.visualFocus);
         }
         function test_autoKeepsDraft() {
@@ -207,19 +207,19 @@ Item {
             const preview = get("sideSheetPreview");
             compare(get("componentPage").sideSheet.variant, "auto");
             mouseClick(get("openSideSheet"));
-            settled(sheet.state, M.SheetState.Expanded);
+            settled(sheet.sheetState, M.SheetValue.Expanded);
             selectCity(sheet, 0);
             gallery.width = 920;
             const panel = modalPanel();
             verify(preview.width < 476);
-            compare(get("sideSheetCity-0", panel).variant, "tonal");
+            verify(get("sideSheetCity-0", panel).Accessible.selected);
             mouseClick(get("sideSheetBack", panel));
             gallery.width = scene.width;
             tryCompare(loader, "active", false);
-            settled(sheet.state, M.SheetState.Expanded);
-            tryVerify(() => get("sideSheetChooseCity", sheet).text.includes("杭州"));
+            settled(sheet.sheetState, M.SheetValue.Expanded);
+            tryVerify(() => get("sideSheetChooseCity", sheet).Accessible.name.includes("杭州"));
             mouseClick(get("sideSheetClose", sheet));
-            settled(sheet.state, M.SheetState.Hidden);
+            settled(sheet.sheetState, M.SheetValue.Hidden);
         }
     }
 }

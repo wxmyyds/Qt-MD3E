@@ -6,6 +6,8 @@ Qt-MD3E 是基于 Qt 6.8+、C++17 和 QML 的 Material Design 3 Expressive 组�
 
 ## 预览组件
 
+无需构建即可在[组件总览](docs/components.md)查看各变体的浅色、深色对照图。要交互体验组件，请运行 Gallery。
+
 **已准备好预览包时，新增、修改或删除 QML 后只需退出并重新运行：**
 
 ```bash
@@ -32,9 +34,8 @@ ApplicationWindow {
 
     M.Button {
         anchors.centerIn: parent
-        text: "切换主题"
-        variant: "filled"
-        onClicked: Theme.setDark(!Theme.dark)
+        onClick: () => Theme.setDark(!Theme.dark)
+        Text { text: "切换主题" }
     }
 }
 ```

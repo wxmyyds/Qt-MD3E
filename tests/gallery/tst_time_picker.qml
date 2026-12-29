@@ -1,119 +1,140 @@
 import QtQuick
+import QtQuick.Controls
 import QtTest
 import MD3E.Theme
+import MD3E.Components as M
 import QtMD3E.Gallery
 
 Item {
-    width: 900; height: 560
+    id: scene
+    width: 900; height: 720
     Gallery { id: gallery; anchors.fill: parent; currentId: "TimePicker" }
+
     TestCase {
         name: "GalleryTimePicker"
         when: windowShown
 
-        function get(name) {
-            const obj = findChild(gallery.Window.window.contentItem, name);
-            verify(!!obj, name);
-            return obj;
+        function get(name, parent = gallery) {
+            const item = findChild(parent, name);
+            verify(!!item, name);
+            return item;
         }
-        function openModal(mode) {
-            const picker = get("currentTimePicker");
-            verify(picker.valid && picker.modal && get("openTimePicker").visible);
+        function overlay(name) { return get(name, scene.Overlay.overlay); }
+        function choose(option) { get("time-" + option).click(); }
+        function openModal(name) {
+            const dialog = get(name);
             mouseClick(get("openTimePicker"));
-            tryCompare(picker, "opened", true);
-            compare(get("timePanel").mode, mode);
-            const confirm = get("timeConfirm"), win = gallery.Window.window.contentItem;
-            verify(confirm.mapToItem(win, 0, confirm.height).y <= win.height);
-        }
-        function waitClosed() {
-            tryVerify(() => !findChild(gallery.Window.window.contentItem, "timePanel")?.visible);
-            verify(!get("currentTimePicker").opened);
+            tryCompare(dialog, "opened", true);
+            const confirm = overlay("timeConfirm");
+            waitForRendering(confirm);
+            const popup = get("timePickerDialogPopup", dialog);
+            verify(popup.width > 0 && popup.height > 0, "Time picker popup: " + popup.width + " × " + popup.height);
+            verify(confirm.mapToItem(scene, 0, confirm.height).y <= scene.height);
+            return dialog;
         }
         function cleanup() {
+            get("timePickerDialog").visibleInOverlay = false;
+            get("timeDialDialog").visibleInOverlay = false;
+            const settings = get("componentPage").timePicker;
+            settings.variant = "scroll";
+            settings.hourCycle = "auto";
+            settings.english = settings.modal = settings.rtl = false;
+            settings.enabled = true;
+            const current = get("currentTimePicker");
+            current.hour = 19;
+            current.minute = 5;
             Theme.reset();
         }
-        function dragField(field, direction) {
-            const start = field.height / 2 + direction * 52;
-            mousePress(field, 50, start);
-            for (let i = 1; i <= 8; ++i)
-                mouseMove(field, 50, start - direction * i * 13, 16, Qt.LeftButton);
-            verify(field.moving);
-            mouseRelease(field, 50, start - direction * 104);
-        }
-        function test_preview() {
-            verify(gallery.pages.some(page => page.id === "TimePicker"));
-            const picker = get("currentTimePicker"), result = get("timeResult");
-            const page = get("componentPage");
-            tryVerify(() => picker.visible && picker.valid && picker.width > 0);
-            verify(!picker.modal && !get("openTimePicker").visible);
-            compare(get("timePanel").mode, "scroll");
-            compare(picker.hourCycle, "auto");
-            compare(picker.time, "19:05");
+
+        function test_scrollAndHourCycle() {
+            compare(get("pageHeading").text, "Time pickers 时间选择器");
+            const current = get("currentTimePicker"), result = get("timeResult");
+            verify(current instanceof M.TimePickerState);
+            compare(result.text, "当前时间：19:05");
+            const scroll = get("timeScrollView"), page = get("componentPage");
+            verify(scroll instanceof M.TimeScroll && scroll.state === current);
             for (const mode of ["light", "dark"]) {
                 Theme.setThemeMode(mode);
-                compare(Theme.dark, mode === "dark");
                 compare(result.color, Theme.colors.onSurface);
-                tryVerify(() => picker.mapToItem(page, 0, 0).x >= 0
-                    && picker.mapToItem(page, picker.width, 0).x <= page.availableWidth + 1);
+                tryVerify(() => scroll.mapToItem(page, 0, 0).x >= 0
+                    && scroll.mapToItem(page, scroll.width, 0).x <= page.availableWidth + 1);
             }
-
-            // Exercise the real ScrollView: it must not take over a field drag.
-            const hour = get("timeHour"), minuteField = get("timeMinute");
-            dragField(hour, 1); tryCompare(picker, "time", "21:05");
-            dragField(minuteField, -1); tryCompare(picker, "time", "21:03");
-            mouseWheel(hour, 50, 74, 0, 240); tryCompare(picker, "time", "19:03");
-            mouseWheel(minuteField, 50, 74, 0, -240); tryCompare(picker, "time", "19:05");
+            const hour = get("timeScrollHour");
+            hour.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Down);
+            tryCompare(current, "hour", 20);
+            mouseWheel(hour, 50, 60, 0, 120);
+            tryCompare(current, "hour", 19);
             compare(page.contentItem.contentY, 0);
+            choose("english");
+            verify(!current.is24hour);
+            compare(current.hour, 19);
+            choose("h24");
+            verify(current.is24hour);
+            compare(current.hour, 19);
+        }
 
-            get("time-english").click();
-            compare(picker.locale.name, "en_US");
-            get("time-h24").click();
-            get("time-input").click();
-            compare(picker.hourCycle, "h24");
-            tryCompare(get("timePanel"), "mode", "input");
-            compare(get("timeHourEdit").text, "19");
-            const minute = get("timeMinuteEdit");
-            minute.forceActiveFocus();
+        function test_keyboardInput() {
+            choose("h24");
+            choose("input");
+            compare(get("timeInputHour").text, "19");
+            const minute = get("timeInputMinute");
+            minute.forceActiveFocus(Qt.TabFocusReason);
             minute.selectAll();
-            keyClick(Qt.Key_3);
-            keyClick(Qt.Key_0);
-            tryCompare(picker, "time", "19:30");
-            keyClick(Qt.Key_Return);
-            verify(!minute.activeFocus && result.text.includes("19:30"));
+            for (const c of "30") keyClick(c);
+            compare(get("currentTimePicker").minute, 30);
+            compare(get("timeResult").text, "当前时间：19:30");
+        }
 
-            get("time-h12").click();
-            get("time-modal").click();
-            compare(picker.hourCycle, "h12");
-            openModal("input");
-            mouseClick(get("timeAM"));
-            compare(picker.time, "19:30");
-            mouseClick(get("timeConfirm"));
-            waitClosed();
-            compare(picker.time, "07:30");
-            verify(result.text.includes("07:30"));
-            openModal("input");
-            mouseClick(get("timePM"));
-            mouseClick(get("timeCancel"));
-            waitClosed();
-            compare(picker.time, "07:30");
+        function test_modalInputCommitAndCancel() {
+            choose("input");
+            choose("h12");
+            choose("modal");
+            const current = get("currentTimePicker"), dialog = openModal("timePickerDialog");
+            verify(dialog instanceof M.TimePickerDialog);
+            mouseClick(overlay("timePeriodAM"));
+            compare(overlay("timeInputView").state.hour, 7);
+            compare(current.hour, 19);
+            mouseClick(overlay("timeConfirm"));
+            tryCompare(dialog, "opened", false);
+            compare(get("timeResult").text, "当前时间：07:05");
+            openModal("timePickerDialog");
+            mouseClick(overlay("timePeriodPM"));
+            mouseClick(overlay("timeCancel"));
+            tryCompare(dialog, "opened", false);
+            compare(current.hour, 7);
+        }
 
-            get("time-scroll").click();
-            openModal("scroll");
+        function test_modalScrollDismiss() {
+            choose("modal");
+            const dialog = openModal("timePickerDialog");
+            verify(overlay("timeScrollView").visible);
             keyClick(Qt.Key_Escape);
-            waitClosed();
-            get("time-modal").click();
-            verify(!picker.modal);
-            get("time-dial").click();
-            get("time-rtl").click();
-            verify(picker.mirrored && !get("time-modal").visible);
-            openModal("dial");
-            verify(get("timeDial").visible);
-            mouseClick(get("timeSwitch"));
-            tryCompare(get("timePanel"), "mode", "input");
-            mouseClick(get("timeCancel"));
-            waitClosed();
-            get("time-enabled").click();
-            picker.open();
-            verify(!picker.enabled && !get("openTimePicker").enabled && !picker.opened);
+            tryCompare(dialog, "opened", false);
+        }
+
+        function test_dialSwitchAndDisable() {
+            choose("h12");
+            choose("dial");
+            choose("rtl");
+            const button = get("openTimePicker");
+            choose("enabled");
+            verify(!button.enabled);
+            mouseClick(button);
+            verify(!get("timeDialDialog").opened);
+            choose("enabled");
+            const vibrant = openModal("timeDialDialog");
+            verify(vibrant instanceof M.VibrantTimePickerDialog);
+            const dial = overlay("timePickerDial");
+            verify(overlay("timeDial").LayoutMirroring.enabled);
+            mouseClick(dial, dial.width - 24, dial.height / 2);
+            compare(dial.state.hour, 15);
+            compare(dial.state.selection, M.TimePickerSelectionMode.Minute);
+            mouseClick(overlay("timeSwitch"));
+            compare(overlay("timeInputHour").text, "03");
+            mouseClick(overlay("timeCancel"));
+            tryCompare(vibrant, "opened", false);
+            compare(get("currentTimePicker").hour, 19);
         }
     }
 }

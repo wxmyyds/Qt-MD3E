@@ -25,10 +25,29 @@ Column {
     }
 
     component PlaybackOptions: M.HorizontalFloatingToolbar {
+        id: playback
         expanded: true
-        M.IconButton { text: "随机播放"; iconName: "shuffle"; variant: "standard"; checkable: true }
-        M.IconButton { text: "循环播放"; iconName: "repeat"; variant: "standard"; checkable: true }
-        M.IconButton { text: "收藏"; iconName: "favorite"; variant: "standard"; checkable: true; checked: true }
+        property bool shuffled: false
+        property bool repeating: false
+        property bool favorite: true
+        M.IconToggleButton {
+            Accessible.name: "随机播放"
+            checked: playback.shuffled
+            onCheckedChange: value => playback.shuffled = value
+            MaterialSymbol { objectName: "toolbarShuffleIcon"; text: "shuffle" }
+        }
+        M.IconToggleButton {
+            Accessible.name: "循环播放"
+            checked: playback.repeating
+            onCheckedChange: value => playback.repeating = value
+            MaterialSymbol { text: "repeat" }
+        }
+        M.IconToggleButton {
+            Accessible.name: "收藏"
+            checked: playback.favorite
+            onCheckedChange: value => playback.favorite = value
+            MaterialSymbol { text: "favorite"; fill: playback.favorite ? 1 : 0 }
+        }
     }
 
     Heading { text: "标准与鲜明 · 点击切换播放选项" }
@@ -81,27 +100,43 @@ Column {
             Repeater {
                 model: docked.actions.slice(0, docked.directCount)
                 delegate: M.IconButton {
+                    id: action
                     required property var modelData
-                    variant: "standard"
-                    text: modelData.text
-                    iconName: modelData.iconName
-                    onClicked: status.text = "最近操作 · " + text
+                    Accessible.name: modelData.text
+                    onClick: () => status.text = "最近操作 · " + modelData.text
+                    MaterialSymbol { text: action.modelData.iconName }
                 }
             }
             M.IconButton {
                 id: more
                 objectName: "toolbarMore"
-                text: "更多操作"
-                iconName: "more_vert"
-                variant: "standard"
-                down: pressed || overflow.visible
-                onClicked: overflow.open()
-                M.Menu {
-                    id: overflow
-                    objectName: "toolbarOverflow"
-                    target: more
-                    items: docked.actions.slice(docked.directCount)
-                    onTriggered: path => status.text = "最近操作 · " + items[path[0]].text
+                Accessible.name: "更多操作"
+                onClick: () => overflow.expanded = true
+                onVisibleChanged: if (!visible) overflow.expanded = false
+                onEnabledChanged: if (!enabled) overflow.expanded = false
+                MaterialSymbol { text: "more_vert" }
+            }
+        }
+        M.DropdownMenu {
+            id: overflow
+            objectName: "toolbarOverflow"
+            parent: more
+            expanded: false
+            onDismissRequest: () => expanded = false
+            Repeater {
+                objectName: "toolbarOverflowItems"
+                model: docked.actions.slice(docked.directCount)
+                delegate: M.DropdownMenuItem {
+                    id: option
+                    required property int index
+                    required property var modelData
+                    objectName: "toolbarMenuItem-" + index
+                    text: Text { text: option.modelData.text }
+                    leadingIcon: MaterialSymbol { text: option.modelData.iconName }
+                    onClick: () => {
+                        status.text = "最近操作 · " + modelData.text;
+                        overflow.expanded = false;
+                    }
                 }
             }
         }
@@ -213,23 +248,20 @@ Column {
     }
 
     component Previous: M.IconButton {
-        text: "上一首"
-        iconName: "skip_previous"
-        variant: "standard"
-        onClicked: player.current = (player.current + player.tracks.length - 1) % player.tracks.length
+        Accessible.name: "上一首"
+        onClick: () => player.current = (player.current + player.tracks.length - 1) % player.tracks.length
+        MaterialSymbol { text: "skip_previous" }
     }
     component Play: M.IconButton {
         objectName: "toolbarPlay"
-        text: player.playing ? "暂停" : "播放"
-        iconName: player.playing ? "pause" : "play_arrow"
-        variant: "standard"
-        onClicked: player.playing = !player.playing
+        Accessible.name: player.playing ? "暂停" : "播放"
+        onClick: () => player.playing = !player.playing
+        MaterialSymbol { text: player.playing ? "pause" : "play_arrow" }
     }
     component Next: M.IconButton {
-        text: "下一首"
-        iconName: "skip_next"
-        variant: "standard"
-        onClicked: player.current = (player.current + 1) % player.tracks.length
+        Accessible.name: "下一首"
+        onClick: () => player.current = (player.current + 1) % player.tracks.length
+        MaterialSymbol { text: "skip_next" }
     }
     Component { id: previous; Previous {} }
     Component { id: next; Next {} }

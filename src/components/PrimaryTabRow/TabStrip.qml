@@ -9,7 +9,7 @@ Item {
     property color containerColor: _primary ? TabRowDefaults.primaryContainerColor : TabRowDefaults.secondaryContainerColor
     property color contentColor: _primary ? TabRowDefaults.primaryContentColor : TabRowDefaults.secondaryContentColor
     property Component indicator: _primary ? TabRowDefaults.primaryIndicator : TabRowDefaults.secondaryIndicator
-    property Component divider: Component { Divider { color: Appearance.tabs.dividerColor } }
+    property Component divider: Component { HorizontalDivider { color: Appearance.tabs.dividerColor } }
 
     required property bool _primary
     property QtObject _state
@@ -140,7 +140,7 @@ Item {
             readonly property var position: tabPositions[selectedTabIndex]
             visible: !!position && width > 0
             readonly property real targetWidth: !position ? 0 : !root._primary ? position.width
-                : Math.min(position.width, Math.max(root._spec.minIndicatorWidth, position.contentWidth - 2 * root._spec.indicatorInset))
+                : Math.min(position.width, Math.max(root._spec.minIndicatorWidth, position.contentWidth))
             width: targetWidth
             x: position ? position.left + (position.width - targetWidth) / 2 : 0
             y: viewport.height - height

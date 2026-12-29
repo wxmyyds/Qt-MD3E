@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import MD3E.Theme
@@ -10,9 +11,21 @@ ColumnLayout {
     readonly property QtObject spec: Appearance.loadingIndicator
     readonly property var sizes: [24, 48, 96, 144]
     readonly property real selectedSize: sizes[settings.sizeIndex] ?? spec.containerSize
+    readonly property real progress: settings.determinate ? settings.progress : NaN
+    readonly property bool showIndicator: settings.determinate || (settings.running && !delay.running)
     property bool actionBusy: false
     spacing: 16
 
+    Timer {
+        id: delay
+        running: example.visible && example.settings.running && example.settings.delayed && !example.settings.determinate
+        interval: example.settings.delayMs
+    }
+    Timer {
+        id: actionDelay
+        running: example.actionBusy
+        interval: 200
+    }
     Timer {
         id: actionTimer
         interval: 1500
@@ -25,9 +38,9 @@ ColumnLayout {
         wrapMode: Text.Wrap
         text: (example.settings.contained ? "带容器（Contained）" : "默认（Default）")
             + " · " + (example.settings.determinate
-                ? "进度驱动 " + Math.round(currentIndicator.clampedProgress * 100) + "%"
+                ? "进度驱动 " + Math.round(example.progress * 100) + "%"
                 : (!example.settings.running ? "已停止"
-                    : !currentIndicator.active ? "等待延迟显示（" + example.settings.delayMs + " ms）" : "循环形变中"))
+                    : delay.running ? "等待延迟显示（" + example.settings.delayMs + " ms）" : "循环形变中"))
             + " · " + example.selectedSize + " dp"
         color: Theme.colors.onSurface
         font.family: Typography.bodyLarge.family
@@ -42,17 +55,28 @@ ColumnLayout {
         LayoutMirroring.enabled: example.settings.rtl
         LayoutMirroring.childrenInherit: true
 
-        M.LoadingIndicator {
-            id: currentIndicator
-            objectName: "currentLoadingIndicator"
+        Loader {
             anchors.centerIn: parent
             width: example.selectedSize
             height: example.selectedSize
-            contained: example.settings.contained
-            running: example.settings.running
-            showDelay: example.settings.delayed ? example.settings.delayMs : 0
-            progress: example.settings.determinate ? example.settings.progress : NaN
-            Accessible.name: example.settings.determinate ? "正在刷新内容" : "正在加载内容"
+            visible: example.showIndicator
+            sourceComponent: example.settings.contained ? contained : plain
+            Component {
+                id: contained
+                M.ContainedLoadingIndicator {
+                    objectName: "currentLoadingIndicator"
+                    progress: example.progress
+                    Accessible.name: "正在刷新内容"
+                }
+            }
+            Component {
+                id: plain
+                M.LoadingIndicator {
+                    objectName: "currentLoadingIndicator"
+                    progress: example.progress
+                    Accessible.name: "正在加载内容"
+                }
+            }
         }
     }
 
@@ -62,7 +86,7 @@ ColumnLayout {
         spacing: 8
 
         Text {
-            text: "拖动进度（模拟下拉刷新阈值拉拽 0%–100%）"
+            text: "选择进度（模拟下拉刷新 0%–100%）"
             color: Theme.colors.onSurfaceVariant
             font.family: Typography.bodyMedium.family
             font.pixelSize: Typography.bodyMedium.pixelSize
@@ -73,14 +97,15 @@ ColumnLayout {
             spacing: 8
             Repeater {
                 model: [0, 0.25, 0.5, 0.75, 1]
-                delegate: M.Button {
+                delegate: M.OutlinedToggleButton {
+                    id: step
                     required property real modelData
                     required property int index
                     objectName: "loading-progress-" + index
-                    size: "extraSmall"
-                    text: Math.round(modelData * 100) + "%"
-                    variant: Math.abs(example.settings.progress - modelData) < 0.01 ? "tonal" : "outlined"
-                    onClicked: example.settings.progress = modelData
+                    buttonSize: M.ToggleButtonSize.extraSmall
+                    checked: Math.abs(example.settings.progress - step.modelData) < 0.001
+                    onCheckedChange: () => example.settings.progress = modelData
+                    Text { text: Math.round(step.modelData * 100) + "%" }
                 }
             }
         }
@@ -101,11 +126,13 @@ ColumnLayout {
         LayoutMirroring.enabled: example.settings.rtl
         LayoutMirroring.childrenInherit: true
 
-        RowLayout {
+        GridLayout {
             id: sceneLayout
+            columns: parent.width >= 400 ? 2 : 1
             anchors.fill: parent
             anchors.margins: 16
-            spacing: 24
+            columnSpacing: 24
+            rowSpacing: 16
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -120,15 +147,14 @@ ColumnLayout {
                     spacing: 20
                     M.LoadingIndicator {
                         objectName: "uncontainedSample"
-                        running: example.settings.running
-                        progress: example.settings.determinate ? example.settings.progress : NaN
+                        visible: example.settings.determinate || example.settings.running
+                        progress: example.progress
                         Accessible.name: "页面加载中"
                     }
-                    M.LoadingIndicator {
+                    M.ContainedLoadingIndicator {
                         objectName: "containedSample"
-                        contained: true
-                        running: example.settings.running
-                        progress: example.settings.determinate ? example.settings.progress : NaN
+                        visible: example.settings.determinate || example.settings.running
+                        progress: example.progress
                         Accessible.name: "正在刷新列表"
                     }
                 }
@@ -146,21 +172,19 @@ ColumnLayout {
                 RowLayout {
                     spacing: 12
                     M.Button {
-                        id: checkBtn
                         objectName: "loadingActionButton"
-                        text: example.actionBusy ? "正在检查…" : "检查更新"
+                        Text { text: example.actionBusy ? "正在检查…" : "检查更新" }
                         enabled: !example.actionBusy
-                        onClicked: {
+                        onClick: () => {
                             example.actionBusy = true;
                             actionTimer.restart();
                         }
                     }
                     M.LoadingIndicator {
                         objectName: "buttonLoadingIndicator"
-                        width: 28
-                        height: 28
-                        running: example.actionBusy
-                        showDelay: 200
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        visible: example.actionBusy && !actionDelay.running
                         Accessible.name: "正在检查更新"
                     }
                 }

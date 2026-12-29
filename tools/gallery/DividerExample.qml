@@ -8,6 +8,10 @@ ColumnLayout {
     required property QtObject settings
     required property color backdrop
     readonly property QtObject spec: Appearance.divider
+    readonly property real startInset: settings.startInset ? spec.inset : 0
+    readonly property real endInset: settings.endInset ? spec.inset : 0
+    readonly property real lineThickness: settings.thick ? 2 : M.DividerDefaults.thickness
+    readonly property color lineColor: settings.accent ? Theme.colors.primary : M.DividerDefaults.color
     spacing: 16
 
     component Label: Text {
@@ -19,26 +23,37 @@ ColumnLayout {
     }
     Label {
         text: (example.settings.vertical ? "垂直" : "水平") + "分隔线 · "
-            + (line.startInset && line.endInset ? "双端缩进" : line.startInset || line.endInset ? "单端缩进" : "通栏")
-            + " · " + line.thickness + " dp"
+            + (example.startInset && example.endInset ? "双端缩进" : example.startInset || example.endInset ? "单端缩进" : "通栏")
+            + " · " + example.lineThickness + " dp"
     }
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 144
         radius: 24
         color: example.backdrop
-        M.Divider {
-            id: line
-            objectName: "currentDivider"
-            anchors.centerIn: parent
-            orientation: example.settings.vertical ? Qt.Vertical : Qt.Horizontal
-            width: example.settings.vertical ? implicitWidth : parent.width
-            height: example.settings.vertical ? parent.height : implicitHeight
-            startInset: example.settings.startInset ? example.spec.inset : 0
-            endInset: example.settings.endInset ? example.spec.inset : 0
-            thickness: example.settings.thick ? 2 : example.spec.thickness
-            color: example.settings.accent ? Theme.colors.primary : example.spec.color
-            LayoutMirroring.enabled: example.settings.rtl
+        LayoutMirroring.enabled: example.settings.rtl
+        LayoutMirroring.childrenInherit: true
+        M.HorizontalDivider {
+            objectName: "horizontalDivider"
+            visible: !example.settings.vertical
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: example.startInset
+            anchors.right: parent.right
+            anchors.rightMargin: example.endInset
+            thickness: example.lineThickness
+            color: example.lineColor
+        }
+        M.VerticalDivider {
+            objectName: "verticalDivider"
+            visible: example.settings.vertical
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: example.startInset
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: example.endInset
+            thickness: example.lineThickness
+            color: example.lineColor
         }
     }
     Label { text: "列表中的分隔线" }
@@ -65,16 +80,14 @@ ColumnLayout {
                 color: Theme.colors.onSurfaceVariant
                 font.pixelSize: Typography.bodyMedium.pixelSize
             }
-            M.Divider {
-                Layout.fillWidth: true
+            M.HorizontalDivider {
                 Layout.topMargin: example.spec.supportingTextGap
                 Layout.bottomMargin: example.spec.margin
-                startInset: example.spec.inset
-                endInset: example.spec.inset
+                Layout.leftMargin: example.spec.inset
+                Layout.rightMargin: example.spec.inset
             }
             Entry { text: "提醒铃声" }
-            M.Divider {
-                Layout.fillWidth: true
+            M.HorizontalDivider {
                 Layout.topMargin: example.spec.margin
                 Layout.bottomMargin: example.spec.margin
             }

@@ -1,88 +1,74 @@
 # Carousel 轮播
 
-[组件总览](../components.md) · [Overview](https://m3.material.io/components/carousel/overview) · [Guidelines](https://m3.material.io/components/carousel/guidelines) · [Specs](https://m3.material.io/components/carousel/specs) · [Accessibility](https://m3.material.io/components/carousel/accessibility)
+[组件总览](../components.md) · [源码](../../src/components/HorizontalMultiBrowseCarousel/CarouselBase.qml) · [截图](../screenshots/Carousel/Variants.png)
 
-`MD3E.Components.Carousel` 用于浏览一组相关内容。每项是一个可激活的目标，委托决定显示什么，轮播负责排布、滚动、焦点和反馈。不自动播放、不循环，不负责媒体解码或打开详情页。
+官方依据：[Carousel Overview](https://m3.material.io/components/carousel/overview) · [Guidelines](https://m3.material.io/components/carousel/guidelines) · [Specs](https://m3.material.io/components/carousel/specs) · [Accessibility](https://m3.material.io/components/carousel/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/carousel/package-summary) · [AndroidX 排列算法](https://github.com/androidx/androidx/blob/81a15b38f0c7/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/carousel/Arrangement.kt) · [关键线与边界](https://github.com/androidx/androidx/blob/81a15b38f0c7/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/carousel/Keylines.kt) · [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [Qt Flickable](https://doc.qt.io/qt-6.8/qml-qtquick-flickable.html)
+
+本库只公开 Compose Material 3 Expressive 的三个横向轮播：`HorizontalMultiBrowseCarousel`、`HorizontalUncontainedCarousel` 和 `HorizontalCenteredHeroCarousel`。轮播负责 keyline 排布、滚动、吸附和委托裁剪；委托决定颜色、形状、媒体和是否可点击。
+
+![三种横向 Carousel 效果](../screenshots/Carousel/Variants.png)
+
+## 共同用法
 
 ```qml
 import QtQuick
 import MD3E.Components as M
 import MD3E.Theme
 
-M.Carousel {
-    width: 440
-    Accessible.name: "旅行目的地"
-    model: [
-        { text: "落日海湾", aspectRatio: 16/9 },
-        { text: "松林晨雾", aspectRatio: 9/16 },
-        { text: "蓝色山脊", aspectRatio: 1 }
-    ]
-    delegate: Rectangle {
-        color: Theme.colors.primaryContainer
-        Text {
-            anchors.centerIn: parent
-            visible: visibleWidth >= 100
-            text: modelData.text
-            color: Theme.colors.onPrimaryContainer
-            font.family: Typography.labelLarge.family
-            font.pixelSize: Typography.labelLarge.pixelSize
-            Accessible.ignored: true
+M.HorizontalMultiBrowseCarousel {
+    width: 480; height: 220
+    state: M.CarouselState { itemCount: 5 }
+    preferredItemWidth: 220
+    content: Component {
+        Item {
+            id: tile
+            readonly property rect mask: parent.carouselItemDrawInfo.maskRect
+            readonly property int itemIndex: parent.itemIndex
+            Rectangle {
+                x: tile.mask.x
+                width: tile.mask.width
+                height: tile.height
+                color: Theme.colors.primaryContainer
+                radius: Appearance.carousel.radius
+                Text { anchors.centerIn: parent; text: tile.itemIndex + 1; color: Theme.colors.onPrimaryContainer }
+            }
         }
     }
-    onActivated: index => console.log(model[index].text)
 }
 ```
 
-## 布局与尺寸
+`content` 的根项通过 `parent.itemIndex` 读取索引，通过 `parent.carouselItemDrawInfo` 读取绘制信息（`size`、`minSize`、`maxSize`、`maskRect`）。QML 适配不强制委托必须可点击，也不把媒体解码、详情导航或自动播放放进轮播。
 
-| `layout` | 排布 | 拖动释放后 |
+## 变体
+
+| 类型 | 必填参数 | 默认滚动策略 |
 | --- | --- | --- |
-| `multiBrowse`（默认） | 按可用宽度安排大、中、小项；末尾把预览移到起始侧，使末项也能放大 | 可跨多项，吸附到项目 |
-| `uncontained` | 等宽，末端允许只显示下一项的一部分 | 自由滚动 |
-| `uncontainedMultiAspectRatio` | 等高，按每项的 `aspectRatio`（宽除以高）计算宽度 | 自由滚动 |
-| `hero` | 一个主项和一个预览项 | 一次最多切换一项 |
-| `centerAlignedHero` | 至少三项时主项居中，两项时从起始侧排布；首尾不循环补位 | 一次最多切换一项 |
-| `fullScreen` | 纵向铺满竖屏视口，无外边距、无圆角，页间距 16 | 一次最多切换一页 |
+| `HorizontalMultiBrowseCarousel` | `state`、`preferredItemWidth`、`content` | `CarouselDefaults.singleAdvanceFlingBehavior` |
+| `HorizontalUncontainedCarousel` | `state`、`itemWidth`、`content` | `CarouselDefaults.noSnapFlingBehavior` |
+| `HorizontalCenteredHeroCarousel` | `state`、`content` | `singleAdvance`，`preferredItemWidth: -1` |
 
-尺寸为 Qt 逻辑像素。横向默认项高 200，上下各留 8，起始留白 16，项间距 8；动态排布的末端也留 16。小项默认宽 48，主题范围 40～56，中项宽度取大小项的平均值。空间或项目数不足时减少预览项。全屏以组件视口判断紧凑或中等宽度竖屏：高大于宽且宽小于 840。宿主负责提供合适的视口。
+`itemSpacing` 和 `contentPadding` 默认均为 0；MultiBrowse 和 CenteredHero 的 `minSmallItemWidth` / `maxSmallItemWidth` 默认 40 / 56 dp；`userScrollEnabled` 默认 true。MultiBrowse 和 CenteredHero 允许按住连续拖过多项。默认单项限制只作用于松手后的惯性滑动，不会退回按下时的项目。若需要快速甩动后继续滑过多项，可像 Gallery 的“多项浏览”示例一样指定 `flingBehavior: M.CarouselDefaults.multiBrowseFlingBehavior`。
 
-## 数据和委托
+CenteredHero 项目足够时将主项置于两侧预览之间，首项贴起始边，末项贴结束边。显式设置较小的 `preferredItemWidth` 可同时显示多个大项。Uncontained 不拉伸尾项填充空白，滚动距离以内容宽度减去视口宽度为限。
 
-- 必填 `model` 为 JavaScript 对象数组，每项提供非空字符串 `text` 作为可读名称，可设 `enabled: false`。混合宽高比布局还要求数值 `aspectRatio` 在 9:16～16:9 之间（含端点）。可附加任意展示字段。更新数据时赋予新数组，不依赖原地修改通知。
-- 必填 `delegate` 是一个以可视对象为根的 QML `Component`。通过加载上下文直接读取 `index`（从 0 开始）、`modelData`、`visibleWidth`、`visibleHeight`、`sizeClass`（`large`、`medium`、`small`）和 `parallaxOffset`（逻辑轴视差）。不要把这些名字声明成委托的 `required` 属性。
-- 委托由组件自动扩展并平移，`visibleWidth`、`visibleHeight` 是扩展前的项目尺寸。建议媒体铺满，标签使用 `labelLarge`，空间不足时缩短或隐藏。不要在委托中嵌套独立操作。离开视口后卸载委托，持久状态应保存在模型或宿主中。只有视口附近的项目才创建绘制层、逐帧更新位置。每项仍保留一个按钮对象以维持键盘和无障碍顺序，适用于有限集合。
+## 状态与输入
 
-## 公开接口
+`CarouselState` 提供 `initialItem`、`itemCount`、只读 `currentItem`、`currentItemOffsetFraction` 和 `isScrollInProgress`，以及 `scrollToItem(item)`、`animateScrollToItem(item)`。索引由组件限制在有效范围；远距离动画先跳到目标附近再吸附，避免一次创建全部中间项。多个项目可能共用同一停靠位置。在这些项目间显式定位时，`currentItem` 会更新，内容不移动，也不启动滚动动画。
 
-| 接口 | 说明 |
-| --- | --- |
-| `currentIndex`、只读 `count` | 当前定位索引和模型长度；空数组时索引为 -1。定位不等于激活 |
-| `previous()`、`next()`、`positionViewAtIndex(index)` | 定位相邻项或指定项；忽略越界调用。禁用项仍占据布局位置 |
-| `activated(index)` | 用户激活可用项目时发出；宿主据此执行操作 |
-| `userScrollEnabled: bool` | 默认 `true`。关闭后禁用拖动、滚轮和焦点引起的滚动，可见项仍可激活，程序仍可定位。 |
-| `minSmallItemWidth`、`maxSmallItemWidth` | `real`，默认 40、56 dp。小预览项的宽度范围，最小值须大于零且不大于最大值。 |
-| `preferredItemWidth`、`itemSpacing` | 首选宽度 280，影响多项排布和等宽布局；间距默认横向 8、全屏 16 |
-| `padding`、`verticalPadding` | 横向布局的水平留白和上下留白，默认 16、8 |
-| `outlined`、`reducedMotion` | 默认均为 `false`。减少动效时关闭视差、动态变宽和定位、圆角过渡，横向使用等宽项且不留水平边距；保留输入反馈 |
-| `enabled`、`LayoutMirroring.enabled`、`Accessible.name` | 整体启用、镜像横向布局、描述集合用途的名称 |
-| 只读 `valid`、`rtl`、`offset`、`moving` | 配置有效性、实际方向、从起始侧计算的滚动距离、是否正在拖动、连续滚动等待吸附或定位。未知布局、无效数据或不符合要求的全屏视口不生成项目 |
+- Tab 进入轮播时，优先聚焦当前项内可通过 Tab 到达的控件。左右键按项目移动，Home / End 定位首尾；RTL 镜像左右方向，不改变模型顺序。鼠标、触摸、滚轮和导航键都遵守 `userScrollEnabled`，程序定位不受此开关限制。
+- 键盘定位期间，原项目释放焦点；停稳后，若焦点仍在轮播容器上，则转给目标项内第一个可聚焦控件。目标项没有可用的 Tab 焦点时，焦点留在容器，Enter / Space 不执行操作。委托移出视口后，即使仍在缓存中也不能接收按键。
+- 鼠标拖动、触摸或滚轮滚动后转移焦点时，不触发键盘焦点环。Tab 和方向键导航保留控件的[键盘焦点反馈](https://doc.qt.io/qt-6.8/qml-qtquick-controls-control.html#visualFocus-prop)。Gallery 在每个风景项目的 [Card](Card.md) 上设置 `clip: true`，让焦点环画在卡片内侧，避免被项目遮罩截断。
 
-## 外观与反馈
+吸附型轮播在慢拖松手时停到最近的布局位置，快速甩动按当前速度减速并以临界阻尼弹簧吸附。滚轮按目标位置累加，精确滚动设备提供的像素增量直接驱动位移。无边界轮播默认保留自由停靠位置。
 
-`color` 是轮播背景，`containerColor` 是项目底色，均默认 `surface`。软件渲染下使用背景色覆盖委托四角，**应设置不透明纯色 `color`**，不支持透出图片、渐变或透明背景。横向圆角默认 28，不超过短边的一半。`outlined` 开启时描边宽 1，`outlineColor` 默认 `outline`。
+轮播只实例化可视区及其附近的委托；需持久保存的状态应放在模型中。媒体可按委托的完整尺寸绘制，由轮播的动态遮罩裁剪，避免将图片宽度绑定到 `maskRect.width` 而导致画面挤压。Gallery 的“减少动效”使用等宽的无边界横向轮播，关闭动态变形和视差。
 
-| 状态 | 反馈 |
-| --- | --- |
-| 静止 | 无状态层、无投影 |
-| 悬停 | `stateLayerColor`（`onSurface`）8% 状态层，`shadowColor`（`shadow`）1 级轻投影 |
-| 键盘聚焦 | 10% 状态层，可选描边改为 `onSurface`；`focusIndicatorColor`（`secondary`）焦点环厚 3，外距 2。自由滚动、减少动效和全屏时环置于内部，避免视口裁切 |
-| 按下 | `rippleColor` 默认跟随状态层颜色，10% 有界涟漪取代状态层；横向圆角向 24 过渡 |
-| 禁用 | 委托不透明度 38%，描边 12%，不响应激活 |
+轮播容器使用列表语义，委托内容应有可读名称；应用应提供“查看全部”等替代入口。不要依赖子项宽度变化实现渐变，委托可读取 `carouselItemDrawInfo` 并用自己的裁剪形状。项目的 Qt 适配使用 Loader 作为委托上下文，不提供 Compose 的 `Modifier.maskClip` 扩展函数。
 
-仅悬停时显示投影，聚焦、按下和禁用不抬升。采用轻投影、按下圆角 24、视差系数 0.12 和定位时长 350 ms 是本项目的视觉与动效选择，不是官网对各平台的固定数值。视差随项目尺寸限制，圆角使用 Expressive 快速空间动效，定位使用强调减速曲线。默认值见 [Appearance.carousel](../../src/theme/Appearance.qml)。
+## 已确认的差异与限制
 
-## 输入与无障碍
-
-支持鼠标和触摸拖动、滚轮。拖动不会同时触发点击。吸附布局下，普通滚轮按格切换，小幅连续输入按位移滚动，停止 100 ms（`Appearance.carousel.wheelIdleDelay`）后吸附。远距离定位直接到达目标，避免在一次动画中加载大量中间项。横向 RTL 镜像位置和左右导航，模型顺序不变。容器是分组，不单独占用 Tab 停靠点；各项是按钮，名称取 `text`，描述为“序号 / 总数”。Tab、Shift+Tab 顺序浏览，跳过禁用项；横向用左右键切换、上下键离开集合，全屏用上下键翻页。空格或回车激活。滚出视口或隐藏时释放焦点。
-
-宿主应为横向轮播提供可纵向浏览的“查看全部”入口，并将额外导航放在媒体外。见 [Gallery 示例](../../tools/gallery/CarouselExample.qml)：可用 60 项风景切换六种布局。“查看全部”按需加载，重新展开时定位当前项。自动化测试核对焦点、名称和描述，尚未用实际读屏软件验证播报。
+- Qt 使用 `Flickable` 处理拖动和惯性，按实际滚动距离在关键线之间插值。吸附刚度由 `Appearance.carousel.snapStiffness` 控制，默认 400。Qt 与 Android Pager 的速度采样和惯性衰减不同，滑行距离和中间帧不保证一致。
+- [Qt Quick 的 `visible` 属性](https://doc.qt.io/qt-6.8/qml-qtquick-item.html#visible-prop)不会自动清除键盘焦点。轮播在缓存项完全移出视口时同时禁用该项，重新进入时仍遵守委托自身的禁用状态。
+- QML 没有 Compose 的作用域委托，`content` 改为 `Component`，并通过 Loader 属性传递绘制信息。
+- 当前实现支持三个官方公开横向类型；全屏纵向轮播和多宽高比变体不作为自定义公共类型。
+- `HorizontalMultiBrowseCarousel` 的 keyline 求解和裁剪在 Qt Quick 中实现，默认不绘制内置背景/涟漪；需要交互时请在 `content` 中组合按钮。

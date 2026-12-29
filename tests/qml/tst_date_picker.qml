@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
 import MD3E.Components as M
@@ -6,329 +7,292 @@ import MD3E.Theme
 Item {
     id: scene
     width: 800; height: 720
+
     Component {
-        id: factory
+        id: singlePickerFactory
         M.DatePicker {
-            x: 120; y: 50
-            date: "2024-02-29"
-            locale: Qt.locale("en_US")
-            property int commits: 0
-            property int cancels: 0
-            onAccepted: ++commits
-            onRejected: ++cancels
+            x: 20; y: 20
+            state: M.DatePickerState {
+                initialSelectedDateMillis: Date.UTC(2024, 1, 29)
+                locale: Qt.locale("en_US")
+            }
         }
     }
+
+    Component {
+        id: rangePickerFactory
+        M.DateRangePicker {
+            x: 20; y: 20; height: 500
+            state: M.DateRangePickerState {
+                initialSelectedStartDateMillis: Date.UTC(2024, 1, 10)
+                initialSelectedEndDateMillis: Date.UTC(2024, 1, 15)
+                locale: Qt.locale("en_US")
+            }
+        }
+    }
+
+    Component {
+        id: dialogFactory
+        M.DatePickerDialog {
+            id: dlg
+            property int confirms: 0
+            property int dismisses: 0
+            property alias pickerState: pState
+            onDismissRequest: () => ++dismisses
+            confirmButton: M.TextButton {
+                objectName: "dlgOk"
+                onClick: () => { ++dlg.confirms; dlg.visibleInOverlay = false; }
+                Text { text: "OK" }
+            }
+            dismissButton: M.TextButton {
+                objectName: "dlgCancel"
+                onClick: () => { ++dlg.dismisses; dlg.visibleInOverlay = false; }
+                Text { text: "Cancel" }
+            }
+            M.DatePicker {
+                state: M.DatePickerState {
+                    id: pState
+                    initialSelectedDateMillis: Date.UTC(2024, 1, 29)
+                    locale: Qt.locale("en_US")
+                }
+            }
+        }
+    }
+
     TestCase {
         name: "DatePicker"
         when: windowShown
-        property var picker
-        function init() {
-            picker = createTemporaryObject(factory, scene);
-            verify(picker.valid);
+        readonly property var win: scene.Window.window
+
+        function cleanup() { Theme.reset(); }
+        function get(root, name) {
+            const o = findChild(root, name);
+            verify(!!o, name);
+            return o;
         }
-        function cleanup() {
-            picker.reject();
-            tryVerify(() => !findChild(scene.Window.window.contentItem, "datePanel"));
-            Theme.reset();
+
+        function replaceText(field, value) {
+            const editor = get(field, "fieldEditor");
+            editor.forceActiveFocus(Qt.TabFocusReason);
+            editor.selectAll();
+            for (const ch of value) keyClick(ch);
+            compare(editor.text, value);
         }
-        function get(name) {
-            const item = findChild(scene.Window.window.contentItem, name);
-            verify(!!item, name);
-            return item;
+
+        function test_singleDatePickerSelectionAndMonthNav_data() {
+            return [{ tag: "light" }, { tag: "dark" }];
         }
-        function open(mode) {
-            picker.variant = mode;
-            picker.open();
-            tryCompare(picker, "opened", true);
+        function test_singleDatePickerSelectionAndMonthNav(data) {
+            Theme.setThemeMode(data.tag);
+            const p = createTemporaryObject(singlePickerFactory, scene);
+            compare(p.width, 360);
+            compare(p.state.selectedDateMillis, Date.UTC(2024, 1, 29));
+            compare(get(p, "datePickerContainer").color, Theme.colors.surfaceContainerHigh);
+
+            const day29 = get(p, "day-29");
+            verify(day29.isSelected);
+            compare(day29.inkColor, Theme.colors.onPrimary);
+
+            // Pick Feb 20, 2024
+            const day20 = get(p, "day-20");
+            mouseClick(day20);
+            compare(p.state.selectedDateMillis, Date.UTC(2024, 1, 20));
+            verify(day20.isSelected && !day29.isSelected);
+
+            // Navigate to March 2024
+            mouseClick(get(p, "dateNextMonth"));
+            compare(p._displayedYear, 2024);
+            compare(p._displayedMonth0, 2);
+
+            // Toggle Year selection grid
+            mouseClick(get(p, "dateYearMenuButton"));
+            verify(p._yearMode);
+            const yGrid = get(p, "dateYearGrid");
+            verify(yGrid.visible);
+            const idx2025 = 2025 - p._firstYear;
+            yGrid.positionViewAtIndex(idx2025, GridView.Center);
+            tryVerify(() => !!yGrid.itemAtIndex(idx2025));
+            mouseClick(findChild(yGrid.itemAtIndex(idx2025), "dateYear-2025"));
+            verify(!p._yearMode);
+            compare(p._displayedYear, 2025);
         }
-        function type(field, s) {
-            field.forceActiveFocus(Qt.TabFocusReason);
-            field.selectAll();
-            for (const c of s) keyClick(c);
-            compare(field.text, s);
-        }
-        function expectDay(s) {
-            tryVerify(() => scene.Window.window.activeFocusItem?.objectName === "day-" + s, 1200);
-        }
-        function test_focusSource() {
-            const trigger = get("dateOpen");
-            mouseClick(trigger);
-            tryCompare(picker, "opened", true);
-            const day = get("day-2024-02-29");
-            verify(day.selected && day.activeFocus && !day.visualFocus);
-            keyClick(Qt.Key_Left);
-            expectDay("2024-02-28");
-            verify(get("day-2024-02-28").visualFocus);
-            mouseClick(get("dateNext"));
-            expectDay("2024-03-28");
-            verify(!get("day-2024-03-28").visualFocus);
-            mouseClick(get("dateMonthMenu"));
-            const choices = get("dateChoices");
-            tryVerify(() => choices.activeFocus && choices.currentItem);
-            verify(!choices.currentItem.visualFocus);
-            mouseClick(choices.currentItem);
-            expectDay("2024-03-28");
-            verify(!get("day-2024-03-28").visualFocus);
-            picker.reject();
-            tryVerify(() => !findChild(scene.Window.window.contentItem, "datePanel"));
-            trigger.forceActiveFocus(Qt.TabFocusReason);
-            keyClick(Qt.Key_Space);
-            tryCompare(picker, "opened", true);
-            const reopened = get("day-2024-02-29");
-            verify(reopened.visualFocus);
-            mouseClick(reopened);
-            verify(reopened.activeFocus && !reopened.visualFocus);
-            keyClick(Qt.Key_End);
-            tryVerify(() => reopened.visualFocus);
-            keyClick(Qt.Key_Left);
-            expectDay("2024-02-28");
-            verify(get("day-2024-02-28").visualFocus);
-            mouseClick(get("day-2024-02-20"));
-            verify(!get("day-2024-02-20").visualFocus);
-        }
-        function test_touchOpen() {
-            picker.date = "";
-            const button = get("dateOpen"), tap = touchEvent(button);
-            tap.press(0, button, 24, 24).commit();
-            tap.release(0, button, 24, 24).commit();
-            tryCompare(picker, "opened", true);
-            const today = scene.Window.window.activeFocusItem;
-            verify(today.today && !today.selected && !today.visualFocus);
-            verify(findChild(today, "dateFace").border.width > 0);
-            keyClick(Qt.Key_Left);
-            tryVerify(() => scene.Window.window.activeFocusItem.visualFocus);
-        }
-        function test_currentYear() {
-            const year = new Date().getFullYear();
-            picker.date = (year - 1) + "-06-15";
-            open("modal");
-            const panel = get("datePanel");
-            panel.showList("years", true);
-            const grid = get("dateChoices");
-            tryVerify(() => !!grid.itemAtIndex(year - panel.firstYear));
-            const current = grid.itemAtIndex(year - panel.firstYear);
-            verify(current.today && !current.selected);
-            compare(findChild(current, "dateFace").border.width, Appearance.datePicker.outlineWidth);
-        }
-        function test_popupMotion() {
-            picker.variant = "modal";
-            picker.open();
-            const scrim = get("dateScrim"), panel = get("datePanel");
-            tryVerify(() => scrim.opacity > 0 && scrim.opacity < 1);
-            verify(!picker.opened && panel.mapToItem(scene, 0, 0).y > (scene.height - panel.height) / 2);
-            tryCompare(picker, "opened", true);
-            compare(scrim.opacity, 1);
-            picker.reject();
-            tryVerify(() => scrim.opacity > 0 && scrim.opacity < 1);
-        }
-        function test_motion() {
-            open("docked");
-            const panel = get("datePanel"), pages = get("datePages");
-            mouseClick(get("dateNext"));
-            tryVerify(() => panel.height > 412 && panel.height < 460 && pages.offset > 0);
-            mouseClick(get("datePrev"));
-            verify(pages.offset < 0);
-            mouseClick(get("dateNext"));
-            tryCompare(pages, "offset", 0);
-            compare(panel.height, 460);
-            compare(panel.calendar.cursor, "2024-03-29");
-            mouseClick(get("dateYearMenu"));
-            const list = get("dateChoices");
-            tryVerify(() => panel.listProgress > 0 && panel.listProgress < 1);
-            verify(list.opacity * pages.opacity === 0);
-            verify(!pages.enabled && list.enabled && list.yearList);
-            tryCompare(list, "opacity", 1);
-            mouseClick(get("dateYearMenu"));
-            tryCompare(list, "visible", false);
-            verify(pages.enabled && pages.visible);
-        }
-        function test_rangeMotion() {
-            picker.variant = "modal";
-            picker.selectionMode = "range";
-            open("modal");
-            const panel = get("datePanel"), day = get("day-2024-03-02");
-            const indicator = findChild(day, "dateSelection");
-            const band = findChild(get("day-2024-03-01").parent, "dateRangeBand");
-            mouseClick(day);
-            tryVerify(() => indicator.opacity > 0 && indicator.opacity < 1 && band.opacity > 0 && band.opacity < 1);
-            tryCompare(band, "opacity", 1);
-            mouseClick(get("dateSwitch"));
-            tryVerify(() => panel.width < 800 && panel.width > 360 && panel.height < 720 && panel.height > 280);
-            tryCompare(panel, "width", 360);
-            tryCompare(panel, "height", 280);
-            compare(get("dateEndEdit").text, "03/02/2024");
-            mouseClick(get("dateSwitch"));
-            tryCompare(panel, "width", 800);
-            tryCompare(panel, "height", 720);
-            verify(get("day-2024-03-02").selected);
-        }
-        function test_valid() {
-            for (const d of ["1900-02-29", "2024-04-31", "0000-01-01", "2024-1-01", "2024-00-15"]) {
-                picker.date = d;
-                verify(!picker.valid && !picker.visible);
+
+        function test_inputModeAndValidation() {
+            const p = createTemporaryObject(singlePickerFactory, scene);
+            p.state.selectableDates = Qt.createQmlObject(
+                'import MD3E.Components; SelectableDates { function isSelectableYear(y) { return y >= 2020 && y <= 2030; } }', p);
+
+            mouseClick(get(p, "dateModeToggle"));
+            compare(p.state.displayMode, M.DisplayMode.Input);
+            const field = get(p, "dateStartField");
+            compare(get(field, "fieldEditor").text, "2024-02-29");
+            for (const value of ["2023-02-29", "2019-06-15", "2024-02-"]) {
+                replaceText(field, value);
+                verify(field.isError);
+                compare(p.state.selectedDateMillis, null);
             }
-            picker.date = "2000-02-29";
-            verify(picker.valid);
-            picker.selectionMode = "range";
-            verify(!picker.valid);
-            picker.variant = "modal";
-            picker.endDate = "2000-02-28";
-            verify(!picker.valid);
-            picker.endDate = picker.date;
-            verify(picker.valid);
-            picker.minimumDate = "2025-01-01";
-            verify(!picker.valid);
+            replaceText(field, "2024-03-15");
+            verify(!field.isError);
+            compare(p.state.selectedDateMillis, Date.UTC(2024, 2, 15));
+            mouseClick(get(p, "dateModeToggle"));
+            compare(p.state.displayedMonthMillis, Date.UTC(2024, 2, 1));
         }
-        function test_entry() {
-            const field = get("dateFieldEdit");
-            compare(field.text, "02/29/2024");
-            mouseClick(field, 28, 20);
-            verify(field.activeFocus && !picker.opened);
-            type(field, "2.29.2023");
-            keyClick(Qt.Key_Return);
-            verify(get("dateField").failed);
-            compare(picker.commits, 0);
-            type(field, "3 2 2024");
-            keyClick(Qt.Key_Tab);
-            compare(picker.date, "2024-03-02");
-            compare(field.text, "03/02/2024");
-            picker.locale = Qt.locale("zh_CN");
-            compare(field.text, "2024/03/02");
-            type(field, "20240229");
-            keyClick(Qt.Key_Return);
-            compare(picker.date, "2024-02-29");
-            compare(picker.commits, 2);
+
+        function test_inputCentury() {
+            const p = createTemporaryObject(singlePickerFactory, scene);
+            p.state.displayMode = M.DisplayMode.Input;
+            const field = get(p, "dateStartField");
+            replaceText(field, "0025-04-12");
+            verify(field.isError);
+            compare(p.state.selectedDateMillis, null);
+            p.state.yearRange = { first: 1, last: 99 };
+            replaceText(field, "0025-04-12");
+            verify(!field.isError);
+            compare(new Date(p.state.selectedDateMillis).getUTCFullYear(), 25);
+            p.state.displayMode = M.DisplayMode.Picker;
+            compare(new Date(p.state.displayedMonthMillis).getUTCFullYear(), 25);
+            verify(get(p, "day-12").isSelected);
         }
-        function test_limitsAndReopen() {
-            picker.minimumDate = "2024-02-28";
-            picker.maximumDate = "2024-03-01";
-            open("input");
-            type(get("dateStartEdit"), "03/02/2024");
-            keyClick(Qt.Key_Return);
-            verify(get("dateStart").failed && !get("dateConfirm").enabled);
-            picker.accept();
-            verify(picker.opened && picker.commits === 0);
-            type(get("dateStartEdit"), "03/01/2024");
-            mouseClick(get("dateCancel"));
-            tryVerify(() => !findChild(scene.Window.window.contentItem, "datePanel"));
-            open("input");
-            compare(get("dateStartEdit").text, "02/29/2024");
-            type(get("dateStartEdit"), "02/28/2024");
-            keyClick(Qt.Key_Return);
-            compare(picker.date, "2024-02-28");
-            compare(picker.commits, 1);
-            compare(picker.cancels, 1);
+
+        function test_dayKeys_data() {
+            return [{ tag: "light", rtl: false }, { tag: "dark", rtl: true }];
         }
-        function test_docked() {
-            mouseClick(get("dateOpen"));
-            tryCompare(picker, "opened", true);
-            const panel = get("datePanel");
-            compare(panel.width, 360);
-            compare(panel.height, 412);
-            mouseClick(get("day-2024-02-20"));
-            compare(picker.date, "2024-02-29");
-            mouseClick(get("dateNext"));
-            tryCompare(panel, "height", 460);
-            mouseClick(get("dateMonthMenu"));
-            tryVerify(() => get("dateChoices").activeFocus);
-            mouseClick(get("dateOption-1"));
-            tryVerify(() => !panel.choosing);
-            keyClick(Qt.Key_Y, Qt.ShiftModifier);
-            tryVerify(() => panel.years);
-            keyClick(Qt.Key_Escape);
-            verify(!panel.choosing && picker.opened);
-            mouseClick(get("dateCancel"));
-            compare(picker.cancels, 1);
-            compare(picker.date, "2024-02-29");
+        function test_dayKeys(data) {
+            Theme.setThemeMode(data.tag);
+            const p = createTemporaryObject(singlePickerFactory, scene);
+            p.LayoutMirroring.enabled = data.rtl;
+            p.state.yearRange = { first: 2024, last: 2025 };
+            p.state.selectableDates.isSelectableDateFn = ms => ms !== Date.UTC(2024, 2, 1);
+            get(p, "day-29").forceActiveFocus(Qt.TabFocusReason);
+            function move(key, month, day, modifiers = Qt.NoModifier) {
+                keyClick(key, modifiers);
+                compare(p.state.displayedMonthMillis, month);
+                verify(get(p, "day-" + day).activeFocus, "Expected focus on day " + day);
+            }
+            move(data.rtl ? Qt.Key_Left : Qt.Key_Right, Date.UTC(2024, 2, 1), 2);
+            move(data.rtl ? Qt.Key_Right : Qt.Key_Left, Date.UTC(2024, 1, 1), 29);
+            move(Qt.Key_PageDown, Date.UTC(2025, 1, 1), 28, Qt.ShiftModifier);
+            move(Qt.Key_PageDown, Date.UTC(2025, 1, 1), 28, Qt.ShiftModifier);
+            move(Qt.Key_PageUp, Date.UTC(2025, 0, 1), 28);
+            move(Qt.Key_Home, Date.UTC(2025, 0, 1), 1);
+            move(Qt.Key_Down, Date.UTC(2025, 0, 1), 8);
+            move(Qt.Key_Up, Date.UTC(2025, 0, 1), 1);
+            move(Qt.Key_End, Date.UTC(2025, 0, 1), 31);
+            move(Qt.Key_PageDown, Date.UTC(2025, 1, 1), 28);
+            compare(p.state.selectedDateMillis, Date.UTC(2024, 1, 29));
+            keyClick(Qt.Key_Return);
+            compare(p.state.selectedDateMillis, Date.UTC(2025, 1, 28));
         }
-        function test_keys() {
-            open("modal");
-            expectDay("2024-02-29");
+
+        function test_dateRangePicker() {
+            const rp = createTemporaryObject(rangePickerFactory, scene);
+            compare(rp.state.selectedStartDateMillis, Date.UTC(2024, 1, 10));
+            compare(rp.state.selectedEndDateMillis, Date.UTC(2024, 1, 15));
+
+            let threw = false;
+            try { rp.state.setSelection(Date.UTC(2024, 1, 20), Date.UTC(2024, 1, 10)); }
+            catch (e) { threw = e instanceof RangeError; }
+            verify(threw);
+
+            // Switch to input mode & edit end date
+            mouseClick(get(rp, "dateModeToggle"));
+            const endField = get(rp, "dateEndField");
+            const startField = get(rp, "dateStartField");
+            replaceText(endField, "2024-02-09");
+            verify(endField.isError);
+            compare(rp.state.selectedEndDateMillis, null);
+            replaceText(endField, "2024-02-22");
+            verify(!endField.isError);
+            compare(rp.state.selectedEndDateMillis, Date.UTC(2024, 1, 22));
+            replaceText(startField, "2024-02-23");
+            verify(startField.isError);
+            compare(rp.state.selectedStartDateMillis, null);
+            compare(rp.state.selectedEndDateMillis, null);
+            compare(get(endField, "fieldEditor").text, "2024-02-22");
+            replaceText(startField, "2024-02-22");
+            verify(!startField.isError && !endField.isError);
+            compare(rp.state.selectedStartDateMillis, Date.UTC(2024, 1, 22));
+            compare(rp.state.selectedEndDateMillis, Date.UTC(2024, 1, 22));
+        }
+
+        function test_rangeMonthSync() {
+            const rp = createTemporaryObject(rangePickerFactory, scene);
+            const list = get(rp, "dateRangeMonthList");
+            function firstMonth() {
+                const index = list.indexAt(10, list.contentY + 0.5);
+                return Date.UTC(rp.state.yearRange.first, index, 1);
+            }
+            const target = Date.UTC(2037, 5, 1);
+            rp.state.displayedMonthMillis = target;
+            tryVerify(() => firstMonth() === target);
+            // Cross the month boundary with one wheel notch, independent of flick velocity.
+            const month = list.itemAt(10, list.contentY + 0.5);
+            list.contentY = month.y + month.height - 1;
+            compare(firstMonth(), target);
+            mouseWheel(list, list.width / 2, list.height / 2, 0, -120, Qt.NoButton);
+            tryVerify(() => firstMonth() > target && !list.moving);
+            compare(rp.state.displayedMonthMillis, firstMonth());
+            const scrolled = firstMonth();
+            rp.state.setSelection(null, null);
+            rp.state.displayMode = M.DisplayMode.Input;
+            rp.state.displayMode = M.DisplayMode.Picker;
+            tryVerify(() => firstMonth() === scrolled);
+            rp.state.setSelection(Date.UTC(2024, 1, 10), null);
+            mouseClick(get(rp, "dateModeToggle"));
+            mouseClick(get(rp, "dateModeToggle"));
+            tryVerify(() => firstMonth() === Date.UTC(2024, 1, 1));
+            get(rp, "rangeDay-" + Date.UTC(2024, 1, 29)).forceActiveFocus(Qt.TabFocusReason);
             keyClick(Qt.Key_Right);
-            expectDay("2024-03-01");
-            keyClick(Qt.Key_End);
-            expectDay("2024-03-31");
-            const pages = get("datePages"), day = get("day-2024-03-31");
-            verify(day.mapToItem(pages, 0, 48).y <= pages.height);
-            keyClick(Qt.Key_PageUp);
-            expectDay("2024-02-29");
+            const next = get(rp, "rangeDay-" + Date.UTC(2024, 2, 1));
+            verify(next.activeFocus);
+            verify(next.mapToItem(list, 0, next.height).y <= list.height);
             keyClick(Qt.Key_PageDown, Qt.ShiftModifier);
-            expectDay("2025-02-28");
-            keyClick(Qt.Key_Return);
-            compare(picker.date, "2025-02-28");
-            compare(picker.commits, 1);
+            keyClick(Qt.Key_Space);
+            compare(rp.state.selectedEndDateMillis, Date.UTC(2025, 2, 1));
         }
-        function test_swipe() {
-            open("modal");
-            const pages = get("datePages"), panel = get("datePanel"), initial = panel.month;
-            const touch = touchEvent(pages);
-            touch.press(0, pages, 310, 80).commit();
-            for (const x of [280, 250, 190, 110, 40]) {
-                touch.move(0, pages, x, 80).commit();
-                wait(20);
+
+        function test_dialogSurface_data() { return [{tag: "light"}, {tag: "dark"}]; }
+        function test_dialogSurface(data) {
+            Theme.setThemeMode(data.tag);
+            const dlg = createTemporaryObject(dialogFactory, scene);
+            dlg.open();
+            tryCompare(dlg, "opened", true);
+            const panel = get(win.contentItem, "datePickerContainer");
+            function checkCorners(rounded, fill) {
+                waitForRendering(panel.parent);
+                const image = grabImage(win.contentItem);
+                const origin = panel.mapToItem(win.contentItem, 0, 0);
+                const pixel = (x, y) => image.pixel(Math.round(origin.x + x), Math.round(origin.y + y));
+                compare(pixel(panel.width / 2, 2), fill);
+                for (const x of [2, panel.width - 3])
+                    compare(Qt.colorEqual(pixel(x, 2), fill), !rounded);
             }
-            touch.release(0, pages, 40, 80).commit();
-            tryCompare(panel, "month", initial + 1, 1500);
-            compare(panel.calendar.start, "2024-02-29");
-            verify(!scene.Window.window.activeFocusItem.objectName.startsWith("day-2024-02-"));
-            compare(picker.commits, 0);
+            checkCorners(true, Theme.colors.surfaceContainerHigh);
+            dlg.shape = 0;
+            checkCorners(false, Theme.colors.surfaceContainerHigh);
+            dlg.shape = 36;
+            panel.parent.colors.containerColor = Theme.colors.primaryContainer;
+            checkCorners(true, Theme.colors.primaryContainer);
+            dlg.close();
+            tryCompare(dlg, "opened", false);
         }
-        function test_range() {
-            picker.variant = "modal"; picker.selectionMode = "range";
-            picker.endDate = "2024-03-04";
-            open("modal");
-            compare(get("datePanel").width, scene.width);
-            const pages = get("datePages");
-            verify(get("day-2024-02-01").mapToItem(pages, 0, 0).y < 50);
-            verify(get("day-2024-03-02").inRange);
-            mouseClick(get("day-2024-02-25"));
-            verify(!get("dateSave").enabled);
-            mouseClick(get("day-2024-02-22"));
-            mouseClick(get("day-2024-03-03"));
-            verify(get("dateSave").enabled && get("day-2024-02-29").inRange);
-            compare(picker.date, "2024-02-29");
-            mouseClick(get("dateSave"));
-            compare(picker.date, "2024-02-22");
-            compare(picker.endDate, "2024-03-03");
-        }
-        function test_input() {
-            picker.variant = "input"; picker.selectionMode = "range";
-            open("input");
-            type(get("dateEndEdit"), "02/26/2024");
-            verify(!get("dateConfirm").enabled);
-            type(get("dateStartEdit"), "02-20-2024");
-            mouseClick(get("dateSwitch"));
-            tryVerify(() => get("datePanel").full);
-            tryVerify(() => !!findChild(scene.Window.window.contentItem, "day-2024-02-26"));
-            verify(get("day-2024-02-26").selected);
-            mouseClick(get("dateSwitch"));
-            tryVerify(() => get("dateStartEdit").activeFocus);
-            compare(get("dateStartEdit").text, "02/20/2024");
-            mouseClick(get("dateConfirm"));
-            compare(picker.endDate, "2024-02-26");
-            compare(picker.date, "2024-02-20");
-        }
-        function test_states_data() { return [{tag:"light",dark:false}, {tag:"darkRTL",dark:true}]; }
-        function test_states(data) {
-            Theme.setDark(data.dark);
-            picker.LayoutMirroring.enabled = data.dark;
-            picker.minimumDate = "2024-02-20"; picker.maximumDate = "2024-02-29";
-            open("modal");
-            const selected = get("day-2024-02-29"), other = get("day-2024-02-28");
-            compare(selected.width, 48);
-            compare(findChild(selected, "dateSelection").color, Theme.colors.primary);
-            verify(selected.Accessible.name.includes("2024"));
-            verify(selected.activeFocus && !findChild(selected, "dateFocus").visible);
-            verify(!get("day-2024-02-19").enabled && !get("dateNext").enabled);
-            compare(selected.mapToItem(scene, 0, 0).x < other.mapToItem(scene, 0, 0).x, data.dark);
-            mouseMove(other, 20, 20);
-            tryCompare(findChild(other, "dateState"), "activeState", "hovered");
-            mousePress(other, 22, 22);
-            verify(findChild(other, "dateRipple").active);
-            mouseRelease(other, 22, 22);
-            mouseClick(scene, 25, 30);
-            tryCompare(picker, "cancels", 1);
-            compare(picker.date, "2024-02-29");
+
+        function test_datePickerDialog() {
+            const dlg = createTemporaryObject(dialogFactory, scene);
+            dlg.visibleInOverlay = true;
+            tryCompare(dlg, "opened", true);
+            const popup = get(win.contentItem, "datePickerDialogPopup");
+            compare(popup.width, 360);
+
+            keyClick(Qt.Key_Escape);
+            tryCompare(dlg, "visibleInOverlay", false);
+            compare(dlg.dismisses, 1);
+
+            dlg.visibleInOverlay = true;
+            tryCompare(dlg, "opened", true);
+            mouseClick(get(win.contentItem, "dlgOk"));
+            tryCompare(dlg, "visibleInOverlay", false);
+            compare(dlg.confirms, 1);
         }
     }
 }

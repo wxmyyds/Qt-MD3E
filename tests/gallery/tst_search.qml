@@ -44,6 +44,7 @@ Item {
             bar.state.animateToCollapsed();
             waitForState(M.SearchBarState.Collapsed);
             findChild(bar, "searchInput").textFieldState.text = "";
+            get("searchPreview").contained = true;
             const settings = get("componentPage").search;
             settings.enabled = true;
             settings.rtl = false;
@@ -63,16 +64,16 @@ Item {
             verify(layout.active && layout.item instanceof M.ExpandedDockedSearchBarWithGap);
             const input = openSearch();
             const list = get("searchResults");
-            verify(list instanceof M.List);
+            verify(list instanceof ListView);
             tryVerify(() => list.itemAtIndex(0) instanceof M.ListItem);
             const status = get("searchStatus");
             verify(status.text.startsWith("搜索历史"));
-            const term = list.itemAtIndex(0).text;
+            const term = findChild(list.itemAtIndex(0), "listItemHeadline").item.text;
             mouseClick(list.itemAtIndex(0));
             tryCompare(input, "text", term);
             tryVerify(() => status.text === "搜索结果 · " + list.count + " 条" && list.count > 0);
-            tryVerify(() => !!list.itemAtIndex(0)?.supportingText);
-            const label = list.itemAtIndex(0).text;
+            tryVerify(() => !!list.itemAtIndex(0)?.supportingContent);
+            const label = findChild(list.itemAtIndex(0), "listItemHeadline").item.text;
             mouseClick(list.itemAtIndex(0));
             waitForState(M.SearchBarState.Collapsed);
             compare(findChild(bar, "searchInput").text, label);
@@ -93,7 +94,8 @@ Item {
             keyClick(Qt.Key_R);
             tryCompare(list, "count", 2);
             compare(status.text, "搜索建议 · 2 条");
-            tryVerify(() => list.itemAtIndex(0)?.rtl);
+            tryVerify(() => !!list.itemAtIndex(0));
+            verify(list.itemAtIndex(0).LayoutMirroring.enabled);
             keyClick(Qt.Key_Return);
             tryCompare(status, "text", "搜索结果 · 2 条");
             compare(input.text, "car");
@@ -102,7 +104,7 @@ Item {
             verify(clear instanceof M.IconButton && clear.visible);
             mouseClick(clear);
             tryVerify(() => input.activeFocus && input.text === "");
-            tryVerify(() => list.itemAtIndex(0)?.text === "car");
+            tryVerify(() => list.itemAtIndex(0)?.modelData.label === "car");
             keyClick(Qt.Key_Z);
             tryCompare(list, "count", 0);
             verify(get("searchEmpty").visible);
@@ -120,6 +122,20 @@ Item {
             verify(layout.item instanceof M.ExpandedDockedSearchBarWithGap);
             const docked = openSearch();
             mouseClick(findChild(docked, "searchBack"));
+            waitForState(M.SearchBarState.Collapsed);
+        }
+
+        function test_connectedLayouts() {
+            const layout = get("searchLayout");
+            mouseClick(get("searchStyle"));
+            verify(layout.item instanceof M.ExpandedDockedSearchBar);
+            openSearch();
+            keyClick(Qt.Key_Escape);
+            waitForState(M.SearchBarState.Collapsed);
+            choose("fullScreen");
+            verify(layout.item instanceof M.ExpandedFullScreenSearchBar);
+            const input = openSearch();
+            mouseClick(findChild(input, "searchBack"));
             waitForState(M.SearchBarState.Collapsed);
         }
 

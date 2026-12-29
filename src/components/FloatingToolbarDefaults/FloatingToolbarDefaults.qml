@@ -7,7 +7,7 @@ QtObject {
     readonly property real containerShape: Appearance.toolbar.floatingShape
     readonly property real containerExpandedElevation: Appearance.toolbar.floatingElevation
     readonly property real containerCollapsedElevation: Appearance.toolbar.floatingElevation
-    readonly property real containerExpandedElevationWithFab: Appearance.toolbar.floatingElevation
+    readonly property real containerExpandedElevationWithFab: Appearance.toolbar.floatingWithFabElevation
     readonly property real containerCollapsedElevationWithFab: 0
     readonly property real screenOffset: Appearance.toolbar.horizontalMargin
     readonly property real scrollDistanceThreshold: Appearance.toolbar.scrollThreshold

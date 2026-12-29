@@ -1,171 +1,111 @@
 # 组件总览
 
-[返回首页](../README.md) · [Gallery 预览](gallery.md) · [主题与颜色角色](ARCHITECTURE.md#颜色角色)
+[返回首页](../README.md) · [Gallery 预览](gallery.md) · [主题与颜色角色](ARCHITECTURE.md#颜色角色) · [截图生成说明](#截图生成与核对)
 
-`MD3E.Components` 提供以下公开类型。示例统一使用 `import MD3E.Components as M`，例如 `M.Button`。点击组件名查看用法、公开接口、尺寸、状态、无障碍行为和已知限制。
+使用 `import MD3E.Components as M` 导入。第一列链接到用法说明，第二列列出相关的公开类型；Carousel、Chip、Dialog、Divider、List、Menu、ProgressIndicator、SplitButton 和 Tooltip 是文档分组名，示例使用表中的具体 QML 类型。
 
-## 按钮与按钮组
+截图由真实组件渲染，**左侧浅色，右侧深色**。下图展示五种按钮样式及禁用状态，表中链接可打开各变体的原尺寸 PNG。
 
-| 组件 | 用途 | 变体与配置 |
+![五种按钮样式与禁用状态的浅色、深色外观](screenshots/Button/Variants.png)
+
+## 按钮与悬浮操作
+
+| 用法 | 相关类型 | 效果截图 |
 | --- | --- | --- |
-| [Button](components/Button.md) | 带文字的普通或切换按钮，可带前置图标；普通 `filled` 悬停只显示状态层 | `elevated`、`filled`、`tonal`、`outlined`、`text`（仅普通）；圆形或方形，五档尺寸 |
-| [IconButton](components/IconButton.md) | 仅显示图标的普通或切换按钮，`text` 提供无障碍名称与提示 | `filled`、`tonal`、`outlined`、`standard`；五档尺寸，`widthOption` 支持 `narrow`、`uniform`、`wide` |
-| [ButtonGroup](components/ButtonGroup.md) | 单行组合文字按钮和图标按钮，支持方向键导航，悬停不额外抬升 | `standard` 支持独立、单选、多选及按压扩展比例 `expandedRatio`；`connected` 支持单选、多选，可要求保留选择 |
-| [SplitButton](components/SplitButton.md) | 主段执行操作，尾段打开相关菜单，支持键盘和 RTL | 五档尺寸，四种配色，段间距 `spacing` 默认 2 dp；主段支持文字、图文或仅图标；菜单支持操作、单选、多选及级联 |
+| [Button](components/Button.md)：单次操作 | [ElevatedButton](components/ElevatedButton.md)、[FilledTonalButton](components/FilledTonalButton.md)、[OutlinedButton](components/OutlinedButton.md)、[TextButton](components/TextButton.md) | [配色](screenshots/Button/Variants.png) · [五档尺寸](screenshots/Button/Sizes.png) |
+| [ToggleButton](components/ToggleButton.md)：外部管理选中状态 | [ElevatedToggleButton](components/ElevatedToggleButton.md)、[FilledTonalToggleButton](components/FilledTonalToggleButton.md)、[OutlinedToggleButton](components/OutlinedToggleButton.md) | [选中前后](screenshots/Button/Toggle.png) |
+| [IconButton](components/IconButton.md)：紧凑的图标操作 | [FilledIconButton](components/FilledIconButton.md)、[FilledTonalIconButton](components/FilledTonalIconButton.md)、[OutlinedIconButton](components/OutlinedIconButton.md) | [普通与切换](screenshots/IconButton/Variants.png) · [尺寸与宽度](screenshots/IconButton/Sizes.png) |
+| [IconToggleButton](components/IconToggleButton.md)：收藏、静音等持续状态 | [FilledIconToggleButton](components/FilledIconToggleButton.md)、[FilledTonalIconToggleButton](components/FilledTonalIconToggleButton.md)、[OutlinedIconToggleButton](components/OutlinedIconToggleButton.md) | [四种配色](screenshots/IconButton/Variants.png) |
+| [ButtonGroup](components/ButtonGroup.md)：标准、连接和溢出布局 | [ButtonGroupDefaults](components/ButtonGroupDefaults.md)、[ButtonGroupMenuState](components/ButtonGroupMenuState.md) | [三种布局](screenshots/ButtonGroup/Layouts.png) |
+| [SplitButton](components/SplitButton.md)：分离主动作和更多选项 | [SplitButtonLayout](components/SplitButtonLayout.md)、[SplitButtonDefaults](components/SplitButtonDefaults.md) | [四种配色](screenshots/SplitButton/Variants.png) · [五档尺寸](screenshots/SplitButton/Sizes.png) |
+| [FloatingActionButton](components/FloatingActionButton.md)：页面主操作 | [MediumFloatingActionButton](components/MediumFloatingActionButton.md)、[LargeFloatingActionButton](components/LargeFloatingActionButton.md) | [尺寸与配色](screenshots/FloatingActionButton/Variants.png) |
+| [ExtendedFloatingActionButton](components/ExtendedFloatingActionButton.md)：用文字解释主操作，可折叠为图标 | [SmallExtendedFloatingActionButton](components/SmallExtendedFloatingActionButton.md)、[MediumExtendedFloatingActionButton](components/MediumExtendedFloatingActionButton.md)、[LargeExtendedFloatingActionButton](components/LargeExtendedFloatingActionButton.md) | [展开与收起](screenshots/ExtendedFloatingActionButton/Variants.png) |
+| [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md)：错峰展开一组操作 | [ToggleFloatingActionButton](components/ToggleFloatingActionButton.md)、[FloatingActionButtonMenuItem](components/FloatingActionButtonMenuItem.md) | [入口与菜单](screenshots/FloatingActionButtonMenu/Variants.png) |
 
-## 悬浮操作
+## 内容与面板
 
-| 组件 | 用途 | 变体与配置 |
+| 用法 | 相关类型 | 效果截图 |
 | --- | --- | --- |
-| [FloatingActionButton](components/FloatingActionButton.md) | 用图标突出页面主操作，内置简短提示 | `fab`、`medium`、`large`；`primary`、`secondary`、`tertiary` 及对应的三种容器配色 |
-| [ExtendedFloatingActionButton](components/ExtendedFloatingActionButton.md) | 单行文字，可带图标；有图标时支持收展 | `small`、`medium`、`large`；沿用普通 FAB 的六种配色，收起后显示提示 |
-| [FloatingActionButtonMenu](components/FloatingActionButtonMenu.md) | 从普通 FAB 错峰展开 2～6 个相关操作，操作项无阴影 | 三档入口尺寸、六种入口配色，短窗口中列表在固定关闭按钮后方滚动 |
+| [Card](components/Card.md)：组织相关内容，支持整卡点击和裁剪时的内侧焦点环 | [ElevatedCard](components/ElevatedCard.md)、[OutlinedCard](components/OutlinedCard.md) | [三种卡片](screenshots/Card/Variants.png) |
+| [Carousel](components/Carousel.md)：横向拖动浏览，支持单项或多项吸附、自由滑行和键盘逐项定位 | [HorizontalMultiBrowseCarousel](components/HorizontalMultiBrowseCarousel.md)、[HorizontalUncontainedCarousel](components/HorizontalUncontainedCarousel.md)、[HorizontalCenteredHeroCarousel](components/HorizontalCenteredHeroCarousel.md) | [三种轮播](screenshots/Carousel/Variants.png) |
+| [Divider](components/Divider.md)：沿水平或垂直方向分隔内容 | [HorizontalDivider](components/HorizontalDivider.md)、[VerticalDivider](components/VerticalDivider.md) | [两种方向](screenshots/Divider/Orientations.png) |
+| [List](components/List.md)：标准、分段列表与[父子项展开](components/List.md#展开与收起) | [ListItem](components/ListItem.md)、[SegmentedListItem](components/SegmentedListItem.md) | [标准与分段](screenshots/List/Variants.png) |
+| [BottomSheet](components/BottomSheet.md)：在底部呈现补充内容，支持拖动和滚动 | [ModalBottomSheet](components/ModalBottomSheet.md)、[SheetState](components/SheetState.md)、[SheetValue](components/SheetValue.md) | [标准](screenshots/BottomSheet/Standard.png) · [模态](screenshots/BottomSheet/Modal.png) |
+| [SideSheet](components/SideSheet.md)：在末端展示补充内容，支持 RTL | [ModalSideSheet](components/ModalSideSheet.md)、[SheetState](components/SheetState.md) | [标准](screenshots/SideSheet/Standard.png) · [模态](screenshots/SideSheet/Modal.png) |
 
-## 内容容器
+## 选择与输入
 
-| 组件 | 用途 | 变体与配置 |
+| 用法 | 相关类型 | 效果截图 |
 | --- | --- | --- |
-| [Card](components/Card.md) | 将同一主题的内容和操作放入自由布局的卡片，可选整卡点击或卡内独立操作 | `filled`、`elevated`、`outlined`；支持拖动状态、键盘焦点和禁用配色 |
-| [Carousel](components/Carousel.md) | 按需加载自由内容委托，支持拖动、连续滚动、键盘和 RTL | 多项浏览、无边界、多宽高比无边界、主项、居中主项、全屏；支持减少动效和独立控制用户滚动 |
-| [Divider](components/Divider.md) | 用细线区分内容组或并排区域 | 水平、垂直；通栏、单端或双端缩进，支持 RTL 及线厚和颜色覆盖 |
-| [List](components/List.md) | 按需加载列表项，管理键盘导航、选择和展开 | 标准、分段；单操作、多操作、单选、多选、只读 |
-| [ListItem](components/ListItem.md) | 为列表展示文字、头像、图标和操作 | 前置、正文、尾部插槽；按内容采用 56、72、88 dp 最小行高，尾部操作覆盖主行高度 |
+| [Checkbox](components/Checkbox.md)：二态选择、父级汇总与半选 | [TriStateCheckbox](components/TriStateCheckbox.md)、[ToggleableState](components/ToggleableState.md) | [三种状态](screenshots/Checkbox/States.png) |
+| [RadioButton](components/RadioButton.md)：由宿主维护互斥项 | [RadioButtonDefaults](components/RadioButtonDefaults.md)、[RadioButtonColors](components/RadioButtonColors.md) | [单选组](screenshots/RadioButton/States.png) |
+| [Switch](components/Switch.md)：立即生效的二态设置，可自定义手柄内容 | [SwitchDefaults](components/SwitchDefaults.md)、[SwitchColors](components/SwitchColors.md) | [选中与禁用](screenshots/Switch/States.png) |
+| [Chip](components/Chip.md)：筛选条件和已输入的实体 | [FilterChip](components/FilterChip.md)、[ElevatedFilterChip](components/ElevatedFilterChip.md)、[InputChip](components/InputChip.md) | [筛选与输入](screenshots/Chip/Variants.png) |
+| [Slider](components/Slider.md)：连续或分级的单值、区间选择 | [RangeSlider](components/RangeSlider.md)、[VerticalSlider](components/VerticalSlider.md)、[SliderState](components/SliderState.md)、[RangeSliderState](components/RangeSliderState.md) | [单值、区间与垂直](screenshots/Slider/Variants.png) |
+| [ScrollField](components/ScrollField.md)：在循环列表中滚动并吸附选项 | [ScrollFieldState](components/ScrollFieldState.md)、[ScrollFieldDefaults](components/ScrollFieldDefaults.md) | [数字滚轮](screenshots/ScrollField/Default.png) |
+| [DatePicker](components/DatePicker.md)：单日和范围选择，支持停靠、模态、输入校验与键盘导航 | [DateRangePicker](components/DateRangePicker.md)、[DatePickerDialog](components/DatePickerDialog.md)、[DatePickerState](components/DatePickerState.md)、[DateRangePickerState](components/DateRangePickerState.md) | [日历](screenshots/DatePicker/Variants.png) · [输入](screenshots/DatePicker/Input.png) · [对话框](screenshots/DatePicker/DatePickerDialog.png) |
+| [TimePicker](components/TimePicker.md)：表盘、键盘和循环滚轮共享时间状态 | [TimeInput](components/TimeInput.md)、[TimeScroll](components/TimeScroll.md)、[TimePickerDialog](components/TimePickerDialog.md)、[VibrantTimePickerDialog](components/VibrantTimePickerDialog.md) | [三种模式](screenshots/TimePicker/Variants.png) · [标准对话框](screenshots/TimePicker/TimePickerDialog.png) · [鲜明对话框](screenshots/TimePicker/VibrantTimePickerDialog.png) |
+| [TextField](components/TextField.md)：填充与描边文本输入，浮动或外置标签 | [OutlinedTextField](components/OutlinedTextField.md)、[TextFieldLabelPosition](components/TextFieldLabelPosition.md)、[TextFieldLineLimits](components/TextFieldLineLimits.md) | [填充](screenshots/TextField/Filled.png) · [描边](screenshots/TextField/Outlined.png) · [配置](screenshots/TextField/Options.png) |
 
-## 侧边面板
+## 导航与应用栏
 
-| 组件 | 用途 | 变体与配置 |
+| 用法 | 相关类型 | 效果截图 |
 | --- | --- | --- |
-| [SideSheet](components/SideSheet.md) | 在正文末端显示筛选、详情等补充信息，为面板预留空间 | 标准、贴边或悬离、可选返回与固定操作区 |
-| [ModalSideSheet](components/ModalSideSheet.md) | 在窗口上方显示侧边操作，遮罩阻止背景交互 | 模态、贴边或悬离、RTL，与标准款共用 [SheetState](components/SheetState.md) |
+| [ShortNavigationBar](components/ShortNavigationBar.md)：窗口底部切换主目的地 | [ShortNavigationBarItem](components/ShortNavigationBarItem.md)、[ShortNavigationBarArrangement](components/ShortNavigationBarArrangement.md)、[NavigationItemIconPosition](components/NavigationItemIconPosition.md) | [排列方式](screenshots/ShortNavigationBar/Arrangements.png) |
+| [WideNavigationRail](components/WideNavigationRail.md)：窗口起始侧的收起、展开或模态导航 | [ModalWideNavigationRail](components/ModalWideNavigationRail.md)、[WideNavigationRailItem](components/WideNavigationRailItem.md)、[WideNavigationRailState](components/WideNavigationRailState.md) | [内联](screenshots/WideNavigationRail/Inline.png) · [模态](screenshots/WideNavigationRail/Modal.png) |
+| [Tab](components/Tab.md)：固定等宽主、次选项卡 | [LeadingIconTab](components/LeadingIconTab.md)、[PrimaryTabRow](components/PrimaryTabRow.md)、[SecondaryTabRow](components/SecondaryTabRow.md) | [固定](screenshots/Tabs/Fixed.png) |
+| [PrimaryScrollableTabRow](components/PrimaryScrollableTabRow.md)：按内容宽度排列并跟随选择滚动 | [SecondaryScrollableTabRow](components/SecondaryScrollableTabRow.md)、[TabRowDefaults](components/TabRowDefaults.md) | [滚动](screenshots/Tabs/Scrollable.png) |
+| [TopAppBar](components/TopAppBar.md)：紧凑标题栏，可带导航、操作与副标题 | [CenterAlignedTopAppBar](components/CenterAlignedTopAppBar.md)、[TopAppBarDefaults](components/TopAppBarDefaults.md)、[TopAppBarState](components/TopAppBarState.md) | [起始与居中](screenshots/TopAppBar/Compact.png) |
+| [MediumFlexibleTopAppBar](components/MediumFlexibleTopAppBar.md)：支持滚动折叠的弹性标题区 | [LargeFlexibleTopAppBar](components/LargeFlexibleTopAppBar.md) | [中型与大型](screenshots/TopAppBar/Flexible.png) |
+| [SearchTopAppBar](components/SearchTopAppBar.md)：嵌入可对齐、可自适应宽度的搜索框 | [SearchBarWidth](components/SearchBarWidth.md)、[SearchBarScrollState](components/SearchBarScrollState.md) | [搜索应用栏](screenshots/SearchBar/AppBar.png) |
+| [SearchBar](components/SearchBar.md)：搜索入口与输入模板 | [SearchBarDefaults](components/SearchBarDefaults.md)、[SearchBarState](components/SearchBarState.md) | [入口](screenshots/SearchBar/Entry.png) |
+| [ExpandedDockedSearchBar](components/ExpandedDockedSearchBar.md)：停靠搜索结果面板 | [ExpandedDockedSearchBarWithGap](components/ExpandedDockedSearchBarWithGap.md) | [停靠](screenshots/SearchBar/Docked.png) · [带间隙](screenshots/SearchBar/DockedWithGap.png) |
+| [ExpandedFullScreenSearchBar](components/ExpandedFullScreenSearchBar.md)：紧凑窗口内的全屏搜索 | [ExpandedFullScreenContainedSearchBar](components/ExpandedFullScreenContainedSearchBar.md) | [全屏](screenshots/SearchBar/FullScreen.png) · [包含式](screenshots/SearchBar/Contained.png) |
+| [FlexibleBottomAppBar](components/FlexibleBottomAppBar.md)：底部停靠工具栏，支持滚动隐藏 | [BottomAppBarDefaults](components/BottomAppBarDefaults.md)、[BottomAppBarState](components/BottomAppBarState.md)、[BottomAppBarScrollBehavior](components/BottomAppBarScrollBehavior.md) | [停靠](screenshots/Toolbars/Docked.png) |
+| [HorizontalFloatingToolbar](components/HorizontalFloatingToolbar.md)：水平或垂直悬浮操作，可组合 FAB | [VerticalFloatingToolbar](components/VerticalFloatingToolbar.md)、[FloatingToolbarDefaults](components/FloatingToolbarDefaults.md)、[FloatingToolbarScrollBehavior](components/FloatingToolbarScrollBehavior.md) | [横向](screenshots/Toolbars/Horizontal.png) · [纵向](screenshots/Toolbars/Vertical.png) |
 
-## 底部面板
+## 菜单、对话框与反馈
 
-| 组件 | 用途 | 变体与配置 |
+| 用法 | 相关类型 | 效果截图 |
 | --- | --- | --- |
-| [BottomSheet](components/BottomSheet.md) | 在宿主底部展示补充内容，保留背景交互 | 标准面板、可选手柄、拖动和内容滚动 |
-| [ModalBottomSheet](components/ModalBottomSheet.md) | 在当前窗口上方展示操作，阻止背景交互 | 模态面板、遮罩、返回与焦点管理 |
-| [SheetState](components/SheetState.md) | 管理显示、隐藏和高度切换 | 允许状态集合、变更确认、半展开与展开 |
-| [BottomSheetDefaults.DragHandle](components/BottomSheetDefaults.md) | 两款面板共用的手柄标记 | 可调整尺寸、圆角和颜色 |
+| [Menu](components/Menu.md)：传统与 Expressive 菜单，支持分组、单选、多选、滚动、键盘导航和级联子菜单 | [DropdownMenu](components/DropdownMenu.md)、[DropdownMenuPopup](components/DropdownMenuPopup.md)、[DropdownMenuGroup](components/DropdownMenuGroup.md)、[DropdownMenuItem](components/DropdownMenuItem.md)、[CheckableDropdownMenuItem](components/CheckableDropdownMenuItem.md)、[SelectableDropdownMenuItem](components/SelectableDropdownMenuItem.md) | [普通](screenshots/Menu/DropdownMenu.png) · [分组](screenshots/Menu/DropdownMenuPopup.png) |
+| [Dialog](components/Dialog.md)：确认对话框和自定义模态内容，支持宿主绑定与关闭策略 | [AlertDialog](components/AlertDialog.md)、[BasicAlertDialog](components/BasicAlertDialog.md) | [确认](screenshots/Dialog/AlertDialog.png) · [自定义](screenshots/Dialog/BasicAlertDialog.png) |
+| [Tooltip](components/Tooltip.md)：悬停、聚焦或程序触发的补充说明 | [TooltipBox](components/TooltipBox.md)、[PlainTooltip](components/PlainTooltip.md)、[RichTooltip](components/RichTooltip.md)、[TooltipState](components/TooltipState.md) | [简短与丰富提示](screenshots/Tooltip/Variants.png) |
+| [Badge](components/Badge.md)：用圆点、数字或短文字表示状态 | [BadgedBox](components/BadgedBox.md)、[BadgeDefaults](components/BadgeDefaults.md) | [徽标与锚点](screenshots/Badge/Variants.png) |
+| [Snackbar](components/Snackbar.md)：排队显示可关闭、可执行操作的短消息 | [SnackbarHost](components/SnackbarHost.md)、[SnackbarHostState](components/SnackbarHostState.md)、[SnackbarData](components/SnackbarData.md)、[SnackbarVisuals](components/SnackbarVisuals.md) | [消息与操作](screenshots/Snackbar/Variants.png) |
+| [LoadingIndicator](components/LoadingIndicator.md)：以形状变化表示短时加载 | [ContainedLoadingIndicator](components/ContainedLoadingIndicator.md)、[LoadingIndicatorDefaults](components/LoadingIndicatorDefaults.md) | [独立与带容器](screenshots/LoadingIndicator/Variants.png) |
+| [ProgressIndicator](components/ProgressIndicator.md)：确定进度或不确定时长的持续任务 | [LinearProgressIndicator](components/LinearProgressIndicator.md)、[CircularProgressIndicator](components/CircularProgressIndicator.md)、[LinearWavyProgressIndicator](components/LinearWavyProgressIndicator.md)、[CircularWavyProgressIndicator](components/CircularWavyProgressIndicator.md) | [直线、圆形与波浪](screenshots/ProgressIndicator/Variants.png) |
+| [StateLayer](components/StateLayer.md)：公开的状态反馈层，悬停、聚焦、按下、拖动互斥 | — | [四种状态](screenshots/StateLayer/Variants.png) |
+| [RippleEffect](components/RippleEffect.md)：按下扩散、保持、释放淡出的涟漪 | — | [有界与无界](screenshots/RippleEffect/Variants.png) |
 
-## 选择控件
+## 默认值、状态与样式类型
 
-| 组件 | 用途 | 变体与配置 |
-| --- | --- | --- |
-| [CheckBox](components/CheckBox.md) | 在相关选项中多选，或用父项汇总、全选和清空 | 二态、半选、错误和禁用；可点击标签、独立方框、键盘和 RTL |
-| [RadioButton](components/RadioButton.md) | 从一组互斥选项中选择一项，由宿主管理选中值 | 可直接交互或由整行接管；支持方向键循环选择、禁用和 RTL |
-| [Switch](components/Switch.md) | 切换立即生效的独立设置 | 无图标、仅开启时有图标、两态图标；支持拖动、父行接管和 RTL |
-| [SwitchDefaults](components/SwitchDefaults.md) | 提供开关默认值 | 图标尺寸与主题颜色工厂 |
-| [SwitchColors](components/SwitchColors.md) | 配置开关各状态的颜色 | 手柄、轨道、描边和图标，支持复制与覆盖 |
-| [ScrollField](components/ScrollField.md) | 循环滚动选择数值或单位，居中吸附 | 数字或自定义内容，支持触摸、滚轮和键盘；手输由宿主提供 |
-| [ScrollFieldState](components/ScrollFieldState.md) | 观察滚轮当前值、目标值和滚动状态 | 初始索引、立即定位和动画定位 |
-| [Chip](components/Chip.md) | 筛选内容或表示用户输入，主操作与尾部操作独立 | 筛选标签支持描边、抬升、菜单和移除；输入标签支持图标、头像和移除 |
-| [DatePicker](components/DatePicker.md) | 选择或键入公历日期，支持键盘导航、滑动切月与日期上下限校验 | 停靠式日期选择器、模态日期选择器、模态日期输入框；两种模态支持单日与范围，可互相切换 |
-| [TimePicker](components/TimePicker.md) | 拖动滚轮、点选表盘或键入时分，支持键盘操作和 12/24 小时制，时段固定显示 AM/PM | 滚轮时间选择器和输入式时间选择器可内联或模态；表盘仅模态，点按吸附至 5 分钟，拖动精确到分钟 |
-| [Slider](components/Slider.md) | 沿水平轨道连续或按步进刻度选择单个数值 | 标准或居中轨道、XS–XL 五档尺寸、M/L/XL 内嵌图标、可选数值气泡、键盘与 RTL |
-| [VerticalSlider](components/VerticalSlider.md) | 沿垂直轨道选择单个数值，默认顶部为最小值 | 复用滑块状态、五档尺寸、标准或居中轨道与内嵌图标 |
-| [RangeSlider](components/RangeSlider.md) | 用起止双手柄沿水平轨道选择不交叉的数值范围 | 连续或离散步进、五档尺寸、单次仅显示当前手柄数值气泡、双手柄独立键盘焦点 |
-| [SliderState](components/SliderState.md) | 管理单值滑块的数值、区间、步进和拖动状态 | 支持自动夹取、步进吸附和关闭自动吸附 |
-| [RangeSliderState](components/RangeSliderState.md) | 管理区间滑块的起止数值与约束 | 保证 `startValue <= endValue`，支持连续和离散步进 |
-| [SliderDefaults](components/SliderDefaults.md) | 提供滑块尺寸枚举、配色及默认手柄、轨道与气泡模板 | `Size`、`Colors`、`Thumb`、`Track`、`CenteredTrack`、`ValueIndicator` |
+- **文字与图标按钮**：[ButtonColors](components/ButtonColors.md)、[ButtonDefaults](components/ButtonDefaults.md)、[ButtonElevation](components/ButtonElevation.md)、[ButtonShapes](components/ButtonShapes.md)、[ToggleButtonColors](components/ToggleButtonColors.md)、[ToggleButtonDefaults](components/ToggleButtonDefaults.md)、[ToggleButtonElevation](components/ToggleButtonElevation.md)、[ToggleButtonShapes](components/ToggleButtonShapes.md)、[ToggleButtonSize](components/ToggleButtonSize.md)、[ElevatedToggleButtonDefaults](components/ElevatedToggleButtonDefaults.md)、[FilledTonalToggleButtonDefaults](components/FilledTonalToggleButtonDefaults.md)、[OutlinedToggleButtonDefaults](components/OutlinedToggleButtonDefaults.md)、[IconButtonColors](components/IconButtonColors.md)、[IconButtonDefaults](components/IconButtonDefaults.md)、[IconButtonShapes](components/IconButtonShapes.md)、[IconToggleButtonColors](components/IconToggleButtonColors.md)、[IconToggleButtonShapes](components/IconToggleButtonShapes.md)、[SplitButtonShapes](components/SplitButtonShapes.md)。
+- **悬浮按钮**：[FloatingActionButtonDefaults](components/FloatingActionButtonDefaults.md)、[FloatingActionButtonElevation](components/FloatingActionButtonElevation.md)、[ToggleFloatingActionButtonDefaults](components/ToggleFloatingActionButtonDefaults.md)。
+- **卡片、列表与面板**：[CardColors](components/CardColors.md)、[CardDefaults](components/CardDefaults.md)、[CardElevation](components/CardElevation.md)、[CarouselDefaults](components/CarouselDefaults.md)、[CarouselState](components/CarouselState.md)、[DividerDefaults](components/DividerDefaults.md)、[ListItemColors](components/ListItemColors.md)、[ListItemDefaults](components/ListItemDefaults.md)、[ListItemElevation](components/ListItemElevation.md)、[ListItemShapes](components/ListItemShapes.md)、[BottomSheetDefaults](components/BottomSheetDefaults.md)、[ModalBottomSheetDefaults](components/ModalBottomSheetDefaults.md)、[ModalBottomSheetProperties](components/ModalBottomSheetProperties.md)。
+- **选择与输入**：[CheckboxColors](components/CheckboxColors.md)、[CheckboxDefaults](components/CheckboxDefaults.md)、[ChipShapes](components/ChipShapes.md)、[FilterChipDefaults](components/FilterChipDefaults.md)、[InputChipDefaults](components/InputChipDefaults.md)、[SelectableChipColors](components/SelectableChipColors.md)、[SelectableChipElevation](components/SelectableChipElevation.md)、[ScrollFieldColors](components/ScrollFieldColors.md)、[SliderColors](components/SliderColors.md)、[SliderDefaults](components/SliderDefaults.md)、[TextFieldColors](components/TextFieldColors.md)、[TextFieldDefaults](components/TextFieldDefaults.md)、[OutlinedTextFieldDefaults](components/OutlinedTextFieldDefaults.md)。
+- **日期与时间**：[DatePickerColors](components/DatePickerColors.md)、[DatePickerDefaults](components/DatePickerDefaults.md)、[DatePickerFormatter](components/DatePickerFormatter.md)、[DateRangePickerDefaults](components/DateRangePickerDefaults.md)、[DisplayMode](components/DisplayMode.md)、[SelectableDates](components/SelectableDates.md)、[TimeInputColors](components/TimeInputColors.md)、[TimeInputDefaults](components/TimeInputDefaults.md)、[TimePickerColors](components/TimePickerColors.md)、[TimePickerDefaults](components/TimePickerDefaults.md)、[TimePickerDialogDefaults](components/TimePickerDialogDefaults.md)、[TimePickerDisplayMode](components/TimePickerDisplayMode.md)、[TimePickerLayoutType](components/TimePickerLayoutType.md)、[TimePickerSelectionMode](components/TimePickerSelectionMode.md)、[TimePickerShapes](components/TimePickerShapes.md)、[TimePickerState](components/TimePickerState.md)。
+- **导航与应用栏**：[NavigationItemColors](components/NavigationItemColors.md)、[ShortNavigationBarDefaults](components/ShortNavigationBarDefaults.md)、[ShortNavigationBarItemDefaults](components/ShortNavigationBarItemDefaults.md)、[WideNavigationRailColors](components/WideNavigationRailColors.md)、[WideNavigationRailDefaults](components/WideNavigationRailDefaults.md)、[WideNavigationRailItemDefaults](components/WideNavigationRailItemDefaults.md)、[WideNavigationRailValue](components/WideNavigationRailValue.md)、[ModalWideNavigationRailProperties](components/ModalWideNavigationRailProperties.md)、[TopAppBarColors](components/TopAppBarColors.md)、[SearchBarColors](components/SearchBarColors.md)、[SearchTopAppBarColors](components/SearchTopAppBarColors.md)。
+- **悬浮工具栏**：[FloatingToolbarColors](components/FloatingToolbarColors.md)、[FloatingToolbarExitDirection](components/FloatingToolbarExitDirection.md)、[FloatingToolbarHorizontalFabPosition](components/FloatingToolbarHorizontalFabPosition.md)、[FloatingToolbarState](components/FloatingToolbarState.md)、[FloatingToolbarVerticalFabPosition](components/FloatingToolbarVerticalFabPosition.md)。
+- **菜单与反馈**：[AlertDialogDefaults](components/AlertDialogDefaults.md)、[MenuAnchorPosition](components/MenuAnchorPosition.md)、[DropdownMenuPopupPositionProvider](components/DropdownMenuPopupPositionProvider.md)、[MenuDefaults](components/MenuDefaults.md)、[MenuGroupShapes](components/MenuGroupShapes.md)、[MenuItemColors](components/MenuItemColors.md)、[MenuItemShapes](components/MenuItemShapes.md)、[SelectableMenuItemColors](components/SelectableMenuItemColors.md)、[RichTooltipColors](components/RichTooltipColors.md)、[TooltipAnchorPosition](components/TooltipAnchorPosition.md)、[TooltipDefaults](components/TooltipDefaults.md)、[SnackbarDefaults](components/SnackbarDefaults.md)、[SnackbarDuration](components/SnackbarDuration.md)、[SnackbarResult](components/SnackbarResult.md)、[ProgressIndicatorDefaults](components/ProgressIndicatorDefaults.md)、[WavyProgressIndicatorDefaults](components/WavyProgressIndicatorDefaults.md)。
 
-## 导航
+## 使用约定
 
-| 组件 | 用途 | 变体与配置 |
-| --- | --- | --- |
-| [NavigationBar](components/NavigationBar.md) | 底部导航，垂直布局 3–5 项，水平布局最多 6 项，无阴影 | 垂直堆叠（平分宽度）或水平并排（固定等宽居中）；支持数据数组与子组件声明、徽标、字号缩放和 RTL |
-| [NavigationBarItem](components/NavigationBarItem.md) | 声明导航栏中的单个目的地，承载图标、标签、胶囊指示器与可选徽标 | 选中时胶囊从图标中心水平展开，图标填充、标签加粗；状态层、涟漪和键盘焦点环收敛于胶囊区域 |
-| [NavigationRail](components/NavigationRail.md) | 在窗口起始侧切换 3–7 个主目的地 | 收起、标准展开与模态展开，支持隐藏、菜单、内嵌 FAB、次级目的地及 RTL |
-| [NavigationRailItem](components/NavigationRailItem.md) | 声明可整行激活的导航轨目的地 | 收起时上下排列，展开时图文并排，支持徽标、分组标题和预选 |
-| [Tab](components/Tab.md) | 选项卡 | 文字、图标、上下图文或自定义内容；外控选中和点击 |
-| [LeadingIconTab](components/LeadingIconTab.md) | 前置图标选项卡 | 行内排列图标和文字，支持 RTL |
-| [PrimaryTabRow](components/PrimaryTabRow.md) | 固定主选项卡栏 | 等宽排列，短指示器跟随内容 |
-| [SecondaryTabRow](components/SecondaryTabRow.md) | 固定次选项卡栏 | 等宽排列，指示器覆盖整项 |
-| [PrimaryScrollableTabRow](components/PrimaryScrollableTabRow.md) | 可滚动主选项卡栏 | 按内容分配宽度，选中项尽量居中 |
-| [SecondaryScrollableTabRow](components/SecondaryScrollableTabRow.md) | 可滚动次选项卡栏 | 长标题横向滚动，整项宽指示器 |
-| [TabRowDefaults](components/TabRowDefaults.md) | 选项卡栏默认值 | 主题颜色、滚动尺寸和两种指示器 |
+- 接口以 [AndroidX Compose Material 3](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) 1.5.0 为基准，外观参照 [Material 3 Expressive](https://m3.material.io/components)。Qt 适配和已知限制见各组件页。尺寸为逻辑像素，主题角色与动效见 [Appearance.qml](../src/theme/Appearance.qml)。
+- 点击回调写为 `onClick: () => save()`，不要在属性初始化时执行操作。受控组件由宿主绑定 `checked`、`selected` 或 `expanded` 并处理变更请求。内容参数使用默认子项或具名 `Component` 插槽。
+- 标准和模态面板共用 `sheetState`，避免与 Qt Quick 的 `Item.state` 冲突。侧边面板是项目扩展。全屏对话框、停靠日期选择及纵向整页轮播在 Gallery 里组合展示，不是额外的组件类型。
+- 交互状态层与涟漪是独立的公开基础组件；非零标高不必然产生可见阴影。截图记录静态效果或动效中的采样帧，键盘、指针和状态切换请在 Gallery 中体验。
 
-## 应用栏
+## 截图生成与核对
 
-| 组件 | 用途 | 变体与配置 |
-| --- | --- | --- |
-| [TopAppBar](components/TopAppBar.md) | 小型页面标题栏 | 起始或居中标题、可选副标题、导航和操作 |
-| [MediumFlexibleTopAppBar](components/MediumFlexibleTopAppBar.md) | 中型灵活标题栏 | 112 / 136 dp，可换行并折叠到小型栏 |
-| [LargeFlexibleTopAppBar](components/LargeFlexibleTopAppBar.md) | 大型灵活标题栏 | 120 / 152 dp，可换行并折叠到小型栏 |
-| [AppBarWithSearch](components/AppBarWithSearch.md) | 带搜索框的应用栏 | 复用停靠或全屏搜索，支持框外操作 |
-| [TopAppBarDefaults](components/TopAppBarDefaults.md) | 对接 Flickable | 固定、反向即显、回顶展开 |
-| [TopAppBarState](components/TopAppBarState.md) | 标题栏滚动状态 | 偏移、收起和重叠比例 |
-| [SearchBarScrollState](components/SearchBarScrollState.md) | 搜索栏滚动状态 | 配合 [SearchBarDefaults](components/SearchBarDefaults.md) 反向即显 |
+[场景源码](../tools/screenshots/) 与 [PNG 目录](screenshots/) 的相对路径一一对应，例如 `tools/screenshots/Button/Sizes.qml` 对应 `docs/screenshots/Button/Sizes.png`。在仓库根目录运行，要求 `qmltestrunner` 在 PATH 中，且使用已启用 `MD3E_WITH_MCU` 的本地构建。以下以 `build-gallery` 为构建目录：
 
-## 工具栏
+```bash
+tools/gallery/sync-preview-qml.sh build-gallery/gallery-preview build-gallery/qml
+# 全部场景
+tools/screenshots/render.sh build-gallery/gallery-preview/qml
+# 或只更新指定家族、场景
+tools/screenshots/render.sh build-gallery/gallery-preview/qml Button Toolbars/Horizontal
+```
 
-操作容器采用 Compose Material 3 1.5.0 的名称，覆盖停靠、横向悬浮、纵向悬浮，以及标准 / 鲜明配色。悬浮栏可保留主操作或收起到 FAB；不新增旧版 BottomAppBar。
-
-| 组件 | 用途 | 变体与配置 |
-| --- | --- | --- |
-| [FlexibleBottomAppBar](components/FlexibleBottomAppBar.md) | 底部通栏工具栏 | 64 dp、直角、均分或固定间距、可选滚动隐藏 |
-| [HorizontalFloatingToolbar](components/HorizontalFloatingToolbar.md) | 横向上下文操作 | 64 dp、全圆角、两端可收起或配套 FAB |
-| [VerticalFloatingToolbar](components/VerticalFloatingToolbar.md) | 宽屏纵向操作 | 宽 64 dp、建议留边 24 dp、可选上下 FAB |
-| [BottomAppBarDefaults](components/BottomAppBarDefaults.md) | 停靠栏默认值 | 内容内距、排列、ExitAlwaysScrollBehavior |
-| [BottomAppBarState](components/BottomAppBarState.md) | 停靠栏滚动状态 | 偏移、边界和收起比例 |
-| [BottomAppBarScrollBehavior](components/BottomAppBarScrollBehavior.md) | 停靠栏滚动行为 | Flickable、拖动、半程吸附 |
-| [FloatingToolbarDefaults](components/FloatingToolbarDefaults.md) | 悬浮栏默认值及配套项 | 标准 / 鲜明配色工厂与配套 FAB、按净位移请求展开与收起 |
-| [FloatingToolbarColors](components/FloatingToolbarColors.md) | 悬浮栏颜色 | 标准 / 鲜明栏体与 FAB 四个颜色字段 |
-| [FloatingToolbarState](components/FloatingToolbarState.md) | 悬浮栏位置状态 | 出屏偏移和布局行程 |
-| [FloatingToolbarScrollBehavior](components/FloatingToolbarScrollBehavior.md) | 悬浮栏整栏出屏 | 纵向滚动驱动四个方向移出 |
-| [FloatingToolbarExitDirection](components/FloatingToolbarExitDirection.md) | 出屏方向 | Bottom、Top、Start、End |
-| [FloatingToolbarHorizontalFabPosition](components/FloatingToolbarHorizontalFabPosition.md) | 横向 FAB 位置 | Start / End，跟随 RTL |
-| [FloatingToolbarVerticalFabPosition](components/FloatingToolbarVerticalFabPosition.md) | 纵向 FAB 位置 | Top / Bottom |
-
-## 文本框
-
-| 组件 | 用途 | 变体与配置 |
-| --- | --- | --- |
-| [TextField](components/TextField.md) | 填充式文本框 | 框内浮动标签、单行提交、多行编辑与错误提示 |
-| [OutlinedTextField](components/OutlinedTextField.md) | 描边式文本框 | 透明容器、细描边与框内浮动标签 |
-| [TextFieldDefaults](components/TextFieldDefaults.md) | 填充式文本框默认值 | 尺寸、内距和主题配色工厂 |
-| [OutlinedTextFieldDefaults](components/OutlinedTextFieldDefaults.md) | 描边式文本框默认值 | 尺寸、内距和主题配色工厂 |
-| [TextFieldColors](components/TextFieldColors.md) | 文本框配色 | 两种变体的四态颜色和选区配色 |
-| [TextFieldLabelPosition](components/TextFieldLabelPosition.md) | 文本框标签位置 | 框内浮动、始终缩小或固定在上方 |
-| [TextFieldLineLimits](components/TextFieldLineLimits.md) | 文本框行数限制 | 单行提交、多行换行和可见行数范围 |
-
-## 搜索
-
-| 组件 | 用途 | 变体与配置 |
-| --- | --- | --- |
-| [SearchBar](components/SearchBar.md) | 当前视图的包含式搜索入口 | 与停靠或全屏展开布局共享输入模板 |
-| [SearchBarDefaults.InputField](components/SearchBarDefaults.md) | 单行查询输入和提交 | 提示、前后图标、前后缀、只读和禁用 |
-| [SearchBarState](components/SearchBarState.md) | 管理展开和收起 | 观察进度、动画切换和立即定位 |
-| [ExpandedDockedSearchBarWithGap](components/ExpandedDockedSearchBarWithGap.md) | 在搜索条下方显示建议和结果 | 带间隙的圆角面板和遮罩 |
-| [ExpandedFullScreenContainedSearchBar](components/ExpandedFullScreenContainedSearchBar.md) | 在紧凑窗口内全屏搜索 | 胶囊输入框、结果插槽和安全边距 |
-
-## 菜单与提示
-
-| 组件 | 用途 | 变体与配置 |
-| --- | --- | --- |
-| [Snackbar](components/Snackbar.md) | 显示不中断操作的简短反馈 | 单行、双行、可选文字操作、关闭按钮、操作另起一行 |
-| [SnackbarHost](components/SnackbarHost.md) | 依次呈现消息并管理计时、播报和键盘焦点 | 默认消息条或自定义委托，底部居中、支持 RTL |
-| [SnackbarHostState](components/SnackbarHostState.md) | 持有当前消息，按加入顺序返回各次操作结果 | showSnackbar 支持参数和 SnackbarVisuals，返回 Promise |
-| [SnackbarDefaults](components/SnackbarDefaults.md) | 提供主题驱动的形状和颜色 | 只读单例，支持组件级覆盖 |
-| [SnackbarData](components/SnackbarData.md) | 关联消息内容与完成操作 | performAction()、dismiss()，仅首次生效 |
-| [SnackbarVisuals](components/SnackbarVisuals.md) | 定义正文、操作、关闭选项和时长 | 可复用的声明式消息参数 |
-| [SnackbarDuration](components/SnackbarDuration.md) | 选择短时、长时或常驻消息 | Short、Long、Indefinite |
-| [SnackbarResult](components/SnackbarResult.md) | 区分用户执行操作与关闭提示 | Dismissed、ActionPerformed |
-| [Dialog](components/Dialog.md) | 阻断背景交互，提示重要信息、确认操作或编辑表单 | 显式选择基本对话框或全屏对话框，后者覆盖当前窗口，保存操作始终可用并在提交时校验 |
-| [Menu](components/Menu.md) | 从按下点、控件或指定坐标展开，支持分组、级联和键盘导航 | `standard`、`vibrant` 两种配色；操作、单选、多选；可滚动时指示条常驻 |
-| [Tooltip](components/Tooltip.md) | 提供操作标签或补充说明 | `plain` 显示简短文字；`rich` 支持标题、正文、最多两个文字操作和常驻显示 |
-| [Badge](components/Badge.md) | 在宿主图标末端提示未读、数量或状态 | 小圆点、大徽标（数字、`999+` 或短文本），支持从右向左布局（RTL） |
-| [LoadingIndicator](components/LoadingIndicator.md) | 用 7 种 M3 形状循环形变旋转提示短时加载，也支持 0..1 进度驱动 | 默认无容器、带圆形容器；支持 24–240 dp 等比缩放与延迟显示防闪烁 |
-| [ProgressIndicator](components/ProgressIndicator.md) | 实时显示较长任务进度，支持从不确定平滑过渡为确定进度 | `linear`、`circular`；平直或波浪形状，可配置 `color`、`strokeWidth`、波长、轨道与停止点 |
-
-## 交互反馈
-
-| 组件 | 用途 | 变体与配置 |
-| --- | --- | --- |
-| [StateLayer](components/StateLayer.md) | 绘制一个生效的交互状态层，禁用时立即隐藏 | `hovered`、`focused`、`pressed`、`dragged`；`activeState` 表示当前状态 |
-| [RippleEffect](components/RippleEffect.md) | 按下时扩散，长按保持，释放后淡出 | `bounded` 默认有界，无界时从中心扩散；可指定目标 `radius`，读取 `currentRadius` |
-
-## 共用规则
-
-- 默认颜色来自 `Theme.colors`，样式令牌集中在 [Appearance.qml](../src/theme/Appearance.qml)。按钮和菜单项在涟漪期间隐藏状态层，避免重复叠加。
-- 键盘焦点环与鼠标悬停反馈分开显示。Button 和 IconButton 在自身或祖先隐藏时取消按压并释放焦点；配置无效时不接受输入。
-- 设计依据为 [Material Design 3 官方组件目录](https://m3.material.io/components)，优先采用 Expressive 规范。基础反馈结合 [状态层](https://m3.material.io/foundations/interaction/states/state-layers)、[状态应用](https://m3.material.io/foundations/interaction/states/applying-states) 和宿主规格核对。官方资料存在差异或未明确规定的行为，在各组件文档中单独说明。
+[捕获器](../tools/screenshots/Capture.qml) 使用 MCU、种子色 `#669cb1`、颜色规范 2025、1 倍缩放和 Qt Quick 软件后端。场景显式设置宽高，可在 `prepare()` 中打开菜单、面板等，`settleMs` 控制取帧等待时间。字体、区域设置、Qt 版本与动画采样时刻会影响像素。请安装 Material Symbols Rounded 字体，并在更新后检查明暗两侧的内容、遮罩、边界和文字。

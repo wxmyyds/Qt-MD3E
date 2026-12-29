@@ -1,38 +1,23 @@
-# SliderDefaults 滑块默认件与尺寸枚举
+# SliderDefaults 滑块默认值
 
-[组件总览](../components.md) · [Slider](Slider.md) · [VerticalSlider](VerticalSlider.md) · [RangeSlider](RangeSlider.md) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/SliderDefaults) · [源码](../../src/components/SliderDefaults/SliderDefaults.qml)
+[Slider](Slider.md) · [RangeSlider](RangeSlider.md) · [VerticalSlider](VerticalSlider.md) · [截图](../screenshots/Slider/Variants.png)
 
-提供滑块尺寸枚举、默认颜色配置、手柄、标准轨道、居中轨道和数值气泡组件模板。
+`SliderDefaults` 是单例，公开尺寸枚举 `XSmall`、`Small`、`Medium`、`Large`、`XLarge`，`trackStopIndicatorSize`、`tickSize`、`colors(overrides)` 和以下 Component 工厂：`Thumb`、`Track`、`CenteredTrack`、`ValueIndicator`。
 
-## 示例
+![滑块变体](../screenshots/Slider/Variants.png)
 
 ```qml
 import QtQuick
 import MD3E.Components as M
 
-Item {
-    width: 300; height: 80
-    M.SliderState { id: st; value: 0; trackRange: Qt.point(-50, 50) }
-    M.Slider {
-        anchors.centerIn: parent
-        width: 260
-        state: st
-        sliderSize: M.SliderDefaults.Medium
-        track: M.SliderDefaults.CenteredTrack {
-            sliderState: st
-            sliderSize: M.SliderDefaults.Medium
-        }
-    }
+M.Slider {
+    id: slider
+    width: 320
+    state: M.SliderState { value: 0.7 }
+    sliderSize: M.SliderDefaults.Medium
+    track: M.SliderDefaults.CenteredTrack { sliderState: slider.state; sliderSize: slider.sliderSize }
+    Accessible.name: "Balance"
 }
 ```
 
-## 成员
-
-| 成员 | 说明 |
-| --- | --- |
-| `Size` | 枚举：`XSmall`（默认）、`Small`、`Medium`、`Large`、`XLarge` |
-| `Colors` | 滑块配色对象，包含 `thumbColor`、`activeTrackColor`、`inactiveTrackColor`、`activeTickColor`、`inactiveTickColor` 及对应禁用色 |
-| `Thumb` | 默认竖条手柄（垂直滑块为横条），支持按压/聚焦收窄和 `secondary` 焦点环 |
-| `Track` | 默认轨道，支持连续止点、离散刻度、自定义圆角与 `insetIcon`（M/L/XL 标准滑块） |
-| `CenteredTrack` | 从轨道中点向两侧展开激活段的居中轨道 |
-| `ValueIndicator` | 悬浮数值气泡胶囊（最小 48×44 dp，`inverseSurface` / `inverseOnSurface`） |
+QML 将 Compose 的默认对象方法和 slot lambda 映射为单例函数与 Component。自定义 `track` / `thumb` 时要保留 enabled、focused、pressed、visualFocus 和颜色状态。

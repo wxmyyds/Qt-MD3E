@@ -25,7 +25,7 @@ Gallery 直接运行仓库里的组件和示例。**准备一次原生运行环�
 
 启用 MCU 的 Gallery 在启动时从桌面个性化配置的全局 `wallpaper.path` 读取本地图片，直接调用 MCU 提取种子色。仅在 Gallery 预览程序中访问，不改变库本身的桌面依赖；不读取 per-mode 或 per-monitor 选择，也不处理多屏。设置来源优先级为 `CLAVIS_PERSONALIZATION_CONFIG`、`CLAVIS_CONFIG_HOME/config.json`、`$XDG_CONFIG_HOME/clavis/config.json`（未设置 XDG 时为 `$HOME/.config/clavis/config.json`）。没有有效图片或未启用 MCU 时保留内置种子色 `#669cb1`。手动输入种子色可临时覆盖壁纸色；重置主题会重新应用 Gallery 提供的壁纸种子色。
 
-侧栏和属性面板使用中文名称，页面标题同时标出英文名称。组件名与变体名按 Material 目录显示，示例用途不作为变体名；代码仍使用原有 QML 类型名和枚举值。
+侧栏和属性面板使用中文名称，页面标题同时标出英文名称。组件名与变体名按 Material 目录显示，示例用途不作为变体名。可在[组件总览](components.md)中按公开 QML 类型查阅用法，并对照浅色、深色截图。
 
 Gallery 窗口使用 `surfaceContainer` 作为底色，左侧导航和中间页面透出同一背景。组件示例卡片使用 `surfaceBright`，标准菜单仍使用 `surfaceContainerLow`。动态主题默认请求规范 2025；静态引擎仍固定使用 2021。
 
@@ -60,9 +60,10 @@ cmake --build build-gallery --target Qt-MD3E-Gallery
 ## 增删组件与示例
 
 1. 在 `src/components/<Name>/<Name>.qml` 定义公开类型。同目录中的其他 QML 文件为内部类型。名称以大写字母开头，在模块内唯一。当前只扫描这一层，不收集嵌套目录、脚本或其他资源。
-2. 在 [Gallery.qml](../tools/gallery/Gallery.qml) 维护导航，在 [ComponentPage.qml](../tools/gallery/ComponentPage.qml) 调用真实组件，在 [PropertyPanel.qml](../tools/gallery/PropertyPanel.qml) 配置交互选项。可以在 `tools/gallery/` 直接添加独立的 QML 页面类型，无须把它编入程序。
+2. 在 [Gallery.qml](../tools/gallery/Gallery.qml) 维护导航，在 [ComponentPage.qml](../tools/gallery/ComponentPage.qml) 接入示例并传入 `settings`，在 [PropertyPanel.qml](../tools/gallery/PropertyPanel.qml) 配置交互选项。示例直接使用库组件。可以在 `tools/gallery/` 直接添加独立的 QML 页面类型，无须把它编入程序。
 3. 删除组件时同时删除失效的示例、属性绑定和其他调用。重启后检查浅色与深色主题、输入状态、窄窗口和从右向左布局（RTL）。
-4. 提交前更新 [正式组件清单](../src/components/CMakeLists.txt)、[组件总览](components.md)、独立文档和对应测试。正式库与预览共用同一份组件源码。
+4. 在 [tools/screenshots/](../tools/screenshots/) 维护对应场景，按[截图生成说明](components.md#截图生成与核对)更新浅深色对照图。
+5. 提交前更新 [正式组件清单](../src/components/CMakeLists.txt)、[组件总览](components.md)、独立文档和对应测试。正式库与预览共用同一份组件源码。
 
 ## 验证与排错
 

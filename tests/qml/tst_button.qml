@@ -1,23 +1,65 @@
 import QtQuick
 import QtTest
-import MD3E.Components
+import MD3E.Components as M
 import MD3E.Color
 import MD3E.Theme
+import MD3E.Icons
 
-Item {
+Rectangle {
     id: host
-    width: 720
-    height: 240
+    width: 720; height: 280
+    color: Theme.colors.surface
 
     Component {
-        id: button
-        Button {
-            x: 16
-            y: 16
-            text: "Favorite"
+        id: filledFactory
+        M.Button {
+            id: btn
+            x: 16; y: 16
             property int clicks: 0
-            onClicked: ++clicks
+            onClick: () => ++btn.clicks
+            MaterialSymbol { objectName: "icon"; text: "add" }
+            Text { objectName: "label"; text: "Favorite" }
         }
+    }
+    Component {
+        id: elevatedFactory
+        M.ElevatedButton { x: 16; y: 16; onClick: () => {}; Text { text: "Elevated" } }
+    }
+    Component {
+        id: tonalFactory
+        M.FilledTonalButton { x: 16; y: 16; onClick: () => {}; Text { text: "Tonal" } }
+    }
+    Component {
+        id: outlinedFactory
+        M.OutlinedButton { x: 16; y: 16; onClick: () => {}; Text { text: "Outlined" } }
+    }
+    Component {
+        id: textFactory
+        M.TextButton { x: 16; y: 16; onClick: () => {}; Text { text: "Text" } }
+    }
+    Component {
+        id: toggleFactory
+        M.ToggleButton {
+            id: tb
+            x: 16; y: 16
+            property bool stateVal: false
+            property int changes: 0
+            checked: stateVal
+            onCheckedChange: v => { ++tb.changes; tb.stateVal = v; }
+            Text { objectName: "label"; text: "Toggle" }
+        }
+    }
+    Component {
+        id: tonalToggleFactory
+        M.FilledTonalToggleButton { x: 16; y: 16; checked: false; onCheckedChange: () => {}; Text { text: "TonalToggle" } }
+    }
+    Component {
+        id: outlinedToggleFactory
+        M.OutlinedToggleButton { x: 16; y: 16; checked: false; onCheckedChange: () => {}; Text { text: "OutToggle" } }
+    }
+    Component {
+        id: elevatedToggleFactory
+        M.ElevatedToggleButton { x: 16; y: 16; checked: false; onCheckedChange: () => {}; Text { text: "ElevToggle" } }
     }
 
     TestCase {
@@ -25,277 +67,152 @@ Item {
         when: windowShown
 
         function cleanup() {
+            mouseMove(host, host.width - 2, host.height - 2);
             Theme.reset();
         }
 
         function test_sizes_data() {
             return [
-                {tag: "extraSmall", h: 32, pad: 12, icon: 20, gap: 4, font: 14, square: 12, pressed: 8, stroke: 1},
-                {tag: "small", h: 40, pad: 16, icon: 20, gap: 8, font: 14, square: 12, pressed: 8, stroke: 1},
-                {tag: "medium", h: 56, pad: 24, icon: 24, gap: 8, font: 16, square: 16, pressed: 12, stroke: 1},
-                {tag: "large", h: 96, pad: 48, icon: 32, gap: 12, font: 24, square: 28, pressed: 16, stroke: 2},
-                {tag: "extraLarge", h: 136, pad: 64, icon: 40, gap: 16, font: 32, square: 28, pressed: 16, stroke: 3}
+                { tag: "extraSmall", h: 32, pad: 12, icon: 20, gap: 4, font: 14, square: 12, pressed: 8 },
+                { tag: "small", h: 40, pad: 16, icon: 20, gap: 8, font: 14, square: 12, pressed: 8 },
+                { tag: "medium", h: 56, pad: 24, icon: 24, gap: 8, font: 16, square: 16, pressed: 12 },
+                { tag: "large", h: 96, pad: 48, icon: 32, gap: 12, font: 24, square: 28, pressed: 16 },
+                { tag: "extraLarge", h: 136, pad: 64, icon: 40, gap: 16, font: 32, square: 28, pressed: 16 }
             ];
         }
 
         function test_sizes(data) {
-            const b = createTemporaryObject(button, host, {size: data.tag, variant: "outlined", iconName: "add"});
+            const b = createTemporaryObject(filledFactory, host, {
+                minContainerHeight: data.h,
+                shapes: M.ButtonDefaults.shapesFor(data.h),
+                contentPadding: M.ButtonDefaults.contentPaddingFor(data.h)
+            });
             verify(b);
+            wait(0);
             compare(b.implicitHeight, Math.max(48, data.h));
             compare(b.background.height, data.h);
-            compare(b.background.border.width, data.stroke);
-            compare(b.effectiveRadius, data.h / 2);
-            compare(b.effectiveFontSize, data.font);
-            compare(b.effectiveIconSize, data.icon);
-            compare(b.contentPadding, data.pad);
-            compare(b.contentSpacing, data.gap);
-            compare(b.implicitWidth, findChild(b, "buttonLabel").implicitWidth + data.icon + data.gap + 2 * data.pad);
-            b.checkable = true;
-            for (const shape of ["round", "square"]) {
-                b.shape = shape;
-                b.checked = false;
-                compare(b.effectiveRadius, shape === "round" ? data.h / 2 : data.square);
-                b.down = true;
-                compare(b.effectiveRadius, data.pressed);
-                b.checked = true;
-                compare(b.effectiveRadius, data.pressed);
-                b.down = false;
-                compare(b.effectiveRadius, shape === "round" ? data.square : data.h / 2);
-            }
+            compare(findChild(b, "icon").iconSize, data.icon);
+            compare(findChild(b, "label").font.pixelSize, data.font);
+            compare(b.background.topLeftRadius, data.h / 2);
+
+            mousePress(b);
+            tryCompare(b.background, "topLeftRadius", data.pressed);
+            mouseRelease(b);
+            tryCompare(b.background, "topLeftRadius", data.h / 2);
+        }
+
+        function test_variantsAndColors_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_variantsAndColors(data) {
+            Theme.setThemeMode(data.tag);
+            const filled = createTemporaryObject(filledFactory, host);
+            compare(filled.colors.containerColor, Theme.colors.primary);
+            compare(filled.colors.contentColor, Theme.colors.onPrimary);
+
+            const tonal = createTemporaryObject(tonalFactory, host);
+            compare(tonal.colors.containerColor, Theme.colors.secondaryContainer);
+            compare(tonal.colors.contentColor, Theme.colors.onSecondaryContainer);
+
+            const elevated = createTemporaryObject(elevatedFactory, host);
+            compare(elevated.colors.containerColor, Theme.colors.surfaceContainerLow);
+            compare(elevated.colors.contentColor, Theme.colors.primary);
+
+            const outlined = createTemporaryObject(outlinedFactory, host);
+            compare(outlined.colors.containerColor, Qt.rgba(0, 0, 0, 0));
+            compare(outlined.colors.contentColor, Theme.colors.onSurfaceVariant);
+            compare(outlined.background.border.width, 1);
+
+            const txt = createTemporaryObject(textFactory, host);
+            compare(txt.colors.contentColor, Theme.colors.primary);
         }
 
         function test_elevation() {
-            const b = createTemporaryObject(button, host);
-            const shadow = findChild(b, "buttonShadow");
-            for (const [variant, rest, hover] of [["filled", 0, 0], ["tonal", 0, 1], ["elevated", 1, 3],
-                                                 ["outlined", 0, 0], ["text", 0, 0]]) {
-                mouseMove(host, 1, 1);
-                b.variant = variant;
+            for (const [fac, rest, hover] of [
+                [filledFactory, 0, 1],
+                [tonalFactory, 0, 1],
+                [elevatedFactory, 1, 3],
+                [outlinedFactory, 0, 0],
+                [textFactory, 0, 0]
+            ]) {
+                mouseMove(host, host.width - 2, host.height - 2);
+                const b = createTemporaryObject(fac, host);
+                const shadow = findChild(b, "buttonShadow");
                 tryCompare(shadow, "elevation", rest);
                 mouseMove(b, 20, 20);
                 tryCompare(b, "hovered", true);
-                compare(shadow.targetElevation, hover);
-                compare(shadow.visible, hover > 0);
                 tryCompare(shadow, "elevation", hover);
                 mousePress(b);
                 tryCompare(shadow, "elevation", rest);
                 mouseRelease(b);
-                b.focus = false;
-                b.forceActiveFocus(Qt.TabFocusReason);
-                verify(b.visualFocus);
-                tryCompare(shadow, "elevation", rest);
                 b.enabled = false;
                 verify(!shadow.visible);
-                b.enabled = true;
-                b.focus = false;
+                b.destroy();
             }
         }
 
-        function test_filledHoverModeChange() {
-            const b = createTemporaryObject(button, host);
-            const shadow = findChild(b, "buttonShadow");
-            const layer = findChild(b, "buttonState");
-            mouseMove(b, 20, 20);
-            tryCompare(b, "hovered", true);
-            for (const toggle of [true, false]) {
-                b.checkable = toggle;
-                for (const selected of toggle ? [true, false] : [false]) {
-                    b.checked = selected;
-                    compare(shadow.visible, toggle);
-                    compare(shadow.targetElevation, toggle ? Appearance.button.restingElevation : 0);
-                    compare(layer.activeState, "hovered");
-                    compare(layer.activeOpacity, Appearance.interaction.hoverStateLayerOpacity);
-                }
-            }
-            b.elevation = 3;
-            compare(shadow.targetElevation, 3);
-            b.enabled = false;
-            verify(!shadow.visible);
-        }
-
-        function test_colorRoles() {
-            mouseMove(host, 1, 1);
-            const b = createTemporaryObject(button, host);
-            compare(b.variant, "filled");
-            compare(b.shape, "round");
-            compare(b.size, "small");
-            compare(b.checkable, false);
-            for (const dark of [false, true]) {
-                Theme.setDark(dark);
-                const c = Theme.colors;
-                const styles = [
-                    ["elevated", [c.surfaceContainerLow, c.primary], [c.surfaceContainerLow, c.primary], [c.primary, c.onPrimary]],
-                    ["filled", [c.primary, c.onPrimary], [c.surfaceContainer, c.onSurfaceVariant], [c.primary, c.onPrimary]],
-                    ["tonal", [c.secondaryContainer, c.onSecondaryContainer], [c.secondaryContainer, c.onSecondaryContainer], [c.secondary, c.onSecondary]],
-                    ["outlined", [Qt.rgba(0, 0, 0, 0), c.onSurfaceVariant], [Qt.rgba(0, 0, 0, 0), c.onSurfaceVariant], [c.inverseSurface, c.inverseOnSurface]],
-                    ["text", [Qt.rgba(0, 0, 0, 0), c.primary]]
-                ];
-                for (const style of styles) {
-                    b.checkable = false;
-                    b.variant = style[0];
-                    for (let i = 1; i < style.length; ++i) {
-                        b.checkable = i !== 1;
-                        b.checked = i === 3;
-                        compare(b.containerColor, style[i][0]);
-                        compare(b.contentColor, style[i][1]);
-                        compare(b.stateLayerColor, b.contentColor);
-                        compare(b.rippleColor, b.contentColor);
-                        compare(b.background.border.width, b.isOutlined && !b.selected ? 1 : 0);
-                        compare(b.background.border.color, c.outlineVariant);
-                        compare(findChild(b, "buttonShadow").visible, b.isElevated);
-                        b.enabled = false;
-                        compare(b.effectiveContentColor, ColorScheme.applyAlpha(c.onSurface, 0.38));
-                        compare(b.effectiveContainerColor, b.hasOutline ? Qt.rgba(0, 0, 0, 0) : ColorScheme.applyAlpha(c.onSurface, 0.10));
-                        verify(!findChild(b, "buttonShadow").visible);
-                        verify(!findChild(b, "buttonState").visible);
-                        b.enabled = true;
-                    }
-                }
-            }
-        }
-
-        function test_overrides() {
-            const b = createTemporaryObject(button, host, {variant: "outlined"});
-            b.fontSize = 20;
-            b.iconSize = 24;
-            compare(b.effectiveFontSize, 20);
-            compare(b.effectiveIconSize, 24);
-            b.containerColor = "#123456";
-            b.contentColor = "#ff0000";
-            b.outlineColor = "#abcdef";
-            compare(b.effectiveOutlineColor, "#abcdef");
-            compare(b.effectiveContainerColor, "#123456");
-            compare(findChild(b, "buttonState").color, "#ff0000");
-            compare(findChild(b, "buttonRipple").color, "#ff0000");
-            b.rippleColor = "#ff0011";
-            b.stateLayerColor = "#ff0022";
-            b.contentColor = "#00ff00";
-            compare(b.rippleColor, "#ff0011");
-            compare(b.stateLayerColor, "#ff0022");
-        }
-
-        function test_contentAndDirection() {
-            const b = createTemporaryObject(button, host, {variant: "text", width: 330});
-            const label = findChild(b, "buttonLabel");
-            const icon = findChild(b, "buttonIcon");
-            compare(b.showIcon, false);
-            const w = b.implicitWidth;
-            b.iconName = "favorite";
-            compare(b.showIcon, true);
-            compare(b.implicitWidth, w + 28);
-            tryVerify(() => label.x > icon.x);
-            fuzzyCompare(icon.mapToItem(b, 0, icon.height / 2).y, b.height / 2, 1);
-            fuzzyCompare(label.mapToItem(b, 0, label.height / 2).y, b.height / 2, 1);
-            fuzzyCompare(icon.mapToItem(b, 0, 0).x + label.mapToItem(b, label.width, 0).x, b.width, 2);
-            b.LayoutMirroring.enabled = true;
-            b.LayoutMirroring.childrenInherit = true;
-            tryVerify(() => label.x < icon.x);
-            b.size = "invalid";
-            verify(!b.valid && !b.visible);
-            b.size = "small";
-            b.text = "two\nlines";
-            verify(!b.valid && !b.visible);
-            b.text = "";
-            verify(!b.showIcon && !b.visible);
-            b.text = "Button";
-            b.checkable = true;
-            verify(!b.valid && !b.visible);
-            b.variant = "filled";
-            verify(b.valid && b.visible);
-            compare(icon.fill, 0);
-            b.checked = true;
-            compare(icon.fill, 1);
-        }
-
-        function test_mouseAndTouchTarget() {
-            const b = createTemporaryObject(button, host, {size: "extraSmall"});
-            const ripple = findChild(b, "buttonRipple");
-            const layer = findChild(b, "buttonState");
-            mouseMove(b, 25, 14);
-            tryVerify(() => layer.hovered);
-            mousePress(b, 25, 14);
-            verify(ripple.active && !layer.visible);
-            compare(ripple.centerX, 25);
-            compare(ripple.centerY, 6);
-            mouseRelease(b, 25, 14);
-            compare(b.clicks, 1);
-            verify(!b.checked);
-            tryCompare(ripple, "active", false, 800);
-            b.checkable = true;
-            mouseClick(b, 12, 2);
-            compare(b.clicks, 2);
-            verify(b.checked);
-            b.enabled = false;
-            mouseClick(b, 12, 14);
-            compare(b.clicks, 2);
-            verify(!ripple.active);
-            verify(!layer.visible);
-        }
-
-        function test_contentPadding() {
-            const b = createTemporaryObject(button, host, {text: "I", contentPadding: 0});
-            compare(b.width, 58);
-            b.contentPadding = 40;
-            compare(b.width, b.contentItem.implicitWidth + 80);
-            b.contentPadding = -1;
-            verify(!b.valid);
-        }
-
-        function test_touchAndCancellation() {
-            const b = createTemporaryObject(button, host, {size: "extraSmall", text: "I", checkable: true});
-            compare(b.width, 48);
-            compare(b.height, 48);
-            const touch = touchEvent(b);
-            touch.press(0, b, 24, 46).commit();
-            tryVerify(() => b.down);
-            tryCompare(b.background, "radius", 8);
-            touch.release(0, b, 24, 46).commit();
-            tryCompare(b, "clicks", 1);
-            verify(b.checked);
-            tryCompare(b.background, "radius", 12);
-            mousePress(b, 24, 20);
-            mouseMove(b, 120, 20);
-            mouseRelease(b, 120, 20);
-            verify(!b.down && b.checked);
-            compare(b.clicks, 1);
-        }
-
-        function test_keyboard() {
-            const b = createTemporaryObject(button, host, {checkable: true});
-            const next = createTemporaryObject(button, host, {x: 230});
-            b.forceActiveFocus(Qt.TabFocusReason);
-            verify(b.visualFocus);
-            verify(findChild(b, "buttonFocus").visible);
-            mouseMove(b, 16, 16);
-            const layer = findChild(b, "buttonState");
-            tryVerify(() => layer.hovered && layer.focused);
-            compare(layer.activeState, "focused");
-            compare(b.Accessible.name, b.text);
-            verify(b.Accessible.checkable);
-            let clicks = 0;
-            for (const key of [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter]) {
-                keyClick(key);
-                tryCompare(b, "clicks", ++clicks);
-                compare(b.checked, clicks % 2 === 1);
-                compare(b.Accessible.checked, b.checked);
-            }
-            const ripple = findChild(b, "buttonRipple");
-            for (const key of [Qt.Key_Return, Qt.Key_Enter]) {
-                keyClick(key);
-                keyClick(key);
-                clicks += 2;
-                compare(b.clicks, clicks);
-                verify(ripple.active);
-                fuzzyCompare(ripple.centerX, b.width / 2, 1);
-                fuzzyCompare(ripple.centerY, b.background.height / 2, 1);
-            }
+        function test_shadowAndFeedback_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_shadowAndFeedback(data) {
+            Theme.setThemeMode(data.tag);
+            mouseMove(host, host.width - 2, host.height - 2);
+            const action = createTemporaryObject(filledFactory, host);
+            const raised = createTemporaryObject(elevatedFactory, host, { x: 240 });
+            const flat = createTemporaryObject(outlinedFactory, host, { x: 460 });
+            const outside = b => b.background.mapToItem(host, b.background.width / 2, b.background.height + 1);
+            const sample = (image, pos) => image.pixel(Math.round(pos.x), Math.round(pos.y)).toString();
+            const backdrop = host.color.toString();
+            wait(220);
+            const before = grabImage(host);
+            compare(sample(before, outside(action)), backdrop);
+            compare(sample(before, outside(flat)), backdrop);
+            verify(sample(before, outside(raised)) !== backdrop, "elevated resting shadow");
+            mouseMove(action);
+            tryCompare(action, "hovered", true);
+            wait(220);
+            const hover = grabImage(host);
+            verify(sample(hover, outside(action)) !== backdrop, "hover shadow outside filled button");
+            compare(sample(hover, outside(raised)), sample(before, outside(raised)));
+            compare(sample(hover, outside(flat)), backdrop);
+            verify(findChild(action, "buttonSurfaceState").hovered);
+            mousePress(action);
+            verify(findChild(action, "buttonSurfaceRipple").active);
+            mouseRelease(action);
+            action.enabled = false;
+            verify(!findChild(action, "buttonSurfaceRipple").active);
+            compare(sample(grabImage(host), outside(action)), backdrop);
+            host.forceActiveFocus();
+            action.enabled = true;
             keyClick(Qt.Key_Tab);
-            tryVerify(() => next.visualFocus);
-            verify(!findChild(b, "buttonFocus").visible);
-            next.enabled = false;
+            tryCompare(action, "activeFocus", true);
+            tryVerify(() => findChild(action, "buttonSurfaceFocus").visible);
             keyClick(Qt.Key_Return);
-            wait(150);
-            compare(next.clicks, 0);
+            compare(action.clicks, 2);
+        }
+
+        function test_betweenSizes() {
+            compare(M.ButtonDefaults.contentPaddingFor(55, true, false).start, 16);
+            compare(M.ButtonDefaults.iconSpacingFor(39), 4);
+            compare(M.ButtonDefaults.iconSizeFor(95), 24);
+            compare(M.ButtonDefaults.shapesFor(48).pressedShape, 8);
+            compare(M.ButtonDefaults.shapesFor(49).pressedShape, 12);
+            compare(M.ButtonDefaults.textStyleFor(135).pixelSize, 24);
+            verify(M.ElevatedToggleButtonDefaults.elevation().copy() instanceof M.ToggleButtonElevation);
+        }
+
+        function test_toggleButtons() {
+            const tb = createTemporaryObject(toggleFactory, host);
+            compare(tb.checked, false);
+            compare(tb.colors.containerColor, Theme.colors.surfaceContainer);
+            compare(tb.colors.checkedContainerColor, Theme.colors.primary);
+            mouseClick(tb);
+            compare(tb.changes, 1);
+            verify(tb.checked);
+            tryCompare(tb.background, "topLeftRadius", 12);
+
+            const ttb = createTemporaryObject(tonalToggleFactory, host);
+            compare(ttb.colors.checkedContainerColor, Theme.colors.secondary);
+            const otb = createTemporaryObject(outlinedToggleFactory, host);
+            compare(otb.colors.checkedContainerColor, Theme.colors.inverseSurface);
+            const etb = createTemporaryObject(elevatedToggleFactory, host);
+            compare(etb.colors.checkedContainerColor, Theme.colors.primary);
         }
     }
 }

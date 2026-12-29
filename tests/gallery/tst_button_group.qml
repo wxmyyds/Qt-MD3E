@@ -1,95 +1,63 @@
 import QtQuick
 import QtTest
 import QtMD3E.Gallery
+import MD3E.Components as M
+import MD3E.Theme
 
 Item {
     id: scene
-    width: 1400
-    height: 560
-
-    Gallery {
-        id: gallery
-        anchors.fill: parent
-        currentId: "ButtonGroup"
-    }
+    width: 1200
+    height: 840
+    Gallery { id: gallery; anchors.fill: parent; currentId: "ButtonGroup" }
 
     TestCase {
         name: "GalleryButtonGroup"
         when: windowShown
-
         function control(name) {
-            const item = findChild(gallery, name);
-            verify(item !== null, name);
+            const item = findChild(gallery.Window.window.contentItem, name);
+            verify(!!item, name);
             return item;
         }
 
         function test_bothLayouts() {
-            const standard = control("standardButtonGroup");
-            const connected = control("connectedButtonGroup");
-            const top = control("standardGroupViewport");
-            const bottom = control("connectedGroupViewport");
-            verify(standard.visible && connected.visible);
-            verify(top.mapToItem(gallery, 0, top.height).y < bottom.mapToItem(gallery, 0, 0).y);
-            compare(standard.selectionMode, "independent");
-            compare(connected.selectionMode, "single");
-            for (const group of [standard, connected]) {
-                compare(group.buttons.length, 3);
-                compare(group.size, "medium");
-                const button = group.buttons[0];
-                mouseMove(button, button.width / 2, button.height / 2);
-                tryCompare(button, "hovered", true);
-                compare(findChild(button, "buttonState").activeState, "hovered");
-                verify(!findChild(button, "buttonShadow").visible);
-                compare(group.width, group.implicitWidth);
-                verify(group.width < bottom.width);
-                fuzzyCompare(2 * group.x + group.width, bottom.width, 0.01);
-            }
-
-            mouseClick(standard.buttons[0]);
-            mouseClick(standard.buttons[1]);
-            compare(standard.checkedButtons.length, 2);
-            compare(connected.checkedButtons.length, 0);
-            mouseClick(connected.buttons[0]);
-            mouseClick(connected.buttons[1]);
-            compare(connected.checkedButtons.length, 1);
-            verify(connected.buttons[1].checked);
+            const standard = control("standardButtonGroup"), connected = control("connectedButtonGroup");
+            const a = control("standard-group-0"), b = control("standard-group-1");
+            const c = control("connected-group-0"), d = control("connected-group-1");
+            tryVerify(() => b.x > a.x && d.x > c.x);
+            compare(d.x - c.width, M.ButtonGroupDefaults.connectedSpaceBetween);
+            mouseMove(a, 12, 12);
+            tryCompare(a, "hovered", true);
+            verify(!findChild(a, "toggleButtonShadow").visible);
+            mouseClick(a);
+            mouseClick(b);
+            verify(a.checked && b.checked && c.checked && !d.checked);
+            mouseClick(d);
+            verify(!c.checked && d.checked);
             control("group-selectionRequired").click();
-            verify(!standard.selectionRequired && connected.selectionRequired);
+            mouseClick(d);
+            verify(d.checked);
             control("group-selection-single").click();
-            compare(standard.checkedButtons.length, 1);
+            verify(a.checked && !b.checked);
             control("group-selection-multiple").click();
-            mouseClick(connected.buttons[0]);
-            compare(connected.checkedButtons.length, 2);
-            compare(standard.checkedButtons.length, 1);
+            mouseClick(c);
+            verify(c.checked && d.checked);
             control("group-selection-default").click();
-            compare(standard.selectionMode, "independent");
-            compare(connected.selectionMode, "single");
-
+            verify(!c.checked && d.checked);
             scene.width = 900;
             control("group-size-extraLarge").click();
             control("group-shape-square").click();
+            const top = control("standardGroupViewport"), bottom = control("connectedGroupViewport");
             tryVerify(() => top.contentWidth > top.width && bottom.contentWidth > bottom.width);
-            for (const group of [standard, connected]) {
-                const area = group.connected ? bottom : top;
-                const [day, focus, favorite] = group.buttons;
-                compare(day.size, "extraLarge");
-                compare(focus.shape, "square");
-                day.forceActiveFocus(Qt.TabFocusReason);
-                keyClick(Qt.Key_Right);
-                keyClick(Qt.Key_Right);
-                tryVerify(() => favorite.activeFocus && favorite.mapToItem(area, favorite.width, 0).x < area.width);
-                if (group === standard)
-                    compare(bottom.contentX, 0);
-            }
+            compare(a.buttonSize, 136);
+            compare(a.shapes.shape, 28);
+            const last = control("standard-group-2");
+            last.forceActiveFocus(Qt.TabFocusReason);
+            tryVerify(() => last.mapToItem(top, last.width, 0).x < top.width);
+            compare(bottom.contentX, 0);
             control("group-mirrored").click();
-            for (const group of [standard, connected]) {
-                const area = group.connected ? bottom : top;
-                const favorite = group.buttons[2];
-                favorite.forceActiveFocus(Qt.TabFocusReason);
-                tryVerify(() => favorite.mapToItem(area, 0, 0).x > 0 && favorite.x < group.buttons[0].x);
-            }
+            tryVerify(() => a.x > b.x && c.x > d.x);
             control("group-enabled").click();
-            verify(!standard.enabled && !connected.enabled);
+            verify(!standard.enabled && !connected.enabled && !a.enabled && !c.enabled);
         }
     }
 }

@@ -2,7 +2,9 @@
 
 [概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/BottomAppBarDefaults) · [源码](../../src/components/BottomAppBarDefaults/BottomAppBarDefaults.qml) · [组件总览](../components.md)
 
-用于 [FlexibleBottomAppBar](FlexibleBottomAppBar.md)，采用 Compose Material 3 1.5.0。QML 值属性必须小写开头，因此 Compose 的大写值属性在此采用 lowerCamelCase；不另设别名。未实现旧版 BottomAppBar 的尺寸与布局工厂。
+![宿主示例：停靠工具栏的两种排列](../screenshots/Toolbars/Docked.png)
+
+用于 [FlexibleBottomAppBar](FlexibleBottomAppBar.md)，采用 Compose Material 3 1.5.0。QML 值属性必须小写开头，因此 Compose 的大写值属性在此采用 lowerCamelCase；不另设别名。
 
 | 属性 | 默认值 |
 | --- | --- |
@@ -20,6 +22,7 @@ ExitAlwaysScrollBehavior 为 Compose exitAlwaysScrollBehavior 工厂的 QML 内�
 ```qml
 import QtQuick
 import MD3E.Components as M
+import MD3E.Icons
 
 Item {
     width: 400; height: 480
@@ -28,8 +31,16 @@ Item {
         width: parent.width
         anchors.bottom: parent.bottom
         scrollBehavior: M.BottomAppBarDefaults.ExitAlwaysScrollBehavior { flickable: list }
-        M.IconButton { text: "添加"; iconName: "add"; variant: "standard" }
-        M.IconButton { text: "分享"; iconName: "share"; variant: "standard" }
+        M.IconButton {
+            Accessible.name: "添加"
+            onClick: () => {}
+            MaterialSymbol { text: "add" }
+        }
+        M.IconButton {
+            Accessible.name: "分享"
+            onClick: () => {}
+            MaterialSymbol { text: "share" }
+        }
     }
 }
 ```
