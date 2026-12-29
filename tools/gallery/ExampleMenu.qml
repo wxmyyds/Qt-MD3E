@@ -10,6 +10,8 @@ M.DropdownMenuPopup {
     required property string mode
     required property bool vibrant
     signal picked(string label)
+    // Once opened, even a closed menu may own selection or scroll state.
+    property bool openedOnce: false
     property var selection: []
     property Item activeChild: null
     readonly property var groups: {
@@ -24,7 +26,10 @@ M.DropdownMenuPopup {
     popupPositionProvider: M.MenuDefaults.rememberDropdownMenuPopupPositionProvider(
         M.MenuAnchorPosition.Below, Qt.point(0, 0))
     onEntriesChanged: selection = entries.map(entry => !!entry.selected)
-    onExpandedChanged: if (!expanded) activeChild = null
+    onExpandedChanged: {
+        if (expanded) openedOnce = true;
+        else activeChild = null;
+    }
 
     function choose(position, label, checked) {
         if (mode === "multiple") selection = selection.map((value, i) => i === position ? checked : value);

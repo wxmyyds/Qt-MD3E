@@ -150,6 +150,43 @@ Item {
             gallery.currentId = "Button";
         }
 
+        function test_idlePreviewRelease() {
+            for (const [page, name] of [["AppBar", "appBarFlickable"], ["Dialog", "openDialog"],
+                    ["FloatingActionButtonMenu", "fabMenuToggle"], ["Slider", "galleryStandardSlider"],
+                    ["SplitButton", "currentSplitButton"], ["Tooltip", "richTooltipAnchor"]]) {
+                gallery.currentId = page;
+                verify(control(name).visible);
+                verify(waitForPolish(gallery.Window.window));
+                gallery.currentId = "Button";
+                tryVerify(() => !findChild(gallery, name), 5000, page);
+            }
+        }
+
+        function test_sliderAndAppBarLifetime() {
+            gallery.currentId = "Slider";
+            const slider = control("galleryStandardSlider");
+            const label = control("sliderVolumeLabel");
+            verify(waitForRendering(label));
+            const initial = grabImage(label);
+            slider.state.value = 35;
+            tryVerify(() => !initial.equals(grabImage(label)));
+            const edited = grabImage(label);
+            gallery.currentId = "AppBar";
+            const directory = control("appBarFlickable");
+            tryVerify(() => directory.contentHeight > directory.height + 80);
+            directory.contentY = 80;
+            gallery.currentId = "Divider";
+            verify(control("horizontalDivider").visible);
+            gallery.currentId = "Slider";
+            tryVerify(() => !findChild(gallery, "horizontalDivider"));
+            compare(control("galleryStandardSlider"), slider);
+            compare(slider.state.value, 35);
+            tryVerify(() => edited.equals(grabImage(label)));
+            gallery.currentId = "AppBar";
+            compare(control("appBarFlickable"), directory);
+            compare(directory.contentY, 80);
+        }
+
         function test_railScrollLifetime() {
             gallery.currentId = "NavigationRail";
             verify(control("currentNavigationRail").visible);

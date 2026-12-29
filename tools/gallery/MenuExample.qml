@@ -9,6 +9,7 @@ ColumnLayout {
     id: root
     required property QtObject settings
     property bool open: false
+    function canRelease() { return !menu.openedOnce; }
     spacing: 16
     onVisibleChanged: if (!visible) open = false
     Flow {
