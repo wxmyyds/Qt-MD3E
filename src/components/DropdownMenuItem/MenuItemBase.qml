@@ -154,9 +154,9 @@ FocusScope {
             if (!event.isAutoRepeat) input.click();
         }
 
-        Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: root._available && input.hovered }
-        Binding { target: root.interactionSource; when: !!target; property: "focused"; value: root._available && input.visualFocus }
-        Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: root._available && input.down }
+        Binding { target: root.interactionSource; property: "hovered"; value: root._available && input.hovered }
+        Binding { target: root.interactionSource; property: "focused"; value: root._available && input.visualFocus }
+        Binding { target: root.interactionSource; property: "pressed"; value: root._available && input.down }
 
         background: Rectangle {
             id: surface

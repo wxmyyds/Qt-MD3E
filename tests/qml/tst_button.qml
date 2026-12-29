@@ -22,6 +22,15 @@ Rectangle {
         }
     }
     Component {
+        id: sourceFactory
+        QtObject {
+            property bool original: false
+            property bool hovered: original
+            property bool pressed: original
+            property bool focused: original
+        }
+    }
+    Component {
         id: elevatedFactory
         M.ElevatedButton { x: 16; y: 16; onClick: () => {}; Text { text: "Elevated" } }
     }
@@ -205,6 +214,37 @@ Rectangle {
             tryVerify(() => findChild(action, "buttonSurfaceFocus").visible);
             keyClick(Qt.Key_Return);
             compare(action.clicks, 2);
+        }
+
+        function test_interactionSourceLifetime() {
+            mouseMove(host, host.width - 2, host.height - 2);
+            const button = createTemporaryObject(filledFactory, host);
+            const first = createTemporaryObject(sourceFactory, host);
+            const second = createTemporaryObject(sourceFactory, host);
+            wait(220);
+            const normal = grabImage(host);
+            mouseMove(button);
+            tryCompare(button, "hovered", true);
+            button.interactionSource = first;
+            verify(first.hovered && !first.pressed && !first.focused);
+            mousePress(button);
+            verify(first.pressed);
+            button.interactionSource = second;
+            verify(!first.hovered && !first.pressed);
+            verify(second.hovered && second.pressed);
+            mouseRelease(button);
+            verify(!second.pressed);
+            mouseMove(host, host.width - 2, host.height - 2);
+            host.forceActiveFocus();
+            keyClick(Qt.Key_Tab);
+            tryVerify(() => second.focused && !second.hovered);
+            button.interactionSource = null;
+            verify(!second.focused);
+            first.original = second.original = true;
+            verify(first.focused && first.pressed && first.hovered);
+            verify(second.focused && second.pressed && second.hovered);
+            host.forceActiveFocus();
+            tryVerify(() => normal.equals(grabImage(host)));
         }
 
         function test_lazyEffects_data() { return [{ tag: "light" }, { tag: "dark" }]; }

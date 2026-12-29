@@ -37,7 +37,7 @@ Item {
         onHoveredChanged: if (hovered) visited = true
     }
     onVisibleChanged: if (!visible) hover.visited = false
-    Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: hover.hovered }
+    Binding { target: root.interactionSource; property: "hovered"; value: hover.hovered }
 
     function _corner(key) {
         const shape = hover.visited && !hover.hovered ? shapes.inactiveShape : shapes.shape;

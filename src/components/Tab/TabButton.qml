@@ -174,7 +174,7 @@ FocusScope {
         antialiasing: true
         Accessible.ignored: true
     }
-    Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: input.hovered && root.enabled }
-    Binding { target: root.interactionSource; when: !!target; property: "focused"; value: input.visualFocus && root.enabled }
-    Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: input.down && root.enabled }
+    Binding { target: root.interactionSource; property: "hovered"; value: input.hovered && root.enabled }
+    Binding { target: root.interactionSource; property: "focused"; value: input.visualFocus && root.enabled }
+    Binding { target: root.interactionSource; property: "pressed"; value: input.down && root.enabled }
 }
