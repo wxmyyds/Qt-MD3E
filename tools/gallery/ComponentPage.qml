@@ -464,11 +464,15 @@ ScrollView {
             font.pixelSize: Typography.headlineSmall.pixelSize
         }
 
-        ColumnLayout {
-            visible: root.pageId === "tokens"
+        Loader {
+            active: root.pageId === "tokens"
+            visible: active
             width: parent.width
-            spacing: 16
+            sourceComponent: TokenPalette {}
+        }
 
+        component TokenPalette: ColumnLayout {
+            spacing: 16
 
             // 实时调色板语义角色。
             Flow {
