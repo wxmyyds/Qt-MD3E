@@ -21,6 +21,17 @@ QColor baseColor(const palette::Role &role, bool dark)
     return QColor(QString::fromLatin1(dark ? role.dark : role.light));
 }
 
+const QStringList &rolePropertyNames()
+{
+    static const QStringList names = [] {
+        QStringList result;
+        for (const auto &role : palette::roles)
+            result.append(QString::fromLatin1(role.name));
+        return result;
+    }();
+    return names;
+}
+
 }
 
 ColorPalette::ColorPalette(QObject *parent) : QObject(parent)
@@ -40,32 +51,26 @@ ColorPalette *ColorPalette::create(QQmlEngine *, QJSEngine *)
     return instance();
 }
 
-QStringList ColorPalette::roleNamesList()
-{
-    static const QStringList names = [] {
-        QStringList result;
-        for (const auto &role : palette::roles)
-            result.append(QString::fromLatin1(role.name));
-        return result;
-    }();
-    return names;
-}
+QStringList ColorPalette::roleNamesList() { return rolePropertyNames(); }
 
 QStringList ColorPalette::roleNames() const { return roleNamesList(); }
 
 QColor ColorPalette::valueAt(int index) const
 {
-    return m_overrides.value(roleNamesList().at(index), m_values.at(index));
+    const QColor &base = m_values.at(index);
+    if (m_overrides.isEmpty())
+        return base;
+    return m_overrides.value(rolePropertyNames().at(index), base);
 }
 
 bool ColorPalette::hasRole(const QString &role) const
 {
-    return roleNamesList().contains(role);
+    return rolePropertyNames().contains(role);
 }
 
 QColor ColorPalette::color(const QString &role) const
 {
-    const auto index = roleNamesList().indexOf(role);
+    const auto index = rolePropertyNames().indexOf(role);
     if (index < 0)
         return {};
     if (auto *engine = qmlEngine(this)) {
@@ -77,7 +82,7 @@ QColor ColorPalette::color(const QString &role) const
 
 QColor ColorPalette::defaultColor(const QString &role, bool dark) const
 {
-    const auto index = roleNamesList().indexOf(role);
+    const auto index = rolePropertyNames().indexOf(role);
     return index < 0 ? QColor() : baseColor(palette::roles[index], dark);
 }
 
@@ -197,7 +202,7 @@ void ColorPalette::publishBase(Base base, bool dark, bool resetOverrides, QObjec
 QVariantMap ColorPalette::roles() const
 {
     QVariantMap result;
-    const QStringList names = roleNamesList();
+    const auto &names = rolePropertyNames();
     for (int i = 0; i < names.size(); ++i)
         result.insert(names.at(i), colorString(valueAt(i)));
     return result;
