@@ -44,7 +44,8 @@ Item {
             const gap = segmented ? M.ListItemDefaults.segmentedGap : 0;
             const inner = segmented ? Appearance.list.innerRadius : 0;
             function sample(image, item) {
-                const p = item.mapToItem(gallery, item.width - 10, item.height / 2);
+                // Sample the top padding, clear of text and icons even without the symbol font.
+                const p = item.mapToItem(gallery, item.width / 2, item.contentPadding.top / 2);
                 return image.pixel(Math.round(p.x), Math.round(p.y));
             }
             mouseMove(gallery, 1, 1);

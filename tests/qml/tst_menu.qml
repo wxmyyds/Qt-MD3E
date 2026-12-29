@@ -321,9 +321,11 @@ Item {
             const label = findChild(item, "menuItemText").item;
             const width = popup.width;
             compare(popup.x + popup.width, h.x + h.width);
-            label.text = "保存当前工作区的全部内容，同步到所有设备并生成备份，然后退出此应用程序";
+            // Use glyphs in the bundled font so wrapping does not depend on system CJK fonts.
+            label.text = "Save all changes to this workspace, create a backup and synchronize documents across devices before closing the application";
             tryCompare(popup, "width", 280);
-            tryVerify(() => label.lineCount > 1 && item.height > 48);
+            tryVerify(() => label.lineCount > 1 && label.height > 48);
+            tryVerify(() => item.height >= label.height);
             verify(!label.truncated && label.width > 0);
             compare(popup.x + popup.width, h.x + h.width);
             item.visible = false;
