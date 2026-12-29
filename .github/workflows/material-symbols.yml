@@ -1,0 +1,159 @@
+name: Material Symbols Pre-release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  UPSTREAM: https://chromium.googlesource.com/external/github.com/google/material-design-icons.git
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install font compiler and shaping tools
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r /dev/stdin <<'REQUIREMENTS'
+          fonttools==4.69.1 --hash=sha256:b5d90b9fac1989a85661c3e4b2a9d482f98b62b7fdc817178f117a26e7329118
+          brotli==1.2.1 --hash=sha256:4b9dd0173ca5e01d1eb307d3c184fe8c09bdc168ede560889b1018d216d38c61
+          uharfbuzz==0.57.0 --hash=sha256:72b5251e81fbde5e398ecd5d618c521be8cfde42f281d569e47ab9c9a5e669fe
+          REQUIREMENTS
+
+      - name: Fetch full variable fonts and icon maps from one upstream revision
+        id: source
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          commit=$(git ls-remote --exit-code "$UPSTREAM" HEAD | cut -f1)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "Building from $UPSTREAM/+/$commit"
+          mkdir inputs dist
+          fetch() {
+            curl --fail --silent --show-error --retry 4 --max-time 180 \
+              "$UPSTREAM/+/$commit/$1?format=TEXT" | base64 --decode > "$2"
+            test -s "$2"
+          }
+          fetch LICENSE dist/LICENSE.txt
+          for style in Outlined Rounded Sharp; do
+            stem="variablefont/MaterialSymbols${style}%5BFILL,GRAD,opsz,wght%5D"
+            fetch "$stem.woff2" "inputs/$style.woff2"
+            fetch "$stem.codepoints" "inputs/$style.codepoints"
+          done
+
+      - name: Rebuild complete TrueType fonts and verify variations and ligatures
+        working-directory: ${{ runner.temp }}
+        env:
+          COMMIT: ${{ steps.source.outputs.commit }}
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+
+          import uharfbuzz as hb
+          from fontTools.pens.recordingPen import RecordingPen
+          from fontTools.ttLib import TTFont
+
+          def shape(font, text):
+              buf = hb.Buffer()
+              buf.add_str(text)
+              buf.guess_segment_properties()
+              hb.shape(font, buf)
+              glyphs = buf.glyph_infos
+              if len(glyphs) != 1 or not glyphs[0].codepoint:
+                  raise ValueError(f"Expected one non-missing glyph for {text!r}")
+              return glyphs[0].codepoint
+
+          def verify_icons(path, icons):
+              font = hb.Font(hb.Face(path.read_bytes()))
+              for fill in (0, 0.5, 1):
+                  font.set_variations({"FILL": fill})
+                  for name, code in icons:
+                      gid = shape(font, name)
+                      bounds = font.get_glyph_extents(gid)
+                      if gid != shape(font, chr(int(code, 16))) or not bounds or not bounds.width or not bounds.height:
+                          raise ValueError(f"{path}: invalid {name} (U+{code}) at FILL={fill}")
+
+              # Some symbols intentionally do not change with FILL. Sample known morphs.
+              for name in ("favorite", "home", "star", "bookmark"):
+                  outlines = set()
+                  for frame in range(17):
+                      font.set_variations({"FILL": frame / 16})
+                      pen = RecordingPen()
+                      font.draw_glyph_with_pen(shape(font, name), pen)
+                      outlines.add(tuple(pen.value))
+                  if len(outlines) != 17:
+                      raise ValueError(f"{path}: FILL interpolation failed for {name}")
+
+          for style in ("Outlined", "Rounded", "Sharp"):
+              source = TTFont(f"inputs/{style}.woff2", recalcBBoxes=False, recalcTimestamp=False)
+              path = Path(f"dist/MaterialSymbols{style}-Variable.ttf")
+              # Reconstruct the entire sfnt, including transformed glyf/loca tables.
+              # Preserve Google's family names for system and application font lookup.
+              source.flavor = source.flavorData = None
+              names = source["name"]
+              notice = f"Rebuilt as variable TrueType by Qt-MD3E from google/material-design-icons {os.environ['COMMIT']}."
+              names.setName(f"{names.getDebugName(10) or ''} {notice}".strip(), 10, 3, 1, 0x409)
+              source.save(path)
+
+              font = TTFont(path, checkChecksums=2)
+              if font["name"].getBestFamilyName() != f"Material Symbols {style}":
+                  raise ValueError(f"{path}: unexpected font family")
+              if font.keys() != source.keys() or font.getGlyphOrder() != source.getGlyphOrder():
+                  raise ValueError(f"{path}: changed tables or glyph order")
+              # Only the modification notice and sfnt checksum may change.
+              for tag in source.reader.keys():
+                  if tag not in ("name", "head") and source.reader[tag] != font.reader[tag]:
+                      raise ValueError(f"{path}: changed {tag} data")
+              axes = {a.axisTag: (a.minValue, a.maxValue) for a in font["fvar"].axes}
+              for tag, low, high in (("FILL", 0, 1), ("GRAD", -50, 200), ("opsz", 20, 48), ("wght", 100, 700)):
+                  if tag not in axes or axes[tag][0] > low or axes[tag][1] < high:
+                      raise ValueError(f"{path}: missing or truncated {tag} axis")
+              icons = [line.split() for line in Path(f"inputs/{style}.codepoints").read_text().splitlines()]
+              if not icons:
+                  raise ValueError(f"{path}: empty icon map")
+              verify_icons(path, icons)
+              print(f"{path}: {len(icons)} names, {len(font.getGlyphOrder())} glyphs, {axes}")
+
+      - name: Checksum the release files
+        working-directory: ${{ runner.temp }}/dist
+        run: sha256sum *.ttf LICENSE.txt > SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: material-symbols
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: material-symbols
+
+      - name: Publish full variable fonts as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        shell: bash
+        run: |
+          sha256sum --check --strict SHA256SUMS
+          tag="material-symbols-${COMMIT:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" MaterialSymbols{Outlined,Rounded,Sharp}-Variable.ttf LICENSE.txt SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Material Symbols · ${COMMIT:0:12}" \
+            --notes "Full variable TrueType fonts rebuilt from [Google Material Symbols]($UPSTREAM/+/$COMMIT/variablefont/). No subsetting. Axes: FILL, GRAD, opsz, wght. Install system-wide or register with your application; Qt-MD3E does not bundle these fonts. See LICENSE.txt for redistribution."
