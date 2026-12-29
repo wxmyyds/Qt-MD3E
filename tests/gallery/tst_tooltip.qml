@@ -43,8 +43,12 @@ Item {
                 compare(tip.title, null);
                 compare(!!tip.action, count > 0);
                 if (count > 0) {
-                    compare(control("tooltipClose").visible, count === 2);
-                    mouseClick(control("tooltipLearn"));
+                    const learn = control("tooltipLearn"), close = control("tooltipClose");
+                    compare(close.visible, count === 2);
+                    // The second action becomes visible before Row positions it.
+                    verify(waitForPolish(learn.parent));
+                    if (close.visible) verify(close.x >= learn.x + learn.width);
+                    mouseClick(learn);
                     compare(control("tooltipActionStatus").text, "了解更多");
                 } else {
                     keyClick(Qt.Key_Escape);
