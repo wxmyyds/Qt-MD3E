@@ -57,7 +57,7 @@ cmake --build build-gallery --target Qt-MD3E-Gallery
 ./build-gallery/bin/Qt-MD3E-Gallery
 ```
 
-页面设置保存在 `ComponentPage`。右侧属性区只创建当前页面的操作项，切换页面时销毁上一组控件，切回时从设置恢复；主题控制区不随页面切换销毁。
+页面设置保存在 `ComponentPage`。外部示例首次访问时同步加载；保留有本地状态的示例，切换页面不会丢失编辑内容或选择。Snackbar 离开页面时仍释放消息队列。右侧属性区只创建当前页面的操作项，切换页面时销毁上一组控件，切回时从设置恢复；主题控制区不随页面切换销毁。
 
 ## 增删组件与示例
 

@@ -31,6 +31,12 @@ Item {
             return false;
         }
 
+        function initTestCase() {
+            verify(control("currentButton").visible);
+            for (const name of ["IconButtonExample", "CardExample", "currentNavigationRail"])
+                verify(!findChild(gallery, name), name + " created before first visit");
+        }
+
         function test_pageNames() {
             const heading = control("pageHeading"), label = control("inspectorPageLabel");
             for (const page of gallery.pages) {
@@ -118,6 +124,21 @@ Item {
                 verify(!b.activeFocus && !b.pressed);
                 compare(example.clicks, before);
             }
+        }
+
+        function test_previewLifetime() {
+            gallery.currentId = "Button";
+            const example = control("ButtonExample");
+            const button = control("currentButton");
+            button.click();
+            const clicks = example.clicks;
+            gallery.currentId = "IconButton";
+            tryVerify(() => control("currentIconButton").visible);
+            verify(!button.visible);
+            gallery.currentId = "Button";
+            compare(control("ButtonExample"), example);
+            compare(example.clicks, clicks);
+            verify(button.visible);
         }
 
         function test_invalidSeedAndReset() {
