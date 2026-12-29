@@ -58,7 +58,13 @@ Item {
 
     property var _styledItems: []
 
+    function _pruneStyledItems() {
+        _styledItems = _styledItems.filter(item => Qt.isQtObject(item));
+    }
+
     function _styleChildren() {
+        if (_styledItems.length > holder.children.length)
+            Qt.callLater(_pruneStyledItems);
         for (let i = 0; i < holder.children.length; ++i) {
             const child = holder.children[i];
             if (!child || child instanceof Repeater || _styledItems.includes(child)) continue;

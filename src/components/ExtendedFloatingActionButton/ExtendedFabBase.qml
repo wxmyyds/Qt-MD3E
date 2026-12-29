@@ -82,8 +82,7 @@ FocusScope {
     }
 
     function _styleItem(child) {
-        if (!child || child instanceof Repeater || _styledItems.includes(child)) return;
-        _styledItems.push(child);
+        if (!child || child instanceof Repeater) return;
         child.Accessible.ignored = true;
         if (child instanceof MaterialSymbol) {
             if (Qt.colorEqual(child.color, "#000000"))
@@ -102,9 +101,19 @@ FocusScope {
         }
     }
 
+    function _pruneStyledItems() {
+        _styledItems = _styledItems.filter(item => Qt.isQtObject(item));
+    }
+
     function _styleChildren() {
-        for (let i = 0; i < customRow.children.length; ++i)
-            _styleItem(customRow.children[i]);
+        if (_styledItems.length > customRow.children.length)
+            Qt.callLater(_pruneStyledItems);
+        for (let i = 0; i < customRow.children.length; ++i) {
+            const child = customRow.children[i];
+            if (!child || child instanceof Repeater || _styledItems.includes(child)) continue;
+            _styledItems.push(child);
+            _styleItem(child);
+        }
     }
 
     T.AbstractButton {

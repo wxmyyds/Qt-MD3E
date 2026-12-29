@@ -63,10 +63,8 @@ Item {
     visible: _alpha > 0.005
     LayoutMirroring.childrenInherit: true
 
-    property var _styledItems: []
     function _styleItem(child) {
-        if (!child || _styledItems.includes(child)) return;
-        _styledItems.push(child);
+        if (!child) return;
         child.Accessible.ignored = true;
         if (child instanceof MaterialSymbol) {
             if (Qt.colorEqual(child.color, "#000000"))

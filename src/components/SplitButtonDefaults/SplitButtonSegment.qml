@@ -80,7 +80,13 @@ FocusScope {
         return "";
     }
 
+    function _pruneStyledItems() {
+        _styledItems = _styledItems.filter(item => Qt.isQtObject(item));
+    }
+
     function _styleChildren() {
+        if (_styledItems.length > row.children.length)
+            Qt.callLater(_pruneStyledItems);
         for (let i = 0; i < row.children.length; ++i) {
             const child = row.children[i];
             if (!child || child instanceof Repeater || _styledItems.includes(child)) continue;
