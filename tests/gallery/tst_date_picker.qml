@@ -49,6 +49,64 @@ Item {
             tryCompare(panel, "opened", false);
         }
 
+        function test_compactModal_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_compactModal(data) {
+            Theme.setThemeMode(data.tag);
+            scene.Window.window.height = 480;
+            choose("modal");
+            const picker = openModal();
+            picker.state.displayedMonthMillis = Date.UTC(2026, 2, 1);
+            const viewport = overlay("dateDialogViewport"), confirm = overlay("dateConfirm");
+            const last = overlay("day-31");
+            tryVerify(() => viewport.interactive && viewport.height > 0);
+            const y = confirm.mapToItem(scene, 0, 0).y;
+            verify(y + confirm.height <= scene.Window.window.height);
+            mouseWheel(viewport, viewport.width / 2, viewport.height / 2, 0, -720);
+            tryVerify(() => !viewport.moving && last.mapToItem(viewport, 0, last.height).y <= viewport.height);
+            compare(confirm.mapToItem(scene, 0, 0).y, y);
+            mouseClick(last);
+            compare(picker.state.selectedDateMillis, Date.UTC(2026, 2, 31));
+            last.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Home);
+            verify(overlay("day-1").activeFocus);
+            keyClick(Qt.Key_End);
+            verify(last.activeFocus && last.mapToItem(viewport, 0, last.height).y <= viewport.height);
+            mouseClick(overlay("dateCancel"));
+            choose("docked");
+        }
+
+        function test_invalidSubmission_data() {
+            return [{ tag: "light", range: false }, { tag: "dark", range: true }];
+        }
+        function test_invalidSubmission(data) {
+            Theme.setThemeMode(data.tag);
+            choose("input");
+            if (get("date-range").checked !== data.range) choose("range");
+            const original = get("dateResult").text;
+            const picker = openModal();
+            function typeDate(field, text) {
+                const editor = get("fieldEditor", field);
+                editor.forceActiveFocus(Qt.TabFocusReason);
+                editor.selectAll();
+                for (const ch of text) keyClick(ch);
+            }
+            if (data.range) typeDate(overlay("dateStartField"), "2023-02-01");
+            const field = overlay(data.range ? "dateEndField" : "dateStartField");
+            typeDate(field, "2023-02-29");
+            verify(field.isError);
+            compare(data.range ? picker.state.selectedEndDateMillis : picker.state.selectedDateMillis, null);
+            const confirm = overlay("dateConfirm");
+            verify(!confirm.enabled);
+            mouseClick(confirm);
+            verify(get("datePickerDialog").opened);
+            compare(get("dateResult").text, original);
+            typeDate(field, "2023-02-28");
+            verify(!field.isError && confirm.enabled);
+            mouseClick(overlay("dateCancel"));
+            if (data.range) choose("range");
+            choose("docked");
+        }
+
         function test_panelCorners_data() {
             return [{ tag: "light" }, { tag: "dark" }];
         }

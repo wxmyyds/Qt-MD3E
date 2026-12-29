@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import MD3E.Components as M
+import MD3E.Theme
 import QtMD3E.Gallery
 
 Item {
@@ -15,6 +16,40 @@ Item {
             verify(result !== null, name);
             return result;
         }
+        function test_dragAndWheelFocus_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_dragAndWheelFocus(data) {
+            Theme.setThemeMode(data.tag);
+            const strip = control("carouselPreview").item;
+            const state = strip.state;
+            state.scrollToItem(21);
+            const first = control("carouselItem-21");
+            const step = Math.floor(first.width * 0.08);
+            mousePress(strip, 11 * step, 100, Qt.LeftButton);
+            for (let i = 10; i > 0; --i)
+                mouseMove(strip, i * step, 100, 12, Qt.LeftButton);
+            mouseRelease(strip, step, 100, Qt.LeftButton, Qt.NoModifier, 180);
+            tryCompare(state, "isScrollInProgress", false);
+            compare(state.currentItem, 22);
+            const golden = control("carouselItem-22");
+            compare(golden.Accessible.name, "金色峡湾");
+            verify(!first.activeFocus && golden.activeFocus);
+            verify(!findChild(golden, "cardFocusRing").visible);
+            mouseWheel(strip, 120, 100, 0, -120, Qt.NoButton);
+            tryCompare(state, "isScrollInProgress", false);
+            compare(state.currentItem, 23);
+            verify(!findChild(control("carouselItem-23"), "cardFocusRing").visible);
+            keyClick(Qt.Key_Left);
+            tryCompare(state, "isScrollInProgress", false);
+            const ring = findChild(golden, "cardFocusRing");
+            verify(golden.activeFocus && ring.visible);
+            compare(ring.x, Appearance.card.focusOffset);
+            compare(ring.y, Appearance.card.focusOffset);
+            compare(ring.width, golden.width - 2 * Appearance.card.focusOffset);
+            compare(ring.height, golden.height - 2 * Appearance.card.focusOffset);
+            state.scrollToItem(0);
+            Theme.reset();
+        }
+
         function test_preview() {
             verify(gallery.pages.some(page => page.id === "Carousel"));
             const preview = control("carouselPreview");
@@ -38,6 +73,14 @@ Item {
             mouseRelease(strip, 292, 92, Qt.LeftButton, Qt.NoModifier, 170);
             tryCompare(state, "isScrollInProgress", false);
             compare(status.text, "尚未选择");
+            state.scrollToItem(0);
+            const first = control("carouselItem-0"), second = control("carouselItem-1");
+            first.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Right);
+            tryVerify(() => !state.isScrollInProgress && state.currentItem === 1);
+            verify(!first.visible && !first.activeFocus && second.activeFocus);
+            keyClick(Qt.Key_Return);
+            compare(status.text, "已打开 · 松林晨雾");
             state.scrollToItem(0);
             mouseClick(control("carouselItem-0"));
             compare(status.text, "已打开 · 落日海湾");

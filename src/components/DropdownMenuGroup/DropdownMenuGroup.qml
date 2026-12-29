@@ -56,7 +56,8 @@ Item {
         // A single scrolling group keeps its surface and shadow outside the clip.
         readonly property bool fixedSurface: !!root._viewport?.interactive && root.height === root._viewport.contentHeight
         parent: fixedSurface ? root._viewport.parent : root
-        z: fixedSurface ? -1 : 0
+        // Reparenting can append the surface after the content column.
+        z: -1
         anchors.fill: parent
         baseColor: root.containerColor
         tonalElevation: root.tonalElevation

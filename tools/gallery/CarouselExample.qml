@@ -233,6 +233,7 @@ ColumnLayout {
         M.Card {
             objectName: "carouselItem-" + art.sceneIndex
             anchors.fill: parent
+            clip: art.clip
             shape: art.corner
             Accessible.name: art.scene.text
             colors: M.CardColors {

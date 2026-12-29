@@ -127,10 +127,12 @@ FocusScope {
     property bool _ready: false
     property bool _gesturing: false
     property int _requested: -1
+    property int _navigationReason: Qt.OtherFocusReason
 
     implicitWidth: Math.max(200, (_preferredWidth > 0 ? _preferredWidth : Appearance.carousel.preferredItemWidth) + _padStart + _padEnd)
     implicitHeight: Appearance.carousel.itemHeight + _padTop + _padBottom
-    focusPolicy: Qt.StrongFocus
+    // Pointer presses focus the delegate itself, not the tab entry point.
+    focusPolicy: Qt.TabFocus
     Accessible.role: Accessible.List
     clip: true
     LayoutMirroring.childrenInherit: true
@@ -176,7 +178,6 @@ FocusScope {
     }
     function _itemAt(stop) {
         const a = _layout;
-        if (a.last === 0) return 0;
         if (_requested >= 0 && _requested < _count && _stopForItem(_requested) === stop) return _requested;
         if (stop <= 0) return 0;
         return stop > a.run + a.center || stop === a.last ? stop + _count - 1 - a.last : stop;
@@ -205,6 +206,25 @@ FocusScope {
         state._currentItem = _count ? _itemAt(stop) : 0;
         state._offsetFraction = _page - stop;
         state._scrolling = _gesturing || snap.running || wheelEnd.running;
+        if (!state._scrolling) {
+            const reason = _navigationReason;
+            _navigationReason = Qt.OtherFocusReason;
+            _focusCurrentItem(reason);
+        }
+    }
+    function _focusCurrentItem(reason) {
+        if (!activeFocus || Window.window?.activeFocusItem !== root) return;
+        const slot = delegates.itemAt(state.currentItem - stage.windowStart);
+        if (!slot?.enabled) return;
+        // A delegate may contain a nested control, or no tab stop at all.
+        // Never follow the focus chain out of the requested item.
+        const target = slot.nextItemInFocusChain(true);
+        for (let item = target; item; item = item.parent) {
+            if (item === slot) {
+                target.forceActiveFocus(reason);
+                return;
+            }
+        }
     }
     function _setOffset(value) {
         const bounded = _clamp(value);
@@ -250,6 +270,7 @@ FocusScope {
         if (!_ready || !state) return;
         _positionAt(state.currentItem);
     }
+    onActiveFocusChanged: if (_ready && state && !state.isScrollInProgress) _focusCurrentItem(Qt.TabFocusReason)
     on_PageChanged: if (_gesturing) _syncState()
     on_LayoutChanged: _reset()
     on_RtlChanged: _reset()
@@ -298,6 +319,7 @@ FocusScope {
         const pixels = horizontal ? event.pixelDelta.x : event.pixelDelta.y;
         const angle = horizontal ? event.angleDelta.x : event.angleDelta.y;
         event.accepted = !!(pixels || angle);
+        if (event.accepted) _navigationReason = Qt.MouseFocusReason;
         if (pixels) {
             _interrupt();
             _requested = -1;
@@ -318,16 +340,26 @@ FocusScope {
     }
 
     Keys.onPressed: event => {
-        if (!root._interactive) return;
+        if (!root.visible || !root.userScrollEnabled || root._count < 2) return;
         const forward = event.key === (root._rtl ? Qt.Key_Left : Qt.Key_Right);
         const backward = event.key === (root._rtl ? Qt.Key_Right : Qt.Key_Left);
-        if (forward || backward) {
-            event.accepted = true;
-            root._advance(forward ? 1 : -1);
-        } else if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
-            event.accepted = true;
-            root.state.animateScrollToItem(event.key === Qt.Key_Home ? 0 : root._count - 1);
+        if (!forward && !backward && event.key !== Qt.Key_Home && event.key !== Qt.Key_End) return;
+        event.accepted = true;
+
+        // Keys navigate items, not physical stops. Release the old action while
+        // moving, even if it will remain visible as a preview at the new stop.
+        let from = snap.running && root._requested >= 0 ? root._requested : root.state.currentItem;
+        for (let i = 0; i < delegates.count; ++i) {
+            const slot = delegates.itemAt(i);
+            if (!slot.activeFocus) continue;
+            from = slot.itemIndex;
+            slot.focus = false;
+            break;
         }
+        const target = event.key === Qt.Key_Home ? 0 : event.key === Qt.Key_End ? root._count - 1
+            : from + (forward ? 1 : -1);
+        root._navigationReason = Qt.TabFocusReason;
+        root.state.animateScrollToItem(target);
     }
 
     Flickable {
@@ -351,6 +383,7 @@ FocusScope {
             snap.stop();
             wheelEnd.stop();
             root._requested = -1;
+            root._navigationReason = Qt.MouseFocusReason;
             root._gesturing = true;
             root._syncState();
         }
@@ -403,7 +436,11 @@ FocusScope {
                 onActiveChanged: {
                     if (active) {
                         interrupted = snap.running;
-                        if (interrupted) { root._interrupt(); root._syncState(); }
+                        if (interrupted) {
+                            root._navigationReason = Qt.MouseFocusReason;
+                            root._interrupt();
+                            root._syncState();
+                        }
                     } else if (interrupted && !root._gesturing && !root._free) {
                         root._settle(root._offsetAt(Math.round(root._page)));
                     }
@@ -442,8 +479,9 @@ FocusScope {
             onWindowSizeChanged: updateWindow()
             Component.onCompleted: updateWindow()
             Repeater {
+                id: delegates
                 model: windowItems
-                delegate: Item {
+                delegate: FocusScope {
                     id: slot
                     required property int itemIndex
                     readonly property var metrics: root._itemMetrics(itemIndex)
@@ -451,7 +489,9 @@ FocusScope {
                     width: metrics.visibleWidth
                     height: stage.height
                     x: root._rtl ? stage.width - metrics.x - width : metrics.x
-                    visible: x + width > 0 && x < stage.width && width > 0
+                    visible: height > 0 && Math.min(metrics.x + width, stage.width) > Math.max(metrics.x, 0)
+                    // Hiding a cached Qt Quick item alone does not release keyboard focus.
+                    enabled: visible
                     clip: true
                     Loader {
                         width: slot.fullWidth

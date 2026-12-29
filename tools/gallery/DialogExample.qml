@@ -13,6 +13,7 @@ ColumnLayout {
     required property color backdrop
     readonly property bool fullScreen: settings.variant === "fullScreen"
     readonly property bool dirty: draftReminders !== reminders
+    property bool alertOpen: false
     property bool reminders: false
     property bool draftReminders: false
     property string result: "尚未操作"
@@ -44,7 +45,7 @@ ColumnLayout {
                     example.draftReminders = example.reminders;
                     editor.open();
                 } else {
-                    alert.visibleInOverlay = true;
+                    example.alertOpen = true;
                 }
             }
             MaterialSymbol { text: example.fullScreen ? "edit_note" : "delete" }
@@ -53,8 +54,8 @@ ColumnLayout {
     }
 
     M.AlertDialog {
-        id: alert
         objectName: "alertDialog"
+        visibleInOverlay: example.alertOpen
         LayoutMirroring.enabled: example.settings.rtl
         icon: example.settings.withIcon ? iconSlot : null
         title: Text { objectName: "dialogTitle"; text: "清空活动通知？" }
@@ -64,7 +65,7 @@ ColumnLayout {
             enabled: example.settings.confirmEnabled
             onClick: () => {
                 example.result = "已确认";
-                alert.visibleInOverlay = false;
+                example.alertOpen = false;
             }
             Text { text: example.settings.longActions ? "Clear all activity notifications" : "清空" }
         }
@@ -73,7 +74,7 @@ ColumnLayout {
             property bool dismissOnBackPress: !example.settings.alert
             property bool dismissOnClickOutside: example.settings.dismissOnClickOutside && !example.settings.alert
         }
-        onDismissRequest: () => example.result = "已取消"
+        onDismissRequest: () => example.cancelAlert()
     }
     Component {
         id: iconSlot
@@ -102,14 +103,15 @@ ColumnLayout {
             }
         }
     }
+    function cancelAlert() {
+        result = "已取消";
+        alertOpen = false;
+    }
     Component {
         id: cancelSlot
         M.TextButton {
             objectName: "dialogCancel"
-            onClick: () => {
-                example.result = "已取消";
-                alert.visibleInOverlay = false;
-            }
+            onClick: () => example.cancelAlert()
             Text { text: example.settings.longActions ? "Keep existing notifications" : "取消" }
         }
     }

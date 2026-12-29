@@ -92,6 +92,42 @@ Rectangle {
             compare(c.clicks, 2);
         }
 
+        function test_focusRingPlacement_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_focusRingPlacement(data) {
+            Theme.setThemeMode(data.tag);
+            const c = createTemporaryObject(interactiveCard, scene, {
+                shape: { topStart: 0, topEnd: 1, bottomStart: 12, bottomEnd: 28 }
+            });
+            const ring = findChild(c, "cardFocusRing"), input = findChild(c, "cardInput");
+            c.forceActiveFocus(Qt.TabFocusReason);
+            tryVerify(() => ring.visible);
+            for (const clipped of [false, true, false]) {
+                c.clip = clipped;
+                const margin = clipped ? Appearance.card.focusOffset
+                                       : -(Appearance.card.focusOffset + Appearance.card.focusThickness);
+                compare(ring.x, margin);
+                compare(ring.y, margin);
+                compare(ring.topLeftRadius, Math.max(0, -margin));
+                compare(ring.topRightRadius, Math.max(0, 1 - margin));
+                compare(ring.bottomLeftRadius, 12 - margin);
+                compare(ring.bottomRightRadius, 28 - margin);
+                compare(input.width, 180);
+                compare(input.height, 92);
+                // Sample the composed scene: grabbing the ring alone misses clipping.
+                const image = grabImage(scene);
+                const scale = scene.Screen.devicePixelRatio;
+                const edge = margin + ring.border.width / 2;
+                for (const [x, y] of [[edge, 46], [180 - edge, 46], [90, edge], [90, 92 - edge]]) {
+                    const p = c.mapToItem(scene, x, y);
+                    compare(image.pixel(Math.floor(p.x * scale), Math.floor(p.y * scale)), Theme.colors.secondary);
+                }
+            }
+            c.clip = true;
+            mouseClick(c, 1, 46);
+            compare(c.clicks, 1);
+            verify(!ring.visible);
+        }
+
         function test_variantsColorsAndElevation_data() { return [{ tag: "light" }, { tag: "dark" }]; }
         function test_variantsColorsAndElevation(data) {
             Theme.setThemeMode(data.tag);

@@ -60,11 +60,16 @@ Rectangle {
         }
     }
 
+    Component { id: dateFactory; M.DatePickerDialog { confirmButton: Item { width: 80; height: 48 } } }
+    Component { id: timeFactory; M.TimePickerDialog { confirmButton: Item { width: 80; height: 48 } } }
+    Component { id: vibrantFactory; M.VibrantTimePickerDialog { confirmButton: Item { width: 80; height: 48 } } }
+
     TestCase {
         id: suite
         name: "Dialog"
         when: windowShown
         property var dialog: null
+        property bool hostOpen: false
         readonly property var win: scene.Window.window
 
         function init() {
@@ -72,7 +77,8 @@ Rectangle {
             verify(!!dialog);
         }
         function cleanup() {
-            if (dialog) dialog.visibleInOverlay = false;
+            hostOpen = false;
+            if (dialog) dialog.close();
             tryVerify(() => !findChild(win.contentItem, "alertDialogSurface")?.visible);
             win.width = 800; win.height = 600;
             Theme.reset();
@@ -162,6 +168,78 @@ Rectangle {
             keyClick(Qt.Key_Escape);
             tryCompare(dialog, "dismisses", 1);
             verify(!dialog.visibleInOverlay);
+        }
+
+        function test_hostBinding_data() {
+            return [
+                { tag: "alert", factory: alertFactory },
+                { tag: "basic", factory: basicFactory },
+                { tag: "date", factory: dateFactory },
+                { tag: "time", factory: timeFactory },
+                { tag: "vibrant", factory: vibrantFactory }
+            ];
+        }
+        function test_hostBinding(data) {
+            const bound = createTemporaryObject(data.factory, scene);
+            let requests = 0;
+            bound.visibleInOverlay = Qt.binding(() => suite.hostOpen);
+            bound.onDismissRequest = () => {
+                ++requests;
+                suite.hostOpen = false;
+            };
+            function reopen() {
+                suite.hostOpen = true;
+                tryCompare(bound, "opened", true);
+            }
+            reopen();
+            keyClick(Qt.Key_Escape);
+            tryCompare(suite, "hostOpen", false);
+            verify(!bound.visibleInOverlay);
+            compare(requests, 1);
+
+            Theme.setThemeMode("dark");
+            reopen();
+            mouseClick(scene, 8, 8);
+            tryCompare(suite, "hostOpen", false);
+            verify(!bound.visibleInOverlay);
+            compare(requests, 2);
+
+            reopen();
+            suite.hostOpen = false;
+            tryCompare(bound, "visibleInOverlay", false);
+            reopen();
+            bound.close();
+            tryCompare(bound, "visibleInOverlay", false);
+            suite.hostOpen = false;
+            reopen();
+            compare(requests, 2);
+            suite.hostOpen = false;
+            tryCompare(bound, "visibleInOverlay", false);
+        }
+
+        function test_interruptedExit() {
+            dialog.visibleInOverlay = Qt.binding(() => suite.hostOpen);
+            hostOpen = true;
+            tryCompare(dialog, "opened", true);
+            keyClick(Qt.Key_Escape);
+            verify(!dialog.opened && dialog.visibleInOverlay);
+            // Reopen before the exit finishes; the abandoned dismissal must not
+            // close the new dialog or be delivered by a subsequent host close.
+            hostOpen = false;
+            hostOpen = true;
+            tryCompare(dialog, "opened", true);
+            hostOpen = false;
+            tryCompare(dialog, "visibleInOverlay", false);
+            compare(dialog.dismisses, 0);
+            hostOpen = true;
+            tryCompare(dialog, "opened", true);
+            dialog.enabled = false;
+            tryCompare(dialog, "visibleInOverlay", false);
+            hostOpen = false;
+            dialog.enabled = true;
+            hostOpen = true;
+            tryCompare(dialog, "opened", true);
+            compare(dialog.dismisses, 0);
         }
 
         function test_basicAlertDialog() {

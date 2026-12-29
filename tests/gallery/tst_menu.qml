@@ -202,6 +202,30 @@ Item {
             tryCompare(popup(menu), "opened", true);
             verify(row(0).selected && !row(1).selected);
         }
+        function test_longListKeyboardAfterWheel() {
+            const menu = openExample("long");
+            const view = control("menuViewport");
+            mouseWheel(view, view.width / 2, view.height / 2, 0, -960, Qt.NoButton);
+            tryVerify(() => !view.moving && row(0).mapToItem(view, 0, row(0).height).y <= 0);
+            let focused = -1;
+            for (let i = 1; i < 30; ++i) {
+                const item = row(i);
+                if (!item.activeFocus) continue;
+                const y = item.mapToItem(view, 0, 0).y;
+                verify(y >= 0 && y + item.height <= view.height);
+                focused = i;
+                break;
+            }
+            verify(focused > 0);
+            keyClick(Qt.Key_Return);
+            tryCompare(popup(menu), "visible", false);
+            compare(control("menuStatus").text, "最近操作 · 第 " + (focused + 1) + " 页");
+            mouseClick(control("menuTrigger"));
+            tryCompare(popup(menu), "opened", true);
+            compare(view.contentY, 0);
+            verify(row(0).activeFocus);
+        }
+
         function test_longListAndPageSwitch() {
             const menu = openExample("long");
             const first = row(0);

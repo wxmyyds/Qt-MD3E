@@ -175,12 +175,15 @@ FocusScope {
         objectName: "cardFocusRing"
         visible: root._interactive && root.enabled && input.visualFocus
         anchors.fill: surface
-        anchors.margins: -(Appearance.card.focusOffset + Appearance.card.focusThickness)
+        // Rectangle draws the stroke inside its bounds. A clipped card needs
+        // the whole ring inside the surface, without shrinking the hit target.
+        anchors.margins: root.clip ? Appearance.card.focusOffset
+                                   : -(Appearance.card.focusOffset + Appearance.card.focusThickness)
         color: "transparent"
-        topLeftRadius: surface.topLeftRadius - anchors.margins
-        topRightRadius: surface.topRightRadius - anchors.margins
-        bottomRightRadius: surface.bottomRightRadius - anchors.margins
-        bottomLeftRadius: surface.bottomLeftRadius - anchors.margins
+        topLeftRadius: Math.max(0, surface.topLeftRadius - anchors.margins)
+        topRightRadius: Math.max(0, surface.topRightRadius - anchors.margins)
+        bottomRightRadius: Math.max(0, surface.bottomRightRadius - anchors.margins)
+        bottomLeftRadius: Math.max(0, surface.bottomLeftRadius - anchors.margins)
         border.width: Appearance.card.focusThickness
         border.color: Theme.colors.secondary
         antialiasing: true

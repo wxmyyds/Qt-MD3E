@@ -71,6 +71,14 @@ Item {
             return o;
         }
 
+        function replaceText(field, value) {
+            const editor = get(field, "fieldEditor");
+            editor.forceActiveFocus(Qt.TabFocusReason);
+            editor.selectAll();
+            for (const ch of value) keyClick(ch);
+            compare(editor.text, value);
+        }
+
         function test_singleDatePickerSelectionAndMonthNav_data() {
             return [{ tag: "light" }, { tag: "dark" }];
         }
@@ -117,25 +125,63 @@ Item {
             mouseClick(get(p, "dateModeToggle"));
             compare(p.state.displayMode, M.DisplayMode.Input);
             const field = get(p, "dateStartField");
-            const editor = findChild(field, "fieldEditor");
-            compare(editor.text, "2024-02-29");
-
-            // Invalid non-leap Feb 29 -> error state
-            editor.forceActiveFocus(Qt.TabFocusReason);
-            editor.selectAll();
-            for (const ch of "2023-02-29") keyClick(ch);
-            verify(field.isError);
-
-            // Out-of-range year (2019 < 2020) -> error state
-            editor.selectAll();
-            for (const ch of "2019-06-15") keyClick(ch);
-            verify(field.isError);
-
-            // Valid date -> updates state
-            editor.selectAll();
-            for (const ch of "2024-03-15") keyClick(ch);
+            compare(get(field, "fieldEditor").text, "2024-02-29");
+            for (const value of ["2023-02-29", "2019-06-15", "2024-02-"]) {
+                replaceText(field, value);
+                verify(field.isError);
+                compare(p.state.selectedDateMillis, null);
+            }
+            replaceText(field, "2024-03-15");
             verify(!field.isError);
             compare(p.state.selectedDateMillis, Date.UTC(2024, 2, 15));
+            mouseClick(get(p, "dateModeToggle"));
+            compare(p.state.displayedMonthMillis, Date.UTC(2024, 2, 1));
+        }
+
+        function test_inputCentury() {
+            const p = createTemporaryObject(singlePickerFactory, scene);
+            p.state.displayMode = M.DisplayMode.Input;
+            const field = get(p, "dateStartField");
+            replaceText(field, "0025-04-12");
+            verify(field.isError);
+            compare(p.state.selectedDateMillis, null);
+            p.state.yearRange = { first: 1, last: 99 };
+            replaceText(field, "0025-04-12");
+            verify(!field.isError);
+            compare(new Date(p.state.selectedDateMillis).getUTCFullYear(), 25);
+            p.state.displayMode = M.DisplayMode.Picker;
+            compare(new Date(p.state.displayedMonthMillis).getUTCFullYear(), 25);
+            verify(get(p, "day-12").isSelected);
+        }
+
+        function test_dayKeys_data() {
+            return [{ tag: "light", rtl: false }, { tag: "dark", rtl: true }];
+        }
+        function test_dayKeys(data) {
+            Theme.setThemeMode(data.tag);
+            const p = createTemporaryObject(singlePickerFactory, scene);
+            p.LayoutMirroring.enabled = data.rtl;
+            p.state.yearRange = { first: 2024, last: 2025 };
+            p.state.selectableDates.isSelectableDateFn = ms => ms !== Date.UTC(2024, 2, 1);
+            get(p, "day-29").forceActiveFocus(Qt.TabFocusReason);
+            function move(key, month, day, modifiers = Qt.NoModifier) {
+                keyClick(key, modifiers);
+                compare(p.state.displayedMonthMillis, month);
+                verify(get(p, "day-" + day).activeFocus, "Expected focus on day " + day);
+            }
+            move(data.rtl ? Qt.Key_Left : Qt.Key_Right, Date.UTC(2024, 2, 1), 2);
+            move(data.rtl ? Qt.Key_Right : Qt.Key_Left, Date.UTC(2024, 1, 1), 29);
+            move(Qt.Key_PageDown, Date.UTC(2025, 1, 1), 28, Qt.ShiftModifier);
+            move(Qt.Key_PageDown, Date.UTC(2025, 1, 1), 28, Qt.ShiftModifier);
+            move(Qt.Key_PageUp, Date.UTC(2025, 0, 1), 28);
+            move(Qt.Key_Home, Date.UTC(2025, 0, 1), 1);
+            move(Qt.Key_Down, Date.UTC(2025, 0, 1), 8);
+            move(Qt.Key_Up, Date.UTC(2025, 0, 1), 1);
+            move(Qt.Key_End, Date.UTC(2025, 0, 1), 31);
+            move(Qt.Key_PageDown, Date.UTC(2025, 1, 1), 28);
+            compare(p.state.selectedDateMillis, Date.UTC(2024, 1, 29));
+            keyClick(Qt.Key_Return);
+            compare(p.state.selectedDateMillis, Date.UTC(2025, 1, 28));
         }
 
         function test_dateRangePicker() {
@@ -151,12 +197,54 @@ Item {
             // Switch to input mode & edit end date
             mouseClick(get(rp, "dateModeToggle"));
             const endField = get(rp, "dateEndField");
-            const endEd = findChild(endField, "fieldEditor");
-            endEd.forceActiveFocus(Qt.TabFocusReason);
-            endEd.selectAll();
-            for (const ch of "2024-02-22") keyClick(ch);
+            const startField = get(rp, "dateStartField");
+            replaceText(endField, "2024-02-09");
+            verify(endField.isError);
+            compare(rp.state.selectedEndDateMillis, null);
+            replaceText(endField, "2024-02-22");
             verify(!endField.isError);
             compare(rp.state.selectedEndDateMillis, Date.UTC(2024, 1, 22));
+            replaceText(startField, "2024-02-23");
+            verify(startField.isError);
+            compare(rp.state.selectedStartDateMillis, null);
+            compare(rp.state.selectedEndDateMillis, null);
+            compare(get(endField, "fieldEditor").text, "2024-02-22");
+            replaceText(startField, "2024-02-22");
+            verify(!startField.isError && !endField.isError);
+            compare(rp.state.selectedStartDateMillis, Date.UTC(2024, 1, 22));
+            compare(rp.state.selectedEndDateMillis, Date.UTC(2024, 1, 22));
+        }
+
+        function test_rangeMonthSync() {
+            const rp = createTemporaryObject(rangePickerFactory, scene);
+            const list = get(rp, "dateRangeMonthList");
+            function firstMonth() {
+                const index = list.indexAt(10, list.contentY + 0.5);
+                return Date.UTC(rp.state.yearRange.first, index, 1);
+            }
+            const target = Date.UTC(2037, 5, 1);
+            rp.state.displayedMonthMillis = target;
+            tryVerify(() => firstMonth() === target);
+            mouseWheel(list, list.width / 2, list.height / 2, 0, -1500);
+            tryVerify(() => firstMonth() > target && !list.moving);
+            compare(rp.state.displayedMonthMillis, firstMonth());
+            const scrolled = firstMonth();
+            rp.state.setSelection(null, null);
+            rp.state.displayMode = M.DisplayMode.Input;
+            rp.state.displayMode = M.DisplayMode.Picker;
+            tryVerify(() => firstMonth() === scrolled);
+            rp.state.setSelection(Date.UTC(2024, 1, 10), null);
+            mouseClick(get(rp, "dateModeToggle"));
+            mouseClick(get(rp, "dateModeToggle"));
+            tryVerify(() => firstMonth() === Date.UTC(2024, 1, 1));
+            get(rp, "rangeDay-" + Date.UTC(2024, 1, 29)).forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Right);
+            const next = get(rp, "rangeDay-" + Date.UTC(2024, 2, 1));
+            verify(next.activeFocus);
+            verify(next.mapToItem(list, 0, next.height).y <= list.height);
+            keyClick(Qt.Key_PageDown, Qt.ShiftModifier);
+            keyClick(Qt.Key_Space);
+            compare(rp.state.selectedEndDateMillis, Date.UTC(2025, 2, 1));
         }
 
         function test_dialogSurface_data() { return [{tag: "light"}, {tag: "dark"}]; }

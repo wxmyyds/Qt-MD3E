@@ -119,7 +119,8 @@ Item {
 ## 定位、输入与无障碍
 
 - [MenuAnchorPosition](MenuAnchorPosition.md) 与 [DropdownMenuPopupPositionProvider](DropdownMenuPopupPositionProvider.md) 决定首选位置和翻转顺序。默认 `Below`、零偏移。传统菜单直接使用 `offset`。Expressive 水平安全边距 8 dp，传统菜单 0 dp；上下各预留 48 dp。超高时显示常驻滚动条，可用滚轮、拖动、键盘浏览。
-- 打开后聚焦首个可用项。上下键或 Tab / Shift+Tab 循环移动，Home / End 定位首尾，输入首字母定位下一匹配项。Enter / Space 激活，Esc 或外部点击按 `properties` 请求关闭。分隔线、间隙和禁用项不参加键盘移动。
+- 允许聚焦时，打开菜单会聚焦视口内第一个完整可见的可用项。传统菜单先恢复 `scrollState.value`；Expressive 弹层每次从顶部开始。滚动时若原焦点项仍完整可见，则保留焦点；若被裁切，则先把焦点移到滚动区域，停稳后再定位可用项。视口内没有完整可见的可用项时，Enter / Space 不触发操作。
+- 上下键或 Tab / Shift+Tab 循环移动，Home / End 定位首尾，输入首字母定位下一匹配项。键盘导航会将目标项滚入视口。Enter / Space 激活，Esc 或外部点击按 `properties` 请求关闭。分隔线、间隙和禁用项不参加键盘移动。
 - 菜单暴露 `Accessible.PopupMenu`；传统操作、Expressive 操作、多选、单选分别使用 `MenuItem`、`Button`、`CheckBox`、`RadioButton`。文本用于可访问名称，辅助文本与尾部标签用于描述，图标为装饰。自定义内容应设置 `Accessible.name`。
 - [Gallery](../../tools/gallery/ExampleMenu.qml) 用真实弹层组合桌面级联：以父菜单项为锚点，优先在 `End` 打开。鼠标悬停、点击或朝子菜单方向按键进入；反向键或 Esc 回到父项，RTL 下左右互换。右键菜单由宿主将锚点放在指针处。此组合不新增独立的子菜单 API。
 
@@ -128,5 +129,6 @@ Item {
 以 [Compose Material 3 1.5.0 源码包](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 的 `Menu.kt`、`MenuDefaults.kt`、`MenuPosition.kt`、[Android 实现](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-android/1.5.0/material3-android-1.5.0-sources.jar) 及[官方示例](https://github.com/androidx/androidx/blob/81a15b38f0c7/compose/material3/material3/samples/src/main/java/androidx/compose/material3/samples/MenuSamples.kt) 为依据。
 
 - M3 Specs 给出辅助文字 12、图文间距 12、顶部内距 8；按 Compose 默认关闭精确指针尺寸特性的实现，辅助文字用 `bodyMedium`（14），主文字、组标题和尾标签用 `labelLarge`（14），Expressive 图文间距 8、行内上下各 12 dp。
+- M3 Accessibility 建议打开时聚焦第一项。Compose 1.5.0 的传统菜单保留 `scrollState`，未规定恢复非零滚动位置时的初始焦点。Qt 在恢复位置后按视口选择第一项，避免激活屏幕外的操作。
 - M3 Accessibility 允许禁用项获焦。这里采用 Compose 禁用点击控件的行为，保留可访问的禁用状态，但跳过键盘激活。滚动条和桌面级联按 M3 与官方示例由 Qt Quick 实现；`DropdownMenuPopup` 本身没有 `scrollState` 参数。
 - QML 用默认内容插槽、`Component`、回调属性及 `Layout` 代替可组合函数参数和 `Modifier`。`DropdownMenuItem` 用是否显式传入 `shape` 区分两个重载。菜单在 Qt Quick 窗口内显示，不是系统原生菜单。

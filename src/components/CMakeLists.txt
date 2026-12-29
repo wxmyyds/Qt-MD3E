@@ -56,6 +56,7 @@ set_source_files_properties(
 
 set(component_files
     AlertDialog/AlertDialog.qml
+    AlertDialog/DialogPopup.qml
     AlertDialogDefaults/AlertDialogDefaults.qml
     Badge/Badge.qml
     BadgedBox/BadgedBox.qml
@@ -102,6 +103,7 @@ set(component_files
     DatePickerDialog/DatePickerDialog.qml
     DatePickerFormatter/DatePickerFormatter.qml
     DatePickerState/DatePickerState.qml
+    DatePickerState/DateStateBase.qml
     DateRangePicker/DateRangePicker.qml
     DateRangePickerDefaults/DateRangePickerDefaults.qml
     DateRangePickerState/DateRangePickerState.qml

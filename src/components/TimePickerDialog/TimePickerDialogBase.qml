@@ -7,58 +7,35 @@ import MD3E.Theme
 Item {
     id: root
 
-    property bool visibleInOverlay: false
-    property alias opened: popup.opened
-    property var onDismissRequest: null
+    property alias visibleInOverlay: popup.visible
+    readonly property alias opened: popup.opened
+    property alias onDismissRequest: popup.dismissRequest
     required property Component confirmButton
     property Component dismissButton: null
     property Component title: null
     property Component modeToggleButton: null
     property real shape: TimePickerDialogDefaults.shape
     property color containerColor: TimePickerDialogDefaults.containerColor
-    property QtObject properties: QtObject {
-        property bool dismissOnBackPress: true
-        property bool dismissOnClickOutside: true
-    }
+    property alias properties: popup.properties
     default property alias content: bodyHost.data
 
     property bool _vibrant: false
 
-    function open() { visibleInOverlay = true; }
-    function close() { visibleInOverlay = false; }
+    function open() { popup.open(); }
+    function close() { popup.close(); }
 
     implicitWidth: 0
     implicitHeight: 0
     Accessible.ignored: true
 
-    onVisibleInOverlayChanged: {
-        if (visibleInOverlay && !popup.visible) popup.open();
-        else if (!visibleInOverlay && popup.visible) popup.close();
-    }
-
-    T.Popup {
+    DialogPopup {
         id: popup
         objectName: "timePickerDialogPopup"
         parent: root.T.Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
-        dim: true
-        focus: true
         implicitWidth: contentItem.implicitWidth + leftPadding + rightPadding
         implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
         padding: 24
         margins: 0
-        closePolicy: {
-            let p = T.Popup.NoAutoClose;
-            if (root.properties?.dismissOnBackPress ?? true) p |= T.Popup.CloseOnEscape;
-            if (root.properties?.dismissOnClickOutside ?? true) p |= T.Popup.CloseOnPressOutside;
-            return p;
-        }
-        onClosed: {
-            const dismissedByPopup = root.visibleInOverlay;
-            if (root.visibleInOverlay) root.visibleInOverlay = false;
-            if (dismissedByPopup && typeof root.onDismissRequest === "function") root.onDismissRequest();
-        }
         T.Overlay.modal: Rectangle {
             color: ColorScheme.applyAlpha(Theme.colors.scrim, Appearance.timePicker.scrimOpacity)
         }

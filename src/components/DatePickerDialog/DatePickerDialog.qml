@@ -8,57 +8,38 @@ import MD3E.Theme
 Item {
     id: root
 
-    property bool visibleInOverlay: false
-    property alias opened: popup.opened
-    property var onDismissRequest: null
+    property alias visibleInOverlay: popup.visible
+    readonly property alias opened: popup.opened
+    property alias onDismissRequest: popup.dismissRequest
     required property Component confirmButton
     property Component dismissButton: null
     property real shape: DatePickerDefaults.shape
     property real tonalElevation: DatePickerDefaults.tonalElevation
     property DatePickerColors colors: DatePickerDefaults.colors()
-    property QtObject properties: QtObject {
-        property bool dismissOnBackPress: true
-        property bool dismissOnClickOutside: true
-    }
+    property alias properties: popup.properties
     default property alias content: bodyHost.data
 
-    function open() { visibleInOverlay = true; }
-    function close() { visibleInOverlay = false; }
+    function open() { popup.open(); }
+    function close() { popup.close(); }
 
     implicitWidth: 0
     implicitHeight: 0
     Accessible.ignored: true
 
-    onVisibleInOverlayChanged: {
-        if (visibleInOverlay && !popup.visible) popup.open();
-        else if (!visibleInOverlay && popup.visible) popup.close();
-    }
-
-    T.Popup {
+    DialogPopup {
         id: popup
         objectName: "datePickerDialogPopup"
         parent: root.T.Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
-        dim: true
-        focus: true
         padding: 0
         margins: 0
-        readonly property Item bodyChild: bodyHost.children.length > 0 ? bodyHost.children[0] : null
+        readonly property Item bodyChild: {
+            const child = bodyHost.children[0];
+            return child instanceof Loader ? child.item : child ?? null;
+        }
         width: Math.min(parent ? parent.width - 32 : 360, Math.max(360, bodyChild ? bodyChild.implicitWidth : 360))
         height: Math.min(parent ? parent.height - 32 : Appearance.datePicker.modalHeight,
                          (bodyChild ? bodyChild.implicitHeight : 400) + actionsRow.height + 16)
-        closePolicy: {
-            let p = T.Popup.NoAutoClose;
-            if (root.properties?.dismissOnBackPress ?? true) p |= T.Popup.CloseOnEscape;
-            if (root.properties?.dismissOnClickOutside ?? true) p |= T.Popup.CloseOnPressOutside;
-            return p;
-        }
-        onClosed: {
-            const dismissedByPopup = root.visibleInOverlay;
-            if (root.visibleInOverlay) root.visibleInOverlay = false;
-            if (dismissedByPopup && typeof root.onDismissRequest === "function") root.onDismissRequest();
-        }
+        onAboutToShow: viewport.contentY = 0
         T.Overlay.modal: Rectangle {
             objectName: "datePickerDialogScrim"
             color: ColorScheme.applyAlpha(Theme.colors.scrim, Appearance.datePicker.scrimOpacity)
@@ -72,23 +53,32 @@ Item {
         contentItem: Item {
             clip: true
 
-            Item {
-                id: bodyHost
-                readonly property Item _datePickerDialog: root
+            Flickable {
+                id: viewport
+                objectName: "dateDialogViewport"
                 width: parent.width
                 height: Math.max(0, parent.height - actionsRow.height - 16)
                 clip: true
-                function _sync() {
-                    for (let i = 0; i < children.length; ++i) {
-                        const ch = children[i];
-                        if (ch) {
-                            ch.width = Qt.binding(() => bodyHost.width);
-                            ch.height = Qt.binding(() => bodyHost.height);
+                boundsBehavior: Flickable.StopAtBounds
+                contentWidth: width
+                contentHeight: Math.max(height, popup.bodyChild?.Layout.minimumHeight || popup.bodyChild?.implicitHeight || 0)
+                interactive: contentHeight > height
+                onContentHeightChanged: contentY = 0
+
+                Item {
+                    id: bodyHost
+                    readonly property Item _datePickerDialog: root
+                    width: viewport.width
+                    height: viewport.contentHeight
+                    function _sync() {
+                        for (const child of children) {
+                            child.width = Qt.binding(() => bodyHost.width);
+                            child.height = Qt.binding(() => bodyHost.height);
                         }
                     }
+                    onChildrenChanged: _sync()
+                    Component.onCompleted: _sync()
                 }
-                onChildrenChanged: _sync()
-                Component.onCompleted: _sync()
             }
 
             Row {

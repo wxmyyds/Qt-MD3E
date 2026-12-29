@@ -19,4 +19,6 @@
 
 **只读** · `bool`：`opened`
 
+绑定 `visibleInOverlay` 时，按钮和 `onDismissRequest` 回调只更新宿主状态。详见[显示绑定与关闭策略](Dialog.md#显示绑定与关闭策略)。
+
 **方法** · `open()`、`close()`

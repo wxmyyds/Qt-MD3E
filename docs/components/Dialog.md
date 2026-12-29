@@ -13,19 +13,30 @@ import QtQuick
 import MD3E.Components as M
 import MD3E.Icons
 
-M.AlertDialog {
-    id: dialog
-    visibleInOverlay: true
-    icon: MaterialSymbol { text: "delete" }
-    title: Text { text: qsTr("Delete this item?") }
-    text: Text { text: qsTr("This action cannot be undone.") }
-    confirmButton: M.TextButton {
-        onClick: () => dialog.close()
-        Text { text: qsTr("Delete") }
+Item {
+    id: page
+    width: 480; height: 360
+    property bool confirming: false
+
+    M.Button {
+        anchors.centerIn: parent
+        onClick: () => page.confirming = true
+        Text { text: qsTr("Delete item") }
     }
-    dismissButton: M.TextButton {
-        onClick: () => dialog.close()
-        Text { text: qsTr("Cancel") }
+    M.AlertDialog {
+        visibleInOverlay: page.confirming
+        onDismissRequest: () => page.confirming = false
+        icon: MaterialSymbol { text: "delete" }
+        title: Text { text: qsTr("Delete this item?") }
+        text: Text { text: qsTr("This action cannot be undone.") }
+        confirmButton: M.TextButton {
+            onClick: () => page.confirming = false
+            Text { text: qsTr("Delete") }
+        }
+        dismissButton: M.TextButton {
+            onClick: () => page.confirming = false
+            Text { text: qsTr("Cancel") }
+        }
     }
 }
 ```
@@ -34,8 +45,8 @@ M.AlertDialog {
 
 属性：
 
-- `visibleInOverlay` 控制弹层可见性，`opened` 只读；`open()` 与 `close()` 是等价的命令式入口。
-- `onDismissRequest` 是可赋值的回调变量，弹层因 Esc、点击外部或关闭策略关闭时调用。直接把 `visibleInOverlay` 设为 `false` 不重复调用该回调。
+- `visibleInOverlay` 控制弹层可见性，`opened` 只读；也可用 `open()` 和 `close()` 命令式控制。
+- `onDismissRequest` 是可赋值的回调变量，因 Esc 或点击外部关闭时调用一次。确认和取消按钮的行为由调用方定义。
 - `shape` 默认 28dp，`containerColor` 默认 `surfaceContainerHigh`，`iconContentColor` 默认 `secondary`，`titleContentColor` 默认 `onSurface`，`textContentColor` 默认 `onSurfaceVariant`，`tonalElevation` 默认 0。
 - `properties` 是 Qt 对 `DialogProperties` 的适配对象，支持 `dismissOnBackPress` 和 `dismissOnClickOutside`，两项默认均为 `true`。
 
@@ -52,7 +63,6 @@ import MD3E.Components as M
 M.BasicAlertDialog {
     id: dialog
     visibleInOverlay: true
-    onDismissRequest: () => dialog.visibleInOverlay = false
 
     Rectangle {
         width: 360
@@ -71,6 +81,12 @@ M.BasicAlertDialog {
 ```
 
 `BasicAlertDialog` 默认不添加容器背景，调用方负责内容表面、尺寸、颜色和无障碍语义。它适合需要自定义布局但仍要遵守 Dialog 模态焦点和遮罩行为的场景。
+
+## 显示绑定与关闭策略
+
+五种对话框（AlertDialog、BasicAlertDialog、DatePickerDialog、TimePickerDialog、VibrantTimePickerDialog）共用同一套显示和关闭逻辑。绑定 `visibleInOverlay` 时，在按钮和 `onDismissRequest` 回调里更新宿主布尔值，如上例的 `page.confirming`。不要直接给已绑定的属性赋值，否则 QML 会移除绑定。
+
+按 [Compose Material 3 1.5.0](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 的 `AlertDialog.kt`、`DatePickerDialog.kt` 和 `TimePickerDialog.kt`，系统关闭请求与按钮点击分开处理。Qt 适配采用原生 [Dialog.rejected()](https://doc.qt.io/qt-6.8/qml-qtquick-controls-dialog.html#rejected-signal) 区分二者。关闭策略允许时，Esc 或点击外部由 Qt 关闭弹层，退出完成后调用一次 `onDismissRequest`；宿主置为 `false` 或调用 `close()` 不触发该回调。带退出动画时，`opened` 在退出开始时变为 `false`，`visibleInOverlay` 在退出完成时才变为 `false`。退出途中重新打开不会收到上一次未完成的关闭回调。
 
 ## 尺寸、动效与无障碍
 

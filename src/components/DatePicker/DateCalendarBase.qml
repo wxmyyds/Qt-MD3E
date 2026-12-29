@@ -9,7 +9,7 @@ FocusScope {
     id: root
 
     property bool _isRange: false
-    property QtObject _stateObj: null
+    property DateStateBase _stateObj: null
     property DatePickerFormatter dateFormatter: DatePickerDefaults.dateFormatter()
     property DatePickerColors colors: DatePickerDefaults.colors()
     property Component title: null
@@ -40,7 +40,7 @@ FocusScope {
     readonly property int _displayedYear: Math.floor(_displayedMonthIdx / 12) + 1
     readonly property int _displayedMonth0: _displayedMonthIdx % 12
 
-    readonly property var _startMs: _isRange ? (_stateObj?.selectedStartDateMillis ?? null) : (_stateObj?.selectedDateMillis ?? null)
+    readonly property var _startMs: _stateObj?._selectionStart ?? null
     readonly property var _endMs: _isRange ? (_stateObj?.selectedEndDateMillis ?? null) : null
 
     function _daysInMonth(monthIdx) {
@@ -51,17 +51,14 @@ FocusScope {
     }
 
     function _firstDayOffset(monthIdx) {
-        const y = Math.floor(monthIdx / 12) + 1;
-        const m = monthIdx % 12;
-        const dow = new Date(Date.UTC(y, m, 1)).getUTCDay(); // 0=Sun..6=Sat
+        const dow = new Date(_utcFor(monthIdx, 1)).getUTCDay();
         const firstDow = _locale.firstDayOfWeek % 7;
         return (dow - firstDow + 7) % 7;
     }
 
     function _utcFor(monthIdx, day1) {
-        const y = Math.floor(monthIdx / 12) + 1;
-        const m = monthIdx % 12;
-        return Date.UTC(y, m, day1);
+        const date = new Date(0);
+        return date.setUTCFullYear(Math.floor(monthIdx / 12) + 1, monthIdx % 12, day1);
     }
 
     function _isAllowed(utcMs) {
@@ -104,6 +101,66 @@ FocusScope {
         }
     }
 
+    function _navigateDay(event, utcMs) {
+        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return;
+        const date = new Date(utcMs);
+        const month = (date.getUTCFullYear() - 1) * 12 + date.getUTCMonth();
+        const day = date.getUTCDate();
+        const right = LayoutMirroring.enabled ? -1 : 1;
+        let step = 0;
+        let target = month;
+        let number = day;
+        switch (event.key) {
+        case Qt.Key_Left: step = -right; break;
+        case Qt.Key_Right: step = right; break;
+        case Qt.Key_Up: step = -7; break;
+        case Qt.Key_Down: step = 7; break;
+        case Qt.Key_Home: number = 1; break;
+        case Qt.Key_End: number = _daysInMonth(month); break;
+        case Qt.Key_PageUp:
+        case Qt.Key_PageDown:
+            target += (event.key === Qt.Key_PageUp ? -1 : 1) * (event.modifiers & Qt.ShiftModifier ? 12 : 1);
+            number = Math.min(day, _daysInMonth(target));
+            break;
+        default: return;
+        }
+        event.accepted = true;
+        if (step) {
+            // Move through disabled dates without ever selecting them.
+            do {
+                date.setUTCDate(date.getUTCDate() + step);
+                target = (date.getUTCFullYear() - 1) * 12 + date.getUTCMonth();
+                if (target < _firstMonth || target > _lastMonth) return;
+            } while (!_isAllowed(date.getTime()));
+            number = date.getUTCDate();
+        } else if (target < _firstMonth || target > _lastMonth || !_isAllowed(_utcFor(target, number))) {
+            return;
+        }
+
+        let grid = singleMonthGrid;
+        if (_isRange) {
+            const index = target - _firstMonth;
+            if (!rangeMonthList.itemAtIndex(index)) {
+                rangeMonthList.positionViewAtIndex(index, ListView.Beginning);
+                rangeMonthList.forceLayout();
+            }
+            grid = rangeMonthList.itemAtIndex(index)?.grid;
+        } else if (_displayedMonthIdx !== target) {
+            _setDisplayedMonth(target);
+        }
+        grid?.button(number)?.forceActiveFocus(Qt.TabFocusReason);
+    }
+
+    function _revealDay(button) {
+        for (let view = button.parent; view; view = view.parent) {
+            if (!(view instanceof Flickable) || view.contentHeight <= view.height) continue;
+            const y = button.mapToItem(view, 0, 0).y;
+            if (y < 0) view.contentY += y;
+            else if (y + button.height > view.height) view.contentY += y + button.height - view.height;
+            if (view === rangeMonthList) rangeMonthList.publishMonth();
+        }
+    }
+
     function _formatIsoInput(utcMs) {
         if (utcMs === null || utcMs === undefined) return "";
         const d = new Date(utcMs);
@@ -122,7 +179,7 @@ FocusScope {
         if (mo < 1 || mo > 12 || y < 1) return { empty: false, valid: false, ms: null };
         const idx = (y - 1) * 12 + (mo - 1);
         if (da < 1 || da > _daysInMonth(idx)) return { empty: false, valid: false, ms: null };
-        const utc = Date.UTC(y, mo - 1, da);
+        const utc = _utcFor(idx, da);
         if (!_isAllowed(utc)) return { empty: false, valid: false, ms: null };
         return { empty: false, valid: true, ms: utc };
     }
@@ -131,6 +188,9 @@ FocusScope {
     implicitWidth: _spec.width
     implicitHeight: _inputMode ? (_headerHeight + 116) : (_headerHeight + (_isRange ? 360 : 388))
     Layout.minimumWidth: 280
+    // Range months and years already scroll internally. Keep room for at least one row.
+    Layout.minimumHeight: _inputMode || (!_isRange && !_yearMode) ? implicitHeight
+        : _headerHeight + (_isRange ? weekdayRow.height + 40 + _spec.cell : monthNavRow.height + yearGrid.cellHeight)
     Accessible.role: Accessible.Grouping
     LayoutMirroring.childrenInherit: true
 
@@ -248,51 +308,50 @@ FocusScope {
         width: Math.max(0, parent.width - 48)
         spacing: 12
 
-        QtObject {
-            id: startTextState
-            property string text: root._formatIsoInput(root._startMs)
-            property bool invalid: false
-            onTextChanged: {
-                if (!root._inputMode || !root._stateObj) return;
-                const res = root._parseInput(text);
-                invalid = !res.valid;
-                if (res.valid) {
-                    if (!root._isRange) root._stateObj.selectedDateMillis = res.ms;
-                    else if (res.ms === null || root._endMs === null || res.ms <= root._endMs)
-                        root._stateObj.setSelection(res.ms, root._endMs);
-                    else invalid = true;
-                }
-            }
+        // Draft text must survive an invalid edit even though the public selection is cleared.
+        property bool syncing: false
+        function restore() {
+            if (syncing || !root._inputMode) return;
+            syncing = true;
+            startTextState.text = root._formatIsoInput(root._startMs);
+            endTextState.text = root._formatIsoInput(root._endMs);
+            startTextState.invalid = false;
+            endTextState.invalid = false;
+            syncing = false;
         }
-
-        QtObject {
-            id: endTextState
-            property string text: root._formatIsoInput(root._endMs)
-            property bool invalid: false
-            onTextChanged: {
-                if (!root._inputMode || !root._isRange || !root._stateObj) return;
-                const res = root._parseInput(text);
-                invalid = !res.valid;
-                if (res.valid) {
-                    if (res.ms === null || (root._startMs !== null && res.ms >= root._startMs))
-                        root._stateObj.setSelection(root._startMs, res.ms);
-                    else invalid = true;
-                }
-            }
+        function edit(startChanged) {
+            if (syncing || !root._inputMode || !root._stateObj) return;
+            const start = root._parseInput(startTextState.text);
+            const end = root._parseInput(endTextState.text);
+            const reversed = start.ms !== null && end.ms !== null && start.ms > end.ms;
+            startTextState.invalid = !start.valid || (reversed && startChanged);
+            endTextState.invalid = !end.valid || (reversed && !startChanged);
+            const first = startTextState.invalid ? null : start.ms;
+            syncing = true;
+            if (root._isRange)
+                root._stateObj.setSelection(first, first === null || endTextState.invalid ? null : end.ms);
+            else
+                root._stateObj.selectedDateMillis = first;
+            syncing = false;
         }
-
+        Component.onCompleted: restore()
         Connections {
             target: root
-            function on_StartMsChanged() {
-                const formatted = root._formatIsoInput(root._startMs);
-                if (!startInputField.activeFocus && startTextState.text !== formatted)
-                    startTextState.text = formatted;
-            }
-            function on_EndMsChanged() {
-                const formatted = root._formatIsoInput(root._endMs);
-                if (!endInputField.activeFocus && endTextState.text !== formatted)
-                    endTextState.text = formatted;
-            }
+            function on_InputModeChanged() { inputBody.restore(); }
+            function on_StartMsChanged() { inputBody.restore(); }
+            function on_EndMsChanged() { inputBody.restore(); }
+        }
+        QtObject {
+            id: startTextState
+            property string text
+            property bool invalid: false
+            onTextChanged: inputBody.edit(true)
+        }
+        QtObject {
+            id: endTextState
+            property string text
+            property bool invalid: false
+            onTextChanged: inputBody.edit(false)
         }
 
         OutlinedTextField {
@@ -428,8 +487,10 @@ FocusScope {
         onPressed: cellRipple.startAt(dayFace.width / 2, dayFace.height / 2)
         onReleased: cellRipple.finish()
         onCanceled: cellRipple.clear()
+        Keys.onPressed: event => root._navigateDay(event, utcMs)
         Keys.onReturnPressed: click()
         Keys.onEnterPressed: click()
+        onActiveFocusChanged: if (activeFocus && visualFocus) root._revealDay(cellBtn)
 
         readonly property color inkColor: {
             if (!enabled) return isSelected ? root.colors.disabledSelectedDayContentColor : root.colors.disabledDayContentColor;
@@ -497,35 +558,45 @@ FocusScope {
         }
     }
 
-    // Single-month grid (DatePicker)
-    Grid {
+    component MonthGrid: Grid {
+        id: grid
+        required property int monthIndex
+        readonly property int offset: root._firstDayOffset(monthIndex)
+        readonly property int totalDays: root._daysInMonth(monthIndex)
+        property int cellCount: Math.ceil((offset + totalDays) / 7) * 7
+        columns: 7
+        function button(day) { return cells.itemAt(offset + day - 1)?.button; }
+
+        Repeater {
+            id: cells
+            model: grid.cellCount
+            delegate: Item {
+                required property int index
+                readonly property int dayNum: index - grid.offset + 1
+                readonly property bool inside: dayNum >= 1 && dayNum <= grid.totalDays
+                readonly property alias button: dayCell
+                width: root._spec.cell
+                height: root._spec.cell
+
+                DayButton {
+                    id: dayCell
+                    objectName: !inMonth ? "" : root._isRange ? "rangeDay-" + utcMs : "day-" + dayNumber
+                    inMonth: parent.inside
+                    dayNumber: Math.max(1, parent.dayNum)
+                    utcMs: inMonth ? root._utcFor(grid.monthIndex, dayNumber) : 0
+                }
+            }
+        }
+    }
+
+    MonthGrid {
         id: singleMonthGrid
         objectName: "dateMonthGrid"
         visible: !root._inputMode && !root._yearMode && !root._isRange
         anchors.horizontalCenter: parent.horizontalCenter
         y: weekdayRow.y + weekdayRow.height
-        columns: 7
-
-        readonly property int offset: root._firstDayOffset(root._displayedMonthIdx)
-        readonly property int totalDays: root._daysInMonth(root._displayedMonthIdx)
-
-        Repeater {
-            model: 42
-            delegate: Item {
-                required property int index
-                readonly property int dayNum: index - singleMonthGrid.offset + 1
-                readonly property bool inside: dayNum >= 1 && dayNum <= singleMonthGrid.totalDays
-                width: root._spec.cell
-                height: root._spec.cell
-
-                DayButton {
-                    objectName: parent.inside ? ("day-" + parent.dayNum) : ""
-                    inMonth: parent.inside
-                    dayNumber: Math.max(1, parent.dayNum)
-                    utcMs: parent.inside ? root._utcFor(root._displayedMonthIdx, parent.dayNum) : 0
-                }
-            }
-        }
+        monthIndex: root._displayedMonthIdx
+        cellCount: root._isRange ? 0 : 42
     }
 
     // Vertical continuous months (DateRangePicker)
@@ -539,21 +610,36 @@ FocusScope {
         height: Math.max(0, root.height - y)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        model: visible ? (root._lastMonth - root._firstMonth + 1) : 0
-        Component.onCompleted: {
-            if (visible) positionViewAtIndex(root._displayedMonthIdx - root._firstMonth, ListView.Beginning);
+        keyNavigationEnabled: false
+        currentIndex: -1
+        model: visible ? root._lastMonth - root._firstMonth + 1 : 0
+        readonly property int requestedIndex: root._displayedMonthIdx - root._firstMonth
+        property bool ready: false
+        function firstMonth() { return indexAt(width / 2, contentY + 0.5); }
+        function showMonth() {
+            if (!ready || !visible || !count) return;
+            forceLayout();
+            if (firstMonth() !== requestedIndex) {
+                cancelFlick();
+                positionViewAtIndex(requestedIndex, ListView.Beginning);
+            }
         }
-        onVisibleChanged: {
-            if (visible) positionViewAtIndex(root._displayedMonthIdx - root._firstMonth, ListView.Beginning);
+        function publishMonth() {
+            if (!ready || !visible) return;
+            const index = firstMonth();
+            if (index >= 0 && index !== requestedIndex) root._setDisplayedMonth(root._firstMonth + index);
         }
+        Component.onCompleted: { ready = true; showMonth(); }
+        onVisibleChanged: if (visible) Qt.callLater(showMonth)
+        onRequestedIndexChanged: showMonth()
+        onContentYChanged: if (moving) publishMonth()
+        onMovementEnded: publishMonth()
 
         delegate: Column {
             id: monthBlock
             required property int index
             readonly property int mIdx: root._firstMonth + index
-            readonly property int offset: root._firstDayOffset(mIdx)
-            readonly property int totalDays: root._daysInMonth(mIdx)
-            readonly property int rows: Math.ceil((offset + totalDays) / 7)
+            readonly property alias grid: monthDays
             width: rangeMonthList.width
 
             Text {
@@ -568,24 +654,9 @@ FocusScope {
                 text: root.dateFormatter.formatMonthYear(root._utcFor(monthBlock.mIdx, 1), root._locale)
             }
 
-            Grid {
-                columns: 7
-                Repeater {
-                    model: monthBlock.rows * 7
-                    delegate: Item {
-                        required property int index
-                        readonly property int dayNum: index - monthBlock.offset + 1
-                        readonly property bool inside: dayNum >= 1 && dayNum <= monthBlock.totalDays
-                        width: root._spec.cell
-                        height: root._spec.cell
-
-                        DayButton {
-                            inMonth: parent.inside
-                            dayNumber: Math.max(1, parent.dayNum)
-                            utcMs: parent.inside ? root._utcFor(monthBlock.mIdx, parent.dayNum) : 0
-                        }
-                    }
-                }
+            MonthGrid {
+                id: monthDays
+                monthIndex: monthBlock.mIdx
             }
         }
     }

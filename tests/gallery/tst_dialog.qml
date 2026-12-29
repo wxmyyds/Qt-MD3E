@@ -27,8 +27,8 @@ Item {
         }
         function cleanup() {
             get("dialogPanel").close();
-            get("alertDialog").visibleInOverlay = false;
-            get("discardDialog").visibleInOverlay = false;
+            get("currentDialog").alertOpen = false;
+            get("discardDialog").close();
             tryVerify(() => !findChild(win.contentItem, "alertDialogSurface")?.visible
                 && !findChild(win.contentItem, "dialogKeepEditing")?.visible);
             const settings = get("componentPage").dialog;
@@ -62,6 +62,23 @@ Item {
             verify(dialog.opened);
             keyClick(Qt.Key_Escape);
             tryCompare(get("dialogResult"), "text", "已取消");
+        }
+
+        function test_reopenAfterDismissal() {
+            const example = get("currentDialog");
+            const dialog = show("alertDialog");
+            keyClick(Qt.Key_Escape);
+            tryCompare(example, "alertOpen", false);
+            verify(!dialog.visibleInOverlay);
+            show("alertDialog");
+            mouseClick(gallery, 8, 8);
+            tryCompare(example, "alertOpen", false);
+            compare(example.result, "已取消");
+            show("alertDialog");
+            mouseClick(get("dialogConfirm"));
+            tryCompare(dialog, "visibleInOverlay", false);
+            verify(!example.alertOpen);
+            compare(example.result, "已确认");
         }
 
         function test_longActionsAndPolicies() {

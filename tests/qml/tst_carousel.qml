@@ -39,11 +39,127 @@ Rectangle {
         }
     }
 
+    Component {
+        id: pairState
+        M.CarouselState { itemCount: 2; initialItem: 1 }
+    }
+    Component {
+        id: keyboardTile
+        Item {
+            objectName: "action-" + parent.itemIndex
+            activeFocusOnTab: true
+            property int activations: 0
+            Keys.onReturnPressed: ++activations
+            Keys.onSpacePressed: ++activations
+        }
+    }
+
     TestCase {
         name: "Carousel"
         when: windowShown
 
         function cleanup() { Theme.reset(); }
+
+        function test_sharedStop_data() {
+            return [
+                { tag: "multiBrowse", factory: multiBrowseFactory },
+                { tag: "centeredHero", factory: heroFactory },
+                { tag: "uncontained", factory: uncontainedFactory }
+            ];
+        }
+        function test_sharedStop(data) {
+            const state = createTemporaryObject(pairState, scene);
+            const props = { state, itemSpacing: 8, content: keyboardTile };
+            props[data.factory === uncontainedFactory ? "itemWidth" : "preferredItemWidth"] = 132;
+            const c = createTemporaryObject(data.factory, scene, props);
+            compare(state.currentItem, 1);
+            const first = c._itemMetrics(0), second = c._itemMetrics(1);
+            verify(second.x + second.visibleWidth <= c.width);
+            state.scrollToItem(0);
+            compare(state.currentItem, 0);
+            state.scrollToItem(1);
+            compare(state.currentItem, 1);
+            state.animateScrollToItem(0);
+            compare(state.currentItem, 0);
+            state.animateScrollToItem(1);
+            compare(state.currentItem, 1);
+            compare(state.currentItemOffsetFraction, 0);
+            verify(!state.isScrollInProgress);
+            compare(c._itemMetrics(0), first);
+            compare(c._itemMetrics(1), second);
+            c.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Home);
+            compare(state.currentItem, 0);
+            verify(findChild(c, "action-0").activeFocus);
+            keyClick(Qt.Key_End);
+            compare(state.currentItem, 1);
+            verify(findChild(c, "action-1").activeFocus);
+            verify(!state.isScrollInProgress);
+            c.width = 180;
+            verify(c._scrollOffset > 0);
+            c.width = 420;
+            c.LayoutMirroring.enabled = true;
+            compare(c._scrollOffset, 0);
+            compare(state.currentItem, 1);
+            state.itemCount = 1;
+            compare(state.currentItem, 0);
+            compare(state.currentItemOffsetFraction, 0);
+        }
+
+        function test_cachedItemFocus_data() {
+            return [{ tag: "light", rtl: false }, { tag: "dark", rtl: true }];
+        }
+        function test_cachedItemFocus(data) {
+            Theme.setThemeMode(data.tag);
+            const c = createTemporaryObject(uncontainedFactory, scene, { content: keyboardTile });
+            c.LayoutMirroring.enabled = data.rtl;
+            const first = findChild(c, "action-0"), second = findChild(c, "action-1");
+            scene.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Tab);
+            verify(first.activeFocus);
+            keyClick(data.rtl ? Qt.Key_Left : Qt.Key_Right);
+            tryCompare(c.state, "isScrollInProgress", false);
+            compare(c.state.currentItem, 1);
+            verify(!first.visible && !first.activeFocus);
+            verify(second.activeFocus);
+            keyClick(Qt.Key_Return);
+            compare(first.activations, 0);
+            compare(second.activations, 1);
+
+            c.userScrollEnabled = false;
+            const third = findChild(c, "action-2");
+            third.enabled = false;
+            c.state.scrollToItem(2);
+            verify(!second.visible && !second.activeFocus);
+            compare(scene.Window.window.activeFocusItem, c);
+            keyClick(Qt.Key_Space);
+            compare(second.activations, 1);
+            compare(third.activations, 0);
+            scene.forceActiveFocus(Qt.TabFocusReason);
+            c.state.scrollToItem(0);
+            verify(scene.activeFocus && first.visible && first.enabled);
+            first.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+            compare(first.activations, 1);
+        }
+
+        function test_previewFocusAndRetarget() {
+            const c = createTemporaryObject(heroFactory, scene, { content: keyboardTile });
+            c.state.scrollToItem(0);
+            const first = findChild(c, "action-0"), second = findChild(c, "action-1");
+            first.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Right);
+            keyClick(Qt.Key_Right);
+            keyClick(Qt.Key_Left);
+            verify(c.state.isScrollInProgress);
+            keyClick(Qt.Key_Return);
+            compare(first.activations, 0);
+            tryCompare(c.state, "isScrollInProgress", false);
+            compare(c.state.currentItem, 1);
+            verify(first.visible && !first.activeFocus && second.activeFocus);
+            keyClick(Qt.Key_Return);
+            compare(second.activations, 1);
+        }
 
         function test_multiBrowseAndNavigation() {
             const c = createTemporaryObject(multiBrowseFactory, scene);

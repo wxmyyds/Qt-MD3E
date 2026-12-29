@@ -150,7 +150,21 @@ Item {
             }
         }
 
-        function test_galleryBackgroundAndSampleCard() {
+        // Inspect the composed window: a covered label can still have valid
+        // text, geometry and visibility, and render fine in isolation.
+        function hasContent(image, slot) {
+            const origin = slot.mapToItem(gallery.Window.window.contentItem, 0, 0);
+            const x = Math.round(origin.x), y = Math.round(origin.y);
+            const corner = image.pixel(x, y);
+            for (let dy = 1; dy < slot.height; ++dy) {
+                for (let dx = 1; dx < slot.width; ++dx) {
+                    if (!Qt.colorEqual(image.pixel(x + dx, y + dy), corner)) return true;
+                }
+            }
+            return false;
+        }
+
+        function test_galleryBackgroundAndInitialMenu() {
             gallery.currentId = "Menu";
             const list = control("componentListSurface");
             const showcase = control("componentPreviewSurface");
@@ -163,12 +177,21 @@ Item {
                     compare(image.pixel(point.x, point.y), Theme.colors.surfaceContainer);
                 }
                 compare(control("menuArea").color, Theme.colors.surfaceBright);
-                control("menuTrigger").click();
-                const group = findChild(gallery.Window.window.contentItem, "currentMenuGroup0");
-                verify(!!group);
+                // Open the initial example directly, without recreating its delegates.
+                mouseClick(control("menuTrigger"));
+                const popup = findChild(control("currentMenu"), "dropdownMenuExpressivePopup");
+                tryCompare(popup, "opened", true);
+                const group = findChild(popup.contentItem, "currentMenuGroup0");
                 compare(group.containerColor, Theme.colors.surfaceContainerLow);
+                const windowImage = grabImage(gallery.Window.window.contentItem);
+                for (let i = 0; i < 5; ++i) {
+                    const row = findChild(group, "currentMenuRow" + i);
+                    const label = findChild(row, "menuItemText");
+                    verify(hasContent(windowImage, label), label.item.text);
+                    verify(hasContent(windowImage, findChild(row, "menuItemLeading")), label.item.text + " icon");
+                }
                 keyClick(Qt.Key_Escape);
-                tryCompare(control("currentMenu"), "expanded", false);
+                tryCompare(popup, "visible", false);
             }
         }
 

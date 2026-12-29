@@ -66,7 +66,7 @@ M.TimePickerDialog {
 
 ![VibrantTimePickerDialog](../screenshots/TimePicker/VibrantTimePickerDialog.png)
 
-`TimePickerDialog` 与 `VibrantTimePickerDialog` 都要求 `confirmButton`，可选 `dismissButton`、`title` 和 `modeToggleButton`，内容通过默认插槽放置 `TimePicker`、`TimeInput` 或 `TimeScroll`。`visibleInOverlay`、`opened`、`open()`、`close()` 和 `onDismissRequest` 的语义与 `DatePickerDialog` 相同；`properties` 支持 `dismissOnBackPress` 与 `dismissOnClickOutside`。Qt 使用 `visibleInOverlay`，不覆盖 `Item.state`。
+`TimePickerDialog` 与 `VibrantTimePickerDialog` 都要求 `confirmButton`，可选 `dismissButton`、`title` 和 `modeToggleButton`，内容通过默认插槽放置 `TimePicker`、`TimeInput` 或 `TimeScroll`。`visibleInOverlay`、`opened`、`open()`、`close()` 和 `onDismissRequest` 遵循[对话框显示绑定与关闭策略](Dialog.md#显示绑定与关闭策略)；`properties` 支持 `dismissOnBackPress` 与 `dismissOnClickOutside`。Qt 使用 `visibleInOverlay`，不覆盖 `Item.state`。
 
 `TimePickerDialogDefaults` 提供 `shape`、标准/鲜明容器色和 `minHeightForTimePicker`。标准对话框使用 `surfaceContainerHigh`，鲜明对话框使用 `surfaceContainer`；两者都使用主题遮罩和 Level 3 阴影。
 

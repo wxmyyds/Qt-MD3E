@@ -54,6 +54,10 @@ M.Card {
 
 [CardDefaults](CardDefaults.md) 管理工厂和默认形状，[CardColors](CardColors.md) 管理颜色，[CardElevation](CardElevation.md) 管理状态标高。`ElevatedCard` 与 [OutlinedCard](OutlinedCard.md) 是独立公开类型。
 
+可点击卡片的键盘焦点环使用 `secondary`，默认宽 3 dp，距边缘 2 dp。独立卡片默认外绘。若外层会裁剪卡片（如[轮播](Carousel.md)的项目），在卡片自身设置 `clip: true` 即可将焦点环完整绘制在边界内，不改变卡片尺寸、圆角或点击区域。
+
 ## Qt 适配与限制
+
+[Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar)中，`Card.kt` 委托 `Surface.kt` 处理交互；`Ripple.kt` 默认使用透明度反馈，另有可选的双线内环。Qt 适配保留状态层和单线焦点环，按卡片自身的 [Qt Quick `clip`](https://doc.qt.io/qt-6.8/qml-qtquick-item.html#clip-prop) 决定内绘或外绘，不自动推断祖先裁剪。开启裁剪也会裁去卡片边界外的投影，需保留完整投影时应在外围预留空间。
 
 Compose 的 `Modifier`、`ColumnScope` 和 `BorderStroke` 在 QML 中分别映射为尺寸/布局属性、`Component content` 和 `{ width, color }` 的 `border` 对象。项目不复制 Qt Quick Controls 的文本属性，也不因缺少无障碍名称隐藏卡片。截图场景同时展示三种公开变体；真实 GPU 阴影、读屏播报尚未在本地离屏环境验证。

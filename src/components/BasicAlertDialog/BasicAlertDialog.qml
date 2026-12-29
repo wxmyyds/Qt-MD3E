@@ -7,45 +7,27 @@ import MD3E.Theme
 Item {
     id: root
 
-    property bool visibleInOverlay: false
-    property alias opened: popup.opened
-    property var onDismissRequest: null
-    property QtObject properties: QtObject {
-        property bool dismissOnBackPress: true
-        property bool dismissOnClickOutside: true
-    }
+    property alias visibleInOverlay: popup.visible
+    readonly property alias opened: popup.opened
+    property alias onDismissRequest: popup.dismissRequest
+    property alias properties: popup.properties
     default property alias content: bodyHost.data
 
-    function open() { visibleInOverlay = true; }
-    function close() { visibleInOverlay = false; }
+    function open() { popup.open(); }
+    function close() { popup.close(); }
 
     implicitWidth: 0
     implicitHeight: 0
     Accessible.ignored: true
 
-    onVisibleInOverlayChanged: {
-        if (visibleInOverlay && !popup.visible) popup.open();
-        else if (!visibleInOverlay && popup.visible) popup.close();
-    }
-
-    T.Popup {
+    DialogPopup {
         id: popup
         objectName: "basicAlertDialogPopup"
         parent: root.T.Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
-        dim: true
-        focus: true
         padding: 0
         margins: 24
         implicitWidth: Math.min(560, Math.max(280, bodyHost.childrenRect.width))
         implicitHeight: bodyHost.childrenRect.height
-        closePolicy: {
-            let p = T.Popup.NoAutoClose;
-            if (root.properties?.dismissOnBackPress ?? true) p |= T.Popup.CloseOnEscape;
-            if (root.properties?.dismissOnClickOutside ?? true) p |= T.Popup.CloseOnPressOutside;
-            return p;
-        }
         enter: Transition {
             NumberAnimation {
                 property: "opacity"; from: 0; to: 1
@@ -67,11 +49,6 @@ Item {
                 easing.type: Appearance.animation.expressiveFastEffects.type
                 easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
             }
-        }
-        onClosed: {
-            const dismissedByPopup = root.visibleInOverlay;
-            if (root.visibleInOverlay) root.visibleInOverlay = false;
-            if (dismissedByPopup && typeof root.onDismissRequest === "function") root.onDismissRequest();
         }
         T.Overlay.modal: Rectangle {
             objectName: "dialogScrim"

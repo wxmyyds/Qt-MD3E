@@ -41,6 +41,31 @@ Item {
         return items;
     }
 
+    function _fullyVisible(item) {
+        const y = item.mapToItem(viewport.contentItem, 0, 0).y - viewport.contentY;
+        return item.height > 0 && y >= 0 && y + item.height <= viewport.height;
+    }
+
+    function _focusVisibleItem() {
+        const first = _items().find(item => _fullyVisible(item));
+        // A FocusScope can restore its previous child. Focus the viewport itself
+        // when no action fits, so Enter cannot invoke a clipped or disabled row.
+        (first ?? viewport).forceActiveFocus(Qt.PopupFocusReason);
+    }
+
+    function _syncScrollFocus() {
+        if (!expanded || !popup.focus || !panel.activeFocus) return;
+        // Keep an existing visible focus. While flicking, release a clipped row
+        // immediately but wait for the view to settle before picking another.
+        for (let item = root.Window.window?.activeFocusItem; item && item !== viewport; item = item.parent) {
+            if (!item._isMenuItem) continue;
+            if (_fullyVisible(item)) return;
+            viewport.forceActiveFocus(Qt.PopupFocusReason);
+            break;
+        }
+        if (viewport.activeFocus && !viewport.moving) _focusVisibleItem();
+    }
+
     function _focus(item, reason) {
         item.forceActiveFocus(reason);
         const y = item.mapToItem(viewport.contentItem, 0, 0).y;
@@ -148,14 +173,11 @@ Item {
             MenuOpacity { to: 0 }
         }
         opacity: 0
+        onAboutToHide: viewport.cancelFlick()
         onVisibleChanged: {
             if (!visible) return;
             root._restoreScroll();
-            if (focus) {
-                const items = root._items();
-                if (items.length) items[0].forceActiveFocus(Qt.PopupFocusReason);
-                else panel.forceActiveFocus(Qt.PopupFocusReason);
-            }
+            if (focus) root._focusVisibleItem();
         }
 
         contentItem: FocusScope {
@@ -186,9 +208,14 @@ Item {
                 contentHeight: column.implicitHeight + 2 * root._padding
                 interactive: contentHeight > height
                 boundsBehavior: Flickable.StopAtBounds
+                onHeightChanged: root._syncScrollFocus()
+                // A keyboard jump can end a wheel gesture before contentY has
+                // reached its new value. Only resume focus parked on the viewport.
+                onMovementEnded: if (activeFocus) root._syncScrollFocus()
                 onContentYChanged: {
                     if (root._scrollState && popup.visible && root._scrollState.value !== contentY)
                         root._scrollState.value = contentY;
+                    root._syncScrollFocus();
                 }
                 T.ScrollBar.vertical: T.ScrollBar {
                     objectName: "menuScrollBar"

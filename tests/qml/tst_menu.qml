@@ -133,6 +133,7 @@ Item {
             x: 125; y: 96; width: 80; height: 40
             property bool open: false
             property int count: 15
+            property int activated: -1
             M.DropdownMenu {
                 objectName: "scrollMenu"
                 expanded: anchor.open
@@ -144,7 +145,7 @@ Item {
                         required property int index
                         objectName: "option-" + index
                         text: Text { text: "Option " + option.index }
-                        onClick: () => anchor.open = false
+                        onClick: () => { anchor.activated = option.index; anchor.open = false; }
                     }
                 }
             }
@@ -334,6 +335,73 @@ Item {
             item.visible = true;
             tryCompare(popup, "width", width);
             tryCompare(label, "lineCount", 1);
+        }
+
+        function test_reopenAfterScroll_data() {
+            return [{ tag: "light", key: Qt.Key_Return }, { tag: "dark", key: Qt.Key_Space }];
+        }
+        function test_reopenAfterScroll(data) {
+            Theme.setThemeMode(data.tag);
+            const h = createTemporaryObject(scrollingHost, scene);
+            const menu = findChild(h, "scrollMenu");
+            h.open = true;
+            const popup = get("dropdownMenuPopup"), view = get("menuViewport");
+            tryCompare(popup, "opened", true);
+            keyClick(Qt.Key_End);
+            const offset = menu.scrollState.value;
+            verify(offset > 0 && get("option-14").activeFocus);
+            keyClick(Qt.Key_Escape);
+            tryCompare(popup, "visible", false);
+
+            h.open = true;
+            tryCompare(popup, "opened", true);
+            compare(view.contentY, offset);
+            let first = -1;
+            for (let i = 0; i < h.count; ++i) {
+                const item = get("option-" + i);
+                const y = item.mapToItem(view, 0, 0).y;
+                if (y >= 0 && y + item.height <= view.height) {
+                    first = i;
+                    break;
+                }
+            }
+            verify(first > 0 && get("option-" + first).activeFocus);
+            keyClick(data.key);
+            compare(h.activated, first);
+            verify(!h.open);
+        }
+
+        function test_scrollFocusAndDisabledRows() {
+            const h = createTemporaryObject(scrollingHost, scene);
+            const menu = findChild(h, "scrollMenu");
+            h.open = true;
+            const popup = get("dropdownMenuPopup"), view = get("menuViewport");
+            tryCompare(popup, "opened", true);
+            const partial = get("option-5"), target = get("option-7");
+            get("option-6").enabled = false;
+            const offset = partial.mapToItem(view.contentItem, 0, partial.height / 2).y;
+            menu.scrollState.value = offset;
+            compare(view.contentY, offset);
+            verify(target.activeFocus);
+            keyClick(Qt.Key_Down);
+            verify(get("option-8").activeFocus);
+            menu.scrollState.value += 1;
+            verify(get("option-8").activeFocus);
+
+            h.open = false;
+            tryCompare(popup, "visible", false);
+            for (let i = 7; i < h.count; ++i) findChild(view, "option-" + i).enabled = false;
+            h.open = true;
+            tryCompare(popup, "opened", true);
+            compare(view.contentY, offset + 1);
+            keyClick(Qt.Key_Return);
+            keyClick(Qt.Key_Space);
+            compare(h.activated, -1);
+            verify(h.open);
+            keyClick(Qt.Key_Home);
+            verify(get("option-0").activeFocus);
+            keyClick(Qt.Key_Return);
+            compare(h.activated, 0);
         }
 
         function test_scrollAndDismissPolicy() {
