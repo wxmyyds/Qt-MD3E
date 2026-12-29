@@ -40,7 +40,7 @@ T.AbstractButton {
         control: root
         valid: true
         tokens: root._spec
-        radius: root.shape
+        targetShape: root.shape
         animateSurface: false
         focusIndicatorColor: root._spec.focusColor
         stateLayerColor: root._ink

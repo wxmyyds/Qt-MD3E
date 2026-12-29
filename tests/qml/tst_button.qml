@@ -62,6 +62,26 @@ Rectangle {
         M.ElevatedToggleButton { x: 16; y: 16; checked: false; onCheckedChange: () => {}; Text { text: "ElevToggle" } }
     }
 
+    Component {
+        id: dynamicFactory
+        M.ToggleButton {
+            id: dynamicButton
+            x: 24; y: 24
+            checked: false
+            onCheckedChange: next => { dynamicButton.checked = next; }
+            property bool alternate: false
+            property int delegates: 0
+            icon: alternate ? secondIcon : firstIcon
+            Text { objectName: "persistentText"; text: "Label" }
+            Repeater {
+                model: dynamicButton.delegates
+                delegate: Text { text: "Item" }
+            }
+        }
+    }
+    Component { id: firstIcon; MaterialSymbol { objectName: "firstIcon"; text: "add" } }
+    Component { id: secondIcon; MaterialSymbol { objectName: "secondIcon"; text: "close" } }
+
     TestCase {
         name: "Button"
         when: windowShown
@@ -185,6 +205,72 @@ Rectangle {
             tryVerify(() => findChild(action, "buttonSurfaceFocus").visible);
             keyClick(Qt.Key_Return);
             compare(action.clicks, 2);
+        }
+
+        function test_lazyEffects_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_lazyEffects(data) {
+            Theme.setThemeMode(data.tag);
+            mouseMove(host, host.width - 2, host.height - 2);
+            const button = createTemporaryObject(filledFactory, host);
+            const shadow = findChild(button, "buttonShadow");
+            const ripple = findChild(button, "buttonSurfaceRipple");
+            const ink = ripple.children[0];
+            wait(200);
+            verify(!shadow.context && !ink.context);
+            const initial = grabImage(host);
+            const initialWidth = button.width;
+            button.width = initialWidth + 32;
+            wait(50);
+            verify(!shadow.context && !ink.context);
+            const pos = button.background.mapToItem(host, button.background.width / 2, button.background.height + 1);
+            const x = Math.round(pos.x * Screen.devicePixelRatio);
+            const y = Math.round(pos.y * Screen.devicePixelRatio);
+            const backdrop = host.color.toString();
+            compare(grabImage(host).pixel(x, y).toString(), backdrop);
+            mouseMove(button);
+            tryVerify(() => grabImage(host).pixel(x, y).toString() !== backdrop);
+            verify(!!shadow.context && !ink.context);
+            wait(220);
+            const hover = grabImage(host);
+            mousePress(button);
+            tryVerify(() => !!ink.context && ripple.alpha > 0 && !hover.equals(grabImage(host)));
+            mouseRelease(button);
+            button.visible = false;
+            mouseMove(host, host.width - 2, host.height - 2);
+            button.width = initialWidth;
+            wait(240);
+            button.visible = true;
+            tryVerify(() => initial.equals(grabImage(host)));
+            mouseMove(button);
+            tryVerify(() => !!shadow.context && shadow.visible);
+        }
+
+        function test_dynamicSlots_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_dynamicSlots(data) {
+            Theme.setThemeMode(data.tag);
+            mouseMove(host, host.width - 2, host.height - 2);
+            const button = createTemporaryObject(dynamicFactory, host);
+            const label = findChild(button, "persistentText");
+            label.color = "black";
+            wait(240);
+            const before = grabImage(host);
+            for (let i = 0; i < 24; ++i) {
+                button.alternate = !button.alternate;
+                button.delegates = (i + 1) % 4;
+                wait(0);
+                gc();
+                compare(label.color, Qt.color("black"));
+                const icon = findChild(button, button.alternate ? "secondIcon" : "firstIcon");
+                verify(!!icon);
+                compare(icon.color, button.colors.contentColor);
+            }
+            // Deferred deletes can leave the last batch awaiting collection.
+            verify(button._styledItems.length <= 4, "do not retain earlier delegates or loader items");
+            wait(240);
+            verify(before.equals(grabImage(host)), "restoring the slots must restore the rendered button");
+            mouseClick(button);
+            tryCompare(button, "checked", true);
+            tryCompare(findChild(button, "firstIcon"), "color", button.colors.checkedContentColor);
         }
 
         function test_betweenSizes() {

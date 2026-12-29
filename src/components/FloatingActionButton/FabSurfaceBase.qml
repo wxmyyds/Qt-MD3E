@@ -42,7 +42,13 @@ T.AbstractButton {
     Binding { target: root.interactionSource; when: !!target; property: "focused"; value: root.visualFocus }
     Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: root.down }
 
+    function _pruneStyledItems() {
+        _styledItems = _styledItems.filter(item => Qt.isQtObject(item));
+    }
+
     function _styleChildren() {
+        if (_styledItems.length > holder.children.length)
+            Qt.callLater(_pruneStyledItems);
         for (let i = 0; i < holder.children.length; ++i) {
             const child = holder.children[i];
             if (!child || child instanceof Repeater || _styledItems.includes(child)) continue;

@@ -20,11 +20,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
-#include <map>
-#include <set>
-#include <string>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 #include "cpp/quantize/lab.h"
@@ -33,22 +29,6 @@ constexpr int kMaxIterations = 100;
 constexpr double kMinDeltaE = 3.0;
 
 namespace material_color_utilities {
-
-struct Swatch {
-  Argb argb = 0;
-  int population = 0;
-
-  bool operator<(const Swatch& b) const { return population > b.population; }
-};
-
-struct DistanceToIndex {
-  double distance = 0.0;
-  int index = 0;
-
-  bool operator<(const DistanceToIndex& a) const {
-    return distance < a.distance;
-  }
-};
 
 QuantizerResult QuantizeWsmeans(const std::vector<Argb>& input_pixels,
                                 const std::vector<Argb>& starting_clusters,
@@ -120,31 +100,15 @@ QuantizerResult QuantizeWsmeans(const std::vector<Argb>& input_pixels,
     cluster_indices.push_back(rand() % cluster_count);
   }
 
-  std::vector<std::vector<int>> index_matrix(
-      cluster_count, std::vector<int>(cluster_count, 0));
-
-  std::vector<std::vector<DistanceToIndex>> distance_to_index_matrix(
-      cluster_count, std::vector<DistanceToIndex>(cluster_count));
-
+  // Qt-MD3E: reassignment visits clusters in their original order, not in
+  // sorted order. Store just the symmetric distances, with a zero diagonal.
+  std::vector<double> distances(cluster_count * cluster_count);
   for (int iteration = 0; iteration < kMaxIterations; iteration++) {
-    // Calculate cluster distances
     for (int i = 0; i < cluster_count; i++) {
-      distance_to_index_matrix[i][i].distance = 0;
-      distance_to_index_matrix[i][i].index = i;
       for (int j = i + 1; j < cluster_count; j++) {
-        double distance = clusters[i].DeltaE(clusters[j]);
-
-        distance_to_index_matrix[j][i].distance = distance;
-        distance_to_index_matrix[j][i].index = i;
-        distance_to_index_matrix[i][j].distance = distance;
-        distance_to_index_matrix[i][j].index = j;
-      }
-
-      std::vector<DistanceToIndex> row = distance_to_index_matrix[i];
-      std::sort(row.begin(), row.end());
-
-      for (int j = 0; j < cluster_count; j++) {
-        index_matrix[i][j] = row[j].index;
+        const double distance = clusters[i].DeltaE(clusters[j]);
+        distances[i * cluster_count + j] = distance;
+        distances[j * cluster_count + i] = distance;
       }
     }
 
@@ -159,9 +123,9 @@ QuantizerResult QuantizeWsmeans(const std::vector<Argb>& input_pixels,
       double minimum_distance = previous_distance;
       int new_cluster_index = -1;
 
+      const double* row = distances.data() + previous_cluster_index * cluster_count;
       for (int j = 0; j < cluster_count; j++) {
-        if (distance_to_index_matrix[previous_cluster_index][j].distance >=
-            4 * previous_distance) {
+        if (row[j] >= 4 * previous_distance) {
           continue;
         }
         double distance = point.DeltaE(clusters[j]);
@@ -216,50 +180,26 @@ QuantizerResult QuantizeWsmeans(const std::vector<Argb>& input_pixels,
     }
   }
 
-  std::vector<Swatch> swatches;
-  std::vector<Argb> cluster_argbs;
-  std::vector<Argb> all_cluster_argbs;
+  // Qt-MD3E: merge equal colors directly in the result map. Its key order
+  // is independent of population, and both maps can be returned without copies.
+  QuantizerResult result;
+  std::vector<Argb> all_cluster_argbs(cluster_count);
   for (int i = 0; i < cluster_count; i++) {
-    Argb possible_new_cluster = IntFromLab(clusters[i]);
-    all_cluster_argbs.push_back(possible_new_cluster);
-
-    int count = pixel_count_sums[i];
-    if (count == 0) {
-      continue;
+    const Argb color = IntFromLab(clusters[i]);
+    all_cluster_argbs[i] = color;
+    if (pixel_count_sums[i] != 0) {
+      result.color_to_count[color] += pixel_count_sums[i];
     }
-    int use_new_cluster = 1;
-    for (size_t j = 0; j < swatches.size(); j++) {
-      if (swatches[j].argb == possible_new_cluster) {
-        swatches[j].population += count;
-        use_new_cluster = 0;
-        break;
-      }
-    }
-
-    if (use_new_cluster == 0) {
-      continue;
-    }
-    cluster_argbs.push_back(possible_new_cluster);
-    swatches.push_back({possible_new_cluster, count});
-  }
-  std::sort(swatches.begin(), swatches.end());
-
-  // Constructs the quantizer result to return.
-
-  std::map<Argb, uint32_t> color_to_count;
-  for (size_t i = 0; i < swatches.size(); i++) {
-    color_to_count[swatches[i].argb] = swatches[i].population;
   }
 
-  std::map<Argb, Argb> input_pixel_to_cluster_pixel;
   for (size_t i = 0; i < points.size(); i++) {
     int pixel = pixels[i];
     int cluster_index = cluster_indices[i];
     int cluster_argb = all_cluster_argbs[cluster_index];
-    input_pixel_to_cluster_pixel[pixel] = cluster_argb;
+    result.input_pixel_to_cluster_pixel[pixel] = cluster_argb;
   }
 
-  return {color_to_count, input_pixel_to_cluster_pixel};
+  return result;
 }
 
 }  // namespace material_color_utilities

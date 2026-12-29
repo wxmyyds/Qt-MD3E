@@ -34,22 +34,22 @@ Canvas {
         }
     }
     onVisibleChanged: if (visible) requestPaint()
-    onWidthChanged: requestPaint()
-    onHeightChanged: requestPaint()
-    onTopLeftCornerChanged: requestPaint()
-    onBottomLeftCornerChanged: requestPaint()
-    onTopRightCornerChanged: requestPaint()
-    onBottomRightCornerChanged: requestPaint()
-    onTintChanged: requestPaint()
-    onElevationChanged: requestPaint()
-    onBlurChanged: requestPaint()
-    onOffsetYChanged: requestPaint()
+    onTopLeftCornerChanged: if (visible) requestPaint()
+    onBottomLeftCornerChanged: if (visible) requestPaint()
+    onTopRightCornerChanged: if (visible) requestPaint()
+    onBottomRightCornerChanged: if (visible) requestPaint()
+    onTintChanged: if (visible) requestPaint()
+    onElevationChanged: if (visible) requestPaint()
+    onBlurChanged: if (visible) requestPaint()
+    onOffsetYChanged: if (visible) requestPaint()
     onPaint: {
+        // Canvas also schedules a first paint for hidden items.
+        if (!visible) return;
         const ctx = getContext("2d");
         ctx.reset();
         ctx.clearRect(0, 0, width, height);
         const w = width - bleed, h = height - bleed;
-        if (w <= bleed || h <= bleed || elevation <= 0.01)
+        if (w <= bleed || h <= bleed)
             return;
         const limit = Math.min(w - bleed, h - bleed) / 2;
         const tl = Math.max(0, Math.min(topLeftCorner, limit));
