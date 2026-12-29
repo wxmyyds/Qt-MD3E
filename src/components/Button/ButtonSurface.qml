@@ -11,7 +11,7 @@ Rectangle {
     property color focusIndicatorColor: Theme.colors.secondary
     required property color stateLayerColor
     required property color rippleColor
-    property var targetShape: radius
+    required property var targetShape
     property QtObject shapeMotion: Appearance.animation.expressiveEffects
     property bool animateSurface: true
     property real activeOverlayOpacity: 0
@@ -37,7 +37,7 @@ Rectangle {
             if (v === undefined) v = spec.radius ?? 0;
             return Math.max(0, Math.min(v >= 9000 ? limit : v, limit));
         }
-        return Math.max(0, Math.min(radius >= 9000 ? limit : radius, limit));
+        return 0;
     }
 
     property real _tl: _resolveCorner(targetShape, mirrored ? "topEnd" : "topStart", "topLeft")
@@ -55,6 +55,9 @@ Rectangle {
     Behavior on _br { enabled: surface._ready && surface.animateSurface; CornerMotion {} }
     Behavior on _bl { enabled: surface._ready && surface.animateSurface; CornerMotion {} }
 
+    // Qt 6.8's software renderer checks only radius for opaque occlusion.
+    // Keep the four explicit corner radii authoritative, even when asymmetric.
+    radius: Math.max(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius)
     topLeftRadius: Math.max(0, Math.min(_tl, width / 2, height / 2))
     topRightRadius: Math.max(0, Math.min(_tr, width / 2, height / 2))
     bottomRightRadius: Math.max(0, Math.min(_br, width / 2, height / 2))
