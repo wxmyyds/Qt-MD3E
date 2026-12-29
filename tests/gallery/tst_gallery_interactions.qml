@@ -126,6 +126,51 @@ Item {
             }
         }
 
+        function test_previewRelease() {
+            gallery.currentId = "Tabs";
+            const first = control("tabs-primary");
+            gallery.currentId = "Button";
+            gallery.currentId = "Tabs";
+            verify(waitForPolish(gallery.Window.window));
+            compare(control("tabs-primary"), first);
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "tabs-primary"));
+            gallery.currentId = "Tabs";
+            const section = control("tabs-primary");
+            verify(waitForPolish(gallery.Window.window));
+            mouseClick(control("tabs-primary-1"));
+            compare(section.current, 1);
+            gallery.currentId = "Divider";
+            verify(control("horizontalDivider").visible);
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "horizontalDivider"));
+            gallery.currentId = "Tabs";
+            compare(control("tabs-primary"), section);
+            compare(section.current, 1);
+            gallery.currentId = "Button";
+        }
+
+        function test_pendingPreviewAction() {
+            gallery.currentId = "LoadingIndicator";
+            const action = control("loadingActionButton");
+            action.click();
+            verify(!action.enabled);
+            gallery.currentId = "Switch";
+            const sound = control("soundSwitch").checked;
+            control("switch-sound").click();
+            compare(control("soundSwitch").checked, !sound);
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "soundSwitch"));
+            gallery.currentId = "LoadingIndicator";
+            compare(control("loadingActionButton"), action);
+            tryVerify(() => action.enabled);
+            gallery.currentId = "Switch";
+            tryVerify(() => !findChild(gallery, "loadingActionButton"));
+            compare(control("soundSwitch").checked, !sound);
+            control("switch-sound").click();
+            gallery.currentId = "Button";
+        }
+
         function test_previewLifetime() {
             gallery.currentId = "Button";
             const example = control("ButtonExample");

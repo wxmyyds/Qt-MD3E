@@ -7,6 +7,7 @@ ColumnLayout {
     id: example
     required property QtObject settings
     required property color backdrop
+    function canRelease() { return true; }
     readonly property QtObject spec: Appearance.divider
     readonly property real startInset: settings.startInset ? spec.inset : 0
     readonly property real endInset: settings.endInset ? spec.inset : 0

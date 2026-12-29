@@ -424,12 +424,24 @@ ScrollView {
         property string example: page
         property bool withBackdrop: false
         property var options: ({})
-        property bool visited: false
+        readonly property bool current: root.pageId === page
 
         width: parent.width
-        visible: root.pageId === page
-        active: root.pageId === page || visited
-        onLoaded: visited = true
+        visible: current
+        active: false
+        // Only a page that owns no pending work or local edits may opt into
+        // disposal. Check on navigation, not while a hidden animation finishes.
+        onCurrentChanged: {
+            if (current)
+                active = true;
+            else if (item && "canRelease" in item)
+                Qt.callLater(releaseIfUnused);
+        }
+        function releaseIfUnused() {
+            // Finish the previous page's queued layout and input cancellation first.
+            if (!current && item && item.canRelease())
+                active = false;
+        }
         Component.onCompleted: {
             const props = Object.assign({ settings: settings }, options);
             if (withBackdrop)

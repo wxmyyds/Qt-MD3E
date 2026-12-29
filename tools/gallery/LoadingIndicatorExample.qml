@@ -14,6 +14,7 @@ ColumnLayout {
     readonly property real progress: settings.determinate ? settings.progress : NaN
     readonly property bool showIndicator: settings.determinate || (settings.running && !delay.running)
     property bool actionBusy: false
+    function canRelease() { return !actionBusy; }
     spacing: 16
 
     Timer {

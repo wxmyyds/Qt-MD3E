@@ -17,10 +17,15 @@ ColumnLayout {
     readonly property bool showLeading: mark || settings.withIcon
     readonly property Component trailing: removable ? action : settings.trailingAction !== "menu" ? null
         : compact ? arrow : action
-    property string category: "文件类型"
+    readonly property string initialCategory: "文件类型"
+    property string category: initialCategory
     property bool removed: false
     property bool menuOpen: false
     property var selectedFilters: [0]
+    function canRelease() {
+        return !removed && !menuOpen && category === initialCategory && people.count === people.names.length
+            && selectedFilters.length === 1 && selectedFilters[0] === 0;
+    }
     spacing: 14
     LayoutMirroring.enabled: settings.rtl
     LayoutMirroring.childrenInherit: true
