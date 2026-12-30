@@ -19,9 +19,11 @@ Item {
             tooltip: M.PlainTooltip {
                 id: pTip
                 objectName: "plainTip"
+                Component.onCompleted: ++pBox.tipCreations
                 caretEnabled: pBox.withCaret
                 Text { objectName: "plainTipText"; text: pBox.tipText }
             }
+            property int tipCreations: 0
             property string tipText: "Format"
             property bool withCaret: false
             M.IconButton {
@@ -113,12 +115,48 @@ Item {
             verify(!popup.visible);
         }
 
+        function test_firstShow_data() { return test_plainTooltip_data(); }
+        function test_firstShow(data) {
+            Theme.setThemeMode(data.tag);
+            const box = createTemporaryObject(plainBoxFactory, scene, { x: 96, y: 8, withCaret: true, visible: false });
+            compare(box.tipCreations, 0);
+            box.state.show();
+            compare(box.tipCreations, 0);
+            const before = grabImage(win.contentItem);
+            box.visible = true;
+            compare(box.tipCreations, 1);
+            const tip = get("plainTip"), surface = get("plainTooltipSurface");
+            verify(tip._caretAtTop);
+            compare(tip.mapToItem(scene, 0, 0).y, box.y + box.height + box.spacingBetweenTooltipAndAnchor);
+            const point = surface.mapToItem(scene, 4, surface.height / 2);
+            const scale = scene.Screen.devicePixelRatio;
+            const x = Math.floor(point.x * scale), y = Math.floor(point.y * scale);
+            compare(grabImage(win.contentItem).pixel(x, y), Theme.colors.inverseSurface);
+
+            tip.maxWidth = 128;
+            box.state.dismiss();
+            compare(grabImage(win.contentItem).pixel(x, y), before.pixel(x, y));
+            box.tipText = "Updated while closed";
+            box.state.show();
+            compare(box.tipCreations, 1);
+            verify(get("plainTip") === tip);
+            compare(tip.maxWidth, 128);
+            compare(get("plainTipText").text, box.tipText);
+        }
+
         function test_keyboardAndHoverTrigger() {
             const box = createTemporaryObject(plainBoxFactory, scene);
             const anchor = findChild(box, "plainAnchor");
+            compare(box.tipCreations, 0);
+            mouseMove(anchor, 16, 16);
+            tryVerify(() => box.state.isVisible);
+            compare(box.tipCreations, 1);
+            mouseMove(scene, 4, 4);
+            tryVerify(() => !box.state.isVisible);
             anchor.forceActiveFocus(Qt.TabFocusReason);
             anchor.focusReason = Qt.TabFocusReason;
             tryVerify(() => box.state.isVisible);
+            compare(box.tipCreations, 1);
             scene.forceActiveFocus();
             tryVerify(() => !box.state.isVisible);
         }
