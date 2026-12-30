@@ -15,7 +15,7 @@ Item {
     property bool _contained: false
 
     readonly property QtObject spec: Appearance.loadingIndicator
-    readonly property LoadingShapes shapes: LoadingShapes {}
+    readonly property LoadingShapes shapes: LoadingIndicatorDefaults._shapes
     readonly property bool determinate: Number.isFinite(progress)
     readonly property real clampedProgress: determinate ? Math.max(0, Math.min(1, progress)) : 0
     readonly property bool valid: determinate || Number.isNaN(progress)
@@ -132,32 +132,14 @@ Item {
                     angleDeg = t * 90 + root._quarterAngle + root._globalAngle;
                 }
 
-                const data = morphs[idx];
-                const n = data.length;
-                if (!n) return;
-
+                const pts = morphs.interpolate(idx, t, scale);
                 let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-                const pts = new Array(n >> 1);
-                for (let i = 0, j = 0; i < n; i += 16, j += 8) {
-                    const u = 1 - t;
-                    const a0x = (u * data[i] + t * data[i + 8]) * scale;
-                    const a0y = (u * data[i + 1] + t * data[i + 9]) * scale;
-                    const c0x = (u * data[i + 2] + t * data[i + 10]) * scale;
-                    const c0y = (u * data[i + 3] + t * data[i + 11]) * scale;
-                    const c1x = (u * data[i + 4] + t * data[i + 12]) * scale;
-                    const c1y = (u * data[i + 5] + t * data[i + 13]) * scale;
-                    const a1x = (u * data[i + 6] + t * data[i + 14]) * scale;
-                    const a1y = (u * data[i + 7] + t * data[i + 15]) * scale;
-                    pts[j] = a0x; pts[j + 1] = a0y;
-                    pts[j + 2] = c0x; pts[j + 3] = c0y;
-                    pts[j + 4] = c1x; pts[j + 5] = c1y;
-                    pts[j + 6] = a1x; pts[j + 7] = a1y;
-                    const lx = Math.min(a0x, c0x, c1x, a1x), hx = Math.max(a0x, c0x, c1x, a1x);
-                    const ly = Math.min(a0y, c0y, c1y, a1y), hy = Math.max(a0y, c0y, c1y, a1y);
-                    if (lx < minX) minX = lx;
-                    if (hx > maxX) maxX = hx;
-                    if (ly < minY) minY = ly;
-                    if (hy > maxY) maxY = hy;
+                for (let j = 0; j < pts.length; j += 2) {
+                    const x = pts[j], y = pts[j + 1];
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
                 }
 
                 const cx = (minX + maxX) * 0.5;
