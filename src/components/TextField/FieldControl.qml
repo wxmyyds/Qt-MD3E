@@ -181,6 +181,134 @@ FocusScope {
         Behavior on color { Tint {} }
     }
 
+    component FieldContainer: Rectangle {
+        objectName: "fieldContainer"
+        topLeftRadius: box.rTL
+        topRightRadius: box.rTR
+        bottomRightRadius: box.rBR
+        bottomLeftRadius: box.rBL
+        color: root._color("Container")
+        Behavior on color { enabled: root._ready; Tint {} }
+    }
+
+    Component {
+        id: filledContainer
+        FieldContainer {
+            StateLayer {
+                objectName: "fieldState"
+                anchors.fill: parent
+                topLeftRadius: box.rTL
+                topRightRadius: box.rTR
+                bottomRightRadius: box.rBR
+                bottomLeftRadius: box.rBL
+                color: root.isError ? root._spec.errorStateLayerColor : root._spec.stateLayerColor
+                hovered: hover.hovered && !root._focused
+            }
+
+            // Filled bottom active indicator line (1dp unfocused / 2dp focused)
+            Rectangle {
+                objectName: "fieldIndicator"
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: root._strokeThickness
+                readonly property color _hoveredIndicatorColor: {
+                    const base = root.colors[root._phase + "IndicatorColor"];
+                    if (root.enabled && !root._focused && !root.isError && hover.hovered
+                            && !Qt.colorEqual(base, "transparent"))
+                        return root._spec.hoverOutlineColor;
+                    return base;
+                }
+                color: _hoveredIndicatorColor
+                Behavior on color { enabled: root._ready; Tint {} }
+            }
+        }
+    }
+
+    Component {
+        id: outlinedContainer
+        FieldContainer {
+            // Outlined border with top-edge label cutout
+            Canvas {
+                id: outlineCanvas
+                objectName: "fieldOutline"
+                anchors.fill: parent
+                antialiasing: true
+
+                property color strokeColor: {
+                    const base = root.colors[root._phase + "IndicatorColor"];
+                    if (root.enabled && !root._focused && hover.hovered)
+                        return root.isError ? root._spec.errorHoverOutlineColor : root._spec.hoverOutlineColor;
+                    return base;
+                }
+                Behavior on strokeColor { enabled: root._ready; Tint {} }
+
+                readonly property real cutProgress: root._cutout ? caption.labelMinimizedProgress : 0
+                readonly property real labelW: caption.width * caption.scale
+                readonly property real cutStart: cutProgress > 0.01 && labelW > 0
+                    ? Math.max(box.rTL, caption.x - root._spec.cutoutPadding) : 0
+                readonly property real cutEnd: cutProgress > 0.01 && labelW > 0
+                    ? Math.min(width - box.rTR, caption.x + labelW + root._spec.cutoutPadding) : 0
+
+                onStrokeColorChanged: requestPaint()
+                onCutProgressChanged: requestPaint()
+                onCutStartChanged: requestPaint()
+                onCutEndChanged: requestPaint()
+                onWidthChanged: requestPaint()
+                onHeightChanged: requestPaint()
+                Connections {
+                    target: root
+                    function on_StrokeThicknessChanged() { outlineCanvas.requestPaint(); }
+                    function onShapeChanged() { outlineCanvas.requestPaint(); }
+                }
+
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.clearRect(0, 0, width, height);
+                    const sw = root._strokeThickness;
+                    if (sw <= 0 || width <= sw || height <= sw) return;
+                    const half = sw / 2;
+                    const x0 = half, y0 = half, x1 = width - half, y1 = height - half;
+                    const tl = Math.max(0, box.rTL - half);
+                    const tr = Math.max(0, box.rTR - half);
+                    const br = Math.max(0, box.rBR - half);
+                    const bl = Math.max(0, box.rBL - half);
+
+                    ctx.strokeStyle = strokeColor;
+                    ctx.lineWidth = sw;
+                    ctx.lineCap = "butt";
+                    ctx.beginPath();
+
+                    const hasGap = cutProgress > 0.02 && cutEnd > cutStart;
+                    const mid = (cutStart + cutEnd) / 2;
+                    const gStart = mid - (mid - cutStart) * cutProgress;
+                    const gEnd = mid + (cutEnd - mid) * cutProgress;
+
+                    if (hasGap) {
+                        ctx.moveTo(Math.max(x0 + tl, gEnd), y0);
+                    } else {
+                        ctx.moveTo(x0 + tl, y0);
+                    }
+                    ctx.lineTo(x1 - tr, y0);
+                    if (tr > 0) ctx.arcTo(x1, y0, x1, y0 + tr, tr);
+                    ctx.lineTo(x1, y1 - br);
+                    if (br > 0) ctx.arcTo(x1, y1, x1 - br, y1, br);
+                    ctx.lineTo(x0 + bl, y1);
+                    if (bl > 0) ctx.arcTo(x0, y1, x0, y1 - bl, bl);
+                    ctx.lineTo(x0, y0 + tl);
+                    if (tl > 0) ctx.arcTo(x0, y0, x0 + tl, y0, tl);
+                    if (hasGap) {
+                        ctx.lineTo(Math.min(x1 - tr, gStart), y0);
+                    } else {
+                        ctx.closePath();
+                    }
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
     Item {
         id: box
         objectName: "fieldBox"
@@ -193,126 +321,10 @@ FocusScope {
         readonly property real rBR: root._corner(root.shape, root._rtl ? "bottomStart" : "bottomEnd", "bottomRight")
         readonly property real rBL: root._corner(root.shape, root._rtl ? "bottomEnd" : "bottomStart", "bottomLeft")
 
-        Rectangle {
-            objectName: "fieldContainer"
+        // A hidden Canvas can still paint, so create only the selected container.
+        Loader {
             anchors.fill: parent
-            topLeftRadius: box.rTL
-            topRightRadius: box.rTR
-            bottomRightRadius: box.rBR
-            bottomLeftRadius: box.rBL
-            color: root._color("Container")
-            Behavior on color { enabled: root._ready; Tint {} }
-        }
-
-        StateLayer {
-            objectName: "fieldState"
-            anchors.fill: parent
-            visible: !root._outlined
-            topLeftRadius: box.rTL
-            topRightRadius: box.rTR
-            bottomRightRadius: box.rBR
-            bottomLeftRadius: box.rBL
-            color: root.isError ? root._spec.errorStateLayerColor : root._spec.stateLayerColor
-            hovered: hover.hovered && !root._focused
-        }
-
-        // Filled bottom active indicator line (1dp unfocused / 2dp focused)
-        Rectangle {
-            objectName: "fieldIndicator"
-            visible: !root._outlined
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: root._strokeThickness
-            readonly property color _hoveredIndicatorColor: {
-                const base = root.colors[root._phase + "IndicatorColor"];
-                if (root.enabled && !root._focused && !root.isError && hover.hovered
-                        && !Qt.colorEqual(base, "transparent"))
-                    return root._spec.hoverOutlineColor;
-                return base;
-            }
-            color: _hoveredIndicatorColor
-            Behavior on color { enabled: root._ready; Tint {} }
-        }
-
-        // Outlined border with top-edge label cutout
-        Canvas {
-            id: outlineCanvas
-            objectName: "fieldOutline"
-            visible: root._outlined
-            anchors.fill: parent
-            antialiasing: true
-
-            property color strokeColor: {
-                const base = root.colors[root._phase + "IndicatorColor"];
-                if (root.enabled && !root._focused && hover.hovered)
-                    return root.isError ? root._spec.errorHoverOutlineColor : root._spec.hoverOutlineColor;
-                return base;
-            }
-            Behavior on strokeColor { enabled: root._ready; Tint {} }
-
-            readonly property real cutProgress: root._cutout ? caption.labelMinimizedProgress : 0
-            readonly property real labelW: caption.width * caption.scale
-            readonly property real cutStart: cutProgress > 0.01 && labelW > 0
-                ? Math.max(box.rTL, caption.x - root._spec.cutoutPadding) : 0
-            readonly property real cutEnd: cutProgress > 0.01 && labelW > 0
-                ? Math.min(width - box.rTR, caption.x + labelW + root._spec.cutoutPadding) : 0
-
-            onStrokeColorChanged: requestPaint()
-            onCutProgressChanged: requestPaint()
-            onCutStartChanged: requestPaint()
-            onCutEndChanged: requestPaint()
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            Connections {
-                target: root
-                function on_StrokeThicknessChanged() { outlineCanvas.requestPaint(); }
-                function onShapeChanged() { outlineCanvas.requestPaint(); }
-            }
-
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                ctx.clearRect(0, 0, width, height);
-                const sw = root._strokeThickness;
-                if (sw <= 0 || width <= sw || height <= sw) return;
-                const half = sw / 2;
-                const x0 = half, y0 = half, x1 = width - half, y1 = height - half;
-                const tl = Math.max(0, box.rTL - half);
-                const tr = Math.max(0, box.rTR - half);
-                const br = Math.max(0, box.rBR - half);
-                const bl = Math.max(0, box.rBL - half);
-
-                ctx.strokeStyle = strokeColor;
-                ctx.lineWidth = sw;
-                ctx.lineCap = "butt";
-                ctx.beginPath();
-
-                const hasGap = cutProgress > 0.02 && cutEnd > cutStart;
-                const mid = (cutStart + cutEnd) / 2;
-                const gStart = mid - (mid - cutStart) * cutProgress;
-                const gEnd = mid + (cutEnd - mid) * cutProgress;
-
-                if (hasGap) {
-                    ctx.moveTo(Math.max(x0 + tl, gEnd), y0);
-                } else {
-                    ctx.moveTo(x0 + tl, y0);
-                }
-                ctx.lineTo(x1 - tr, y0);
-                if (tr > 0) ctx.arcTo(x1, y0, x1, y0 + tr, tr);
-                ctx.lineTo(x1, y1 - br);
-                if (br > 0) ctx.arcTo(x1, y1, x1 - br, y1, br);
-                ctx.lineTo(x0 + bl, y1);
-                if (bl > 0) ctx.arcTo(x0, y1, x0, y1 - bl, bl);
-                ctx.lineTo(x0, y0 + tl);
-                if (tl > 0) ctx.arcTo(x0, y0, x0 + tl, y0, tl);
-                if (hasGap) {
-                    ctx.lineTo(Math.min(x1 - tr, gStart), y0);
-                } else {
-                    ctx.closePath();
-                }
-                ctx.stroke();
-            }
+            sourceComponent: root._outlined ? outlinedContainer : filledContainer
         }
 
         HoverHandler { id: hover; cursorShape: Qt.IBeamCursor }
