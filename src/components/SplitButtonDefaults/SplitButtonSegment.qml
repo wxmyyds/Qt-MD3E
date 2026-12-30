@@ -142,9 +142,9 @@ FocusScope {
 
         PointHandler { onActiveChanged: if (active) input.focusReason = Qt.MouseFocusReason }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
-        Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: root.enabled && input.hovered }
-        Binding { target: root.interactionSource; when: !!target; property: "focused"; value: root.enabled && input.visualFocus }
-        Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: root.enabled && input.down }
+        Binding { target: root.interactionSource; property: "hovered"; value: root.enabled && input.hovered }
+        Binding { target: root.interactionSource; property: "focused"; value: root.enabled && input.visualFocus }
+        Binding { target: root.interactionSource; property: "pressed"; value: root.enabled && input.down }
 
         background: ButtonSurface {
             id: surface
@@ -153,13 +153,24 @@ FocusScope {
             tokens: Appearance.button
             stateLayerColor: root._resolvedContentColor
             rippleColor: root._resolvedContentColor
-            activeOverlayOpacity: root._isTrailing && root._toggleMode && root.checked && root.enabled ? 0.10 : 0
-            activeOverlayColor: root._resolvedContentColor
             targetShape: root._targetShape
             shapeMotion: Appearance.animation.expressiveEffects
             color: root._resolvedContainerColor
             border.width: root.border ? (root.border.width ?? 0) : 0
             border.color: root.border ? (root.border.color ?? "transparent") : "transparent"
+
+            Rectangle {
+                objectName: surface.objectName + "ActiveOverlay"
+                anchors.fill: parent
+                visible: root._isTrailing && root._toggleMode && root.checked && root.enabled
+                opacity: 0.10
+                color: root._resolvedContentColor
+                topLeftRadius: surface.topLeftRadius
+                topRightRadius: surface.topRightRadius
+                bottomRightRadius: surface.bottomRightRadius
+                bottomLeftRadius: surface.bottomLeftRadius
+                Accessible.ignored: true
+            }
 
             SurfaceShadow {
                 objectName: root._isTrailing ? "splitTrailingShadow" : "splitLeadingShadow"

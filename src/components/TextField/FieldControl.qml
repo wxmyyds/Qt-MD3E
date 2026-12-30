@@ -130,9 +130,9 @@ FocusScope {
     on_DescriptionChanged: if (_ready && isError) Qt.callLater(_announce)
     FontMetrics { id: metrics; font: root.textStyle }
 
-    Binding { target: root.interactionSource; when: !!target; property: "focused"; value: root._focused }
-    Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: root.enabled && pressObserver.active }
-    Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: root.enabled && hover.hovered }
+    Binding { target: root.interactionSource; property: "focused"; value: root._focused }
+    Binding { target: root.interactionSource; property: "pressed"; value: root.enabled && pressObserver.active }
+    Binding { target: root.interactionSource; property: "hovered"; value: root.enabled && hover.hovered }
 
     component Tint: ColorAnimation {
         duration: root._spec.effectsMotion.duration

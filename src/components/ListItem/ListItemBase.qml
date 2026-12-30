@@ -152,6 +152,8 @@ FocusScope {
         objectName: "listItemSurface"
         anchors.fill: parent
         color: root._containerColor
+        // Qt 6.8 software occlusion checks radius, not the individual corners.
+        radius: Math.max(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius)
         topLeftRadius: Math.max(0, Math.min(root._tl, width / 2, height / 2))
         topRightRadius: Math.max(0, Math.min(root._tr, width / 2, height / 2))
         bottomRightRadius: Math.max(0, Math.min(root._br, width / 2, height / 2))
@@ -245,9 +247,9 @@ FocusScope {
         }
     }
 
-    Binding { target: root.interactionSource; when: root._interactive && !!target; property: "hovered"; value: root._hovered }
-    Binding { target: root.interactionSource; when: root._interactive && !!target; property: "focused"; value: root._focused }
-    Binding { target: root.interactionSource; when: root._interactive && !!target; property: "pressed"; value: root._pressed }
+    Binding { target: root.interactionSource; when: root._interactive; property: "hovered"; value: root._hovered }
+    Binding { target: root.interactionSource; when: root._interactive; property: "focused"; value: root._focused }
+    Binding { target: root.interactionSource; when: root._interactive; property: "pressed"; value: root._pressed }
 
     Item {
         id: bodyRow

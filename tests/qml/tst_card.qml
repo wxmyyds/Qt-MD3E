@@ -92,6 +92,24 @@ Rectangle {
             compare(c.clicks, 2);
         }
 
+        function test_cornerRepaint_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_cornerRepaint(data) {
+            Theme.setThemeMode(data.tag);
+            mouseMove(scene, 500, 340);
+            const card = createTemporaryObject(interactiveCard, scene, { shape: 0 });
+            const surface = findChild(card, "cardSurface");
+            function corner(x) {
+                const p = card.mapToItem(scene, x, card.height - 2);
+                return grabImage(scene).pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+            }
+            compare(corner(1), surface.color);
+            card.shape = { bottomStart: 18, bottomEnd: 0 };
+            compare(corner(1), scene.color);
+            compare(corner(card.width - 2), surface.color);
+            card.shape = 0;
+            compare(corner(1), surface.color);
+        }
+
         function test_focusRingPlacement_data() { return [{ tag: "light" }, { tag: "dark" }]; }
         function test_focusRingPlacement(data) {
             Theme.setThemeMode(data.tag);

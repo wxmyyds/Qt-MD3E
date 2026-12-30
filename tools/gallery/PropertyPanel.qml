@@ -90,9 +90,56 @@ ColumnLayout {
         font.pixelSize: Typography.bodySmall.pixelSize
     }
 
-    GridLayout {
-        visible: root.pageId === "StateLayer"
+    // Settings live on ComponentPage; only the current page needs controls.
+    Loader {
+        objectName: "pageOptions"
         Layout.fillWidth: true
+        visible: sourceComponent !== null
+        sourceComponent: {
+            switch (root.pageId) {
+            case "StateLayer": return root.stateLayerOptions
+            case "RippleEffect": return root.rippleEffectOptions
+            case "Button": return root.buttonOptions
+            case "IconButton": return root.iconButtonOptions
+            case "ButtonGroup": return root.buttonGroupOptions
+            case "SplitButton": return root.splitButtonOptions
+            case "ExtendedFloatingActionButton":
+            case "FloatingActionButtonMenu":
+            case "FloatingActionButton": return root.floatingActionButtonOptions
+            case "Tooltip": return root.tooltipOptions
+            case "Badge": return root.badgeOptions
+            case "Card": return root.cardOptions
+            case "DatePicker": return root.datePickerOptions
+            case "TimePicker": return root.timePickerOptions
+            case "NavigationBar": return root.navigationBarOptions
+            case "NavigationRail": return root.navigationRailOptions
+            case "ProgressIndicator": return root.progressIndicatorOptions
+            case "LoadingIndicator": return root.loadingIndicatorOptions
+            case "List": return root.listOptions
+            case "Divider": return root.dividerOptions
+            case "Dialog": return root.dialogOptions
+            case "Chip": return root.chipOptions
+            case "Slider": return root.sliderOptions
+            case "Snackbar": return root.snackbarOptions
+            case "SideSheet": return root.sideSheetOptions
+            case "BottomSheet": return root.bottomSheetOptions
+            case "Tabs": return root.tabsOptions
+            case "TextField": return root.textFieldOptions
+            case "Toolbar": return root.toolbarOptions
+            case "AppBar": return root.appBarOptions
+            case "Search": return root.searchOptions
+            case "ScrollField": return root.scrollFieldOptions
+            case "Switch": return root.switchOptions
+            case "RadioButton": return root.radioButtonOptions
+            case "Checkbox": return root.checkboxOptions
+            case "Carousel": return root.carouselOptions
+            case "Menu": return root.menuOptions
+            default: return null
+            }
+        }
+    }
+
+    readonly property Component stateLayerOptions: GridLayout {
         columns: 2
         columnSpacing: 8
         rowSpacing: 6
@@ -124,9 +171,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "RippleEffect"
-        Layout.fillWidth: true
+    readonly property Component rippleEffectOptions: ColumnLayout {
         spacing: 6
 
         Repeater {
@@ -147,9 +192,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Button"
-        Layout.fillWidth: true
+    readonly property Component buttonOptions: ColumnLayout {
         spacing: 6
 
         PanelOption {
@@ -183,9 +226,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "IconButton"
-        Layout.fillWidth: true
+    readonly property Component iconButtonOptions: ColumnLayout {
         spacing: 6
 
         PanelOption {
@@ -226,9 +267,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "ButtonGroup"
-        Layout.fillWidth: true
+    readonly property Component buttonGroupOptions: ColumnLayout {
         spacing: 6
 
         Text {
@@ -287,9 +326,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "SplitButton"
-        Layout.fillWidth: true
+    readonly property Component splitButtonOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: [
@@ -340,13 +377,11 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
+    readonly property Component floatingActionButtonOptions: ColumnLayout {
         id: fabPanel
         readonly property bool extended: root.pageId === "ExtendedFloatingActionButton"
         readonly property bool menu: root.pageId === "FloatingActionButtonMenu"
         readonly property QtObject settings: menu ? root.fabMenu : extended ? root.extendedFab : root.floatingActionButton
-        visible: menu || extended || root.pageId === "FloatingActionButton"
-        Layout.fillWidth: true
         spacing: 6
 
         Repeater {
@@ -405,9 +440,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Tooltip"
-        Layout.fillWidth: true
+    readonly property Component tooltipOptions: ColumnLayout {
         spacing: 6
 
         PanelOption {
@@ -430,9 +463,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Badge"
-        Layout.fillWidth: true
+    readonly property Component badgeOptions: ColumnLayout {
         spacing: 6
 
         PanelOption {
@@ -452,9 +483,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Card"
-        Layout.fillWidth: true
+    readonly property Component cardOptions: ColumnLayout {
         spacing: 6
 
         Flow {
@@ -485,9 +514,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "DatePicker"
-        Layout.fillWidth: true
+    readonly property Component datePickerOptions: ColumnLayout {
         spacing: 6
         Flow {
             Layout.fillWidth: true
@@ -519,9 +546,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "TimePicker"
-        Layout.fillWidth: true
+    readonly property Component timePickerOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["variant", "hourCycle"]
@@ -559,9 +584,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "NavigationBar"
-        Layout.fillWidth: true
+    readonly property Component navigationBarOptions: ColumnLayout {
         spacing: 6
         RowLayout {
             Layout.fillWidth: true
@@ -634,9 +657,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "NavigationRail"
-        Layout.fillWidth: true
+    readonly property Component navigationRailOptions: ColumnLayout {
         spacing: 6
         PanelOption {
             objectName: "navrail-expanded"
@@ -671,7 +692,8 @@ ColumnLayout {
             delegate: PanelOption {
                 required property var modelData
                 objectName: "navrail-" + modelData[0]
-                enabled: modelData[0] !== "narrow" || !root.navigationRail.modal
+                // Apply a restored disabled state after the delegate's initial bindings.
+                Binding on enabled { value: modelData[0] !== "narrow" || !root.navigationRail.modal }
                 Layout.fillWidth: true
                 text: modelData[1]
                 checked: root.navigationRail[modelData[0]]
@@ -684,9 +706,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "ProgressIndicator"
-        Layout.fillWidth: true
+    readonly property Component progressIndicatorOptions: ColumnLayout {
         spacing: 6
         RowLayout {
             Layout.fillWidth: true
@@ -748,9 +768,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "LoadingIndicator"
-        Layout.fillWidth: true
+    readonly property Component loadingIndicatorOptions: ColumnLayout {
         spacing: 6
         RowLayout {
             Layout.fillWidth: true
@@ -796,9 +814,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "List"
-        Layout.fillWidth: true
+    readonly property Component listOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["variant", "selectionMode"]
@@ -839,9 +855,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Divider"
-        Layout.fillWidth: true
+    readonly property Component dividerOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["vertical", "startInset", "endInset", "thick", "accent", "rtl"]
@@ -858,9 +872,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Dialog"
-        Layout.fillWidth: true
+    readonly property Component dialogOptions: ColumnLayout {
         spacing: 6
         RowLayout {
             Layout.fillWidth: true
@@ -896,9 +908,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Chip"
-        Layout.fillWidth: true
+    readonly property Component chipOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["variant", "trailingAction"]
@@ -946,9 +956,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Slider"
-        Layout.fillWidth: true
+    readonly property Component sliderOptions: ColumnLayout {
         spacing: 6
 
         Text {
@@ -985,9 +993,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Snackbar"
-        Layout.fillWidth: true
+    readonly property Component snackbarOptions: ColumnLayout {
         spacing: 6
 
         Repeater {
@@ -1026,9 +1032,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "SideSheet"
-        Layout.fillWidth: true
+    readonly property Component sideSheetOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["auto", "standard", "modal"]
@@ -1076,9 +1080,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "BottomSheet"
-        Layout.fillWidth: true
+    readonly property Component bottomSheetOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["standard", "modal"]
@@ -1105,9 +1107,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Tabs"
-        Layout.fillWidth: true
+    readonly property Component tabsOptions: ColumnLayout {
         spacing: 6
         RowLayout {
             Layout.fillWidth: true
@@ -1139,9 +1139,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "TextField"
-        Layout.fillWidth: true
+    readonly property Component textFieldOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["showAffixes", "isError", "readOnly", "enabled", "rtl"]
@@ -1157,9 +1155,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Toolbar"
-        Layout.fillWidth: true
+    readonly property Component toolbarOptions: ColumnLayout {
         spacing: 6
         Text {
             text: "播放队列 · 工具栏"
@@ -1208,9 +1204,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "AppBar"
-        Layout.fillWidth: true
+    readonly property Component appBarOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["small", "medium", "large", "search"]
@@ -1282,9 +1276,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Search"
-        Layout.fillWidth: true
+    readonly property Component searchOptions: ColumnLayout {
         spacing: 6
         Text {
             text: "展开布局"
@@ -1320,9 +1312,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "ScrollField"
-        Layout.fillWidth: true
+    readonly property Component scrollFieldOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["enabled", "compact", "rtl"]
@@ -1338,9 +1328,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Switch"
-        Layout.fillWidth: true
+    readonly property Component switchOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["checked", "sound", "vibrate", "enabled", "rtl"]
@@ -1356,9 +1344,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "RadioButton"
-        Layout.fillWidth: true
+    readonly property Component radioButtonOptions: ColumnLayout {
         spacing: 6
         Repeater {
             model: ["enabled", "disableSecond", "rtl"]
@@ -1382,9 +1368,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Checkbox"
-        Layout.fillWidth: true
+    readonly property Component checkboxOptions: ColumnLayout {
         spacing: 6
         Flow {
             Layout.fillWidth: true
@@ -1415,9 +1399,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Carousel"
-        Layout.fillWidth: true
+    readonly property Component carouselOptions: ColumnLayout {
         spacing: 6
 
         Flow {
@@ -1480,9 +1462,7 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
-        visible: root.pageId === "Menu"
-        Layout.fillWidth: true
+    readonly property Component menuOptions: ColumnLayout {
         spacing: 6
 
         RowLayout {

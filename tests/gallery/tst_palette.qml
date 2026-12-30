@@ -42,6 +42,20 @@ Item {
             compare(primary.color, original);
         }
 
+        function test_recreatePalette() {
+            verify(findChild(page, "role-primary"));
+            page.pageId = "Button";
+            tryVerify(() => !findChild(page, "role-primary"));
+            Theme.setDark(true);
+            Theme.colors.primary = "#80123456";
+            page.pageId = "tokens";
+            const swatch = findChild(page, "role-primary");
+            verify(swatch);
+            compare(swatch.color.toString(), "#80123456");
+            Theme.clearRoleOverrides();
+            compare(swatch.color, Theme.colors.primary);
+        }
+
         function test_reachableRoles_data() {
             return [{ tag: "normal", width: 692 }, { tag: "narrow", width: 332 }];
         }

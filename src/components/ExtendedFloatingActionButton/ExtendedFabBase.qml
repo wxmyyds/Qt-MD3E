@@ -134,9 +134,9 @@ FocusScope {
 
         PointHandler { onActiveChanged: if (active) input.focusReason = Qt.MouseFocusReason }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
-        Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: input.hovered }
-        Binding { target: root.interactionSource; when: !!target; property: "focused"; value: input.visualFocus }
-        Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: input.down }
+        Binding { target: root.interactionSource; property: "hovered"; value: input.hovered }
+        Binding { target: root.interactionSource; property: "focused"; value: input.visualFocus }
+        Binding { target: root.interactionSource; property: "pressed"; value: input.down }
 
         background: ButtonSurface {
             id: surface

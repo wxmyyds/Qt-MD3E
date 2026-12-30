@@ -9,6 +9,7 @@ ColumnLayout {
     id: example
     required property QtObject settings
     required property color backdrop
+    function canRelease() { return true; }
     spacing: 16
     LayoutMirroring.enabled: settings.rtl
     LayoutMirroring.childrenInherit: true

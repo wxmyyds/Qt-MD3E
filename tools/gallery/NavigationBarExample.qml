@@ -17,7 +17,12 @@ ColumnLayout {
     readonly property real frameWidth: isHorizontal
         ? 720 + (settings.textScale - 1) * 320 : 412 + (settings.textScale - 1) * 140
     property int current: 0
-    property string statusText: "当前目的地：首页 · 点击其它项切换页面，重复点击当前选中项可将内容滚动回顶部"
+    readonly property string initialStatus: "当前目的地：首页 · 点击其它项切换页面，重复点击当前选中项可将内容滚动回顶部"
+    property string statusText: initialStatus
+    function canRelease() {
+        return statusText === initialStatus && pageFlick.atYBeginning && !pageFlick.moving && !scrollPage.running
+            && compact.current === 2 && medium.current === 1;
+    }
     property int reselectCount: 0
 
     readonly property var allDestinations: [

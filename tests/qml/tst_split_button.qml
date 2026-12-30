@@ -61,6 +61,15 @@ Rectangle {
         }
     }
 
+    Component {
+        id: trailingFactory
+        M.SplitButtonDefaults.TrailingButton {
+            x: 60; y: 60
+            Accessible.name: "More options"
+            onCheckedChange: next => checked = next
+        }
+    }
+
     TestCase {
         name: "SplitButton"
         when: windowShown
@@ -86,6 +95,37 @@ Rectangle {
             compare(layout.implicitHeight, Math.max(48, data.h));
             compare(trail.width, data.trailW);
             compare(trail.parent.x - lead.parent.width, M.SplitButtonDefaults.spacing);
+        }
+
+        function test_checkedOverlay_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_checkedOverlay(data) {
+            Theme.setThemeMode(data.tag);
+            mouseMove(scene, scene.width - 2, scene.height - 2);
+            const trail = createTemporaryObject(trailingFactory, scene);
+            const bg = trail.background;
+            function center() {
+                const p = bg.mapToItem(scene, bg.width / 2, bg.height / 2);
+                return grabImage(scene).pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+            }
+            function selected() {
+                const pixel = center();
+                const ink = trail.colors.contentColor;
+                const base = trail.colors.containerColor;
+                return ["r", "g", "b"].every(c => Math.abs(pixel[c] - (0.9 * base[c] + 0.1 * ink[c])) <= 2 / 255);
+            }
+            tryVerify(() => Qt.colorEqual(center(), trail.colors.containerColor));
+            trail.checked = true;
+            tryVerify(selected);
+            trail.enabled = false;
+            tryCompare(bg, "color", trail.colors.disabledContainerColor);
+            const disabled = center();
+            trail.checked = false;
+            compare(center(), disabled);
+            trail.checked = true;
+            trail.enabled = true;
+            tryVerify(selected);
+            trail.onCheckedChange = null;
+            tryVerify(() => Qt.colorEqual(center(), trail.colors.containerColor));
         }
 
         function test_interactionAndPopup() {

@@ -198,6 +198,12 @@ Item {
             mouseClick(row(0));
             tryCompare(popup(menu), "visible", false);
             compare(control("menuStatus").text, "最近操作 · 名称");
+            gallery.currentId = "Badge";
+            verify(waitForRendering(control("currentBadge")));
+            gallery.currentId = "Menu";
+            compare(control("currentMenu"), menu);
+            compare(control("menuStatus").text, "最近操作 · 名称");
+            verify(waitForPolish(gallery.Window.window));
             mouseClick(control("menuTrigger"));
             tryCompare(popup(menu), "opened", true);
             verify(row(0).selected && !row(1).selected);

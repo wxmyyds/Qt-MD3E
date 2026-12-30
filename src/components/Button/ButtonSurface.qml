@@ -14,21 +14,24 @@ Rectangle {
     required property var targetShape
     property QtObject shapeMotion: Appearance.animation.expressiveEffects
     property bool animateSurface: true
-    property real activeOverlayOpacity: 0
-    property color activeOverlayColor: stateLayerColor
 
     readonly property bool mirrored: control.mirrored || LayoutMirroring.enabled
-    readonly property QtObject toolbar: {
-        for (let p = control.parent; p; p = p.parent)
-            if ("_toolbarPalette" in p) return p._toolbarPalette;
-        return null;
-    }
     readonly property real focusOutset: control.visualFocus ? tokens.focusOffset + tokens.focusThickness : 0
     property bool _ready: false
     Component.onCompleted: _ready = true
 
+    // A resize along the longer edge does not change any corner's limit.
+    readonly property real _cornerLimit: Math.min(width, height) / 2
+
+    // Only callers inheriting toolbar colors should observe the ancestor chain.
+    function toolbarPaletteFor(item) {
+        for (let p = item; p; p = p.parent)
+            if ("_toolbarPalette" in p) return p._toolbarPalette;
+        return null;
+    }
+
     function _resolveCorner(spec, key, fallbackKey) {
-        const limit = Math.min(width, height) / 2;
+        const limit = _cornerLimit;
         if (typeof spec === "number")
             return Math.max(0, Math.min(spec >= 9000 ? limit : spec, limit));
         if (spec && typeof spec === "object") {
@@ -58,10 +61,10 @@ Rectangle {
     // Qt 6.8's software renderer checks only radius for opaque occlusion.
     // Keep the four explicit corner radii authoritative, even when asymmetric.
     radius: Math.max(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius)
-    topLeftRadius: Math.max(0, Math.min(_tl, width / 2, height / 2))
-    topRightRadius: Math.max(0, Math.min(_tr, width / 2, height / 2))
-    bottomRightRadius: Math.max(0, Math.min(_br, width / 2, height / 2))
-    bottomLeftRadius: Math.max(0, Math.min(_bl, width / 2, height / 2))
+    topLeftRadius: Math.max(0, Math.min(_tl, _cornerLimit))
+    topRightRadius: Math.max(0, Math.min(_tr, _cornerLimit))
+    bottomRightRadius: Math.max(0, Math.min(_br, _cornerLimit))
+    bottomLeftRadius: Math.max(0, Math.min(_bl, _cornerLimit))
 
     Behavior on color {
         enabled: surface._ready && surface.animateSurface
@@ -120,21 +123,10 @@ Rectangle {
             event.accepted = true;
     }
 
-    Rectangle {
-        objectName: surface.objectName + "ActiveOverlay"
-        anchors.fill: parent
-        visible: surface.activeOverlayOpacity > 0
-        opacity: surface.activeOverlayOpacity
-        color: surface.activeOverlayColor
-        topLeftRadius: surface.topLeftRadius
-        topRightRadius: surface.topRightRadius
-        bottomRightRadius: surface.bottomRightRadius
-        bottomLeftRadius: surface.bottomLeftRadius
-        Accessible.ignored: true
-    }
-
+    // Keep focus, state and ripple above any variant-specific fill at z = 0.
     Rectangle {
         objectName: surface.objectName + "Focus"
+        z: 1
         visible: surface.control.enabled && surface.control.visualFocus
         anchors.fill: parent
         anchors.margins: -surface.focusOutset
@@ -151,6 +143,7 @@ Rectangle {
 
     StateLayer {
         objectName: surface.objectName + "State"
+        z: 1
         anchors.fill: parent
         topLeftRadius: surface.topLeftRadius
         topRightRadius: surface.topRightRadius
@@ -165,6 +158,7 @@ Rectangle {
     RippleEffect {
         id: ripple
         objectName: surface.objectName + "Ripple"
+        z: 1
         anchors.fill: parent
         enabled: surface.control.enabled && surface.valid && surface.control.visible
         color: surface.rippleColor

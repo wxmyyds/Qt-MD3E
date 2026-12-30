@@ -31,18 +31,46 @@ Item {
             return false;
         }
 
+        function initTestCase() {
+            verify(control("currentButton").visible);
+            for (const name of ["IconButtonExample", "CardExample", "currentNavigationRail"])
+                verify(!findChild(gallery, name), name + " created before first visit");
+        }
+
         function test_pageNames() {
             const heading = control("pageHeading"), label = control("inspectorPageLabel");
             for (const page of gallery.pages) {
                 gallery.currentId = page.id;
                 compare(heading.text, page.name + " " + page.label);
                 compare(label.text, "页面：" + page.label);
+                compare(!!control("pageOptions").item, page.id !== "tokens", page.id);
             }
-            gallery.currentId = "Button";
+            gallery.currentId = "DatePicker";
             compare(control("date-modal").text, "模态日期选择器");
+            gallery.currentId = "TimePicker";
             compare(control("time-input").text, "输入式时间选择器");
+            gallery.currentId = "Chip";
             compare(control("chip-filter").text, "筛选标签");
+            gallery.currentId = "Card";
             compare(control("card-variant-filled").text, "填充卡片");
+            gallery.currentId = "Button";
+        }
+
+        function test_optionsLifetime() {
+            gallery.currentId = "Button";
+            const options = control("pageOptions");
+            const old = control("squareMode");
+            const initial = old.checked;
+            old.click();
+            compare(old.checked, !initial);
+            gallery.currentId = "tokens";
+            compare(options.item, null);
+            tryVerify(() => !findChild(gallery, "squareMode"));
+            gallery.currentId = "Button";
+            const restored = control("squareMode");
+            compare(restored.checked, !initial);
+            restored.click();
+            compare(restored.checked, initial);
         }
 
         function test_collapsedInspectorLeavesTabOrder() {
@@ -96,6 +124,136 @@ Item {
                 verify(!b.activeFocus && !b.pressed);
                 compare(example.clicks, before);
             }
+        }
+
+        function test_previewRelease() {
+            gallery.currentId = "Tabs";
+            const first = control("tabs-primary");
+            gallery.currentId = "Button";
+            gallery.currentId = "Tabs";
+            verify(waitForPolish(gallery.Window.window));
+            compare(control("tabs-primary"), first);
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "tabs-primary"));
+            gallery.currentId = "Tabs";
+            const section = control("tabs-primary");
+            verify(waitForPolish(gallery.Window.window));
+            mouseClick(control("tabs-primary-1"));
+            compare(section.current, 1);
+            gallery.currentId = "Divider";
+            verify(control("horizontalDivider").visible);
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "horizontalDivider"));
+            gallery.currentId = "Tabs";
+            compare(control("tabs-primary"), section);
+            compare(section.current, 1);
+            gallery.currentId = "Button";
+        }
+
+        function test_idlePreviewRelease() {
+            for (const [page, name] of [["AppBar", "appBarFlickable"], ["Dialog", "openDialog"],
+                    ["FloatingActionButtonMenu", "fabMenuToggle"], ["Slider", "galleryStandardSlider"],
+                    ["SplitButton", "currentSplitButton"], ["Tooltip", "richTooltipAnchor"]]) {
+                gallery.currentId = page;
+                verify(control(name).visible);
+                verify(waitForPolish(gallery.Window.window));
+                gallery.currentId = "Button";
+                tryVerify(() => !findChild(gallery, name), 5000, page);
+            }
+        }
+
+        function test_sliderAndAppBarLifetime() {
+            gallery.currentId = "Slider";
+            const slider = control("galleryStandardSlider");
+            const label = control("sliderVolumeLabel");
+            verify(waitForRendering(label));
+            const initial = grabImage(label);
+            slider.state.value = 35;
+            tryVerify(() => !initial.equals(grabImage(label)));
+            const edited = grabImage(label);
+            gallery.currentId = "AppBar";
+            const directory = control("appBarFlickable");
+            tryVerify(() => directory.contentHeight > directory.height + 80);
+            directory.contentY = 80;
+            gallery.currentId = "Divider";
+            verify(control("horizontalDivider").visible);
+            gallery.currentId = "Slider";
+            tryVerify(() => !findChild(gallery, "horizontalDivider"));
+            compare(control("galleryStandardSlider"), slider);
+            compare(slider.state.value, 35);
+            tryVerify(() => edited.equals(grabImage(label)));
+            gallery.currentId = "AppBar";
+            compare(control("appBarFlickable"), directory);
+            compare(directory.contentY, 80);
+        }
+
+        function test_railScrollLifetime() {
+            gallery.currentId = "NavigationRail";
+            verify(control("currentNavigationRail").visible);
+            gallery.currentId = "Badge";
+            tryVerify(() => !findChild(gallery, "currentNavigationRail"));
+            control("badge-NEW").click();
+            gallery.currentId = "NavigationRail";
+            tryVerify(() => !findChild(gallery, "currentBadge"));
+            const tracks = control("navigationRailPage");
+            tryVerify(() => tracks.contentHeight > tracks.height + 32);
+            tracks.contentY = 32;
+            gallery.currentId = "Badge";
+            compare(control("currentBadgeText").text, "NEW");
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "currentBadge"));
+            gallery.currentId = "NavigationRail";
+            compare(control("navigationRailPage"), tracks);
+            compare(tracks.contentY, 32);
+            gallery.currentId = "Button";
+        }
+
+        function test_pendingPreviewAction() {
+            gallery.currentId = "LoadingIndicator";
+            const action = control("loadingActionButton");
+            action.click();
+            verify(!action.enabled);
+            gallery.currentId = "Switch";
+            const sound = control("soundSwitch").checked;
+            control("switch-sound").click();
+            compare(control("soundSwitch").checked, !sound);
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "soundSwitch"));
+            gallery.currentId = "LoadingIndicator";
+            compare(control("loadingActionButton"), action);
+            tryVerify(() => action.enabled);
+            gallery.currentId = "Switch";
+            tryVerify(() => !findChild(gallery, "loadingActionButton"));
+            compare(control("soundSwitch").checked, !sound);
+            control("switch-sound").click();
+            gallery.currentId = "Button";
+        }
+
+        function test_previewLifetime() {
+            gallery.currentId = "Button";
+            const example = control("ButtonExample");
+            const button = control("currentButton");
+            button.click();
+            const clicks = example.clicks;
+            gallery.currentId = "IconButton";
+            tryVerify(() => control("currentIconButton").visible);
+            verify(!button.visible);
+            gallery.currentId = "Button";
+            compare(control("ButtonExample"), example);
+            compare(example.clicks, clicks);
+            verify(button.visible);
+            const icons = control("IconButtonExample");
+            gallery.currentId = "IconButton";
+            control("currentIconButton").click();
+            compare(icons.clicks, 1);
+            gallery.currentId = "Divider";
+            verify(control("horizontalDivider").visible);
+            gallery.currentId = "Button";
+            tryVerify(() => !findChild(gallery, "horizontalDivider"));
+            gallery.currentId = "IconButton";
+            compare(control("IconButtonExample"), icons);
+            compare(icons.clicks, 1);
+            gallery.currentId = "Button";
         }
 
         function test_invalidSeedAndReset() {

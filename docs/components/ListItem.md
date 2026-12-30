@@ -47,6 +47,8 @@ M.ListItem {
 
 默认颜色覆盖正常、禁用、选中和拖动四组状态。禁用内容使用 38% `onSurface`，选中使用 `secondaryContainer/onSecondaryContainer`，拖动使用 `tertiaryContainer/onTertiaryContainer`；拖动标高默认为 8 dp。形状动画采用快速空间动效，颜色动画采用效果动效。
 
+形状变化时，普通和分段列表项都按当前动画帧的四角半径绘制。表面将最大角半径同步到 `radius`，供 [Qt 6.8 软件渲染器](https://github.com/qt/qtdeclarative/blob/v6.8.3/src/quick/scenegraph/adaptations/software/qsgsoftwareinternalrectanglenode.cpp#L313)判断圆角外的背景是否需要重绘。
+
 ## 输入与无障碍
 
 交互项使用按钮、单选或复选框角色；无交互项是列表项语义。名称优先使用显式 `Accessible.name`，否则从主标题推断。Tab、Space、Enter、长按和焦点状态由整行输入处理，尾部的独立控件仍应自行提供名称与触控目标。Qt 用 `Component` 插槽表达 Compose 的 `@Composable` 内容，用 `contentPadding` 表达 `PaddingValues`。

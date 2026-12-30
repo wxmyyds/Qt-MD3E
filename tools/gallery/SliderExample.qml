@@ -11,6 +11,14 @@ ColumnLayout {
     LayoutMirroring.enabled: settings.rtl
     LayoutMirroring.childrenInherit: true
 
+    function canRelease() {
+        return !settings.discrete && !volumeState.isDragging && !balanceState.isDragging
+            && !rangeState.isDragging && !lampState.isDragging && !warmState.isDragging
+            && volumeState.value === 60 && balanceState.value === 0
+            && rangeState.activeRangeStart === 20 && rangeState.activeRangeEnd === 80
+            && lampState.value === 70 && warmState.value === 0;
+    }
+
     readonly property int resolvedSize: ({
         extraSmall: M.SliderDefaults.XSmall, small: M.SliderDefaults.Small,
         medium: M.SliderDefaults.Medium, large: M.SliderDefaults.Large,

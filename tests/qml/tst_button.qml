@@ -22,6 +22,25 @@ Rectangle {
         }
     }
     Component {
+        id: asymmetricFactory
+        M.Button {
+            x: 24; y: 24; width: 144
+            onClick: () => {}
+            property bool rtl: false
+            LayoutMirroring.enabled: rtl
+            shape: ({ topStart: 0, topEnd: 18, bottomStart: 16, bottomEnd: 0 })
+        }
+    }
+    Component {
+        id: sourceFactory
+        QtObject {
+            property bool original: false
+            property bool hovered: original
+            property bool pressed: original
+            property bool focused: original
+        }
+    }
+    Component {
         id: elevatedFactory
         M.ElevatedButton { x: 16; y: 16; onClick: () => {}; Text { text: "Elevated" } }
     }
@@ -207,6 +226,68 @@ Rectangle {
             compare(action.clicks, 2);
         }
 
+        function test_cornerLimit_data() { return [{ tag: "light" }, { tag: "dark" }]; }
+        function test_cornerLimit(data) {
+            Theme.setThemeMode(data.tag);
+            mouseMove(host, host.width - 2, host.height - 2);
+            const button = createTemporaryObject(asymmetricFactory, host);
+            const bg = button.background;
+            function cornersMatch() {
+                const image = grabImage(host);
+                function pixel(x, y) {
+                    const p = bg.mapToItem(host, x, y);
+                    return image.pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                }
+                const left = button.rtl ? host.color : bg.color;
+                const right = button.rtl ? bg.color : host.color;
+                return Qt.colorEqual(pixel(1, 1), left) && Qt.colorEqual(pixel(bg.width - 2, 1), right)
+                    && Qt.colorEqual(pixel(1, bg.height - 2), right) && Qt.colorEqual(pixel(bg.width - 2, bg.height - 2), left);
+            }
+            tryVerify(() => bg.topRightRadius === 18 && bg.bottomLeftRadius === 16 && cornersMatch());
+            const initial = grabImage(host);
+            button.width = 168;
+            tryVerify(cornersMatch);
+            button.width = 24;
+            tryVerify(() => bg.topRightRadius === 12 && bg.bottomLeftRadius === 12 && cornersMatch());
+            button.rtl = true;
+            tryVerify(() => bg.topLeftRadius === 12 && bg.bottomRightRadius === 12 && cornersMatch());
+            button.width = 144;
+            tryVerify(() => bg.topLeftRadius === 18 && bg.bottomRightRadius === 16 && cornersMatch());
+            button.rtl = false;
+            tryVerify(() => initial.equals(grabImage(host)));
+        }
+
+        function test_interactionSourceLifetime() {
+            mouseMove(host, host.width - 2, host.height - 2);
+            const button = createTemporaryObject(filledFactory, host);
+            const first = createTemporaryObject(sourceFactory, host);
+            const second = createTemporaryObject(sourceFactory, host);
+            wait(220);
+            const normal = grabImage(host);
+            mouseMove(button);
+            tryCompare(button, "hovered", true);
+            button.interactionSource = first;
+            verify(first.hovered && !first.pressed && !first.focused);
+            mousePress(button);
+            verify(first.pressed);
+            button.interactionSource = second;
+            verify(!first.hovered && !first.pressed);
+            verify(second.hovered && second.pressed);
+            mouseRelease(button);
+            verify(!second.pressed);
+            mouseMove(host, host.width - 2, host.height - 2);
+            host.forceActiveFocus();
+            keyClick(Qt.Key_Tab);
+            tryVerify(() => second.focused && !second.hovered);
+            button.interactionSource = null;
+            verify(!second.focused);
+            first.original = second.original = true;
+            verify(first.focused && first.pressed && first.hovered);
+            verify(second.focused && second.pressed && second.hovered);
+            host.forceActiveFocus();
+            tryVerify(() => normal.equals(grabImage(host)));
+        }
+
         function test_lazyEffects_data() { return [{ tag: "light" }, { tag: "dark" }]; }
         function test_lazyEffects(data) {
             Theme.setThemeMode(data.tag);
@@ -216,12 +297,12 @@ Rectangle {
             const ripple = findChild(button, "buttonSurfaceRipple");
             const ink = ripple.children[0];
             wait(200);
-            verify(!shadow.context && !ink.context);
+            verify(!shadow.context && !ink.item);
             const initial = grabImage(host);
             const initialWidth = button.width;
             button.width = initialWidth + 32;
             wait(50);
-            verify(!shadow.context && !ink.context);
+            verify(!shadow.context && !ink.item);
             const pos = button.background.mapToItem(host, button.background.width / 2, button.background.height + 1);
             const x = Math.round(pos.x * Screen.devicePixelRatio);
             const y = Math.round(pos.y * Screen.devicePixelRatio);
@@ -229,13 +310,14 @@ Rectangle {
             compare(grabImage(host).pixel(x, y).toString(), backdrop);
             mouseMove(button);
             tryVerify(() => grabImage(host).pixel(x, y).toString() !== backdrop);
-            verify(!!shadow.context && !ink.context);
+            verify(!!shadow.context && !ink.item);
             wait(220);
             const hover = grabImage(host);
             mousePress(button);
-            tryVerify(() => !!ink.context && ripple.alpha > 0 && !hover.equals(grabImage(host)));
+            tryVerify(() => !!ink.item?.context && ripple.alpha > 0 && !hover.equals(grabImage(host)));
             mouseRelease(button);
             button.visible = false;
+            compare(ink.item, null);
             mouseMove(host, host.width - 2, host.height - 2);
             button.width = initialWidth;
             wait(240);

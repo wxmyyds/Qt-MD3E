@@ -11,6 +11,7 @@ ColumnLayout {
     required property bool extended
     required property var labels
     property int clicks: 0
+    function canRelease() { return !clicks; }
     spacing: 16
     Text {
         objectName: root.extended ? "extendedStatus" : "fabStatus"

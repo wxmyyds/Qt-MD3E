@@ -19,6 +19,9 @@ ColumnLayout {
     property real animatedProgress: settings.progress
     property bool uploadBusy: false
     property real uploadProgress: NaN
+    function canRelease() {
+        return !uploadBusy && !submitTimer.running && animatedProgress === settings.progress;
+    }
     spacing: 16
 
     Behavior on animatedProgress {

@@ -11,6 +11,9 @@ ColumnLayout {
     required property color backdrop
     spacing: 16
 
+    // Either demo may own local navigation, focus restoration or scroll state.
+    property bool interacted: false
+    function canRelease() { return !interacted; }
     readonly property bool expanded: primary.expanded
     property string statusText: "选择目的地切换页面，重复点击当前项可返回顶部。"
     readonly property var destinations: [
@@ -114,11 +117,13 @@ ColumnLayout {
         readonly property string railName: declared ? "declarativeNavigationRail" : "currentNavigationRail"
 
         // 模态轨使用窗口的 Overlay，离开示例时同时撤销展开状态。
+        onExpandedChanged: if (expanded) root.interacted = true
         onVisibleChanged: if (!visible && railState) railState.snapTo(M.WideNavigationRailValue.Collapsed)
         onModalChanged: if (railState) railState.snapTo(M.WideNavigationRailValue.Collapsed)
         onShowSecondaryChanged: if (!showSecondary && current >= 3) choose(0)
 
         function choose(index) {
+            root.interacted = true;
             if (!declared) {
                 const text = root.destinations[index].text;
                 root.statusText = current === index ? "已返回「" + text + "」顶部" : "已切换至「" + text + "」";
@@ -248,6 +253,7 @@ ColumnLayout {
                     clip: true
                     contentWidth: width
                     contentHeight: tracks.implicitHeight + 16
+                    onContentYChanged: if (contentY !== 0) root.interacted = true
                     boundsBehavior: Flickable.StopAtBounds
 
                     ColumnLayout {

@@ -11,7 +11,12 @@ ColumnLayout {
     readonly property bool portrait: settings.layout === "fullScreen"
     readonly property int position: browseState.currentItem
     property bool expanded: false
-    property string result: "尚未选择"
+    readonly property string initialResult: "尚未选择"
+    property string result: initialResult
+    function canRelease() {
+        return !expanded && result === initialResult && !position && !browseState.isScrollInProgress
+            && !browseState.currentItemOffsetFraction && !(strip.item instanceof ListView);
+    }
     spacing: 16
     onPortraitChanged: expanded = false
     readonly property var landscapes: [

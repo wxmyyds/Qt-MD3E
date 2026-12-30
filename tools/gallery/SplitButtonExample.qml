@@ -9,6 +9,7 @@ ColumnLayout {
     id: root
     required property QtObject settings
     property bool open: false
+    function canRelease() { return !menu.openedOnce && view.atXBeginning && !view.moving; }
     readonly property real sizeHint: M.SplitButtonDefaults[settings.size + "ContainerHeight"]
     spacing: 16
     onVisibleChanged: if (!visible) open = false
@@ -47,6 +48,7 @@ ColumnLayout {
                 trailingButton: ({filled: tail, tonal: tailTonal, outlined: tailOutlined, elevated: tailElevated})[root.settings.variant]
             }
             ExampleMenu {
+                id: menu
                 objectName: "splitMenu"
                 expanded: root.open
                 mode: root.settings.selectionMode

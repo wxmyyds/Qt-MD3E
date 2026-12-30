@@ -167,7 +167,7 @@ ScrollView {
         }
     }
     readonly property QtObject navigationRail: QtObject {
-        readonly property bool expanded: railExample.expanded
+        readonly property bool expanded: railLoader.item?.expanded ?? false
         property bool modal: false
         property bool hideOnCollapse: false
         property bool narrow: false
@@ -181,7 +181,7 @@ ScrollView {
         property bool rtl: false
         property real textScale: 1.0
 
-        function toggle() { railExample.toggle() }
+        function toggle() { railLoader.item.toggle() }
     }
     readonly property QtObject tabs: QtObject {
         property bool showBadge: true
@@ -416,6 +416,40 @@ ScrollView {
         ]
     }
 
+    // Defer both compilation and creation until the example is first visited.
+    // Keep its local state (edits, selections and scroll position) on return.
+    component Example: Loader {
+        required property string page
+        required property QtObject settings
+        property string example: page
+        property bool withBackdrop: false
+        property var options: ({})
+        readonly property bool current: root.pageId === page
+
+        width: parent.width
+        visible: current
+        active: false
+        // Only a page that owns no pending work or local edits may opt into
+        // disposal. Check on navigation, not while a hidden animation finishes.
+        onCurrentChanged: {
+            if (current)
+                active = true;
+            else if (item && "canRelease" in item)
+                Qt.callLater(releaseIfUnused);
+        }
+        function releaseIfUnused() {
+            // Finish the previous page's queued layout and input cancellation first.
+            if (!current && item && item.canRelease())
+                active = false;
+        }
+        Component.onCompleted: {
+            const props = Object.assign({ settings: settings }, options);
+            if (withBackdrop)
+                props.backdrop = Qt.binding(() => root.previewColor);
+            setSource(example + "Example.qml", props);
+        }
+    }
+
     Column {
         width: root.availableWidth
         spacing: 16
@@ -430,11 +464,15 @@ ScrollView {
             font.pixelSize: Typography.headlineSmall.pixelSize
         }
 
-        ColumnLayout {
-            visible: root.pageId === "tokens"
+        Loader {
+            active: root.pageId === "tokens"
+            visible: active
             width: parent.width
-            spacing: 16
+            sourceComponent: TokenPalette {}
+        }
 
+        component TokenPalette: ColumnLayout {
+            spacing: 16
 
             // 实时调色板语义角色。
             Flow {
@@ -678,125 +716,105 @@ ScrollView {
             }
         }
 
-        ButtonExample {
-            objectName: "ButtonExample"
-            visible: root.pageId === "Button"
-            width: parent.width
+        Example {
+            page: "Button"
             settings: root.button
-            icons: false
-            labels: root.optionLabels
+            options: ({ objectName: "ButtonExample", icons: false, labels: root.optionLabels })
         }
 
-        ButtonExample {
-            objectName: "IconButtonExample"
-            visible: root.pageId === "IconButton"
-            width: parent.width
+        Example {
+            page: "IconButton"
+            example: "Button"
             settings: root.iconButton
-            icons: true
-            labels: root.optionLabels
+            options: ({ objectName: "IconButtonExample", icons: true, labels: root.optionLabels })
         }
 
-        SplitButtonExample {
-            objectName: "SplitButtonExample"
-            visible: root.pageId === "SplitButton"
-            width: parent.width
+        Example {
+            page: "SplitButton"
             settings: root.splitButton
+            options: ({ objectName: "SplitButtonExample" })
         }
 
-        ButtonGroupExample {
-            objectName: "ButtonGroupExample"
-            visible: root.pageId === "ButtonGroup"
-            width: parent.width
+        Example {
+            page: "ButtonGroup"
             settings: root.buttonGroup
+            options: ({ objectName: "ButtonGroupExample" })
         }
 
-        FabExample {
-            objectName: "FloatingActionButtonExample"
-            visible: root.pageId === "FloatingActionButton"
-            width: parent.width
+        Example {
+            page: "FloatingActionButton"
+            example: "Fab"
             settings: root.floatingActionButton
-            extended: false
-            labels: root.optionLabels
+            options: ({ objectName: "FloatingActionButtonExample", extended: false, labels: root.optionLabels })
         }
 
-        FabExample {
-            objectName: "ExtendedFloatingActionButtonExample"
-            visible: root.pageId === "ExtendedFloatingActionButton"
-            width: parent.width
+        Example {
+            page: "ExtendedFloatingActionButton"
+            example: "Fab"
             settings: root.extendedFab
-            extended: true
-            labels: root.optionLabels
+            options: ({ objectName: "ExtendedFloatingActionButtonExample", extended: true, labels: root.optionLabels })
         }
 
-        FabMenuExample {
-            objectName: "FloatingActionButtonMenuExample"
-            visible: root.pageId === "FloatingActionButtonMenu"
-            width: parent.width
+        Example {
+            page: "FloatingActionButtonMenu"
+            example: "FabMenu"
             settings: root.fabMenu
+            options: ({ objectName: "FloatingActionButtonMenuExample" })
         }
 
-        TooltipExample {
-            objectName: "TooltipExample"
-            visible: root.pageId === "Tooltip"
-            width: parent.width
+        Example {
+            page: "Tooltip"
             settings: root.tooltip
+            options: ({ objectName: "TooltipExample" })
         }
 
-        BadgeExample {
-            objectName: "BadgeExample"
-            visible: root.pageId === "Badge"
-            width: parent.width
+        Example {
+            page: "Badge"
             settings: root.badge
+            options: ({ objectName: "BadgeExample" })
         }
 
-        CardExample {
-            objectName: "CardExample"
-            visible: root.pageId === "Card"
-            width: parent.width
+        Example {
+            page: "Card"
             settings: root.card
+            options: ({ objectName: "CardExample" })
         }
 
-        MenuExample {
-            objectName: "MenuExample"
-            visible: root.pageId === "Menu"
-            width: parent.width
+        Example {
+            page: "Menu"
             settings: root.menu
+            options: ({ objectName: "MenuExample" })
         }
 
-        DatePickerExample {
-            width: parent.width
-            visible: root.pageId === "DatePicker"
+        Example {
+            page: "DatePicker"
             settings: root.datePicker
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        TimePickerExample {
-            width: parent.width
-            visible: root.pageId === "TimePicker"
+        Example {
+            page: "TimePicker"
             settings: root.timePicker
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        NavigationBarExample {
-            width: parent.width
-            visible: root.pageId === "NavigationBar"
+        Example {
+            page: "NavigationBar"
             settings: root.navigationBar
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        NavigationRailExample {
-            id: railExample
-            width: parent.width
-            visible: root.pageId === "NavigationRail"
+        Example {
+            id: railLoader
+            page: "NavigationRail"
             settings: root.navigationRail
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        TabsExample {
-            width: parent.width
-            visible: root.pageId === "Tabs"
+        Example {
+            page: "Tabs"
             settings: root.tabs
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
         Rectangle {
@@ -804,30 +822,29 @@ ScrollView {
             visible: root.pageId === "TextField"
             color: Theme.colors.surface
             implicitHeight: fieldExamples.implicitHeight
-            TextFieldsExample {
+            Example {
                 id: fieldExamples
-                width: parent.width
+                page: "TextField"
+                example: "TextFields"
                 settings: root.textField
             }
         }
 
-        ToolbarsExample {
-            width: parent.width
-            visible: root.pageId === "Toolbar"
+        Example {
+            page: "Toolbar"
+            example: "Toolbars"
             settings: root.toolbar
         }
 
-        AppBarExample {
-            width: parent.width
-            visible: root.pageId === "AppBar"
+        Example {
+            page: "AppBar"
             settings: root.appBar
-            pages: root.pages
-            onPageRequested: id => root.pageRequested(id)
+            options: ({ pages: Qt.binding(() => root.pages) })
+            onLoaded: item.pageRequested.connect(root.pageRequested)
         }
 
-        SideSheetExample {
-            width: parent.width
-            visible: root.pageId === "SideSheet"
+        Example {
+            page: "SideSheet"
             settings: root.sideSheet
         }
 
@@ -839,100 +856,86 @@ ScrollView {
             sourceComponent: SnackbarExample { settings: root.snackbar }
         }
 
-        SliderExample {
-            width: parent.width
-            visible: root.pageId === "Slider"
+        Example {
+            page: "Slider"
             settings: root.slider
         }
 
-        BottomSheetExample {
-            width: parent.width
-            visible: root.pageId === "BottomSheet"
+        Example {
+            page: "BottomSheet"
             settings: root.bottomSheet
         }
 
-        SearchExample {
-            width: parent.width
-            visible: root.pageId === "Search"
+        Example {
+            page: "Search"
             settings: root.search
-            pages: root.pages
+            options: ({ pages: Qt.binding(() => root.pages) })
         }
 
-        ProgressIndicatorExample {
-            width: parent.width
-            visible: root.pageId === "ProgressIndicator"
+        Example {
+            page: "ProgressIndicator"
             settings: root.progressIndicator
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        LoadingIndicatorExample {
-            width: parent.width
-            visible: root.pageId === "LoadingIndicator"
+        Example {
+            page: "LoadingIndicator"
             settings: root.loadingIndicator
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        ListExample {
-            width: parent.width
-            visible: root.pageId === "List"
+        Example {
+            page: "List"
             settings: root.listSettings
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        DividerExample {
-            width: parent.width
-            visible: root.pageId === "Divider"
+        Example {
+            page: "Divider"
             settings: root.divider
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        DialogExample {
-            width: parent.width
-            visible: root.pageId === "Dialog"
+        Example {
+            page: "Dialog"
             settings: root.dialog
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        ChipExample {
-            width: parent.width
-            visible: root.pageId === "Chip"
+        Example {
+            page: "Chip"
             settings: root.chip
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        ScrollFieldExample {
-            width: parent.width
-            visible: root.pageId === "ScrollField"
+        Example {
+            page: "ScrollField"
             settings: root.scrollField
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        SwitchExample {
-            width: parent.width
-            visible: root.pageId === "Switch"
+        Example {
+            page: "Switch"
             settings: root.switchSettings
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        RadioButtonExample {
-            width: parent.width
-            visible: root.pageId === "RadioButton"
+        Example {
+            page: "RadioButton"
             settings: root.radioButton
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        CheckboxExample {
-            width: parent.width
-            visible: root.pageId === "Checkbox"
+        Example {
+            page: "Checkbox"
             settings: root.checkBox
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
-        CarouselExample {
-            width: parent.width
-            visible: root.pageId === "Carousel"
+        Example {
+            page: "Carousel"
             settings: root.carousel
-            backdrop: root.previewColor
+            withBackdrop: true
         }
 
     }

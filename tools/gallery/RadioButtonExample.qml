@@ -9,6 +9,7 @@ ColumnLayout {
     required property QtObject settings
     required property color backdrop
     property int notificationChoice: 0
+    function canRelease() { return notificationChoice === 0; }
     readonly property var sortLabels: ["相关度", "最近更新", "最多收藏"]
     spacing: 16
     LayoutMirroring.enabled: settings.rtl

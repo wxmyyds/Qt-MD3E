@@ -25,6 +25,20 @@ Rectangle {
         }
     }
     Component {
+        id: movableActions
+        Row {
+            M.TextButton { objectName: "textAction"; onClick: () => {}; Text { text: "Action" } }
+            M.IconButton {
+                objectName: "iconAction"; onClick: () => {}; Accessible.name: "Icon"
+                Rectangle { objectName: "ink"; width: 12; height: 12; color: parent.contentColor }
+            }
+            M.FilledTonalIconToggleButton {
+                objectName: "toggleAction"; checked: true; onCheckedChange: () => {}; Accessible.name: "Toggle"
+                Rectangle { objectName: "toggleInk"; width: 12; height: 12; color: parent.contentColor }
+            }
+        }
+    }
+    Component {
         id: vertical
         M.VerticalFloatingToolbar {
             x: 48; y: 80; expanded: true
@@ -161,6 +175,39 @@ Rectangle {
             tryVerify(() => get(d, "one").mapToItem(d, 0, 0).x === 70);
             d.horizontalArrangement = "spaceEvenly";
             tryVerify(() => get(d, "one").mapToItem(d, 0, 0).x === 97);
+        }
+        function test_paletteReparent_data() { return [{tag: "light"}, {tag: "dark"}]; }
+        function test_paletteReparent(data) {
+            Theme.setThemeMode(data.tag);
+            const bar = make(horizontal, { colors: M.FloatingToolbarDefaults.vibrantFloatingToolbarColors() });
+            const row = make(movableActions);
+            const text = get(row, "textAction"), icon = get(row, "iconAction"), toggle = get(row, "toggleAction");
+            const ink = get(row, "ink"), toggleInk = get(row, "toggleInk");
+            function check(textColor, iconColor, toggleColor) {
+                compare(text._resolvedContentColor, textColor);
+                compare(icon._resolvedContentColor, iconColor);
+                compare(toggle._resolvedContentColor, toggleColor);
+                tryVerify(() => {
+                    const image = grabImage(scene);
+                    function center(item) {
+                        const p = item.mapToItem(scene, item.width / 2, item.height / 2);
+                        return image.pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                    }
+                    return Qt.colorEqual(center(ink), iconColor) && Qt.colorEqual(center(toggleInk), toggleColor);
+                });
+            }
+            check(text.colors.contentColor, icon.colors.contentColor, toggle.colors.checkedContentColor);
+            row.parent = bar.content[0].parent;
+            check(Theme.colors.onPrimaryContainer, Theme.colors.onPrimaryContainer, Theme.colors.onSurface);
+            icon.colors = M.IconButtonDefaults.iconButtonColors({ contentColor: "red" });
+            toggle.colors = M.IconButtonDefaults.filledTonalIconToggleButtonColors({ checkedContentColor: "blue" });
+            bar.colors = M.FloatingToolbarDefaults.standardFloatingToolbarColors();
+            check(Theme.colors.onSurface, "#ff0000", "#0000ff");
+            icon.colors = M.IconButtonDefaults.iconButtonColors();
+            toggle.colors = M.IconButtonDefaults.filledTonalIconToggleButtonColors();
+            check(Theme.colors.onSurface, Theme.colors.onSurface, Theme.colors.onSecondaryContainer);
+            row.parent = scene;
+            check(text.colors.contentColor, icon.colors.contentColor, toggle.colors.checkedContentColor);
         }
         function test_dynamicContentAndTextInput() {
             const h=make(horizontal),before=h.width;

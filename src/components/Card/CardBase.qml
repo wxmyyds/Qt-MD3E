@@ -81,6 +81,8 @@ FocusScope {
         objectName: "cardSurface"
         anchors.fill: parent
         color: root._resolvedContainerColor
+        // Qt 6.8 software occlusion checks radius, not the individual corners.
+        radius: Math.max(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius)
         topLeftRadius: root._corner(root.shape, root._rtl ? "topEnd" : "topStart", "topLeft")
         topRightRadius: root._corner(root.shape, root._rtl ? "topStart" : "topEnd", "topRight")
         bottomRightRadius: root._corner(root.shape, root._rtl ? "bottomStart" : "bottomEnd", "bottomRight")
@@ -158,9 +160,9 @@ FocusScope {
         }
     }
 
-    Binding { target: root.interactionSource; when: root._interactive && !!target; property: "hovered"; value: root._hovered }
-    Binding { target: root.interactionSource; when: root._interactive && !!target; property: "focused"; value: root._focused }
-    Binding { target: root.interactionSource; when: root._interactive && !!target; property: "pressed"; value: root._pressed }
+    Binding { target: root.interactionSource; when: root._interactive; property: "hovered"; value: root._hovered }
+    Binding { target: root.interactionSource; when: root._interactive; property: "focused"; value: root._focused }
+    Binding { target: root.interactionSource; when: root._interactive; property: "pressed"; value: root._pressed }
 
     ColumnLayout {
         id: column

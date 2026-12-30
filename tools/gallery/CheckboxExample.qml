@@ -10,6 +10,7 @@ ColumnLayout {
     required property color backdrop
     readonly property var notifications: ["活动开始", "日程变更", "报名截止"]
     property var selected: [0]
+    function canRelease() { return selected.length === 1 && selected[0] === 0; }
     enabled: visible
     spacing: 16
     LayoutMirroring.enabled: settings.rtl

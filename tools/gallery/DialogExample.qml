@@ -14,6 +14,8 @@ ColumnLayout {
     readonly property bool fullScreen: settings.variant === "fullScreen"
     readonly property bool dirty: draftReminders !== reminders
     property bool alertOpen: false
+    property bool openedOnce: false
+    function canRelease() { return !openedOnce; }
     property bool reminders: false
     property bool draftReminders: false
     property string result: "尚未操作"
@@ -41,6 +43,7 @@ ColumnLayout {
             objectName: "openDialog"
             anchors.centerIn: parent
             onClick: () => {
+                example.openedOnce = true;
                 if (example.fullScreen) {
                     example.draftReminders = example.reminders;
                     editor.open();

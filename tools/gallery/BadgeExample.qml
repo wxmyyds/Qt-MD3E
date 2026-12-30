@@ -9,6 +9,7 @@ ColumnLayout {
     id: root
     required property QtObject settings
     readonly property bool shown: settings.shown && settings.value !== 0
+    function canRelease() { return true; }
     spacing: 16
     component Counter: M.Badge {
         id: counter

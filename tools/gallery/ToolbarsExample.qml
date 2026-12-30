@@ -12,6 +12,12 @@ Column {
     readonly property M.FloatingToolbarColors vibrant: M.FloatingToolbarDefaults.vibrantFloatingToolbarColors()
     readonly property bool isVibrant: settings.variant === "vibrant"
     readonly property bool exitOnScroll: settings.scrollMode === "exit"
+    readonly property string initialStatus: "请选择一项歌单操作"
+    function canRelease() {
+        return !standardOptions.changed && !vibrantOptions.changed && status.text === initialStatus
+            && !overflow.expanded && !player.current && !player.playing && !player.added
+            && list.atYBeginning && !list.moving && !exitOnScroll;
+    }
     enabled: settings.enabled
     spacing: 12
 
@@ -30,6 +36,7 @@ Column {
         property bool shuffled: false
         property bool repeating: false
         property bool favorite: true
+        readonly property bool changed: shuffled || repeating || !favorite
         M.IconToggleButton {
             Accessible.name: "随机播放"
             checked: playback.shuffled
@@ -62,8 +69,8 @@ Column {
             topPadding: example.spec.verticalMargin
             bottomPadding: example.spec.verticalMargin
             spacing: example.spec.horizontalMargin
-            PlaybackOptions { objectName: "toolbarStandard"; colors: example.standard }
-            PlaybackOptions { objectName: "toolbarVibrant"; colors: example.vibrant }
+            PlaybackOptions { id: standardOptions; objectName: "toolbarStandard"; colors: example.standard }
+            PlaybackOptions { id: vibrantOptions; objectName: "toolbarVibrant"; colors: example.vibrant }
         }
     }
 
@@ -77,7 +84,7 @@ Column {
             objectName: "toolbarStatus"
             width: parent.width
             padding: 16
-            text: "请选择一项歌单操作"
+            text: example.initialStatus
             color: Theme.colors.onSurfaceVariant
             font.family: Typography.bodyMedium.family
             font.pixelSize: Typography.bodyMedium.pixelSize

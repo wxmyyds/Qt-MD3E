@@ -9,7 +9,11 @@ ColumnLayout {
     id: root
     required property QtObject settings
     spacing: 18
+    function canRelease() {
+        return !settings.selectionRequired && !rows.itemAt(0).changed && !rows.itemAt(1).changed;
+    }
     Repeater {
+        id: rows
         model: ["standard", "connected"]
         delegate: ColumnLayout {
             id: row
@@ -18,6 +22,8 @@ ColumnLayout {
             readonly property bool exclusive: root.settings.selectionMode === "single"
                 || (connected && root.settings.selectionMode === "default")
             property var selected: connected ? [0] : []
+            readonly property bool changed: view.moving || !view.atXBeginning
+                || (connected ? selected.length !== 1 || selected[0] !== 0 : selected.length !== 0)
             Layout.fillWidth: true
             onExclusiveChanged: if (exclusive && selected.length > 1) selected = [selected[0]]
             Connections {

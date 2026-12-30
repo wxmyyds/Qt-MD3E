@@ -9,6 +9,7 @@ ColumnLayout {
     id: root
     required property QtObject settings
     spacing: 16
+    function canRelease() { return !plain.state.isVisible && !rich.state.isVisible; }
     onVisibleChanged: if (!visible) rich.state.dismiss()
     Rectangle {
         Layout.fillWidth: true
@@ -20,6 +21,7 @@ ColumnLayout {
             y: 64
             spacing: 32
             M.TooltipBox {
+                id: plain
                 tooltip: M.PlainTooltip { Text { objectName: "plainTooltipText"; text: "格式设置" } }
                 M.FilledTonalIconButton {
                     objectName: "plainTooltipAnchor"

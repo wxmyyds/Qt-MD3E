@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import MD3E.Theme
 
@@ -22,88 +23,53 @@ Item {
     property real topRightRadius: rightRadius
     property real bottomRightRadius: rightRadius
 
-    readonly property bool active: canvas.started
-    readonly property real progress: canvas.travel
-    readonly property real alpha: canvas.strength
-    readonly property real centerX: active && bounded ? canvas.origin.x + (width / 2 - canvas.origin.x) * progress : width / 2
-    readonly property real centerY: active && bounded ? canvas.origin.y + (height / 2 - canvas.origin.y) * progress : height / 2
+    readonly property bool active: inkLoader.item?.started ?? false
+    readonly property real progress: inkLoader.item?.travel ?? 0
+    readonly property real alpha: inkLoader.item?.strength ?? 0
+    readonly property real centerX: active && bounded ? inkLoader.item.origin.x + (width / 2 - inkLoader.item.origin.x) * progress : width / 2
+    readonly property real centerY: active && bounded ? inkLoader.item.origin.y + (height / 2 - inkLoader.item.origin.y) * progress : height / 2
     readonly property real targetDiameter: active && Number.isFinite(radius) ? 2 * Math.max(0, radius) : 0
-    readonly property real currentRadius: active ? (1 - canvas.growth) * Math.min(targetDiameter / 2, Math.max(width, height) * startRadiusFactor)
-        + canvas.growth * targetDiameter / 2 : 0
+    readonly property real currentRadius: active ? (1 - inkLoader.item.growth) * Math.min(targetDiameter / 2, Math.max(width, height) * startRadiusFactor)
+        + inkLoader.item.growth * targetDiameter / 2 : 0
 
     function startAt(x, y) {
-        if (!enabled)
-            return;
-        canvas.resetMotion();
-        canvas.origin = Qt.point(x, y);
-        canvas.started = true;
-        fadeIn.start();
-        expansion.start();
+        if (!enabled) return;
+        inkLoader.active = true;
+        inkLoader.item.begin(x, y);
     }
 
     function finish() {
-        if (!active || canvas.released)
-            return;
-        canvas.released = true;
-        if (!expansion.running)
-            canvas.beginFadeOut();
+        if (active) inkLoader.item.release();
     }
 
     function clear() {
-        canvas.started = false;
-        canvas.resetMotion();
+        if (!inkLoader.item) return;
+        inkLoader.item.started = false;
+        inkLoader.item.resetMotion();
+        inkLoader.active = false;
     }
 
     onEnabledChanged: if (!enabled) clear()
-    onColorChanged: if (active) canvas.requestPaint()
-    onTopLeftRadiusChanged: if (active) canvas.requestPaint()
-    onBottomLeftRadiusChanged: if (active) canvas.requestPaint()
-    onTopRightRadiusChanged: if (active) canvas.requestPaint()
-    onBottomRightRadiusChanged: if (active) canvas.requestPaint()
-    onCurrentRadiusChanged: if (active) canvas.requestPaint()
-    onBoundedChanged: if (active) canvas.requestPaint()
-    onCenterXChanged: if (active) canvas.requestPaint()
-    onCenterYChanged: if (active) canvas.requestPaint()
+    onColorChanged: if (active) inkLoader.item.requestPaint()
+    onTopLeftRadiusChanged: if (active) inkLoader.item.requestPaint()
+    onBottomLeftRadiusChanged: if (active) inkLoader.item.requestPaint()
+    onTopRightRadiusChanged: if (active) inkLoader.item.requestPaint()
+    onBottomRightRadiusChanged: if (active) inkLoader.item.requestPaint()
+    onCurrentRadiusChanged: if (active) inkLoader.item.requestPaint()
+    onBoundedChanged: if (active) inkLoader.item.requestPaint()
+    onCenterXChanged: if (active) inkLoader.item.requestPaint()
+    onCenterYChanged: if (active) inkLoader.item.requestPaint()
 
-    ParallelAnimation {
-        id: expansion
-        NumberAnimation {
-            target: canvas
-            property: "travel"
-            to: 1
-            duration: Math.max(0, root.expandDuration)
-        }
-        NumberAnimation {
-            target: canvas
-            property: "growth"
-            to: 1
-            duration: Math.max(0, root.expandDuration)
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Appearance.curves.fastOutSlowIn
-        }
-        onFinished: if (canvas.released) canvas.beginFadeOut()
-    }
-
-    NumberAnimation {
-        id: fadeIn
-        target: canvas
-        property: "strength"
-        to: 1
-        duration: Math.max(0, root.fadeInDuration)
-    }
-
-    NumberAnimation {
-        id: fadeOut
-        target: canvas
-        property: "strength"
-        to: 0
-        duration: Math.max(0, root.fadeOutDuration)
-        onFinished: root.clear()
-    }
-
-    Canvas {
-        id: canvas
+    // Create the paint surface and its animations together, only for a live ripple.
+    Loader {
+        id: inkLoader
+        active: false
         anchors.centerIn: parent
+        sourceComponent: Ink {}
+    }
+
+    component Ink: Canvas {
+        id: canvas
         width: root.bounded ? root.width : Math.ceil(root.targetDiameter)
         height: root.bounded ? root.height : width
         visible: root.active
@@ -118,6 +84,20 @@ Item {
         property real growth: 0
         property real strength: 0
 
+        function begin(x, y) {
+            resetMotion();
+            origin = Qt.point(x, y);
+            started = true;
+            fadeIn.start();
+            expansion.start();
+        }
+
+        function release() {
+            if (released) return;
+            released = true;
+            if (!expansion.running) beginFadeOut();
+        }
+
         function resetMotion() {
             expansion.stop();
             fadeIn.stop();
@@ -131,6 +111,42 @@ Item {
         function beginFadeOut() {
             fadeIn.stop();
             fadeOut.start();
+        }
+
+        ParallelAnimation {
+            id: expansion
+            NumberAnimation {
+                target: canvas
+                property: "travel"
+                to: 1
+                duration: Math.max(0, root.expandDuration)
+            }
+            NumberAnimation {
+                target: canvas
+                property: "growth"
+                to: 1
+                duration: Math.max(0, root.expandDuration)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.curves.fastOutSlowIn
+            }
+            onFinished: if (canvas.released) canvas.beginFadeOut()
+        }
+
+        NumberAnimation {
+            id: fadeIn
+            target: canvas
+            property: "strength"
+            to: 1
+            duration: Math.max(0, root.fadeInDuration)
+        }
+
+        NumberAnimation {
+            id: fadeOut
+            target: canvas
+            property: "strength"
+            to: 0
+            duration: Math.max(0, root.fadeOutDuration)
+            onFinished: root.clear()
         }
 
         onVisibleChanged: if (visible) requestPaint()
@@ -160,7 +176,7 @@ Item {
 
             ctx.fillStyle = root.color;
             ctx.beginPath();
-            ctx.arc(root.centerX - x, root.centerY - y, Math.max(0, root.currentRadius), 0, Math.PI * 2);
+            ctx.arc(root.centerX - inkLoader.x, root.centerY - inkLoader.y, Math.max(0, root.currentRadius), 0, Math.PI * 2);
             ctx.fill();
         }
     }

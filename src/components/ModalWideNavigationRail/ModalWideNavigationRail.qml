@@ -65,10 +65,27 @@ Item {
             if (root.expandedProperties?.shouldDismissOnClickOutside ?? true) p |= T.Popup.CloseOnPressOutside;
             return p;
         }
+        property Item opener
+        property int openerReason: Qt.OtherFocusReason
+        onAboutToShow: {
+            opener = root.Window.window.activeFocusItem;
+            openerReason = opener instanceof T.Control ? opener.focusReason : Qt.OtherFocusReason;
+        }
         onVisibleChanged: Qt.callLater(root._reparentItems)
         onClosed: {
+            const item = opener;
+            opener = null;
             if (root.state && root.state.targetValue === WideNavigationRailValue.Expanded)
                 root.state.collapse();
+
+            // Qt 6.8 restores local focus but not the enclosing focus scopes.
+            // Never take focus back from a new owner (e.g. another popup).
+            const win = root.Window.window;
+            if (!win || !item || !item.visible || !item.enabled || item.Window.window !== win) return;
+            if (win.activeFocusItem === win.contentItem)
+                item.forceActiveFocus(openerReason);
+            if (item.activeFocus && item instanceof T.Control)
+                item.focusReason = openerReason;
         }
         T.Overlay.modal: Rectangle {
             objectName: "modalWideRailScrim"

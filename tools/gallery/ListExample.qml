@@ -17,6 +17,10 @@ ColumnLayout {
     readonly property int entryCount: settings.longList ? 200 : entries.length
     property bool expanded: false
     property var selectedIndexes: []
+    function canRelease() {
+        return !result && !expanded && !motion.running && !selectedIndexes.length
+            && list.currentIndex <= 0 && list.atYBeginning && !list.moving;
+    }
     readonly property var books: [
         { title: "飞鸟集", detail: "第 2 章", icon: "menu_book" },
         { title: "小王子", detail: "第 6 章", icon: "menu_book" }

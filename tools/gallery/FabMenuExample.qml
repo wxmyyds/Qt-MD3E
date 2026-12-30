@@ -9,6 +9,9 @@ ColumnLayout {
     id: root
     required property QtObject settings
     property bool open: false
+    property bool openedOnce: false
+    onOpenChanged: if (open) openedOnce = true
+    function canRelease() { return !openedOnce; }
     readonly property color initial: Theme.colors[settings.variant]
     readonly property color finalColor: Theme.colors[settings.variant.endsWith("Container")
         ? settings.variant.slice(0, -9) : settings.variant + "Container"]

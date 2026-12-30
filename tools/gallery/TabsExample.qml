@@ -9,6 +9,11 @@ Column {
     id: example
     required property QtObject settings
     required property color backdrop
+    function canRelease() {
+        return !primary.current && !secondary.current && !categories.current && !venues.current
+            && !categoryRow.scrollState.value && !categoryRow.scrollState.isScrollInProgress
+            && !venueRow.scrollState.value && !venueRow.scrollState.isScrollInProgress;
+    }
     spacing: 16
     LayoutMirroring.enabled: settings.rtl
     LayoutMirroring.childrenInherit: true
@@ -175,6 +180,7 @@ Column {
         heading: "可滚动主选项卡 · 按类别浏览"
         entries: example.events
         M.PrimaryScrollableTabRow {
+            id: categoryRow
             objectName: "primaryScrollableTabRow"
             width: parent.width
             selectedTabIndex: categories.current
@@ -202,6 +208,7 @@ Column {
         heading: "可滚动次选项卡 · 按场馆浏览"
         entries: example.events
         M.SecondaryScrollableTabRow {
+            id: venueRow
             objectName: "secondaryScrollableTabRow"
             width: parent.width
             selectedTabIndex: venues.current

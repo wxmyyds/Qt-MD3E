@@ -26,20 +26,16 @@ FocusScope {
     readonly property real _cw: containerSize.width
     readonly property real _ch: containerSize.height
     readonly property real _defaultIconSize: IconButtonDefaults.iconSizeFor(_ch)
-    readonly property QtObject _toolbar: {
-        for (let p = parent; p; p = p.parent)
-            if ("_toolbarPalette" in p) return p._toolbarPalette;
-        return null;
-    }
+    readonly property QtObject _toolbar: colors._followToolbarColors ? surface.toolbarPaletteFor(parent) : null
     readonly property color _resolvedContentColor: {
         if (!enabled) return colors.disabledContentColor;
-        if (colors._followToolbarColors && _toolbar)
+        if (_toolbar)
             return checked ? _toolbar.selectedContentColor : _toolbar.contentColor;
         return checked ? colors.checkedContentColor : colors.contentColor;
     }
     readonly property color _resolvedContainerColor: {
         if (!enabled) return colors.disabledContainerColor;
-        if (colors._followToolbarColors && _toolbar)
+        if (_toolbar)
             return checked ? _toolbar.selectedContainerColor : "transparent";
         return checked ? colors.checkedContainerColor : colors.containerColor;
     }
@@ -105,9 +101,9 @@ FocusScope {
 
         PointHandler { onActiveChanged: if (active) input.focusReason = Qt.MouseFocusReason }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
-        Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: root.enabled && input.hovered }
-        Binding { target: root.interactionSource; when: !!target; property: "focused"; value: root.enabled && input.visualFocus }
-        Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: root.enabled && input.down }
+        Binding { target: root.interactionSource; property: "hovered"; value: root.enabled && input.hovered }
+        Binding { target: root.interactionSource; property: "focused"; value: root.enabled && input.visualFocus }
+        Binding { target: root.interactionSource; property: "pressed"; value: root.enabled && input.down }
 
         background: ButtonSurface {
             id: surface

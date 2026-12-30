@@ -81,9 +81,9 @@ T.AbstractButton {
     }
     Keys.forwardTo: [surface]
 
-    Binding { target: root.interactionSource; when: !!target; property: "hovered"; value: root._hovered }
-    Binding { target: root.interactionSource; when: !!target; property: "focused"; value: root._focused }
-    Binding { target: root.interactionSource; when: !!target; property: "pressed"; value: root._pressed }
+    Binding { target: root.interactionSource; property: "hovered"; value: root._hovered }
+    Binding { target: root.interactionSource; property: "focused"; value: root._focused }
+    Binding { target: root.interactionSource; property: "pressed"; value: root._pressed }
 
     function _styleItem(item, colorFn, iconSz) {
         if (!item) return;

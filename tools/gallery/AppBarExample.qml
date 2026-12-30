@@ -11,6 +11,10 @@ ColumnLayout {
     required property var pages
     signal pageRequested(string pageId)
     property bool reversed: false
+    function canRelease() {
+        return !settings.withSearch && !reversed && list.atYBeginning && !list.moving
+            && bar.item && bar.item.height === bar.item.expandedHeight;
+    }
     readonly property var entries: reversed ? pages.slice().reverse() : pages
     readonly property int alignment: settings.centered ? Qt.AlignHCenter : Qt.AlignLeft
     spacing: 16
