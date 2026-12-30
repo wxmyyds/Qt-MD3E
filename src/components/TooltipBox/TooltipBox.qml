@@ -69,6 +69,8 @@ Item {
         padding: 0
         margins: Appearance.tooltip.edgePadding
         closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
+        // Load before positioning on first show; keep custom content alive across dismissals.
+        onAboutToShow: tipLoader.active = true
         onClosed: if (root.state && root.state.isVisible) root.state.dismiss()
 
         readonly property point anchorPos: visible && root.parent && root.T.Overlay.overlay
@@ -101,6 +103,7 @@ Item {
             HoverHandler { id: tipHover }
             Loader {
                 id: tipLoader
+                active: false
                 sourceComponent: root.tooltip
                 onLoaded: {
                     if (item && "_caretAtTop" in item)

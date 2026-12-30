@@ -23,6 +23,14 @@ ColumnLayout {
         function onActionIndexChanged() { root.selected = false; }
     }
 
+    // Keep the symbol directly in the button row for its sizing and color bindings.
+    component OptionalIcon: Repeater {
+        id: icon
+        required property string symbol
+        model: root.settings.withIcon ? 1 : 0
+        delegate: MaterialSymbol { text: icon.symbol }
+    }
+
     component Sample: Loader {
         id: sample
         property string styleKey: root.settings.variant
@@ -76,7 +84,7 @@ ColumnLayout {
             id: filled
             M.Button {
                 onClick: sample.activate
-                MaterialSymbol { visible: root.settings.withIcon; text: sample.symbol }
+                OptionalIcon { symbol: sample.symbol }
                 Text { text: sample.caption }
             }
         }
@@ -84,7 +92,7 @@ ColumnLayout {
             id: elevated
             M.ElevatedButton {
                 onClick: sample.activate
-                MaterialSymbol { visible: root.settings.withIcon; text: sample.symbol }
+                OptionalIcon { symbol: sample.symbol }
                 Text { text: sample.caption }
             }
         }
@@ -92,7 +100,7 @@ ColumnLayout {
             id: tonal
             M.FilledTonalButton {
                 onClick: sample.activate
-                MaterialSymbol { visible: root.settings.withIcon; text: sample.symbol }
+                OptionalIcon { symbol: sample.symbol }
                 Text { text: sample.caption }
             }
         }
@@ -100,7 +108,7 @@ ColumnLayout {
             id: outlined
             M.OutlinedButton {
                 onClick: sample.activate
-                MaterialSymbol { visible: root.settings.withIcon; text: sample.symbol }
+                OptionalIcon { symbol: sample.symbol }
                 Text { text: sample.caption }
             }
         }
@@ -108,7 +116,7 @@ ColumnLayout {
             id: textOnly
             M.TextButton {
                 onClick: sample.activate
-                MaterialSymbol { visible: root.settings.withIcon; text: sample.symbol }
+                OptionalIcon { symbol: sample.symbol }
                 Text { text: sample.caption }
             }
         }

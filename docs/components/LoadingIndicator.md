@@ -35,7 +35,7 @@ Row {
 | `indicatorColor` / `color` | 活动形状颜色；`LoadingIndicator.color` 是 Compose `color` 的 QML 别名，无容器默认 `primary`，带容器默认 `onPrimaryContainer`。 |
 | `containerColor` | 带容器背景，默认 `primaryContainer`。无容器不绘制。 |
 | `containerShape` | 带容器形状半径，默认 `full`；可覆盖为项目形状值。 |
-| `polygons` | 可选形状数据；缺省使用组件内置的官方形状序列。 |
+| `polygons` | `var`，默认 `null`。当前绘制使用内置形状序列，设置此属性不会替换形状。 |
 | `determinate`、`clampedProgress`、`valid` | 只读状态；`value` 为 0–100，`minimumValue` 为 0，`maximumValue` 为 100。 |
 
 `LoadingIndicatorDefaults` 提供 `containerWidth/Height`（48dp）、`indicatorSize`（38dp）、默认颜色和全圆形状。Qt 用 `progress: NaN` 表达 Compose 的无参数不确定重载，这是 QML 无函数重载时的类型适配。
@@ -46,8 +46,12 @@ Row {
 
 `ContainedLoadingIndicator` 的容器为主题 `primaryContainer`，活动形状为 `onPrimaryContainer`；`LoadingIndicator` 的活动形状为 `primary`。颜色和尺寸都可按实例覆盖，形状在高 DPI 和软件渲染下保持抗锯齿。
 
+两种变体在同一 QML 引擎内共享只读的默认形变数据。每个实例独立计算当前帧的坐标，维护自己的进度、旋转角度和画布；切换一个实例的进度模式不会重置其他实例。
+
 ## 无障碍与限制
 
-组件设置 `Accessible.ProgressBar`。确定模式使用 0–100 的只读数值；调用方应设置描述任务的 `Accessible.name`，例如“正在同步照片”。指示器本身不提供取消、重试、下拉刷新或超时策略。自定义 `polygons` 是 Qt 数据属性，不是 Compose 的 `List<RoundedPolygon>` 类型，必须提供组件能绘制的形状数据。
+组件设置 `Accessible.ProgressBar`。确定模式使用 0–100 的只读数值；调用方应设置描述任务的 `Accessible.name`，例如“正在同步照片”。指示器本身不提供取消、重试、下拉刷新或超时策略。
+
+依据 [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 中的 `LoadingIndicator.kt`（`ExperimentalMaterial3ExpressiveApi`）和 [LoadingIndicatorDefaults](https://developer.android.com/reference/kotlin/androidx/compose/material3/LoadingIndicatorDefaults)，两种变体都支持确定和不确定模式。Compose 的 `polygons` 接受至少两个 `RoundedPolygon`；Qt 版目前只绘制预计算的默认形状，不支持自定义多边形序列。
 
 源码：[LoadingIndicator](../../src/components/LoadingIndicator/LoadingIndicator.qml) · [ContainedLoadingIndicator](../../src/components/ContainedLoadingIndicator/ContainedLoadingIndicator.qml) · [LoadingIndicatorDefaults](../../src/components/LoadingIndicatorDefaults/LoadingIndicatorDefaults.qml)

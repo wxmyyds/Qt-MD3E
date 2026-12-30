@@ -30,6 +30,8 @@
 
 框内标签在空框失焦时垂直居中；聚焦、有内容、输入法预编辑或设置始终缩小时上浮。仅设置 `isError` 不会让空框标签上浮。标签位置、字号和字重随 FastSpatial（350 ms）过渡，静止时按实际字号排版。颜色和前后缀淡变用 FastEffects（150 ms）。占位提示随标签上浮淡入（300 ms）、回落淡出（150 ms），开始输入即隐藏。输入行在标签移开后显现，避免光标穿过标签。按 Expressive 状态图，未聚焦时悬停显示 8% 状态层；默认底线为 1 dp 的 `onSurfaceVariant`，悬停为 `onSurface`。编辑聚焦由 `primary` 标签、2 dp 底线和 2 dp 光标提示，不叠加 10% 整框聚焦底色。颜色与禁用透明度见 [TextFieldColors](TextFieldColors.md)。
 
+填充式容器使用悬停状态层和底部指示线，不创建描边画布。M3 Expressive 设计稿已移除底线；这里遵循 Compose Material 3 1.5.0 的 `TextFieldDefaults.Container`，保留 `indicatorLine`。
+
 ## 输入与无障碍
 
 Tab / Shift+Tab 依次访问头部操作、编辑器和尾部操作。编辑器无独立焦点环，交互图标按各自组件显示焦点。单行回车提交，多行回车换行。使用原生输入法、文本选择和撤销。

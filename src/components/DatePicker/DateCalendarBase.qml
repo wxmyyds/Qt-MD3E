@@ -137,7 +137,7 @@ FocusScope {
             return;
         }
 
-        let grid = singleMonthGrid;
+        let grid = singleMonthLoader.item;
         if (_isRange) {
             const index = target - _firstMonth;
             if (!rangeMonthList.itemAtIndex(index)) {
@@ -298,15 +298,14 @@ FocusScope {
         }
     }
 
-    // Input Mode Body (reuses OutlinedTextField!)
     Row {
         id: inputBody
         objectName: "dateInputBody"
+        spacing: 12
         visible: root._inputMode
         x: 24
         y: headerArea.height + 16
         width: Math.max(0, parent.width - 48)
-        spacing: 12
 
         // Draft text must survive an invalid edit even though the public selection is cleared.
         property bool syncing: false
@@ -334,7 +333,13 @@ FocusScope {
                 root._stateObj.selectedDateMillis = first;
             syncing = false;
         }
-        Component.onCompleted: restore()
+        // Seed the text before creating the editors. Their outline canvases need to be
+        // ready before the first frame of a switch from calendar to input mode.
+        Component.onCompleted: {
+            restore();
+            fields.model = root._isRange ? 2 : 1;
+            forceLayout();
+        }
         Connections {
             target: root
             function on_InputModeChanged() { inputBody.restore(); }
@@ -354,108 +359,114 @@ FocusScope {
             onTextChanged: inputBody.edit(false)
         }
 
-        OutlinedTextField {
-            id: startInputField
-            objectName: "dateStartField"
-            width: root._isRange ? (inputBody.width - inputBody.spacing) / 2 : inputBody.width
-            state: startTextState
-            colors: root.colors.dateTextFieldColors
-            isError: startTextState.invalid
-            lineLimits: TextFieldLineLimits.SingleLine
-            label: Text { text: root._isRange ? qsTr("Start date") : qsTr("Date") }
-            placeholder: Text { text: "YYYY-MM-DD" }
-            supportingText: Text { text: startTextState.invalid ? qsTr("Use YYYY-MM-DD") : "YYYY-MM-DD" }
-        }
-
-        OutlinedTextField {
-            id: endInputField
-            objectName: "dateEndField"
-            visible: root._isRange
-            width: startInputField.width
-            state: endTextState
-            colors: root.colors.dateTextFieldColors
-            isError: endTextState.invalid
-            lineLimits: TextFieldLineLimits.SingleLine
-            label: Text { text: qsTr("End date") }
-            placeholder: Text { text: "YYYY-MM-DD" }
-            supportingText: Text { text: endTextState.invalid ? qsTr("Invalid range") : "YYYY-MM-DD" }
+        Repeater {
+            id: fields
+            delegate: OutlinedTextField {
+                id: field
+                required property int index
+                readonly property bool isStart: index === 0
+                objectName: isStart ? "dateStartField" : "dateEndField"
+                width: root._isRange ? (inputBody.width - inputBody.spacing) / 2 : inputBody.width
+                state: isStart ? startTextState : endTextState
+                colors: root.colors.dateTextFieldColors
+                isError: isStart ? startTextState.invalid : endTextState.invalid
+                lineLimits: TextFieldLineLimits.SingleLine
+                label: Text {
+                    text: !root._isRange ? qsTr("Date") : field.isStart ? qsTr("Start date") : qsTr("End date")
+                }
+                placeholder: Text { text: "YYYY-MM-DD" }
+                supportingText: Text {
+                    text: !field.isError ? "YYYY-MM-DD" : field.isStart ? qsTr("Use YYYY-MM-DD") : qsTr("Invalid range")
+                }
+            }
         }
     }
 
-    // Calendar Navigation Row (Single DatePicker mode)
-    Item {
+    // Load a complete row or grid so the first click already has laid-out targets.
+    // Keep the buttons when switching modes instead of rebuilding them each time.
+    component CalendarLoader: Loader {
+        required property bool selected
+        visible: selected
+        active: false
+        onSelectedChanged: if (selected) active = true
+    }
+
+    CalendarLoader {
         id: monthNavRow
         objectName: "dateMonthNav"
-        visible: !root._inputMode && !root._isRange
+        selected: !root._inputMode && !root._isRange
         y: headerArea.height
         width: parent.width
         height: 56
 
-        TextButton {
-            id: yearMenuBtn
-            objectName: "dateYearMenuButton"
-            anchors.left: parent.left
-            anchors.leftMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            colors: ButtonDefaults.textButtonColors({ contentColor: root.colors.subheadContentColor })
-            onClick: () => { root._yearMode = !root._yearMode; }
-            Text {
-                text: root.dateFormatter.formatMonthYear(root._utcFor(root._displayedMonthIdx, 1), root._locale)
-            }
-            MaterialSymbol {
-                text: root._yearMode ? "arrow_drop_up" : "arrow_drop_down"
-                iconSize: 18
-            }
-        }
-
-        Row {
-            visible: !root._yearMode
-            anchors.right: parent.right
-            anchors.rightMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-
-            IconButton {
-                objectName: "datePrevMonth"
-                enabled: root._displayedMonthIdx > root._firstMonth
-                colors: IconButtonDefaults.iconButtonColors({ contentColor: root.colors.navigationContentColor })
-                Accessible.name: qsTr("Previous month")
-                onClick: () => root._setDisplayedMonth(root._displayedMonthIdx - 1)
-                MaterialSymbol { text: root.LayoutMirroring.enabled ? "chevron_right" : "chevron_left" }
+        sourceComponent: Item {
+            TextButton {
+                objectName: "dateYearMenuButton"
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                colors: ButtonDefaults.textButtonColors({ contentColor: root.colors.subheadContentColor })
+                onClick: () => { root._yearMode = !root._yearMode; }
+                Text {
+                    text: root.dateFormatter.formatMonthYear(root._utcFor(root._displayedMonthIdx, 1), root._locale)
+                }
+                MaterialSymbol {
+                    text: root._yearMode ? "arrow_drop_up" : "arrow_drop_down"
+                    iconSize: 18
+                }
             }
 
-            IconButton {
-                objectName: "dateNextMonth"
-                enabled: root._displayedMonthIdx < root._lastMonth
-                colors: IconButtonDefaults.iconButtonColors({ contentColor: root.colors.navigationContentColor })
-                Accessible.name: qsTr("Next month")
-                onClick: () => root._setDisplayedMonth(root._displayedMonthIdx + 1)
-                MaterialSymbol { text: root.LayoutMirroring.enabled ? "chevron_left" : "chevron_right" }
+            Row {
+                visible: !root._yearMode
+                anchors.right: parent.right
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+
+                IconButton {
+                    objectName: "datePrevMonth"
+                    enabled: root._displayedMonthIdx > root._firstMonth
+                    colors: IconButtonDefaults.iconButtonColors({ contentColor: root.colors.navigationContentColor })
+                    Accessible.name: qsTr("Previous month")
+                    onClick: () => root._setDisplayedMonth(root._displayedMonthIdx - 1)
+                    MaterialSymbol { text: root.LayoutMirroring.enabled ? "chevron_right" : "chevron_left" }
+                }
+
+                IconButton {
+                    objectName: "dateNextMonth"
+                    enabled: root._displayedMonthIdx < root._lastMonth
+                    colors: IconButtonDefaults.iconButtonColors({ contentColor: root.colors.navigationContentColor })
+                    Accessible.name: qsTr("Next month")
+                    onClick: () => root._setDisplayedMonth(root._displayedMonthIdx + 1)
+                    MaterialSymbol { text: root.LayoutMirroring.enabled ? "chevron_left" : "chevron_right" }
+                }
             }
         }
     }
 
     // Weekday Header Row
-    Row {
+    CalendarLoader {
         id: weekdayRow
         objectName: "dateWeekdays"
-        visible: !root._inputMode && !root._yearMode
+        selected: !root._inputMode && !root._yearMode
         anchors.horizontalCenter: parent.horizontalCenter
         y: headerArea.height + (root._isRange ? 0 : monthNavRow.height)
-        Repeater {
-            model: 7
-            delegate: Text {
-                required property int index
-                readonly property int dow: (root._locale.firstDayOfWeek + index) % 7
-                width: root._spec.cell
-                height: 40
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                font.family: Typography.bodyLarge.family
-                font.pixelSize: Typography.bodyLarge.pixelSize
-                color: root.colors.weekdayContentColor
-                text: root._locale.dayName(dow, Locale.NarrowFormat)
-                Accessible.role: Accessible.ColumnHeader
-                Accessible.name: root._locale.dayName(dow, Locale.LongFormat)
+        sourceComponent: Row {
+            Repeater {
+                model: 7
+                delegate: Text {
+                    required property int index
+                    readonly property int dow: (root._locale.firstDayOfWeek + index) % 7
+                    width: root._spec.cell
+                    height: 40
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    font.family: Typography.bodyLarge.family
+                    font.pixelSize: Typography.bodyLarge.pixelSize
+                    color: root.colors.weekdayContentColor
+                    text: root._locale.dayName(dow, Locale.NarrowFormat)
+                    Accessible.role: Accessible.ColumnHeader
+                    Accessible.name: root._locale.dayName(dow, Locale.LongFormat)
+                }
             }
         }
     }
@@ -590,14 +601,16 @@ FocusScope {
         }
     }
 
-    MonthGrid {
-        id: singleMonthGrid
-        objectName: "dateMonthGrid"
-        visible: !root._inputMode && !root._yearMode && !root._isRange
+    CalendarLoader {
+        id: singleMonthLoader
+        selected: !root._inputMode && !root._yearMode && !root._isRange
         anchors.horizontalCenter: parent.horizontalCenter
         y: weekdayRow.y + weekdayRow.height
-        monthIndex: root._displayedMonthIdx
-        cellCount: root._isRange ? 0 : 42
+        sourceComponent: MonthGrid {
+            objectName: "dateMonthGrid"
+            monthIndex: root._displayedMonthIdx
+            cellCount: 42
+        }
     }
 
     // Vertical continuous months (DateRangePicker)

@@ -32,7 +32,8 @@ Rectangle {
     Component {
         id: outlined
         M.OutlinedTextField {
-            x: 320; y: 16
+            // Keep both fields in the captured region at high device pixel ratios.
+            x: 16; y: 112
             state: QtObject { property string text: "" }
             label: Text { text: "Cost" }
             prefix: Text { text: "$" }
@@ -55,6 +56,11 @@ Rectangle {
             const item = findChild(field, "field" + name);
             verify(!!item, name);
             return item;
+        }
+        function pixel(image, item, x, y) {
+            const point = item.mapToItem(scene, x, y);
+            const scale = scene.Screen.devicePixelRatio;
+            return image.pixel(Math.floor(point.x * scale), Math.floor(point.y * scale));
         }
         function init() { mouseMove(scene, 4, 4); }
         function cleanup() { Theme.reset(); }
@@ -80,14 +86,14 @@ Rectangle {
             compare(get(b, "Container").color.a, 0);
             wait(200);
             const image = grabImage(scene);
-            compare(image.pixel(a.x + 150, a.y + 40).toString(), Theme.colors.surfaceContainerHighest.toString());
-            compare(image.pixel(b.x + 150, b.y + 40).toString(), Theme.colors.surface.toString());
+            compare(pixel(image, a, 150, 40), Theme.colors.surfaceContainerHighest);
+            compare(pixel(image, b, 150, 40), Theme.colors.surface);
 
             // Filled hover uses StateLayer; Outlined hover changes strokeColor
             mouseMove(a, 80, 28);
             tryCompare(get(a, "State"), "activeState", "hovered");
             wait(220);
-            verify(grabImage(scene).pixel(a.x + 150, a.y + 40).toString() !== image.pixel(a.x + 150, a.y + 40).toString());
+            verify(!Qt.colorEqual(pixel(grabImage(scene), a, 150, 40), pixel(image, a, 150, 40)));
             mouseClick(a, 80, 28);
             compare(get(a, "State").activeState, "none");
             compare(get(a, "Caret").width, 2);
@@ -132,6 +138,32 @@ Rectangle {
             a.isError = false;
             a.enabled = true;
             tryCompare(get(a, "Container"), "color", Theme.colors.surfaceContainerHighest);
+        }
+        function test_variantDecoration_data() { return test_appearance_data(); }
+        function test_variantDecoration(data) {
+            Theme.setThemeMode(data.tag);
+            const a = make(filled), b = make(outlined);
+            const line = get(a, "Indicator"), border = get(b, "Outline");
+            tryVerify(() => !!border.context);
+            verify(!findChild(a, "fieldOutline"));
+            verify(!findChild(b, "fieldState"));
+            verify(!findChild(b, "fieldIndicator"));
+
+            mouseClick(a, 80, 28);
+            tryVerify(() => line.height === 2 && Qt.colorEqual(line.color, Theme.colors.primary));
+            compare(pixel(grabImage(scene), line, line.width / 2, 1), Theme.colors.primary);
+
+            mouseClick(b, 80, 28);
+            b.width = 240;
+            tryVerify(() => border.cutProgress === 1 && b._strokeThickness === 2
+                && Qt.colorEqual(border.strokeColor, Theme.colors.primary));
+            compare(border.width, b.width);
+            // The gap beside the floating label must expose the underlying surface.
+            const gap = border.cutStart + Appearance.textField.cutoutPadding / 2;
+            const image = grabImage(scene);
+            compare(pixel(image, border, gap, 0.5), Theme.colors.surface);
+            compare(pixel(image, border, border.width - 20, 0.5), Theme.colors.primary);
+            verify(!findChild(a, "fieldOutline"));
         }
         function test_edit_data() { return [{tag: "single", single: true}, {tag: "multi", single: false}]; }
         function test_edit(data) {

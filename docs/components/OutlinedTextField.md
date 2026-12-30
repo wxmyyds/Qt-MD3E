@@ -12,6 +12,8 @@
 
 ![填充与描边的色调配色、上方标签的多行输入和始终缩小的缺口标签](../screenshots/TextField/Options.png)
 
+描边式容器用同一个画布绘制边框和标签缺口，不创建填充式的悬停状态层或底部指示线。M3 Expressive 设计稿将标签移到框内；这里遵循 Compose Material 3 1.5.0 的 `OutlinedTextField` 默认值 `TextFieldLabelPosition.Cutout()`，保留顶边缺口。
+
 ## 示例
 
 ```qml

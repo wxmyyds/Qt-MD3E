@@ -10,4 +10,4 @@
 
 - `real`：`progress`、`containerShape`
 - `color`：`indicatorColor`、`containerColor`
-- `var`：`polygons`
+- `var`：`polygons`（当前仅绘制内置形状，详见[限制](LoadingIndicator.md#无障碍与限制)）

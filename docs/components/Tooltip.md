@@ -61,7 +61,9 @@ Column {
 
 ## 状态、动画和无障碍
 
-默认锚点间距为 4dp，窗口边缘保留 `TooltipDefaults` 的 edge padding；无法放置在首选方向时自动翻转并限制在窗口内。提示本身不抢焦点；当 `focusable` 或 `hasAction` 为真时，操作内容可进入 Tab 链。默认显示/关闭延时来自 `Appearance.tooltip`，持久状态不会自动 dismiss。TooltipBox 关闭策略包含 Esc 和点击锚点外部。
+[TooltipBox](TooltipBox.md) 首次打开时才创建提示内容。默认在锚点上方显示，间距 4dp；上方空间不足时改放在下方。窗口边距由 `Appearance.tooltip.edgePadding` 指定，默认 8dp。提示默认不抢焦点；当 `focusable` 或 `hasAction` 为真时，操作内容可进入 Tab 链。弹窗关闭策略包含 Esc 和点击锚点外部。
+
+非持久提示的悬停显示延时为 500ms，指针离开锚点和提示后的关闭延时为 1500ms，均可通过 `Appearance.tooltip` 调整。持久提示不使用这两个计时器。Qt 版目前没有独立的长按触发或弹窗缩放、淡入淡出动画。
 
 Plain 使用 `Typography.bodySmall`，Rich 标题使用 `titleSmall`、正文使用 `bodyMedium`，长文本会在最大宽度内换行而非强制单行省略。提示设置 `Accessible.ToolTip`；应用应让锚点仍有自己的名称。真实读屏器播报和平台触摸手势尚未验证。
 

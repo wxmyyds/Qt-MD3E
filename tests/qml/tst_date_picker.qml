@@ -8,11 +8,20 @@ Item {
     id: scene
     width: 800; height: 720
 
+    // Qt Quick Test can crop window grabs to the item's logical size on the software backend.
+    Item {
+        id: captureArea
+        width: scene.width * scene.Screen.devicePixelRatio
+        height: scene.height * scene.Screen.devicePixelRatio
+    }
+
     Component {
         id: singlePickerFactory
         M.DatePicker {
             x: 20; y: 20
+            property alias initialMode: singleState.initialDisplayMode
             state: M.DatePickerState {
+                id: singleState
                 initialSelectedDateMillis: Date.UTC(2024, 1, 29)
                 locale: Qt.locale("en_US")
             }
@@ -71,6 +80,12 @@ Item {
             return o;
         }
 
+        function pixel(image, item, x, y) {
+            const point = item.mapToItem(scene, x, y);
+            const scale = scene.Screen.devicePixelRatio;
+            return image.pixel(Math.round(point.x * scale), Math.round(point.y * scale));
+        }
+
         function replaceText(field, value) {
             const editor = get(field, "fieldEditor");
             editor.forceActiveFocus(Qt.TabFocusReason);
@@ -117,14 +132,49 @@ Item {
             compare(p._displayedYear, 2025);
         }
 
+        function test_firstModeSwitch_data() { return test_singleDatePickerSelectionAndMonthNav_data(); }
+        function test_firstModeSwitch(data) {
+            Theme.setThemeMode(data.tag);
+            const p = createTemporaryObject(singlePickerFactory, scene, { initialMode: M.DisplayMode.Input });
+            const field = get(p, "dateStartField");
+            compare(get(field, "fieldEditor").text, "2024-02-29");
+            compare(get(field, "fieldLabel").labelMinimizedProgress, 1);
+            verify(!findChild(p, "dateEndField"));
+            verify(!findChild(p, "dateYearMenuButton"));
+            verify(!findChild(p, "dateMonthGrid"));
+            verify(!findChild(p, "day-29"));
+
+            const toggle = get(p, "dateModeToggle");
+            mouseClick(toggle);
+            const day = get(p, "day-29");
+            verify(day.isSelected && day.visible && !field.visible);
+            const chosen = get(p, "day-20");
+            mouseClick(chosen);
+            compare(p.state.selectedDateMillis, Date.UTC(2024, 1, 20));
+            mouseMove(scene, 4, 4);
+            tryVerify(() => Qt.colorEqual(pixel(grabImage(captureArea), chosen, 9, chosen.height / 2),
+                                         p.colors.selectedDayContainerColor));
+            mouseClick(toggle);
+            verify(get(p, "dateStartField") === field);
+            compare(get(field, "fieldEditor").text, "2024-02-20");
+            replaceText(field, "2024-03-01");
+            mouseClick(toggle);
+            compare(p.state.displayedMonthMillis, Date.UTC(2024, 2, 1));
+            verify(get(p, "day-1").isSelected);
+            p.state.displayedMonthMillis = Date.UTC(2024, 1, 1);
+            verify(get(p, "day-29") === day);
+        }
+
         function test_inputModeAndValidation() {
             const p = createTemporaryObject(singlePickerFactory, scene);
+            const field = get(p, "dateStartField");
+            verify(!field.visible && !findChild(p, "dateEndField"));
             p.state.selectableDates = Qt.createQmlObject(
                 'import MD3E.Components; SelectableDates { function isSelectableYear(y) { return y >= 2020 && y <= 2030; } }', p);
 
             mouseClick(get(p, "dateModeToggle"));
             compare(p.state.displayMode, M.DisplayMode.Input);
-            const field = get(p, "dateStartField");
+            verify(field.visible);
             compare(get(field, "fieldEditor").text, "2024-02-29");
             for (const value of ["2023-02-29", "2019-06-15", "2024-02-"]) {
                 replaceText(field, value);
@@ -195,9 +245,19 @@ Item {
             verify(threw);
 
             // Switch to input mode & edit end date
-            mouseClick(get(rp, "dateModeToggle"));
             const endField = get(rp, "dateEndField");
             const startField = get(rp, "dateStartField");
+            verify(!startField.visible && !endField.visible);
+            verify(waitForRendering(rp));
+            mouseClick(get(rp, "dateModeToggle"));
+            verify(startField.visible && endField.visible);
+            compare(endField.x, startField.width + 12);
+            verify(waitForRendering(rp));
+            const firstFrame = grabImage(captureArea);
+            for (const field of [startField, endField]) {
+                const border = get(field, "fieldOutline");
+                compare(pixel(firstFrame, border, 0, border.height / 2), border.strokeColor);
+            }
             replaceText(endField, "2024-02-09");
             verify(endField.isError);
             compare(rp.state.selectedEndDateMillis, null);
@@ -260,12 +320,10 @@ Item {
             const panel = get(win.contentItem, "datePickerContainer");
             function checkCorners(rounded, fill) {
                 waitForRendering(panel.parent);
-                const image = grabImage(win.contentItem);
-                const origin = panel.mapToItem(win.contentItem, 0, 0);
-                const pixel = (x, y) => image.pixel(Math.round(origin.x + x), Math.round(origin.y + y));
-                compare(pixel(panel.width / 2, 2), fill);
+                const image = grabImage(captureArea);
+                compare(pixel(image, panel, panel.width / 2, 2), fill);
                 for (const x of [2, panel.width - 3])
-                    compare(Qt.colorEqual(pixel(x, 2), fill), !rounded);
+                    compare(Qt.colorEqual(pixel(image, panel, x, 2), fill), !rounded);
             }
             checkCorners(true, Theme.colors.surfaceContainerHigh);
             dlg.shape = 0;
