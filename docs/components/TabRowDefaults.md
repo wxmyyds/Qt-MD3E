@@ -1,6 +1,6 @@
 # TabRowDefaults 选项卡栏默认值
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/tabs/overview) · [指南](https://m3.material.io/components/tabs/guidelines) · [规格](https://m3.material.io/components/tabs/specs) · [无障碍](https://m3.material.io/components/tabs/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [源码](../../src/components/TabRowDefaults/TabRowDefaults.qml)
+[组件总览](../components.md) · [概览](https://m3.material.io/components/tabs/overview) · [指南](https://m3.material.io/components/tabs/guidelines) · [规格](https://m3.material.io/components/tabs/specs) · [无障碍](https://m3.material.io/components/tabs/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [C++ 声明](../../src/components/TabRowDefaults/TabRowDefaults.h) · [实现](../../src/components/TabRowDefaults/TabRowDefaults.cpp)
 
 ![固定栏：上下图文、纯文字、纯图标、自定义徽标内容、次栏前置图标](../screenshots/Tabs/Fixed.png)
 
@@ -16,7 +16,7 @@
 
 ## 自定义指示器
 
-`M.TabRowDefaults.PrimaryIndicator` 和 `M.TabRowDefaults.SecondaryIndicator` 可直接在 `indicator` 中实例化。前者可通过 `shape: real` 修改顶部圆角，两者都可设置 `color` 与 `implicitHeight`。
+`M.TabRowPrimaryIndicator` 和 `M.TabRowSecondaryIndicator` 可直接在 `indicator` 中实例化。前者可通过 `shape: real` 修改顶部圆角，两者都可设置 `color` 与 `implicitHeight`。
 
 QML 使用 Component 代替 Compose 的指示器函数，位置与宽度由栏提供。插槽根项可从 `parent.selectedTabIndex`、`parent.tabPositions` 读取索引和位置列表，每项包含 left、right、width、contentWidth（栏内容坐标，已镜像，单位 dp）。这对应 Compose 的 TabPosition 和 TabIndicatorScope 所需布局信息，不需要 Modifier。设置 implicitHeight 指定高度。指示器不单独获得焦点或响应点击。
 

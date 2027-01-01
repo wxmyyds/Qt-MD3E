@@ -24,14 +24,14 @@ Rectangle {
             M.SplitButtonLayout {
                 id: layout
                 objectName: "splitLayout"
-                leadingButton: M.SplitButtonDefaults.LeadingButton {
+                leadingButton: M.SplitButtonLeadingButton {
                     objectName: "leadBtn"
                     minContainerHeight: wrap.sizeHeight
                     onClick: () => ++wrap.leadClicks
                     MaterialSymbol { text: "send" }
                     Text { text: "Send" }
                 }
-                trailingButton: M.SplitButtonDefaults.TrailingButton {
+                trailingButton: M.SplitButtonTrailingButton {
                     objectName: "trailBtn"
                     minContainerHeight: wrap.sizeHeight
                     Accessible.name: "More options"
@@ -63,7 +63,7 @@ Rectangle {
 
     Component {
         id: trailingFactory
-        M.SplitButtonDefaults.TrailingButton {
+        M.SplitButtonTrailingButton {
             x: 60; y: 60
             Accessible.name: "More options"
             onCheckedChange: next => checked = next

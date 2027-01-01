@@ -1,6 +1,6 @@
 # FilledTonalIconButton
 
-[IconButton 用法与交互](IconButton.md) · [M3 规格](https://m3.material.io/components/icon-buttons/specs) · [QML 源码](../../src/components/FilledTonalIconButton/FilledTonalIconButton.qml) · [示例场景](../../tools/screenshots/IconButton/Variants.qml)
+[IconButton 用法与交互](IconButton.md) · [M3 规格](https://m3.material.io/components/icon-buttons/specs) · [C++ 声明](../../src/components/FilledTonalIconButton/FilledTonalIconButton.h) · [实现](../../src/components/IconButton/IconButtonBase.cpp) · [示例场景](../../tools/screenshots/IconButton/Variants.qml)
 
 使用 secondaryContainer / onSecondaryContainer 表示中等强调操作。宽容器可用 `IconButtonDefaults.smallContainerSize(M.IconButtonDefaults.Wide)`。
 

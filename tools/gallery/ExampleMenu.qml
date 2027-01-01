@@ -114,7 +114,7 @@ M.DropdownMenuPopup {
                     Layout.fillWidth: true
                     sourceComponent: ColumnLayout {
                         spacing: 0
-                        M.MenuDefaults.DropdownMenuGroupLabel {
+                        M.DropdownMenuGroupLabel {
                             objectName: row.name + "Label"
                             visible: !!row.modelData.groupLabel
                             Layout.fillWidth: true
@@ -138,7 +138,7 @@ M.DropdownMenuPopup {
                 Component { id: description; Text { text: row.modelData.supportingText } }
                 Component {
                     id: shortcut
-                    M.MenuDefaults.DropdownMenuItemTrailingLabel {
+                    M.DropdownMenuItemTrailingLabel {
                         Text {
                             id: caption
                             objectName: row.name + "Shortcut"

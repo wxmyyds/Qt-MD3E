@@ -9,4 +9,4 @@
 - `M.SnackbarResult.Dismissed`：自动超时、关闭按钮、Esc 或程序调用 `dismiss()`。
 - `M.SnackbarResult.ActionPerformed`：按下文字操作按钮或调用 `performAction()`。
 
-每个 `SnackbarData` 只完成一次。源码：[`SnackbarResult.qml`](../../src/components/SnackbarResult/SnackbarResult.qml)。
+每个 `SnackbarData` 只完成一次。源码：[`SnackbarResult.h`](../../src/components/SnackbarResult/SnackbarResult.h)。

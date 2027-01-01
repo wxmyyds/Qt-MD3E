@@ -90,8 +90,8 @@ M.BasicAlertDialog {
 
 ## 尺寸、动效与无障碍
 
-`AlertDialog` 宽度限制为 280–560dp，默认使用 `Appearance.dialog.preferredWidth`，内边距 24dp；有图标时标题居中，否则起始对齐。操作区间距 8dp，空间不足时按 Flow 换行。容器遮罩使用主题 `scrim`，弹层入场从 90% 缩放并淡入，退出淡出；阴影使用主题 Level 3 的绘制实现，`tonalElevation` 仍可单独覆盖。
+`AlertDialog` 宽度限制为 280–560dp，默认使用 `Appearance.dialog.preferredWidth`，内边距 24dp；有图标时标题居中，否则起始对齐。操作区间距 8dp，宽度不足时两个按钮分行排列。容器遮罩使用主题 `scrim`，弹层入场从 90% 缩放并淡入，退出淡出；阴影使用主题 Level 3 的绘制实现，`tonalElevation` 仍可单独覆盖。
 
 打开后焦点应留在弹层内，Tab/Shift+Tab 在内容和操作间移动，Esc 遵循 `properties`。标题、正文、图标和自定义控件应提供清晰的 `Accessible.name`；组件设置 Dialog 角色，但未在真实屏幕阅读器上验证播报。Qt 使用 `visibleInOverlay` 而不是 `open` 或 `state`，避免与 Qt Quick Item 的原生状态机属性冲突。
 
-源码：[AlertDialog](../../src/components/AlertDialog/AlertDialog.qml) · [BasicAlertDialog](../../src/components/BasicAlertDialog/BasicAlertDialog.qml) · [AlertDialogDefaults](../../src/components/AlertDialogDefaults/AlertDialogDefaults.qml)
+源码：[AlertDialog](../../src/components/AlertDialog/AlertDialog.cpp) · [BasicAlertDialog](../../src/components/BasicAlertDialog/BasicAlertDialog.cpp) · [AlertDialogDefaults](../../src/components/AlertDialogDefaults/AlertDialogDefaults.h)

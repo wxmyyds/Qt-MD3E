@@ -1,6 +1,6 @@
 # TriStateCheckbox 三态复选框
 
-[Checkbox](Checkbox.md) · [ToggleableState](ToggleableState.md) · [源码](../../src/components/TriStateCheckbox/TriStateCheckbox.qml) · [截图](../screenshots/Checkbox/States.png)
+[Checkbox](Checkbox.md) · [ToggleableState](ToggleableState.md) · [源码](../../src/components/TriStateCheckbox/TriStateCheckbox.cpp) · [截图](../screenshots/Checkbox/States.png)
 
 `TriStateCheckbox` 对应 Compose 的三态 API，用 `state` 表示 `ToggleableState.On`、`Off` 或 `Indeterminate`，用 `onClick` 通知宿主循环或计算状态。
 

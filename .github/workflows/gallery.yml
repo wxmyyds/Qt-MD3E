@@ -67,8 +67,7 @@ jobs:
           tar -C gallery-preview -xzf Qt-MD3E-Gallery-linux-x86_64.tar.gz
           licenses=gallery-preview/licenses
           cmp LICENSE "$licenses/LICENSE"
-          cmp assets/fonts/LICENSE "$licenses/GoogleSansFlex-OFL.txt"
-          grep -Fx 'Copyright 2015 Google LLC. All Rights Reserved.' "$licenses/GoogleSansFlex-OFL.txt"
+          test ! -e "$licenses/GoogleSansFlex-OFL.txt"
           cmp licenses/MaterialColorUtilities-Apache-2.0.txt "$licenses/MaterialColorUtilities-Apache-2.0.txt"
           status=0
           timeout --kill-after=2s 5s tools/run-gallery-preview.sh || status=$?

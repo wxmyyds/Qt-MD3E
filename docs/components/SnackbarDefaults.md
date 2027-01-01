@@ -14,4 +14,4 @@
 | `actionColor`、`actionContentColor` | `inversePrimary`。 |
 | `dismissActionContentColor` | `inverseOnSurface`。 |
 
-源码：[`SnackbarDefaults.qml`](../../src/components/SnackbarDefaults/SnackbarDefaults.qml)。
+源码：[`SnackbarDefaults.h`](../../src/components/SnackbarDefaults/SnackbarDefaults.h)。

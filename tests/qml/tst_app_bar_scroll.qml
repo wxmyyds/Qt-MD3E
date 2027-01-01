@@ -11,13 +11,13 @@ Item {
         flickDeceleration: 1000
     }
     Flickable { id: other; width: 320; height: 300; contentHeight: 1000; topMargin: 12 }
-    Component { id: pinned; M.TopAppBarDefaults.PinnedScrollBehavior {} }
-    Component { id: enter; M.TopAppBarDefaults.EnterAlwaysScrollBehavior {} }
-    Component { id: exitUntil; M.TopAppBarDefaults.ExitUntilCollapsedScrollBehavior {} }
-    Component { id: search; M.SearchBarDefaults.EnterAlwaysSearchBarScrollBehavior {} }
+    Component { id: pinned; M.TopAppBarPinnedScrollBehavior {} }
+    Component { id: enter; M.TopAppBarEnterAlwaysScrollBehavior {} }
+    Component { id: exitUntil; M.TopAppBarExitUntilCollapsedScrollBehavior {} }
+    Component { id: search; M.SearchBarEnterAlwaysScrollBehavior {} }
     Component {
         id: restored
-        M.TopAppBarDefaults.EnterAlwaysScrollBehavior {
+        M.TopAppBarEnterAlwaysScrollBehavior {
             state: M.TopAppBarState {
                 initialHeightOffsetLimit: -100
                 initialHeightOffset: -40

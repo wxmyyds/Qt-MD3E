@@ -65,7 +65,7 @@ Rectangle {
             property int clicks: 0
             property bool rtl: false
             LayoutMirroring.enabled: rtl
-            floatingActionButton: M.FloatingToolbarDefaults.StandardFloatingActionButton {
+            floatingActionButton: M.FloatingToolbarStandardFloatingActionButton {
                 Accessible.name: "Create"
                 onClick: () => ++withFab.clicks
                 content: MaterialSymbol { text: "add" }
@@ -87,7 +87,7 @@ Rectangle {
         id: verticalCombined
         M.VerticalFloatingToolbar {
             x: 48; y: 80; expanded: true
-            floatingActionButton: M.FloatingToolbarDefaults.VibrantFloatingActionButton {
+            floatingActionButton: M.FloatingToolbarVibrantFloatingActionButton {
                 Accessible.name: "Create"; onClick: () => {}
                 content: MaterialSymbol { text: "add" }
             }
@@ -115,7 +115,7 @@ Rectangle {
         M.HorizontalFloatingToolbar {
             expanded: true
             x: 30; y: 60
-            floatingActionButton: M.FloatingToolbarDefaults.StandardFloatingActionButton {
+            floatingActionButton: M.FloatingToolbarStandardFloatingActionButton {
                 onClick: () => {}
                 Accessible.name: "Add"
                 content: Item {
@@ -141,10 +141,10 @@ Rectangle {
             }
         }
     }
-    Component { id: floatScroll; M.FloatingToolbarDefaults.ExitAlwaysScrollBehavior { exitDirection: M.FloatingToolbarExitDirection.Bottom } }
-    Component { id: bottomScroll; M.BottomAppBarDefaults.ExitAlwaysScrollBehavior {} }
+    Component { id: floatScroll; M.FloatingToolbarExitAlwaysScrollBehavior { exitDirection: M.FloatingToolbarExitDirection.Bottom } }
+    Component { id: bottomScroll; M.BottomAppBarScrollBehavior {} }
     Component { id: newState; M.FloatingToolbarState { initialOffsetLimit: -100; initialOffset: -20 } }
-    Component { id: expansion; M.FloatingToolbarDefaults.VerticalNestedScroll { expanded: true } }
+    Component { id: expansion; M.FloatingToolbarVerticalNestedScroll { expanded: true } }
     Flickable { id: view; x: 620; width: 170; height: 400; contentHeight: 1800; flickDeceleration: 1000 }
     M.Button { id: outside; x: 500; y: 500; onClick: () => {}; Text { text: "Outside" } }
 

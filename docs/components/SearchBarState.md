@@ -1,6 +1,6 @@
 # SearchBarState 搜索展开状态
 
-[组件总览](../components.md) · [Search 用法与交互](SearchBar.md) · [官方规格](https://m3.material.io/components/search/specs) · [无障碍](https://m3.material.io/components/search/accessibility) · [源码](../../src/components/SearchBarState/SearchBarState.qml)
+[组件总览](../components.md) · [Search 用法与交互](SearchBar.md) · [官方规格](https://m3.material.io/components/search/specs) · [无障碍](https://m3.material.io/components/search/accessibility) · [源码](../../src/components/SearchBarState/SearchBarState.cpp)
 
 ![宿主示例：展开的独立胶囊全屏布局](../screenshots/SearchBar/Contained.png)
 

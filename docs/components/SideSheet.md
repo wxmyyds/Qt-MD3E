@@ -1,6 +1,6 @@
 # SideSheet 标准侧边面板
 
-[ModalSideSheet](ModalSideSheet.md) · [SheetState](SheetState.md) · [源码](../../src/components/SideSheet/SideSheet.qml) · [截图](../screenshots/SideSheet/Standard.png)
+[ModalSideSheet](ModalSideSheet.md) · [SheetState](SheetState.md) · [C++ 声明](../../src/components/SideSheet/SideSheet.h) · [共享实现](../../src/components/SideSheet/SideSheetPanel.cpp) · [截图](../screenshots/SideSheet/Standard.png)
 
 M3 官网：[Side sheets Overview](https://m3.material.io/components/side-sheets/overview) · [Guidelines](https://m3.material.io/components/side-sheets/guidelines) · [Specs](https://m3.material.io/components/side-sheets/specs) · [Accessibility](https://m3.material.io/components/side-sheets/accessibility)
 

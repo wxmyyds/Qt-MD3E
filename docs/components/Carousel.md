@@ -1,6 +1,6 @@
 # Carousel 轮播
 
-[组件总览](../components.md) · [源码](../../src/components/HorizontalMultiBrowseCarousel/CarouselBase.qml) · [截图](../screenshots/Carousel/Variants.png)
+[组件总览](../components.md) · [源码](../../src/components/HorizontalMultiBrowseCarousel/CarouselBase.cpp) · [滚动与吸附](../../src/components/HorizontalMultiBrowseCarousel/CarouselMotion.cpp) · [截图](../screenshots/Carousel/Variants.png)
 
 官方依据：[Carousel Overview](https://m3.material.io/components/carousel/overview) · [Guidelines](https://m3.material.io/components/carousel/guidelines) · [Specs](https://m3.material.io/components/carousel/specs) · [Accessibility](https://m3.material.io/components/carousel/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/carousel/package-summary) · [AndroidX 排列算法](https://github.com/androidx/androidx/blob/81a15b38f0c7/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/carousel/Arrangement.kt) · [关键线与边界](https://github.com/androidx/androidx/blob/81a15b38f0c7/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/carousel/Keylines.kt) · [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [Qt Flickable](https://doc.qt.io/qt-6.8/qml-qtquick-flickable.html)
 
@@ -63,12 +63,12 @@ CenteredHero 项目足够时将主项置于两侧预览之间，首项贴起始�
 
 轮播只实例化可视区及其附近的委托；需持久保存的状态应放在模型中。媒体可按委托的完整尺寸绘制，由轮播的动态遮罩裁剪，避免将图片宽度绑定到 `maskRect.width` 而导致画面挤压。Gallery 的“减少动效”使用等宽的无边界横向轮播，关闭动态变形和视差。
 
-轮播容器使用列表语义，委托内容应有可读名称；应用应提供“查看全部”等替代入口。不要依赖子项宽度变化实现渐变，委托可读取 `carouselItemDrawInfo` 并用自己的裁剪形状。项目的 Qt 适配使用 Loader 作为委托上下文，不提供 Compose 的 `Modifier.maskClip` 扩展函数。
+轮播容器使用列表语义，委托内容应有可读名称；应用应提供“查看全部”等替代入口。不要依赖子项宽度变化实现渐变，委托可读取 `carouselItemDrawInfo` 并用自己的裁剪形状。本库不提供 Compose 的 `Modifier.maskClip` 扩展函数。
 
 ## 已确认的差异与限制
 
-- Qt 使用 `Flickable` 处理拖动和惯性，按实际滚动距离在关键线之间插值。吸附刚度由 `Appearance.carousel.snapStiffness` 控制，默认 400。Qt 与 Android Pager 的速度采样和惯性衰减不同，滑行距离和中间帧不保证一致。
+- 轮播在 C++ 中处理拖动和惯性，按实际滚动距离在关键线之间插值。吸附刚度由 `Appearance.carousel.snapStiffness` 控制，默认 400。Qt 与 Android Pager 的速度采样和惯性衰减不同，滑行距离和中间帧不保证一致。
 - [Qt Quick 的 `visible` 属性](https://doc.qt.io/qt-6.8/qml-qtquick-item.html#visible-prop)不会自动清除键盘焦点。轮播在缓存项完全移出视口时同时禁用该项，重新进入时仍遵守委托自身的禁用状态。
-- QML 没有 Compose 的作用域委托，`content` 改为 `Component`，并通过 Loader 属性传递绘制信息。
+- QML 没有 Compose 的作用域委托，`content` 改为 `Component`，由委托的父项通过 `carouselItemDrawInfo` 提供绘制信息。
 - 当前实现支持三个官方公开横向类型；全屏纵向轮播和多宽高比变体不作为自定义公共类型。
 - `HorizontalMultiBrowseCarousel` 的 keyline 求解和裁剪在 Qt Quick 中实现，默认不绘制内置背景/涟漪；需要交互时请在 `content` 中组合按钮。

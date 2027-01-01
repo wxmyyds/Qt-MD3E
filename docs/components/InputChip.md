@@ -1,6 +1,6 @@
 # InputChip 输入标签
 
-[Chip](Chip.md) · [InputChipDefaults](InputChipDefaults.md) · [源码](../../src/components/InputChip/InputChip.qml) · [截图](../screenshots/Chip/Variants.png)
+[Chip](Chip.md) · [InputChipDefaults](InputChipDefaults.md) · [C++ 声明](../../src/components/InputChip/InputChip.h) · [共享实现](../../src/components/FilterChip/SelectableChipBase.cpp) · [截图](../screenshots/Chip/Variants.png)
 
 `InputChip` 表示已输入的实体，例如收件人。必填 `selected`、`onClick`、`label`；可选 `avatar`、`leadingIcon` 和 `trailingIcon`。删除动作不是组件内置的字符串操作，建议在 `trailingIcon` 中提供图标并在父级回调中移除数据。
 

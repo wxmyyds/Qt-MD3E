@@ -1,10 +1,10 @@
 # FloatingToolbarDefaults 悬浮工具栏默认值与配套项
 
-[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/FloatingToolbarDefaults) · [源码](../../src/components/FloatingToolbarDefaults/FloatingToolbarDefaults.qml) · [组件总览](../components.md)
+[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/FloatingToolbarDefaults) · [C++ 实现](../../src/components/FloatingToolbarDefaults/FloatingToolbarDefaults.h) · [组件总览](../components.md)
 
 ![横向悬浮工具栏：每个主题内左列展开、右列收起。前两行为标准和鲜明栏，后两行带配套 FAB](../screenshots/Toolbars/Horizontal.png)
 
-采用 Compose Material 3 1.5.0 的名称和语义；QML 值属性采用小写开头，声明式工厂对应内联类型。底层布局、动效和配色令牌来自 Appearance.toolbar，不依赖可选 Animation 模块。
+采用 Compose Material 3 1.5.0 的名称和语义；QML 值属性采用小写开头，声明式工厂对应独立的原生类型。底层布局、动效和配色令牌来自 Appearance.toolbar，不依赖可选 Animation 模块。
 
 | 属性 / 函数 | 默认值与说明 |
 | --- | --- |
@@ -21,7 +21,7 @@
 
 ## 配套 FAB
 
-StandardFloatingActionButton / VibrantFloatingActionButton 为公开内联类型，映射同名 Compose 函数，不改变独立 [FloatingActionButton](FloatingActionButton.md)。onClick 函数和 content（Component）必填；shape 可覆盖圆角；containerColor / contentColor 默认使用相应 FAB 变体的主题色，独立于宿主配色，显式值保留；interactionSource 可传可写 hovered / focused / pressed 的 QtObject。无障碍名称使用 Accessible.name。
+FloatingToolbarStandardFloatingActionButton / FloatingToolbarVibrantFloatingActionButton 分别映射 Compose 的 StandardFloatingActionButton / VibrantFloatingActionButton，不改变独立 [FloatingActionButton](FloatingActionButton.md)。onClick 函数和 content（Component）必填；shape 可覆盖圆角；containerColor / contentColor 默认使用相应 FAB 变体的主题色，独立于宿主配色，显式值保留；interactionSource 可传可写 hovered / focused / pressed 的 QtObject。无障碍名称使用 Accessible.name。
 
 ```qml
 import QtQuick
@@ -30,7 +30,7 @@ import MD3E.Icons
 
 M.HorizontalFloatingToolbar {
     expanded: true
-    floatingActionButton: M.FloatingToolbarDefaults.StandardFloatingActionButton {
+    floatingActionButton: M.FloatingToolbarStandardFloatingActionButton {
         Accessible.name: "创建"
         onClick: () => console.log("创建")
         content: MaterialSymbol { text: "add" }
@@ -56,9 +56,9 @@ M.HorizontalFloatingToolbar {
 
 ## 滚动
 
-ExitAlwaysScrollBehavior { exitDirection: ...; flickable: ... } 映射官方 exitAlwaysScrollBehavior 工厂，见 [FloatingToolbarScrollBehavior](FloatingToolbarScrollBehavior.md)。
+FloatingToolbarExitAlwaysScrollBehavior { exitDirection: ...; flickable: ... } 映射官方 exitAlwaysScrollBehavior 工厂，见 [FloatingToolbarScrollBehavior](FloatingToolbarScrollBehavior.md)。
 
-VerticalNestedScroll 为 Modifier.floatingToolbarVerticalNestedScroll 的 QML 对象适配，不是可视容器：expanded 必填 bool，flickable 默认 null，reverseLayout 默认 false；expandScrollDistanceThreshold / collapseScrollDistanceThreshold 默认 40 dp；expand() / collapse() 信号映射 onExpand / onCollapse。宿主接收请求后更新 expanded，助手不强写外部状态。按实际滚动净位移累计，短暂反向只抵消已累计的位移。列表高度或原点估算变化不重置进度，边界回弹不计入位移。更换滚动源、reverseLayout、阈值或展开状态时重新累计。不要给同一工具栏同时接阈值收起助手和整栏移出行为。
+FloatingToolbarVerticalNestedScroll 为 Modifier.floatingToolbarVerticalNestedScroll 的 QML 对象适配，不是可视容器：expanded 必填 bool，flickable 默认 null，reverseLayout 默认 false；expandScrollDistanceThreshold / collapseScrollDistanceThreshold 默认 40 dp；expand() / collapse() 信号映射 onExpand / onCollapse。宿主接收请求后更新 expanded，助手不强写外部状态。按实际滚动净位移累计，短暂反向只抵消已累计的位移。列表高度或原点估算变化不重置进度，边界回弹不计入位移。更换滚动源、reverseLayout、阈值或展开状态时重新累计。不要给同一工具栏同时接阈值收起助手和整栏移出行为。
 
 ```qml
 import QtQuick
@@ -70,7 +70,7 @@ Item {
     width: 400; height: 480
     property bool showActions: true
     Flickable { id: list; anchors.fill: parent; contentHeight: 1600 }
-    M.FloatingToolbarDefaults.VerticalNestedScroll {
+    M.FloatingToolbarVerticalNestedScroll {
         flickable: list
         expanded: page.showActions
         onExpand: page.showActions = true

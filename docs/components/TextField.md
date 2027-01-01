@@ -26,11 +26,13 @@
 
 ## 布局与动效
 
+正文默认继承应用的字体族。库不自动选择、内置或注册正文字体；如需指定字体族，可在导入 `MD3E.Theme` 后显式设置 [`Fonts.ui`](../../src/theme/Fonts.h)。
+
 隐式宽度 280 dp，容器至少高 56 dp。水平内距和图标到内容的间距均为 16 dp；图标 24 dp，距容器边缘 12 dp，操作目标 48 dp。有框内标签时上下内距各 8 dp，否则各 16 dp。辅助文字与容器间隔 4 dp，水平内距 16 dp，计入隐式高度。正文和展开标签用 bodyLarge（16/24），缩小标签和辅助文字用 bodySmall（12/16）。首行至少预留 24 dp；多行按 Qt 实际排版高度伸展，额外的垂直留白只在整段上下保留一次。RTL 时起止侧、图标和编辑器对齐随方向切换。
 
 框内标签在空框失焦时垂直居中；聚焦、有内容、输入法预编辑或设置始终缩小时上浮。仅设置 `isError` 不会让空框标签上浮。标签位置、字号和字重随 FastSpatial（350 ms）过渡，静止时按实际字号排版。颜色和前后缀淡变用 FastEffects（150 ms）。占位提示随标签上浮淡入（300 ms）、回落淡出（150 ms），开始输入即隐藏。输入行在标签移开后显现，避免光标穿过标签。按 Expressive 状态图，未聚焦时悬停显示 8% 状态层；默认底线为 1 dp 的 `onSurfaceVariant`，悬停为 `onSurface`。编辑聚焦由 `primary` 标签、2 dp 底线和 2 dp 光标提示，不叠加 10% 整框聚焦底色。颜色与禁用透明度见 [TextFieldColors](TextFieldColors.md)。
 
-填充式容器使用悬停状态层和底部指示线，不创建描边画布。M3 Expressive 设计稿已移除底线；这里遵循 Compose Material 3 1.5.0 的 `TextFieldDefaults.Container`，保留 `indicatorLine`。
+填充式容器使用悬停状态层和底部指示线，不创建描边路径。M3 Expressive 设计稿已移除底线；这里遵循 Compose Material 3 1.5.0 的 `TextFieldDefaults.Container`，保留 `indicatorLine`。
 
 ## 输入与无障碍
 
@@ -40,7 +42,7 @@ Tab / Shift+Tab 依次访问头部操作、编辑器和尾部操作。编辑器�
 
 ## Qt 适配与限制
 
-采用 Compose Material 3 1.5.0 的 state 重载，不并存 value 重载。内容参数用 Component，键盘操作用信号。标准文字插槽根项为 Text 时自动设置字体和颜色，自定义根项可读取 parent.contentColor。默认样式采用 Compose 1.5.0 的 `colors()` 与 `shape`，不把可选的色调配色和 12 dp 圆角作为默认值。连排分组由表单布局管理。不包含密码框、输入输出转换、布局回调、外控滚动或底层装饰器。
+采用 Compose Material 3 1.5.0 的 state 重载，不并存 value 重载。内容参数用 Component，键盘操作用信号。标准文字插槽的根项为 `Text` 时，组件会应用相应的排版与颜色；自定义根项可读取 `parent.contentColor`。默认样式采用 Compose 1.5.0 的 `colors()` 与 `shape`，不把可选的色调配色和 12 dp 圆角作为默认值。连排分组由表单布局管理。不包含密码框、输入输出转换、布局回调、外控滚动或底层装饰器。
 
 ## 其他配置
 
@@ -62,6 +64,10 @@ M.TextField {
     onKeyboardAction: isError = !state.text.trim()
 }
 ```
+
+## 原生实现
+
+[TextField](../../src/components/TextField/TextField.cpp) 与描边款共用 [FieldControl](../../src/components/TextField/FieldControl.h)、[布局](../../src/components/TextField/FieldLayout.cpp) 和 [编辑器](../../src/components/TextField/FieldEditor.cpp)。编辑器使用 `QTextDocument`、`QTextCursor` 与 Qt 输入法事件处理纯文本，使用 `QQuickPaintedItem` 绘制。
 
 ## 官方依据
 

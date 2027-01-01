@@ -1,6 +1,6 @@
 # TopAppBarState 标题应用栏滚动状态
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/app-bars/overview) · [指南](https://m3.material.io/components/app-bars/guidelines) · [规格](https://m3.material.io/components/app-bars/specs) · [无障碍](https://m3.material.io/components/app-bars/accessibility) · [源码](../../src/components/TopAppBarState/TopAppBarState.qml)
+[组件总览](../components.md) · [概览](https://m3.material.io/components/app-bars/overview) · [指南](https://m3.material.io/components/app-bars/guidelines) · [规格](https://m3.material.io/components/app-bars/specs) · [无障碍](https://m3.material.io/components/app-bars/accessibility) · [C++ 实现](../../src/components/TopAppBarState/TopAppBarState.h)
 
 ![宿主示例：中、大型应用栏展开与收起](../screenshots/TopAppBar/Flexible.png)
 

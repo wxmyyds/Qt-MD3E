@@ -1,6 +1,6 @@
 # DatePickerColors
 
-[DatePicker 用法与交互](DatePicker.md) · [M3 规格](https://m3.material.io/components/date-pickers/specs) · [QML 源码](../../src/components/DatePickerColors/DatePickerColors.qml) · [示例场景](../../tools/screenshots/DatePicker/Variants.qml)
+[DatePicker 用法与交互](DatePicker.md) · [M3 规格](https://m3.material.io/components/date-pickers/specs) · [C++ 源码](../../src/components/DatePickerColors/DatePickerColors.cpp) · [示例场景](../../tools/screenshots/DatePicker/Variants.qml)
 
 为标题、日期、年份、今天和区间背景分别指定颜色。选中与禁用组合有独立角色；输入模式使用 `dateTextFieldColors`。
 

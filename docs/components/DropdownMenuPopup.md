@@ -1,6 +1,6 @@
 # DropdownMenuPopup
 
-[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [QML 源码](../../src/components/DropdownMenuPopup/DropdownMenuPopup.qml) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
+[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [C++ 源码](../../src/components/DropdownMenuPopup/DropdownMenuPopup.cpp) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
 
 Expressive 弹层以父 `Item` 为锚点，自身不绘制统一背景。把 [DropdownMenuGroup](DropdownMenuGroup.md) 和组间距放入默认 `content` 插槽。
 

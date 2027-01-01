@@ -4,7 +4,7 @@
 
 ![横向悬浮工具栏：每个主题内左列展开、右列收起。前两行为标准和鲜明栏，后两行带配套 FAB](../screenshots/Toolbars/Horizontal.png)
 
-[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#HorizontalFloatingToolbar) · [源码](../../src/components/HorizontalFloatingToolbar/HorizontalFloatingToolbar.qml) · [组件总览](../components.md)
+[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#HorizontalFloatingToolbar) · [C++ 实现](../../src/components/HorizontalFloatingToolbar/HorizontalFloatingToolbar.h) · [组件总览](../components.md)
 
 ## 用法
 
@@ -43,7 +43,7 @@ M.HorizontalFloatingToolbar {
 | expanded | 必填 bool | 宿主控制展开状态，不由组件擅自改变。 |
 | content | 默认内容列表 | 直接声明主操作，不传 Component。无 FAB 时收起后仍显示；带 FAB 时跟随收起。 |
 | leadingContent / trailingContent | Component，null | 无 FAB 模式的前后内容。可用 Row 声明多个操作；收起时移除交互并收缩。 |
-| floatingActionButton | Component，null | 有 FAB 模式，建议用 FloatingToolbarDefaults.StandardFloatingActionButton / VibrantFloatingActionButton。与两端插槽互斥，不混用。 |
+| floatingActionButton | Component，null | 有 FAB 模式，建议用 FloatingToolbarStandardFloatingActionButton / FloatingToolbarVibrantFloatingActionButton。与两端插槽互斥，不混用。 |
 | floatingActionButtonPosition | [FloatingToolbarHorizontalFabPosition](FloatingToolbarHorizontalFabPosition.md)，End | 逻辑起侧或尾侧；RTL 镜像。 |
 | colors | FloatingToolbarColors，标准主题色 | 标准 / 鲜明工厂见 [FloatingToolbarDefaults](FloatingToolbarDefaults.md)。 |
 | contentPadding | 对象，四边 8 | start / top / end / bottom，按逻辑方向，跨轴在扣除内距后的区域内居中。 |
@@ -67,7 +67,7 @@ M.HorizontalFloatingToolbar {
 
 FastSpatial 350 ms 处理主轴尺寸及位置，可过冲；透明度限制在 0–1，不把尺寸动画硬截成直线。快速反复切换从当前帧继续。FAB 尺寸、形状和图标同时变化。颜色和交互过渡沿用子组件与主题令牌。
 
-滚动时任选一种：固定；scrollBehavior 让整栏出屏并反向恢复；FloatingToolbarDefaults.VerticalNestedScroll 以默认 40 dp 阈值发送 expand / collapse，由宿主更新 expanded。不要同时收起和出屏。居中停靠屏幕边缘的带 FAB 栏适合整栏移出，而非只留下偏在一侧的 FAB。
+滚动时任选一种：固定；scrollBehavior 让整栏出屏并反向恢复；FloatingToolbarVerticalNestedScroll 以默认 40 dp 阈值发送 expand / collapse，由宿主更新 expanded。不要同时收起和出屏。居中停靠屏幕边缘的带 FAB 栏适合整栏移出，而非只留下偏在一侧的 FAB。
 
 ## 差异与限制
 

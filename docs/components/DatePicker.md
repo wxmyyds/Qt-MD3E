@@ -35,7 +35,9 @@ Row {
 }
 ```
 
-两者都要求 `state`。日期使用 UTC 当日的 Unix 毫秒值，而不是 ISO 字符串；组件会归一化到 UTC 的年月日，不受本地时区的午夜偏移影响。
+两者都要求 `state`，分别接收 `DatePickerState` 和 `DateRangePickerState`。日期使用 UTC 当日的 Unix 毫秒值，而不是 ISO 字符串；日历和输入框提交 UTC 当日零点，不受本地时区的午夜偏移影响。
+
+两个面板共享原生 `DateCalendarBase` 及以下可选属性：`dateFormatter: DatePickerFormatter`、`colors: DatePickerColors`、`title: Component`、`headline: Component`、`showModeToggle: bool`。默认创建各自的格式器和配色对象。`title`、`headline` 为 `null` 时显示默认内容；提供组件时由插槽实例化，调用方可在其中绑定选择状态。
 
 | 类型 | 用途 |
 | --- | --- |
@@ -51,8 +53,8 @@ Row {
 - 输入以 `YYYY-MM-DD` 为提示格式。无效日期、未完成的输入和不可选的日期不会保留上一个有效值。编辑期间输入框保留草稿；单日选择置为 `null`，范围起点无效时两端均为 `null`，终点无效时只清空终点。重新进入输入模式时，输入框按当前选择重新填值，不恢复未提交的无效文本。确认按钮应根据所需日期是否齐全决定能否提交。
 - `yearRange` 是形如 `{ first: 1900, last: 2100 }` 的对象，默认范围与 Compose 一致。
 - `SelectableDates` 提供 `isSelectableDateFn` 和 `isSelectableYearFn` 两个可选函数；函数返回 `false` 的日期或年份不可选。
-- `DatePickerFormatter` 提供 `formatDate(milliseconds, locale, withYear)` 与 `formatMonthYear(milliseconds, locale)`。日期文本和周起始日由 `locale` 决定。
-- `DatePickerColors` 可由 `DatePickerDefaults.colors({ ... })` 创建，覆盖容器、标题、日期、范围、导航和输入框等颜色。`DateRangePickerDefaults` 提供 `DateRangePickerTitle` 与 `DateRangePickerHeadline`，`DatePickerDefaults` 提供对应的单日插槽。
+- `DatePickerFormatter` 提供 `formatDate(dateMillis, locale, forContentDescription)` 与 `formatMonthYear(monthMillis, locale)`。区域设置决定周起始日；摘要显示短日期，日期按钮的无障碍名称使用长日期。
+- `DatePickerColors` 可由 `DatePickerDefaults.colors({ ... })` 创建，覆盖容器、标题、日期、范围、导航和输入框等颜色。标题和摘要是 `MD3E.Components` 中的独立类型：[DatePickerTitle、DatePickerHeadline](DatePickerDefaults.md) 和 [DateRangePickerTitle、DateRangePickerHeadline](DateRangePickerDefaults.md)。
 
 ## DatePickerDialog
 
@@ -83,7 +85,7 @@ M.DatePickerDialog {
 
 `confirmButton` 必填，`dismissButton` 可选，内容使用默认插槽放置 `DatePicker` 或 `DateRangePicker`。`open()`/`close()` 控制弹层；也可绑定 `visibleInOverlay`，`opened` 只读表示弹层是否打开。确认按钮由调用方关闭并读取状态；绑定方式与 [Dialog](Dialog.md#显示绑定与关闭策略) 一致。按 Esc 或点击外部关闭时，在 `onDismissRequest` 中更新宿主的显示状态。
 
-`properties` 是 Qt 对 `DialogProperties` 的适配对象，支持 `dismissOnBackPress` 和 `dismissOnClickOutside`。`shape` 默认 28dp，`tonalElevation` 默认 0，模态遮罩使用主题 `scrim` 角色。单日、范围和输入模式共用对话框的圆角表面。面板指定独立背景色时，顶部两角仍跟随对话框的 `shape`。这里采用 Qt 的 `visibleInOverlay` 而不是覆盖 `Item.state`，这是为避免与 Qt Quick 状态机冲突的适配差异。
+`properties` 是 Qt 对 `DialogProperties` 的适配对象，支持 `dismissOnBackPress` 和 `dismissOnClickOutside`。`shape` 默认 28dp，`tonalElevation` 默认 0，模态遮罩使用主题 `scrim` 角色。单日、范围和输入模式共用对话框的圆角表面。面板指定独立背景色时，顶部两角仍跟随对话框的 `shape`。弹窗的 `visibleInOverlay` 只控制显示；选择结果保存在日历面板的 `state` 中。
 
 ## 尺寸、状态与无障碍
 
@@ -91,7 +93,7 @@ M.DatePickerDialog {
 
 默认面板宽 360dp；头部单日 120dp、范围 128dp，日期单元格热区 48dp，选中指示器为 40dp 圆形。容器、选中、范围、今日和禁用状态均由 `DatePickerColors` 控制；组件不额外为日期选择器创建一套私有输入框，而是复用库内 `OutlinedTextField`。
 
-以输入模式打开时，面板要到首次进入日历模式才创建星期行、月份导航和日期按钮。单日日历网格在切换模式时复用；范围日历的月份仍由滚动列表按需创建。面板会预先创建所需的输入框（单日一个、范围两个），让描边画布在切换到输入模式前就绪。
+以输入模式打开时，面板要到首次进入日历模式才创建星期行、月份导航和日期按钮。单日日历网格在切换模式时复用；范围日历的月份仍由滚动列表按需创建。面板会预先创建所需的原生输入框（单日一个、范围两个），在切换到输入模式前准备好编辑器和描边。日历正文直接切换，不创建隐藏月份的整套控件。
 
 窗口高度不足时，对话框固定底部操作区，正文可滚动。范围月份列表和年份网格使用各自的滚动区域。键盘焦点移到视口外的日期时，日历自动滚动使它可见。
 
@@ -99,8 +101,8 @@ M.DatePickerDialog {
 
 ## 官方对照与限制
 
-状态和输入校验依据 [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 中的 `DateInput.kt`、`DateRangeInput.kt`、`DatePicker.kt`、`DateRangePicker.kt`。模式切换以 [DatePickerState](https://developer.android.com/reference/kotlin/androidx/compose/material3/DatePickerState) 和 [DateRangePickerState](https://developer.android.com/reference/kotlin/androidx/compose/material3/DateRangePickerState) 的 `displayMode` 实现为准，不总是返回滚动前的位置。Compose 的 `SwitchableDateEntryContent` 分别使用滑动淡入淡出和交叉淡化；Qt 版直接切换正文，输入框保留自身的浮动标签动效。对话框参考 [Android 端实现](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-android/1.5.0/material3-android-1.5.0-sources.jar) 保留操作区，Qt 用 `Flickable` 容纳超高正文。桌面键盘操作参照 M3 Accessibility；确认操作仍由宿主负责。
+状态和输入校验依据 [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 中的 `DateInput.kt`、`DateRangeInput.kt`、`DatePicker.kt`、`DateRangePicker.kt`。模式切换以 [DatePickerState](https://developer.android.com/reference/kotlin/androidx/compose/material3/DatePickerState) 和 [DateRangePickerState](https://developer.android.com/reference/kotlin/androidx/compose/material3/DateRangePickerState) 的 `displayMode` 实现为准，不总是返回滚动前的位置。Compose 的 `SwitchableDateEntryContent` 分别使用滑动淡入淡出和交叉淡化；Qt 版直接切换正文，输入框保留自身的浮动标签动效。对话框参考 [Android 端实现](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-android/1.5.0/material3-android-1.5.0-sources.jar) 保留操作区，Qt 用可滚动视口容纳超高正文。桌面键盘操作参照 M3 Accessibility；确认操作仍由宿主负责。
 
 实现对照 AndroidX Compose Material 3 的 `DatePicker`、`DateRangePicker`、`DatePickerDialog`、`DatePickerState`、`DateRangePickerState`、`SelectableDates`、`DisplayMode`、`DatePickerDefaults` 和 `DateRangePickerDefaults`。Compose 中没有独立的公开 `DockedDatePicker`；停靠弹窗、全屏编辑或额外操作栏应由应用使用基础组件组合。当前只处理公历日期，不内置时区、农历、日期范围快捷预设或平台级读屏服务。
 
-源码：[DatePicker](../../src/components/DatePicker/DatePicker.qml) · [DateRangePicker](../../src/components/DateRangePicker/DateRangePicker.qml) · [DatePickerDialog](../../src/components/DatePickerDialog/DatePickerDialog.qml) · [DatePickerDefaults](../../src/components/DatePickerDefaults/DatePickerDefaults.qml)
+源码：[DatePicker](../../src/components/DatePicker/DatePicker.h) · [DateRangePicker](../../src/components/DateRangePicker/DateRangePicker.h) · [共享日历](../../src/components/DatePicker/DateCalendarBase.cpp) · [日期输入](../../src/components/DatePicker/DateInput.cpp) · [DatePickerDialog](DatePickerDialog.md) · [DatePickerDefaults](../../src/components/DatePickerDefaults/DatePickerDefaults.h)

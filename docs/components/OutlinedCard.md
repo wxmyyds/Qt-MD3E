@@ -1,6 +1,6 @@
 # OutlinedCard 描边卡
 
-[Card](Card.md) · [源码](../../src/components/OutlinedCard/OutlinedCard.qml) · [截图](../screenshots/Card/Variants.png)
+[Card](Card.md) · [源码](../../src/components/OutlinedCard/OutlinedCard.cpp) · [截图](../screenshots/Card/Variants.png)
 
 `OutlinedCard` 是独立公开的描边卡类型。默认底色为 `surface`，`border` 为 1 dp `outlineVariant`，形状为 12 dp。可用 `border: { width: 1, color: ... }` 覆盖。
 

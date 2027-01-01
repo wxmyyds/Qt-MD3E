@@ -13,8 +13,8 @@ Rectangle {
         M.ButtonGroup {
             id: group
             property int clicks: 0
-            M.ButtonGroup.ClickableItem { label: "Play"; onClick: () => ++group.clicks }
-            M.ButtonGroup.ToggleableItem {
+            M.ButtonGroupClickableItem { label: "Play"; onClick: () => ++group.clicks }
+            M.ButtonGroupToggleableItem {
                 label: "Loop"
                 checked: false
                 onCheckedChange: value => checked = value
@@ -75,6 +75,22 @@ Rectangle {
             Theme.reset();
         }
 
+        Component {
+            id: initiallyChecked
+            M.ButtonGroupToggleableItem { label: "Week"; checked: true; onCheckedChange: value => checked = value }
+        }
+
+        function test_initialLabelColor() {
+            const button = createTemporaryObject(initiallyChecked, scene);
+            const label = button._styledItems[0];
+            compare(label.color, button.colors.checkedContentColor);
+            button.checked = false;
+            compare(label.color, button.colors.contentColor);
+            button.checked = true;
+            Theme.setDark(!Theme.dark);
+            compare(label.color, Theme.colors.onSecondary);
+        }
+
         function test_scopeItems() {
             const g = createTemporaryObject(scopedItems, scene);
             tryVerify(() => g._items.length === 2 && g._items[1].x > 0);
@@ -97,9 +113,13 @@ Rectangle {
             tryCompare(first, "hovered", true);
             wait(220);
             const after = grabImage(scene);
+            const scale = scene.GraphicsInfo.api === GraphicsInfo.Software
+                ? scene.Screen.devicePixelRatio : before.width / scene.width;
             for (const pos of [p, q]) {
-                compare(before.pixel(pos.x, pos.y), scene.color);
-                compare(after.pixel(pos.x, pos.y), scene.color);
+                const x = Math.round(pos.x * scale);
+                const y = Math.round(pos.y * scale);
+                compare(before.pixel(x, y), scene.color);
+                compare(after.pixel(x, y), scene.color);
             }
             verify(findChild(first, "buttonSurfaceState").hovered);
         }

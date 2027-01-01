@@ -1,6 +1,6 @@
 # ElevatedToggleButtonDefaults
 
-[ToggleButton 用法与交互](ToggleButton.md) · [M3 规格](https://m3.material.io/components/buttons/specs) · [QML 源码](../../src/components/ElevatedToggleButtonDefaults/ElevatedToggleButtonDefaults.qml) · [示例场景](../../tools/screenshots/Button/Toggle.qml)
+[ToggleButton 用法与交互](ToggleButton.md) · [M3 规格](https://m3.material.io/components/buttons/specs) · [C++ 源码](../../src/components/ElevatedToggleButtonDefaults/ElevatedToggleButtonDefaults.cpp) · [示例场景](../../tools/screenshots/Button/Toggle.qml)
 
 抬升款的颜色和标高工厂。`elevation()` 取 1 dp 静止、3 dp 悬停，允许单独覆盖某一交互状态。
 

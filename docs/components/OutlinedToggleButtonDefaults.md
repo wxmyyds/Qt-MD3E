@@ -1,6 +1,6 @@
 # OutlinedToggleButtonDefaults
 
-[ToggleButton 用法与交互](ToggleButton.md) · [M3 规格](https://m3.material.io/components/buttons/specs) · [QML 源码](../../src/components/OutlinedToggleButtonDefaults/OutlinedToggleButtonDefaults.qml) · [示例场景](../../tools/screenshots/Button/Toggle.qml)
+[ToggleButton 用法与交互](ToggleButton.md) · [M3 规格](https://m3.material.io/components/buttons/specs) · [C++ 源码](../../src/components/OutlinedToggleButtonDefaults/OutlinedToggleButtonDefaults.cpp) · [示例场景](../../tools/screenshots/Button/Toggle.qml)
 
 描边款通过 `border(enabled, checked, buttonSize)` 计算当前描边；选中返回 `null`。
 

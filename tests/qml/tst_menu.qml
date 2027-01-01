@@ -38,7 +38,7 @@ Item {
                     onClick: () => { ++host.clicks; host.open = false; }
                     leadingIcon: MaterialSymbol { text: "add" }
                     text: Text { text: "New file" }
-                    trailingIcon: M.MenuDefaults.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+N" } }
+                    trailingIcon: M.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+N" } }
                 }
                 M.HorizontalDivider {}
                 M.DropdownMenuItem {
@@ -81,7 +81,7 @@ Item {
                     objectName: "group0"
                     shapes: M.MenuDefaults.groupShape(0, 2)
                     containerColor: eHost.vibrant ? M.MenuDefaults.groupVibrantContainerColor : M.MenuDefaults.groupStandardContainerColor
-                    M.MenuDefaults.DropdownMenuGroupLabel { Text { text: "Display" } }
+                    M.DropdownMenuGroupLabel { Text { text: "Display" } }
                     M.CheckableDropdownMenuItem {
                         objectName: "chkGrid"
                         checked: eHost.gridChecked
@@ -120,7 +120,7 @@ Item {
         }
     }
 
-    M.MenuAnchorPosition.Custom {
+    M.MenuAnchorPositionCustom {
         id: customPosition
         xCandidates: scope => [-scope.menuSize.width, scope.anchorBounds.x + 12]
         yCandidates: scope => [scope.windowSize.height, scope.anchorBounds.y + 8]

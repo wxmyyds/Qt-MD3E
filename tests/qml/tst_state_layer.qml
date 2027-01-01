@@ -26,8 +26,12 @@ Rectangle {
 
         function pixel(item, x, y) {
             const p = item.mapToItem(scene, x, y);
-            const scale = scene.Screen.devicePixelRatio;
-            return grabImage(captureArea).pixel(Math.round(p.x * scale), Math.round(p.y * scale));
+            const image = grabImage(captureArea);
+            // The software backend crops in pixels. On fractional Wayland
+            // displays the window's actual DPR may differ from the screen's.
+            const scale = scene.GraphicsInfo.api === GraphicsInfo.Software
+                ? scene.Screen.devicePixelRatio : image.width / captureArea.width;
+            return image.pixel(Math.round(p.x * scale), Math.round(p.y * scale));
         }
 
         function cleanup() {

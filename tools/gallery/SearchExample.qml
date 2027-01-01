@@ -103,7 +103,7 @@ Rectangle {
 
     Component {
         id: sharedInput
-        M.SearchBarDefaults.InputField {
+        M.SearchBarInputField {
             id: field
             objectName: "searchInput"
             textFieldState: query

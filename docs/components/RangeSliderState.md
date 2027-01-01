@@ -6,4 +6,4 @@
 
 ![RangeSlider](../screenshots/Slider/Variants.png)
 
-`activeRangeStart` / `activeRangeEnd` 是与 Compose 命名一致的 QML alias；`startValue` / `endValue` 是项目原生可写属性。状态对象自身没有输入或视觉内容。
+`activeRangeStart` / `activeRangeEnd` 分别与 `startValue` / `endValue` 读写同一对端点，使用任一名称修改都会通知对应属性。状态对象自身没有输入或视觉内容。

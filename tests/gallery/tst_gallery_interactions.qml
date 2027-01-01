@@ -162,15 +162,31 @@ Item {
             }
         }
 
+        // grabImage(item) crops the window at the item's local position on
+        // the software backend. Compare the actual label's rendered pixels.
+        function labelPixels(label) {
+            const window = gallery.Window.window.contentItem;
+            const image = grabImage(window);
+            const origin = label.mapToItem(window, 0, 0);
+            const scale = gallery.GraphicsInfo.api === GraphicsInfo.Software
+                ? gallery.Screen.devicePixelRatio : image.width / window.width;
+            const x = Math.round(origin.x * scale), y = Math.round(origin.y * scale);
+            const pixels = [];
+            for (let dy = 0; dy < Math.round(label.height * scale); ++dy)
+                for (let dx = 0; dx < Math.round(label.width * scale); ++dx)
+                    pixels.push(image.pixel(x + dx, y + dy).toString());
+            return pixels.join(",");
+        }
+
         function test_sliderAndAppBarLifetime() {
             gallery.currentId = "Slider";
             const slider = control("galleryStandardSlider");
             const label = control("sliderVolumeLabel");
             verify(waitForRendering(label));
-            const initial = grabImage(label);
+            const initial = labelPixels(label);
             slider.state.value = 35;
-            tryVerify(() => !initial.equals(grabImage(label)));
-            const edited = grabImage(label);
+            tryVerify(() => initial !== labelPixels(label));
+            const edited = labelPixels(label);
             gallery.currentId = "AppBar";
             const directory = control("appBarFlickable");
             tryVerify(() => directory.contentHeight > directory.height + 80);
@@ -181,7 +197,7 @@ Item {
             tryVerify(() => !findChild(gallery, "horizontalDivider"));
             compare(control("galleryStandardSlider"), slider);
             compare(slider.state.value, 35);
-            tryVerify(() => edited.equals(grabImage(label)));
+            tryVerify(() => edited === labelPixels(label));
             gallery.currentId = "AppBar";
             compare(control("appBarFlickable"), directory);
             compare(directory.contentY, 80);

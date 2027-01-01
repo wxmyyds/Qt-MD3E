@@ -2,7 +2,7 @@
 
 [Slider](Slider.md) · [VerticalSlider](VerticalSlider.md) · [SliderDefaults](SliderDefaults.md) · [截图](../screenshots/Slider/Variants.png)
 
-`SliderState` 是非可视对象，公开 `value`、`steps`、`trackRange`、`shouldAutoSnap`、`coercedValueAsFraction` 和内部拖动元数据。`value` 与 `trackRange` 为 real，`trackRange` 用 `Qt.point(minimum, maximum)` 表达。
+`SliderState` 是非可视对象，公开 `value`、`steps`、`trackRange`、`shouldAutoSnap`、`coercedValueAsFraction` 和内部拖动元数据。`value` 为 real，`trackRange` 为 point，用 `Qt.point(minimum, maximum)` 表达。
 
 ![Slider 状态驱动的变体](../screenshots/Slider/Variants.png)
 

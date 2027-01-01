@@ -7,6 +7,89 @@ TestCase {
     id: testCase
     name: "Components"
 
+    Component {
+        id: factoryHost
+        Item {
+            property alias box: box
+            property alias radio: radio
+            property alias card: card
+            property SearchTopAppBarColors search
+            Checkbox { id: box; checked: true; onCheckedChange: () => {} }
+            RadioButton { id: radio; selected: true; onClick: () => {} }
+            Card { id: card }
+        }
+    }
+
+    function test_factoryLifetime() {
+        const host = createTemporaryObject(factoryHost, testCase);
+        function assign() {
+            host.box.colors = CheckboxDefaults.colors({ checkedBoxColor: "red" });
+            host.radio.colors = RadioButtonDefaults.colors({ selectedColor: "green" });
+            host.card.colors = CardDefaults.cardColors({ containerColor: "blue" });
+            host.card.elevation = CardDefaults.cardElevation({ defaultElevation: 8 });
+            host.search = SearchBarDefaults.searchTopAppBarColors({
+                searchBarColors: SearchBarDefaults.colors({
+                    inputFieldColors: TextFieldDefaults.colors({ focusedTextColor: "red" })
+                })
+            });
+        }
+        assign();
+        gc();
+        wait(0);
+        verify(!!host.box.colors && !!host.radio.colors && !!host.card.colors && !!host.card.elevation);
+        compare(host.box.colors.checkedBoxColor, Qt.color("red"));
+        compare(host.radio.colors.selectedColor, Qt.color("green"));
+        compare(host.card.colors.containerColor, Qt.color("blue"));
+        compare(host.card.elevation.defaultElevation, 8);
+        verify(!!host.search.searchBarColors);
+        verify(!!host.search.searchBarColors.inputFieldColors);
+        compare(host.search.searchBarColors.inputFieldColors.focusedTextColor, Qt.color("red"));
+    }
+
+    function test_liveFactoryColors() {
+        Theme.setDark(false);
+        const normal = ButtonDefaults.buttonColors();
+        const elevated = ButtonDefaults.elevatedButtonColors();
+        const tonal = ButtonDefaults.filledTonalButtonColors();
+        const outlined = ButtonDefaults.outlinedButtonColors();
+        const text = ButtonDefaults.textButtonColors();
+        const icon = IconButtonDefaults.filledIconButtonColors();
+        const toggle = IconButtonDefaults.filledTonalIconToggleButtonColors();
+        const checked = OutlinedToggleButtonDefaults.colors();
+        const card = CardDefaults.elevatedCardColors();
+        const time = TimePickerDefaults.vibrantColors();
+        const input = TimeInputDefaults.vibrantColors();
+        const contained = SearchBarDefaults.containedColors();
+        const searchAppBar = SearchBarDefaults.searchTopAppBarColors();
+        const fixedSearch = SearchBarDefaults.containedColors();
+        const initialSearch = fixedSearch.containerColor;
+        fixedSearch.containerColor = initialSearch;
+        const pinned = normal.contentColor;
+        normal.contentColor = pinned;
+        try {
+            for (const dark of [true, false, true]) {
+                Theme.setDark(dark);
+                compare(normal.contentColor, pinned);
+                compare(contained.containerColor, Appearance.search.fullScreenColor);
+                compare(searchAppBar.searchBarColors.containerColor, Appearance.appBar.searchContainerColor);
+                compare(fixedSearch.containerColor, initialSearch);
+                compare(normal.containerColor, Theme.colors.primary);
+                compare(elevated.containerColor, Theme.colors.surfaceContainerLow);
+                compare(tonal.containerColor, Theme.colors.secondaryContainer);
+                compare(outlined.contentColor, Theme.colors.onSurfaceVariant);
+                compare(text.contentColor, Theme.colors.primary);
+                compare(icon.contentColor, Theme.colors.onPrimary);
+                compare(toggle.checkedContentColor, Theme.colors.onSecondary);
+                compare(checked.checkedContainerColor, Theme.colors.inverseSurface);
+                compare(card.containerColor, Theme.colors.surfaceContainerLow);
+                compare(time.clockDialColor, Theme.colors.surfaceContainerLowest);
+                compare(input.periodSelectorSelectedContainerColor, Theme.colors.primaryContainer);
+            }
+        } finally {
+            Theme.reset();
+        }
+    }
+
     function test_stateLayerDefaults() {
         const layer = createTemporaryObject(stateLayerComponent, testCase);
         compare(layer.color, Theme.colors.onSurface);

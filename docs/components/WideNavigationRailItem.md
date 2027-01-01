@@ -1,6 +1,6 @@
 # WideNavigationRailItem 宽导航轨项
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/navigation-rail/overview) · [指南](https://m3.material.io/components/navigation-rail/guidelines) · [规格](https://m3.material.io/components/navigation-rail/specs) · [无障碍](https://m3.material.io/components/navigation-rail/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [Compose 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [QML 源码](../../src/components/WideNavigationRailItem/WideNavigationRailItem.qml)
+[组件总览](../components.md) · [概览](https://m3.material.io/components/navigation-rail/overview) · [指南](https://m3.material.io/components/navigation-rail/guidelines) · [规格](https://m3.material.io/components/navigation-rail/specs) · [无障碍](https://m3.material.io/components/navigation-rail/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [Compose 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [C++ 源码](../../src/components/WideNavigationRailItem/WideNavigationRailItem.cpp)
 
 在[常驻](WideNavigationRail.md)和[模态](ModalWideNavigationRail.md)导航轨内使用。必填 `railExpanded: bool` 与 `selected: bool` 分别表示容器展开和页面选中；两者彼此独立。建议绑定 `railExpanded: rail.state.targetValue === M.WideNavigationRailValue.Expanded`。
 

@@ -24,7 +24,7 @@ M.Slider {
 
 ## 接口
 
-`state` 必填；`enabled` 默认 true；`sliderSize` 为 `XSmall`、`Small`、`Medium`、`Large` 或 `XLarge`；`colors` 默认为新的 `SliderColors`；`showValueIndicator` 默认 false；`valueFormatter` 可选。`thumb` 与 `track` 是可选 Component 插槽，默认分别使用 `SliderDefaults.Thumb` 与 `SliderDefaults.Track`。`Slider` 发出 `valueChange(value)` 和 `valueChangeFinished()` 信号，QML 适配 Compose 的 `onValueChange` / `onValueChangeFinished` 回调。
+`state` 必填；`enabled` 默认 true；`sliderSize` 为 `XSmall`、`Small`、`Medium`、`Large` 或 `XLarge`；`colors` 默认为新的 `SliderColors`；`showValueIndicator` 默认 false；`valueFormatter` 可选。`thumb` 与 `track` 是可选 Component 插槽，默认分别使用 `SliderThumb` 与 `SliderTrack`。`Slider` 发出 `valueChange(value)` 和 `valueChangeFinished()` 信号，QML 适配 Compose 的 `onValueChange` / `onValueChangeFinished` 回调。
 
 五档 Expressive 轨道高度为 16 / 24 / 40 / 56 / 96 dp，外圆角为 8 / 8 / 12 / 16 / 28 dp，手柄高度为 44 / 44 / 52 / 68 / 108 dp。默认激活轨道 `primary`，非激活轨道 `secondaryContainer`；终点止点和刻度色由 `SliderColors` 提供。键盘焦点、拖动和按压均保留最小目标与状态层。
 

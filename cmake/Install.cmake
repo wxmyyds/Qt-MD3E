@@ -11,7 +11,6 @@ function(md3e_install_qml_target target)
         PLUGIN_TARGET plugin TARGET_PATH module_path QMLDIR qmldir TYPEINFO typeinfo
     )
     set(destination "${MD3E_QML_INSTALL_DIR}/${module_path}")
-    get_filename_component(output_dir "${qmldir}" DIRECTORY)
     if(UNIX)
         if(APPLE)
             set(loader_path "@loader_path")
@@ -32,10 +31,7 @@ function(md3e_install_qml_target target)
         LIBRARY DESTINATION "${destination}"
         RUNTIME DESTINATION "${destination}"
     )
-    install(FILES "${typeinfo}" DESTINATION "${destination}")
-    install(DIRECTORY "${output_dir}/" DESTINATION "${destination}"
-        FILES_MATCHING PATTERN "*.qml" PATTERN "qmldir"
-    )
+    install(FILES "${typeinfo}" "${qmldir}" DESTINATION "${destination}")
 endfunction()
 
 foreach(target IN ITEMS md3e_color md3e_theme md3e_animation md3e_icons md3e_components)
@@ -46,14 +42,26 @@ endforeach()
 
 install(FILES LICENSE DESTINATION "${MD3E_LICENSE_DIR}")
 if(TARGET md3e_color)
-    install(FILES src/color/ColorEngine.h src/color/ColorPalette.h DESTINATION "${MD3E_HEADER_DIR}")
+    install(FILES src/color/ColorEngine.h src/color/ColorPalette.h src/color/ColorUtils.h DESTINATION "${MD3E_HEADER_DIR}")
 endif()
 if(TARGET md3e_theme)
-    install(FILES src/theme/ThemeController.h src/theme/InteractionTokens.h DESTINATION "${MD3E_HEADER_DIR}")
-    install(FILES assets/fonts/LICENSE DESTINATION "${MD3E_LICENSE_DIR}" RENAME GoogleSansFlex-OFL.txt)
+    install(FILES src/theme/ThemeController.h src/theme/InteractionTokens.h src/theme/Appearance.h
+        src/theme/Typography.h src/theme/Fonts.h DESTINATION "${MD3E_HEADER_DIR}")
+endif()
+if(TARGET md3e_animation)
+    install(FILES src/animation/Motion.h DESTINATION "${MD3E_HEADER_DIR}")
+endif()
+if(TARGET md3e_icons)
+    install(FILES src/icons/MaterialSymbol.h DESTINATION "${MD3E_HEADER_DIR}")
 endif()
 if(TARGET md3e_components)
-    install(FILES src/components/StateLayer/StateLayer.h DESTINATION "${MD3E_HEADER_DIR}")
+    # Component headers include the flat theme headers (e.g. Appearance.h) by name.
+    target_include_directories(md3e_components INTERFACE "$<INSTALL_INTERFACE:${MD3E_HEADER_DIR}>")
+    get_target_property(component_headers md3e_components MD3E_HEADERS)
+    foreach(header IN LISTS component_headers)
+        get_filename_component(component "${header}" DIRECTORY)
+        install(FILES "src/components/${header}" DESTINATION "${MD3E_HEADER_DIR}/${component}")
+    endforeach()
 endif()
 if(TARGET md3e_mcu)
     install(TARGETS md3e_mcu cirrus_mcu EXPORT Qt-MD3E-Targets

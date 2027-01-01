@@ -1,6 +1,6 @@
 # Qt-MD3E
 
-Qt-MD3E 是基于 Qt 6.8+、C++17 和 QML 的 Material Design 3 Expressive 组件库。它提供语义颜色、主题、排版、动效、图标和 Qt Quick 组件，可按模块裁剪。
+Qt-MD3E 是基于 Qt 6.8+ 和 C++17 的原生 Qt Quick Material Design 3 Expressive 组件库。它提供语义颜色、主题、排版、动效、图标和 Qt Quick 组件，可按模块裁剪。
 
 [组件总览](docs/components.md) · [Gallery 预览](docs/gallery.md) · [架构与主题](docs/ARCHITECTURE.md) · [协作规则](AGENTS.md)
 
@@ -8,13 +8,13 @@ Qt-MD3E 是基于 Qt 6.8+、C++17 和 QML 的 Material Design 3 Expressive 组�
 
 无需构建即可在[组件总览](docs/components.md)查看各变体的浅色、深色对照图。要交互体验组件，请运行 Gallery。
 
-**已准备好预览包时，新增、修改或删除 QML 后只需退出并重新运行：**
+**已准备好预览包时，新增、修改或删除 Gallery 示例 QML 后只需退出并重新运行：**
 
 ```bash
 ./tools/run-gallery-preview.sh
 ```
 
-启动器从当前工作区读取 QML；原生组件（如 `StateLayer`）由插件提供，修改 C++ 后需重新构建或更新预览包。首次准备、从源码构建、添加示例和故障排查见 [Gallery 预览](docs/gallery.md)。Gallery 不属于正式库，也不是应用运行时依赖。
+启动器只从当前工作区读取 Gallery 页面；组件和主题由原生插件提供，修改库后需重新构建或更新预览包。首次准备、从源码构建、添加示例和故障排查见 [Gallery 预览](docs/gallery.md)。Gallery 不属于正式库，也不是应用运行时依赖。
 
 ## 在应用中使用
 
@@ -39,6 +39,8 @@ ApplicationWindow {
     }
 }
 ```
+
+正文默认继承应用字体族，库不内置、注册或替换正文字体。应用可显式设置 `Fonts.ui`，字体匹配和回退由 Qt 与平台处理。图标使用 `Material Symbols Rounded`，需由运行环境提供。
 
 组件默认读取 `Theme.colors`。用 `Theme.setSeedColor()` 设置种子色，用 `Theme.setRoles({primary: "#6750a4", onPrimary: "#ffffff"})` 批量覆盖颜色。生成失败时保留上一次成功的主题，错误见 `Theme.errorString`。详见 [颜色角色](docs/ARCHITECTURE.md#颜色角色)。
 
@@ -83,4 +85,4 @@ target_link_libraries(my_app PRIVATE Qt-MD3E::md3e_components)
 
 ## 许可与归属
 
-项目采用 [MIT 许可](LICENSE)。[Material Color Utilities](third-party/material-color-utilities/README.md)、[Google Sans Flex](assets/fonts/LICENSE) 和 [第三方许可文件](licenses/) 分别遵循其原有许可。
+项目采用 [MIT 许可](LICENSE)。[Material Color Utilities](third-party/material-color-utilities/README.md) 和 [第三方许可文件](licenses/) 分别遵循其原有许可。

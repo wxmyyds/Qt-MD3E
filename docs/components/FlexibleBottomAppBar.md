@@ -4,7 +4,7 @@
 
 ![标准色两端分散排列与鲜明色固定间距居中排列](../screenshots/Toolbars/Docked.png)
 
-[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#FlexibleBottomAppBar) · [源码](../../src/components/FlexibleBottomAppBar/FlexibleBottomAppBar.qml) · [组件总览](../components.md)
+[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#FlexibleBottomAppBar) · [C++ 实现](../../src/components/FlexibleBottomAppBar/FlexibleBottomAppBar.h) · [组件总览](../components.md)
 
 ## 用法
 
@@ -46,7 +46,7 @@ M.FlexibleBottomAppBar {
 | windowInsets | rect，全零 | Qt.rect(左, 上, 右, 下)，宿主传入安全区。 |
 | scrollBehavior | [BottomAppBarScrollBehavior](BottomAppBarScrollBehavior.md)，null | 固定或接 Flickable，见 [BottomAppBarDefaults](BottomAppBarDefaults.md)。 |
 
-栏默认高 64 dp、直角、无投影。宿主设置全宽并锚定底部；布局保持垂直居中，不给容器添加悬停层、焦点环或涟漪。操作最小触控目标 48×48 dp。子项由 Qt Quick GridLayout 按声明顺序排列，支持 Repeater 动态增减。按 implicitWidth / implicitHeight 测量，可用 Layout.preferredWidth / preferredHeight 指定首选尺寸；不要对受管理子项写 x、y、width、height 或 anchors。布局在 Qt 的布局阶段更新。
+栏默认高 64 dp、直角、无投影。宿主设置全宽并锚定底部；布局保持垂直居中，不给容器添加悬停层、焦点环或涟漪。操作最小触控目标 48×48 dp。子项由 原生 C++ 布局 按声明顺序排列，支持 Repeater 动态增减。按 implicitWidth / implicitHeight 测量，可用 Layout.preferredWidth / preferredHeight 指定首选尺寸；不要对受管理子项写 x、y、width、height 或 anchors。布局在 Qt 的布局阶段更新。
 
 紧凑布局默认两端分散；宽布局可使用 BottomAppBarDefaults.flexibleFixedHorizontalArrangement 居中、间距 32 dp。空间不足时由宿主把尾部动作放入 `DropdownMenu`，组件不会自动创建菜单。避免与底部[短导航栏](ShortNavigationBar.md)同时使用。
 

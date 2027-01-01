@@ -4,24 +4,25 @@
 
 ## 组件登记与磁盘预览
 
-正式库和 Gallery 使用相同的组件实现。C++ 类型由 Qt 在构建时登记；其余 QML 类型在正式库构建时登记，在 Gallery 启动时从源码发现。
+组件库使用 C++17 和 Qt Quick 实现。正式库与 Gallery 使用同一套原生类型；QML 只用于应用侧调用、示例和测试。
 
-- 原生组件以 `QQuickItem` 为宿主，可直接在 C++ 的 `QQuickWindow` 下使用，无需创建 QML 引擎。通过 `QML_ELEMENT` 让现有调用方直接使用同一个类，不加 QML 包装层。原生头文件与实现列入 Components 的 `SOURCES`，公开头文件随模块安装。
+- 视觉组件使用 `QQuickItem`、`QQuickPaintedItem` 和 Qt 场景图，状态与样式使用 `QObject`。应用可直接在 C++ 中构造原生对象。QML 调用通过 `QML_ELEMENT` 使用同一个类；创建调用方提供的 `QQmlComponent` 插槽、执行 JavaScript 回调需要对应的引擎。
 - [StateLayer](components/StateLayer.md) 由宿主提供状态和尺寸。GUI 线程计算互斥状态、目标颜色与透明度；内部填充项首次动效时创建动画，场景图同步时才生成所需纹理，淡出结束释放节点。圆角使用设备像素比对应的抗锯齿图像，直角只需单色像素。只有形状、尺寸、颜色或设备像素比变化才需要更新填充，透明度由场景图合成。
 
 ### 正式组件库
 
-- [组件清单](../src/components/CMakeLists.txt) 显式列出 `component_files`。对 QML 组件，`src/components/<Name>/<Name>.qml` 是公开入口，同目录其他 QML 文件标记为 `QT_QML_INTERNAL_TYPE`。类型名以大写字母开头，在模块内唯一。带 `pragma Singleton` 的文件在清单中同时设置 `QT_QML_SINGLETON_TYPE`。
-- `QT_RESOURCE_ALIAS` 将入口与内部文件映射到同一模块根目录。CI 用 [组件清单检查脚本](../tools/component-qmldir.sh) 对照源码与 Qt 生成的 `qmldir`，检查遗漏、多余条目、重名和公开范围。
+- [组件清单](../src/components/CMakeLists.txt) 在 `component_native` 中列出源文件。公开组件和变体以唯一的顶层类型名注册，如 `SliderTrack`、`TabRowPrimaryIndicator`；单例同时声明 `QML_SINGLETON`。共享基类和布局、绘制辅助类不提供可创建的 QML 入口。
+- [组件清单检查脚本](../tools/component-qmldir.sh) 对照源码中的 `QML_ELEMENT` 声明与 `qmldir` 指向的 `.qmltypes` 导出，并拒绝组件 QML 实现文件。
+- `Appearance` 提供按需读取的令牌分组。各 `Defaults` 工厂每次创建独立的样式实例；未覆盖的字段跟随主题，显式写入只覆盖对应字段。持有 QML 工厂返回值的组件保留对象引用，不改变其父对象。
 
 ### Gallery 运行时
 
-1. [启动器](../tools/run-gallery-preview.sh) 选择解压包或本地构建的原生运行环境。两种入口共用 [同步脚本](../tools/gallery/sync-preview-qml.sh)，不读取上次构建的组件列表。
-2. 脚本保留 Color、Theme 和 Components 的原生插件注册与类型信息，移除编译资源的 `prefer` 重定向和旧 QML 条目。组件使用与正式库检查相同的发现规则。其余模块从源码目录读取 QML 文件和 `pragma Singleton` 声明，包括 Gallery 页面。
+1. [启动器](../tools/run-gallery-preview.sh) 选择解压包或本地构建的原生运行环境。两种入口共用[同步脚本](../tools/gallery/sync-preview-qml.sh)。
+2. 脚本复制 Color、Theme、Icons、Components 和已构建的 Animation 插件及类型信息，去掉 `prefer` 重定向，核对组件导出。只有 `tools/gallery/` 下的页面从工作区发现。
 3. 脚本在预览目录内生成临时导入树，用相对符号链接指向源码。校验成功后替换 `qml/`，不向正式库的安装目录写入文件。同步失败时停止启动并报告路径，不使用旧页面。
 4. [原生入口](../tools/gallery/main.cpp) 从 `MD3E_QML_DIR` 加载 `QtMD3E.Gallery.Main`。启动器为本次运行关闭 QML 磁盘缓存，避免快速同尺寸编辑后命中旧内容。
 
-Gallery 不作为库依赖，不参与安装导出。预览运行环境包含启动程序、Color、Theme、Components 及其依赖的运行库、插件、模块元数据和许可证。Gallery 页面及未迁移的 QML 类型从工作区读取，修改原生类型需重新构建对应模块。
+Gallery 不作为库依赖，不参与安装导出。预览运行环境包含启动程序、原生模块的运行库、插件、模块元数据和许可证。修改 Gallery 页面后重启即可，修改原生类型后需要重新构建对应模块或更新预览包。
 
 ## 依赖方向
 
@@ -58,7 +59,7 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 
 ## 主题配置和设计令牌
 
-- QML 只注册 `Theme`，直接对应 C++ 的 `md3e::ThemeController::instance()`。单例构造完成后初始化底色，
+- QML 的 `Theme` 对应 C++ 的 `md3e::ThemeController::instance()`。单例构造完成后初始化底色，
   生成和校验成功后先提交底色、配置与引擎连接，再同步发出通知。通知回调中再次调用配置 setter 时，
   按请求顺序校验和排队，等当前批次通知完成后逐个发布，在最外层调用返回前完成；
   引擎生成期间不允许递归生成。未知模式、非有限对比度等无效输入保留原状态并报告错误。
@@ -74,10 +75,11 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 - `Appearance.spacing` 的 `xSmall/small/medium/large` 默认分别为 4/8/16/24，
   与 `Appearance.rounding` 的各项数值一样可全局改写。强调曲线 `curves.emphasized`
   使用两段三次贝塞尔曲线；`Motion` 直接引用同一组令牌。
-- `Fonts.ui` 默认为内置 Google Sans Flex，`Fonts.mono` 默认为 Qt 解析的系统等宽字体。
+- `Fonts.ui` 默认继承应用字体，不注册或替换正文字体，`Fonts.mono` 默认为 Qt 解析的系统等宽字体。
   两者均可赋值，15 个 `Typography` 样式跟随前者，`Fonts.numeric` 跟随后者。
   排版样式分别提供 `family`、`pixelSize`、`lineHeight`、`weight` 和 `letterSpacing`；固定行高配合 `Text.FixedHeight` 使用。
-  可分别赋值为 `Fonts.defaultUi`、`Fonts.defaultMono` 恢复默认字体。
+  QML 中将 `Fonts.ui` 或 `Fonts.mono` 赋为 `undefined` 可恢复默认跟随；赋一个具体族名则为显式选择。
+  文本插槽按字段应用排版令牌，保留可识别的显式字号、字重和字体族。若 `Text` 在初始化时把同值赋值与未设置合并，Qt 公共接口无法区分两者；要固定应用字体族，可显式设置 `Fonts.ui`。
   `Theme.reset()` 不重置字体、圆角或间距。
 
 ## 颜色角色
@@ -117,9 +119,9 @@ MD3E.Icons 和 MD3E.Color 不依赖其他 MD3E 模块
 ## 安装与验证
 
 - `cmake/Install.cmake` 从已启用的 Qt 目标读取 QML 输出路径和插件名。共享库安装到
-  标准库目录；插件、`qmldir`、类型信息及 QML 源文件按 URI 安装到 `MD3E_QML_INSTALL_DIR`。
+  标准库目录；插件、`qmldir` 和类型信息按 URI 安装到 `MD3E_QML_INSTALL_DIR`。
 - `find_package(Qt-MD3E CONFIG REQUIRED)` 导出 `Qt-MD3E::` 目标和 `MD3E_QML_IMPORT_PATH`。
-  启用 Theme 时随包安装 Google Sans Flex 的 OFL；启用 MCU 时安装其 Apache-2.0 许可和静态链接依赖。
+  启用 MCU 时安装其 Apache-2.0 许可和静态链接依赖。
 - `COMPONENTS` 与 `OPTIONAL_COMPONENTS` 按导出目标检查模块，名称区分大小写：Color、Theme、Animation、Icons、Components、MCU。
 - Linux CI 测试 MCU 开关、关闭 Animation、仅 Theme 与 Color、仅 Color 与 MCU、仅 Color、仅 Icons 七种配置。
   每组先运行对应模块的测试，再移动安装目录和原构建目录，用 `tests/consumer/` 独立配置、

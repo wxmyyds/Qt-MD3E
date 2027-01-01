@@ -18,7 +18,7 @@ Rectangle {
     QtObject { id: interactions; property bool hovered; property bool focused; property bool pressed }
     Component {
         id: field
-        M.SearchBarDefaults.InputField {
+        M.SearchBarInputField {
             objectName: "editor"
             textFieldState: query
             searchBarState: stateObject

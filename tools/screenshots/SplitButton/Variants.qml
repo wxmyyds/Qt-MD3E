@@ -12,12 +12,12 @@ Item {
         columns: 2
         spacing: 28
         M.SplitButtonLayout {
-            leadingButton: M.SplitButtonDefaults.LeadingButton {
+            leadingButton: M.SplitButtonLeadingButton {
                 onClick: () => {}
                 MaterialSymbol { text: "send" }
                 Text { text: "Send" }
             }
-            trailingButton: M.SplitButtonDefaults.TrailingButton {
+            trailingButton: M.SplitButtonTrailingButton {
                 checked: false
                 onCheckedChange: value => checked = value
                 Accessible.name: "More options"
@@ -25,12 +25,12 @@ Item {
             }
         }
         M.SplitButtonLayout {
-            leadingButton: M.SplitButtonDefaults.TonalLeadingButton {
+            leadingButton: M.SplitButtonTonalLeadingButton {
                 onClick: () => {}
                 MaterialSymbol { text: "send" }
                 Text { text: "Send" }
             }
-            trailingButton: M.SplitButtonDefaults.TonalTrailingButton {
+            trailingButton: M.SplitButtonTonalTrailingButton {
                 checked: false
                 onCheckedChange: value => checked = value
                 Accessible.name: "More options"
@@ -38,12 +38,12 @@ Item {
             }
         }
         M.SplitButtonLayout {
-            leadingButton: M.SplitButtonDefaults.ElevatedLeadingButton {
+            leadingButton: M.SplitButtonElevatedLeadingButton {
                 onClick: () => {}
                 MaterialSymbol { text: "send" }
                 Text { text: "Send" }
             }
-            trailingButton: M.SplitButtonDefaults.ElevatedTrailingButton {
+            trailingButton: M.SplitButtonElevatedTrailingButton {
                 checked: false
                 onCheckedChange: value => checked = value
                 Accessible.name: "More options"
@@ -51,12 +51,12 @@ Item {
             }
         }
         M.SplitButtonLayout {
-            leadingButton: M.SplitButtonDefaults.OutlinedLeadingButton {
+            leadingButton: M.SplitButtonOutlinedLeadingButton {
                 onClick: () => {}
                 MaterialSymbol { text: "send" }
                 Text { text: "Send" }
             }
-            trailingButton: M.SplitButtonDefaults.OutlinedTrailingButton {
+            trailingButton: M.SplitButtonOutlinedTrailingButton {
                 checked: true
                 onCheckedChange: value => checked = value
                 Accessible.name: "More options"

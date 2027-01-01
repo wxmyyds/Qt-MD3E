@@ -208,7 +208,7 @@ Column {
             floatingActionButton: example.addButton
             leadingContent: example.settings.showFab ? null : previous
             trailingContent: example.settings.showFab ? null : next
-            readonly property M.FloatingToolbarScrollBehavior exitBehavior: M.FloatingToolbarDefaults.ExitAlwaysScrollBehavior {
+            readonly property M.FloatingToolbarScrollBehavior exitBehavior: M.FloatingToolbarExitAlwaysScrollBehavior {
                 flickable: list
                 exitDirection: M.FloatingToolbarExitDirection.Bottom
             }
@@ -230,7 +230,7 @@ Column {
             floatingActionButton: example.addButton
             leadingContent: example.settings.showFab ? null : previous
             trailingContent: example.settings.showFab ? null : next
-            readonly property M.FloatingToolbarScrollBehavior exitBehavior: M.FloatingToolbarDefaults.ExitAlwaysScrollBehavior {
+            readonly property M.FloatingToolbarScrollBehavior exitBehavior: M.FloatingToolbarExitAlwaysScrollBehavior {
                 flickable: list
                 exitDirection: M.FloatingToolbarExitDirection.End
             }
@@ -246,7 +246,7 @@ Column {
             containerColor: example.isVibrant ? example.vibrant.toolbarContainerColor : example.standard.toolbarContainerColor
             width: parent.width
             anchors.bottom: parent.bottom
-            readonly property M.BottomAppBarScrollBehavior exitBehavior: M.BottomAppBarDefaults.ExitAlwaysScrollBehavior { flickable: list }
+            readonly property M.BottomAppBarScrollBehavior exitBehavior: M.BottomAppBarScrollBehavior { flickable: list }
             scrollBehavior: visible && example.exitOnScroll ? exitBehavior : null
             Previous {}
             Play {}
@@ -275,7 +275,7 @@ Column {
     readonly property Component addButton: !settings.showFab ? null : isVibrant ? vibrantFab : standardFab
     Component {
         id: standardFab
-        M.FloatingToolbarDefaults.StandardFloatingActionButton {
+        M.FloatingToolbarStandardFloatingActionButton {
             objectName: "toolbarAdd"
             Accessible.name: "添加曲目"
             onClick: () => player.addTrack()
@@ -284,7 +284,7 @@ Column {
     }
     Component {
         id: vibrantFab
-        M.FloatingToolbarDefaults.VibrantFloatingActionButton {
+        M.FloatingToolbarVibrantFloatingActionButton {
             objectName: "toolbarAdd"
             Accessible.name: "添加曲目"
             onClick: () => player.addTrack()
@@ -292,7 +292,7 @@ Column {
         }
     }
 
-    M.FloatingToolbarDefaults.VerticalNestedScroll {
+    M.FloatingToolbarVerticalNestedScroll {
         expanded: example.settings.expanded
         flickable: example.settings.scrollMode === "collapse" && !bottom.visible ? list : null
         onExpand: example.settings.expanded = true

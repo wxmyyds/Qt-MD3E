@@ -1,6 +1,6 @@
 # IconButtonDefaults
 
-[IconButton 用法与交互](IconButton.md) · [M3 规格](https://m3.material.io/components/icon-buttons/specs) · [QML 源码](../../src/components/IconButtonDefaults/IconButtonDefaults.qml) · [示例场景](../../tools/screenshots/IconButton/Sizes.qml)
+[IconButton 用法与交互](IconButton.md) · [M3 规格](https://m3.material.io/components/icon-buttons/specs) · [C++ 源码](../../src/components/IconButtonDefaults/IconButtonDefaults.cpp) · [示例场景](../../tools/screenshots/IconButton/Sizes.qml)
 
 提供五种容器尺寸和 Narrow、Uniform、Wide 三种宽度。普通按钮使用 `shapesFor`，切换按钮使用 `toggleableShapesFor`；默认宽度 Uniform。
 

@@ -25,4 +25,6 @@ M.OutlinedIconToggleButton {
 
 默认 `shape` 为固定全圆角；可用 [IconButtonDefaults](IconButtonDefaults.md) 的 `toggleableShapesFor(height, square)` 设置 [IconToggleButtonShapes](IconToggleButtonShapes.md)。按下形状优先，释放回到 `checkedShape` 或 `shape`。`colors` 使用 [IconToggleButtonColors](IconToggleButtonColors.md)，`border` 可为空。
 
+[C++ 声明](../../src/components/IconToggleButton/IconToggleButton.h) · [实现](../../src/components/IconToggleButton/IconToggleButtonBase.cpp) · [容器与配色](../../src/components/IconButton/IconButtonContent.cpp)
+
 默认 `content`、`containerSize` 的五档尺寸和三档宽度、`interactionSource`、涟漪、键盘焦点和禁用行为见 [IconButton](IconButton.md)。Tab 后用 Space 或 Enter 切换；可勾选角色报告 `checked`。请提供不随状态变化的 `Accessible.name`。

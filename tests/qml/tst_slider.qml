@@ -64,7 +64,7 @@ Item {
                 anchors.centerIn: parent
                 width: 240
                 state: st
-                track: M.SliderDefaults.CenteredTrack {
+                track: M.SliderCenteredTrack {
                     sliderState: st
                     enabled: sl.enabled
                     sliderSize: sl.sliderSize
@@ -129,7 +129,7 @@ Item {
                 width: 260
                 state: st
                 sliderSize: parent.sz
-                track: M.SliderDefaults.Track {
+                track: M.SliderTrack {
                     sliderState: st
                     enabled: sl.enabled
                     sliderSize: sl.sliderSize

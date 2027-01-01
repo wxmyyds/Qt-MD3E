@@ -38,7 +38,7 @@ Item {
     Component { id: redoAction; Action { Accessible.name: "重做"; symbol: "redo" } }
     Component {
         id: standardFab
-        M.FloatingToolbarDefaults.StandardFloatingActionButton {
+        M.FloatingToolbarStandardFloatingActionButton {
             Accessible.name: "保存"
             onClick: () => {}
             content: MaterialSymbol { text: "check" }
@@ -46,7 +46,7 @@ Item {
     }
     Component {
         id: vibrantFab
-        M.FloatingToolbarDefaults.VibrantFloatingActionButton {
+        M.FloatingToolbarVibrantFloatingActionButton {
             Accessible.name: "保存"
             onClick: () => {}
             content: MaterialSymbol { text: "check" }

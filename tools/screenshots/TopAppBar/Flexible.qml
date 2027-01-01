@@ -47,7 +47,7 @@ Item {
         Large { subtitle: Text { text: "最近更新 · 24 个项目" } }
         Large {
             subtitle: Text { text: "最近更新 · 24 个项目" }
-            scrollBehavior: M.TopAppBarDefaults.ExitUntilCollapsedScrollBehavior {
+            scrollBehavior: M.TopAppBarExitUntilCollapsedScrollBehavior {
                 state: M.TopAppBarState { initialHeightOffset: -88 }
             }
         }

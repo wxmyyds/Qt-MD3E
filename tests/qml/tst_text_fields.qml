@@ -324,6 +324,39 @@ Rectangle {
             f.rtl = false;
             tryVerify(() => e.cursorRectangle.x < e.width / 2);
         }
+        function test_factoryColorsSurviveGc() {
+            const a = make(filled), b = make(outlined);
+            // Let the factory results leave the JS stack before forcing collection.
+            function assignColors() {
+                a.colors = M.TextFieldDefaults.tonalColors({errorTextColor: "red"});
+                b.colors = M.OutlinedTextFieldDefaults.tonalColors({errorBorderColor: "blue"});
+            }
+            assignColors();
+            gc();
+            wait(0);
+            verify(!!a.colors);
+            verify(!!b.colors);
+            a.isError = b.isError = true;
+            tryCompare(get(a, "Editor"), "color", Qt.color("red"));
+            tryCompare(get(b, "Outline"), "strokeColor", Qt.color("blue"));
+        }
+        function test_tonalSameValueOverride() {
+            Theme.setThemeMode("light");
+            const a = M.TextFieldDefaults.tonalColors();
+            const b = M.OutlinedTextFieldDefaults.tonalColors();
+            const container = a.focusedContainerColor;
+            const outline = b.focusedIndicatorColor;
+            a.focusedContainerColor = container;
+            b.focusedIndicatorColor = outline;
+
+            Theme.setThemeMode("dark");
+            verify(!Qt.colorEqual(container, Theme.colors.surfaceContainer));
+            verify(!Qt.colorEqual(outline, Theme.colors.outlineVariant));
+            compare(a.focusedContainerColor, container);
+            compare(b.focusedIndicatorColor, outline);
+            compare(a.unfocusedContainerColor, Theme.colors.surfaceContainer);
+            compare(b.unfocusedIndicatorColor, Theme.colors.outlineVariant);
+        }
         function test_defaults() {
             const f = make(outlined, { labelPosition: M.TextFieldLabelPosition.inside() });
             const colors = M.OutlinedTextFieldDefaults.tonalColors({errorTextColor: "red"});

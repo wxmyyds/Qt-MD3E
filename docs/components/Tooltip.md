@@ -67,4 +67,4 @@ Column {
 
 Plain 使用 `Typography.bodySmall`，Rich 标题使用 `titleSmall`、正文使用 `bodyMedium`，长文本会在最大宽度内换行而非强制单行省略。提示设置 `Accessible.ToolTip`；应用应让锚点仍有自己的名称。真实读屏器播报和平台触摸手势尚未验证。
 
-源码：[TooltipBox](../../src/components/TooltipBox/TooltipBox.qml) · [PlainTooltip](../../src/components/PlainTooltip/PlainTooltip.qml) · [RichTooltip](../../src/components/RichTooltip/RichTooltip.qml) · [TooltipDefaults](../../src/components/TooltipDefaults/TooltipDefaults.qml) · [TooltipState](../../src/components/TooltipState/TooltipState.qml)
+源码：[TooltipBox](../../src/components/TooltipBox/TooltipBox.cpp) · [PlainTooltip](../../src/components/PlainTooltip/PlainTooltip.cpp) · [RichTooltip](../../src/components/RichTooltip/RichTooltip.cpp) · [TooltipDefaults](../../src/components/TooltipDefaults/TooltipDefaults.h) · [TooltipState](../../src/components/TooltipState/TooltipState.cpp)

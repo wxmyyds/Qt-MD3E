@@ -44,7 +44,8 @@ cp "$components/qmldir" original
 [[ ! -e $components/StateLayer.qml && ! -L $components/StateLayer.qml ]]
 grep -Fq 'MD3E.Components/StateLayer 1.0' "$components/md3e_components.qmltypes"
 expect_error "Missing Gallery QML in" env MD3E_QML_DIR="$work/missing" timeout 5 gallery-preview/bin/Qt-MD3E-Gallery
-[[ -L $qml/QtMD3E/Gallery/Main.qml && -L $qml/MD3E/Theme/Appearance.qml ]]
+[[ -L $qml/QtMD3E/Gallery/Main.qml && ! -e $qml/MD3E/Theme/Appearance.qml ]]
+grep -Fq 'MD3E.Theme/Appearance 1.0' "$qml/MD3E/Theme/md3e_theme.qmltypes"
 [[ -z $(find "$qml" -xtype l -print -quit) ]]
 if grep -r '^prefer ' "$qml" --include=qmldir; then exit 1; fi
 
@@ -79,17 +80,29 @@ if ! CLAVIS_CONFIG_HOME="$work/no-clavis" env -u CLAVIS_PERSONALIZATION_CONFIG \
 fi
 mv main-original tools/gallery/Main.qml
 
+# Native types must come from the compiled module, not loose component files.
 mkdir src/components/PreviewProbe
-printf 'import QtQuick\nItem { property int value: detail.value; ProbeDetail { id: detail } }\n' > src/components/PreviewProbe/PreviewProbe.qml
-printf 'import QtQuick\nItem { readonly property int value: 42 }\n' > src/components/PreviewProbe/ProbeDetail.qml
-printf 'import QtQuick\nimport QtTest\nimport MD3E.Components\nTestCase { name: "PreviewSync"; PreviewProbe { id: probe } function test_value() { compare(probe.value, 42); } }\n' > tst_probe.qml
-expect_error QML_FILES tools/component-qmldir.sh original
-"$sync"
-grep -Fxq 'internal ProbeDetail ProbeDetail.qml' "$components/qmldir"
+printf 'import QtQuick\nItem {}\n' > src/components/PreviewProbe/PreviewProbe.qml
+expect_error 'unexpected QML implementation' "$sync"
+rm -r src/components/PreviewProbe
+cmp original "$components/qmldir"
+mv src/components/Badge/Badge.h Badge.hidden
+expect_error 'check native component registrations' "$sync"
+mv Badge.hidden src/components/Badge/Badge.h
+cmp original "$components/qmldir"
+cat > tst_probe.qml <<'QML'
+import QtQuick
+import QtTest
+import MD3E.Components as M
+TestCase {
+    name: "PreviewSync"
+    M.Badge { id: probe }
+    function test_value() { verify(probe.implicitWidth > 0); }
+}
+QML
 qmltestrunner -import "$qml" -input tst_probe.qml
-sed 's/PreviewProbe/ProbeDetail/' tst_probe.qml > tst_private.qml
-expect_error 'ProbeDetail is not a type' qmltestrunner -import "$qml" -input tst_private.qml
-cp "$components/qmldir" with-probe
+sed 's/M.Badge/M.TabButton/' tst_probe.qml > tst_private.qml
+expect_error 'TabButton is not a type' qmltestrunner -import "$qml" -input tst_private.qml
 cat > tools/gallery/Main.qml <<'QML'
 import QtQuick
 ProbePage {
@@ -101,44 +114,26 @@ ProbePage {
 QML
 cat > tools/gallery/ProbePage.qml <<'QML'
 import QtQuick
-import MD3E.Theme
-import MD3E.Components
+import MD3E.Components as M
 Item {
-    PreviewProbe { id: probe }
-    readonly property int value: probe.value + ProbeTokens.offset
+    M.Badge { id: probe }
+    readonly property int value: probe.implicitWidth > 0 ? ProbeTokens.offset + 42 : 0
 }
 QML
-printf 'pragma Singleton\nimport QtQuick\nQtObject { readonly property int offset: 1 }\n' > src/theme/ProbeTokens.qml
+printf 'pragma Singleton\nimport QtQuick\nQtObject { readonly property int offset: 1 }\n' > tools/gallery/ProbeTokens.qml
 launch 43
 # Same file size, possibly the same filesystem timestamp.
-sed -i 's/value: 42/value: 84/' src/components/PreviewProbe/ProbeDetail.qml
+sed -i 's/offset + 42/offset + 84/' tools/gallery/ProbePage.qml
 launch 85
-mkdir src/components/OtherProbe
-printf 'import QtQuick\nItem {}\n' > src/components/OtherProbe/OtherProbe.qml
-cp src/components/PreviewProbe/ProbeDetail.qml src/components/OtherProbe/
-expect_error 'duplicate type ProbeDetail' "$sync"
-rm -r src/components/OtherProbe
-rm src/components/PreviewProbe/PreviewProbe.qml
-expect_error 'missing entry:' "$sync"
-cmp with-probe "$components/qmldir"
-rm -r src/components/PreviewProbe
-expect_error 'PreviewProbe is not a type' timeout 10 tools/run-gallery-preview.sh
-rm tools/gallery/ProbePage.qml src/theme/ProbeTokens.qml
+rm tools/gallery/ProbePage.qml tools/gallery/ProbeTokens.qml
 expect_error 'ProbePage is not a type' timeout 10 tools/run-gallery-preview.sh
-[[ ! -e $qml/QtMD3E/Gallery/ProbePage.qml && ! -e $qml/MD3E/Theme/ProbeTokens.qml ]]
+[[ ! -e $qml/QtMD3E/Gallery/ProbePage.qml && ! -e $qml/QtMD3E/Gallery/ProbeTokens.qml ]]
 printf 'import QtQuick\nItem { Component.onCompleted: { console.log("preview=removed"); Qt.callLater(Qt.quit); } }\n' > tools/gallery/Main.qml
 launch removed
-# Existing bundles may contain a compiled Badge. It must not outlive the source.
-mv src/components/Badge Badge
-printf 'import QtQuick\nimport MD3E.Components\nItem { Badge {} }\n' > tools/gallery/Main.qml
-expect_error 'Badge is not a type' timeout 10 tools/run-gallery-preview.sh
-mv Badge src/components/Badge
-"$sync"
 runtime_files > after
 cmp before after
 cmp original "$components/qmldir"
-[[ ! -e $components/PreviewProbe.qml && ! -e $components/ProbeDetail.qml ]]
-expect_error 'PreviewProbe is not a type' qmltestrunner -import "$qml" -input tst_probe.qml
+[[ -z $(find "$qml/MD3E" -name '*.qml' -print -quit) ]]
 
 mv src/components src/hidden
 expect_error 'missing directory:' timeout 5 tools/run-gallery-preview.sh

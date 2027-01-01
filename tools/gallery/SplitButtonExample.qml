@@ -68,7 +68,7 @@ ColumnLayout {
     }
     Component {
         id: lead
-        M.SplitButtonDefaults.LeadingButton {
+        M.SplitButtonLeadingButton {
             objectName: "splitLeading"
             minContainerHeight: root.sizeHint
             onActiveFocusChanged: if (activeFocus) root.reveal(this)
@@ -80,7 +80,7 @@ ColumnLayout {
     }
     Component {
         id: tail
-        M.SplitButtonDefaults.TrailingButton {
+        M.SplitButtonTrailingButton {
             objectName: "splitTrailing"
             minContainerHeight: root.sizeHint
             onActiveFocusChanged: if (activeFocus) root.reveal(this)
@@ -92,7 +92,7 @@ ColumnLayout {
     }
     Component {
         id: leadTonal
-        M.SplitButtonDefaults.TonalLeadingButton {
+        M.SplitButtonTonalLeadingButton {
             objectName: "splitLeading"
             minContainerHeight: root.sizeHint
             onActiveFocusChanged: if (activeFocus) root.reveal(this)
@@ -104,7 +104,7 @@ ColumnLayout {
     }
     Component {
         id: tailTonal
-        M.SplitButtonDefaults.TonalTrailingButton {
+        M.SplitButtonTonalTrailingButton {
             objectName: "splitTrailing"
             minContainerHeight: root.sizeHint
             onActiveFocusChanged: if (activeFocus) root.reveal(this)
@@ -116,7 +116,7 @@ ColumnLayout {
     }
     Component {
         id: leadOutlined
-        M.SplitButtonDefaults.OutlinedLeadingButton {
+        M.SplitButtonOutlinedLeadingButton {
             objectName: "splitLeading"
             minContainerHeight: root.sizeHint
             onActiveFocusChanged: if (activeFocus) root.reveal(this)
@@ -128,7 +128,7 @@ ColumnLayout {
     }
     Component {
         id: tailOutlined
-        M.SplitButtonDefaults.OutlinedTrailingButton {
+        M.SplitButtonOutlinedTrailingButton {
             objectName: "splitTrailing"
             minContainerHeight: root.sizeHint
             onActiveFocusChanged: if (activeFocus) root.reveal(this)
@@ -140,7 +140,7 @@ ColumnLayout {
     }
     Component {
         id: leadElevated
-        M.SplitButtonDefaults.ElevatedLeadingButton {
+        M.SplitButtonElevatedLeadingButton {
             objectName: "splitLeading"
             minContainerHeight: root.sizeHint
             onActiveFocusChanged: if (activeFocus) root.reveal(this)
@@ -152,7 +152,7 @@ ColumnLayout {
     }
     Component {
         id: tailElevated
-        M.SplitButtonDefaults.ElevatedTrailingButton {
+        M.SplitButtonElevatedTrailingButton {
             objectName: "splitTrailing"
             minContainerHeight: root.sizeHint
             onActiveFocusChanged: if (activeFocus) root.reveal(this)

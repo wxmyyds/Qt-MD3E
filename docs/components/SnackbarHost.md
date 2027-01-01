@@ -26,4 +26,4 @@ Host 为委托注入 `snackbarData` 和宽度。自定义委托必须接收 `sna
 
 `SnackbarHost` 的隐式宽度为最大 Snackbar 宽加两侧 margin，默认在底部居中，显示时保留 `Appearance.snackbar.margin`。入场和退出同时使用淡入淡出与 0.8–1 缩放。Esc 只在焦点位于当前消息内时 dismiss；`SnackbarDuration` 由 Host 在实际呈现后计时。
 
-Qt 适配：Compose 的 `snackbar` lambda 以 `Component` 表达，挂起 `showSnackbar` 由 Promise 表达；没有协程取消 API。源码：[`SnackbarHost.qml`](../../src/components/SnackbarHost/SnackbarHost.qml)。
+Qt 适配：Compose 的 `snackbar` lambda 以 `Component` 表达，挂起 `showSnackbar` 由 Promise 表达；没有协程取消 API。源码：[`SnackbarHost.cpp`](../../src/components/SnackbarHost/SnackbarHost.cpp)。

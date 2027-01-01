@@ -1,6 +1,6 @@
 # RangeSlider 区间滑块
 
-[Slider](Slider.md) · [RangeSliderState](RangeSliderState.md) · [SliderColors](SliderColors.md) · [源码](../../src/components/RangeSlider/RangeSlider.qml) · [截图](../screenshots/Slider/Variants.png)
+[Slider](Slider.md) · [RangeSliderState](RangeSliderState.md) · [SliderColors](SliderColors.md) · [C++ 声明](../../src/components/RangeSlider/RangeSlider.h) · [共享实现](../../src/components/Slider/SliderControl.cpp) · [截图](../screenshots/Slider/Variants.png)
 
 `RangeSlider` 使用两个手柄在同一水平轨道选择闭区间。必填 `state`，支持 `sliderSize`、`colors`、`showValueIndicator`、`valueFormatter`、`startThumb`、`endThumb` 和 `track`。
 

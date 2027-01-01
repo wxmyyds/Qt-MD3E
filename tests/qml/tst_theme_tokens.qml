@@ -80,8 +80,10 @@ TestCase {
     }
 
     function test_fontFamilies() {
-        compare(Fonts.bundledFont.status, FontLoader.Ready);
-        compare(Fonts.ui, "Google Sans Flex");
+        compare(Fonts.defaultUi, Qt.application.font.family);
+        compare(Fonts.ui, Fonts.defaultUi);
+        compare(Fonts.expressive, Fonts.ui);
+        verify(!Fonts.familyAvailable("  "));
         compare(Fonts.mono, Fonts.defaultMono);
         compare(Fonts.numeric, Fonts.mono);
         verify(Fonts.mono.length > 0);
@@ -101,8 +103,8 @@ TestCase {
                     compare(Typography[group + size].family, mono);
             }
         } finally {
-            Fonts.ui = ui;
-            Fonts.mono = mono;
+            Fonts.ui = undefined;
+            Fonts.mono = undefined;
         }
         compare(Typography.labelLarge.family, ui);
         compare(Fonts.numeric, mono);

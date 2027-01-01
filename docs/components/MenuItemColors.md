@@ -1,6 +1,6 @@
 # MenuItemColors
 
-[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [QML 源码](../../src/components/MenuItemColors/MenuItemColors.qml) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
+[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [C++ 源码](../../src/components/MenuItemColors/MenuItemColors.cpp) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
 
 操作项颜色。建议通过 `MenuDefaults.itemColors()` 或 `itemVibrantColors()` 创建，可传入以下六种文字和图标颜色的覆盖值。
 

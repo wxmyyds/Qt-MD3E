@@ -25,4 +25,4 @@ M.SnackbarVisuals {
 
 HostState 会复制对象中的字段，因此原对象之后被修改或销毁不会影响已经排队的请求。
 
-源码：[`SnackbarVisuals.qml`](../../src/components/SnackbarVisuals/SnackbarVisuals.qml)。
+源码：[`SnackbarVisuals.cpp`](../../src/components/SnackbarVisuals/SnackbarVisuals.cpp)。

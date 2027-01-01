@@ -98,6 +98,18 @@ Rectangle {
             }
         }
     }
+    Component {
+        id: fontFactory
+        M.Button {
+            id: custom
+            onClick: () => {}
+            property string family: Fonts.defaultMono
+            property int pixels: 23
+            Text { objectName: "automatic"; text: "A" }
+            Text { objectName: "explicit"; text: "B"; font.family: custom.family; font.pixelSize: custom.pixels; font.weight: 700 }
+            Text { objectName: "sizeOnly"; text: "C"; font.pixelSize: 27 }
+        }
+    }
     Component { id: firstIcon; MaterialSymbol { objectName: "firstIcon"; text: "add" } }
     Component { id: secondIcon; MaterialSymbol { objectName: "secondIcon"; text: "close" } }
 
@@ -108,6 +120,32 @@ Rectangle {
         function cleanup() {
             mouseMove(host, host.width - 2, host.height - 2);
             Theme.reset();
+        }
+
+        function test_fontOverrides() {
+            const b = createTemporaryObject(fontFactory, host);
+            const automatic = findChild(b, "automatic"), explicit = findChild(b, "explicit"), sizeOnly = findChild(b, "sizeOnly");
+            try {
+                compare(automatic.font.pixelSize, Typography.labelLarge.pixelSize);
+                compare(explicit.font.family, b.family);
+                compare(explicit.font.pixelSize, 23);
+                compare(explicit.font.weight, 700);
+                compare(sizeOnly.font.pixelSize, 27);
+                Fonts.ui = "Host-selected family";
+                compare(automatic.font.family, Fonts.ui);
+                compare(explicit.font.family, b.family);
+                compare(sizeOnly.font.family, Fonts.ui);
+                compare(sizeOnly.font.weight, Typography.labelLarge.weight);
+                b.family = "New explicit family";
+                b.pixels = 21;
+                Theme.setDark(!Theme.dark);
+                compare(explicit.font.family, b.family);
+                compare(explicit.font.pixelSize, 21);
+                compare(explicit.font.weight, 700);
+                compare(sizeOnly.font.pixelSize, 27);
+            } finally {
+                Fonts.ui = undefined;
+            }
         }
 
         function test_sizes_data() {

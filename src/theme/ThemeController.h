@@ -27,7 +27,6 @@ class ThemeController : public QObject {
     QML_SINGLETON
     QML_NAMED_ELEMENT(Theme)
 
-    Q_PROPERTY(InteractionTokens *_interaction READ interaction CONSTANT)
     Q_PROPERTY(ColorPalette *colors READ colors CONSTANT)
     Q_PROPERTY(int effectiveColorSpec READ effectiveColorSpec NOTIFY effectiveColorSpecChanged)
     Q_PROPERTY(QString systemFixedFontFamily READ systemFixedFontFamily CONSTANT)

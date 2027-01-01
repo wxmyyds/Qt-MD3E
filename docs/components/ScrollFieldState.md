@@ -1,6 +1,6 @@
 # ScrollFieldState 滚轮状态
 
-[ScrollField](ScrollField.md) · [源码](../../src/components/ScrollFieldState/ScrollFieldState.qml) · [截图](../screenshots/ScrollField/Default.png)
+[ScrollField](ScrollField.md) · [C++ 声明](../../src/components/ScrollFieldState/ScrollFieldState.h) · [实现](../../src/components/ScrollFieldState/ScrollFieldState.cpp) · [截图](../screenshots/ScrollField/Default.png)
 
 `ScrollFieldState` 是非可视状态对象，`itemCount` 必须为正整数，`index` 只在初始化时设置。运行期通过 `selectedOption` 读取或写入当前索引，通过 `targetOption` 和 `isScrollInProgress` 观察动画。
 

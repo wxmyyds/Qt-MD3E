@@ -1,6 +1,6 @@
 # VerticalFloatingToolbar 纵向悬浮工具栏
 
-[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#VerticalFloatingToolbar) · [源码](../../src/components/VerticalFloatingToolbar/VerticalFloatingToolbar.qml) · [组件总览](../components.md)
+[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#VerticalFloatingToolbar) · [C++ 实现](../../src/components/VerticalFloatingToolbar/VerticalFloatingToolbar.h) · [组件总览](../components.md)
 
 ![纵向悬浮工具栏：上方展开、下方收起。每个主题内后两列示范底部及顶部 FAB](../screenshots/Toolbars/Vertical.png)
 

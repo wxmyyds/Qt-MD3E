@@ -32,7 +32,7 @@ Row {
 | 属性 | 默认值与说明 |
 | --- | --- |
 | `progress` | `NaN` 表示不确定循环；有限值进入确定形变并夹取到 0–1。 |
-| `indicatorColor` / `color` | 活动形状颜色；`LoadingIndicator.color` 是 Compose `color` 的 QML 别名，无容器默认 `primary`，带容器默认 `onPrimaryContainer`。 |
+| `indicatorColor` / `color` | 活动形状颜色；`LoadingIndicator.color` 对应 Compose 的 `color`，与 `indicatorColor` 读写同一颜色，无容器默认 `primary`，带容器默认 `onPrimaryContainer`。 |
 | `containerColor` | 带容器背景，默认 `primaryContainer`。无容器不绘制。 |
 | `containerShape` | 带容器形状半径，默认 `full`；可覆盖为项目形状值。 |
 | `polygons` | `var`，默认 `null`。当前绘制使用内置形状序列，设置此属性不会替换形状。 |
@@ -46,7 +46,7 @@ Row {
 
 `ContainedLoadingIndicator` 的容器为主题 `primaryContainer`，活动形状为 `onPrimaryContainer`；`LoadingIndicator` 的活动形状为 `primary`。颜色和尺寸都可按实例覆盖，形状在高 DPI 和软件渲染下保持抗锯齿。
 
-两种变体在同一 QML 引擎内共享只读的默认形变数据。每个实例独立计算当前帧的坐标，维护自己的进度、旋转角度和画布；切换一个实例的进度模式不会重置其他实例。
+两种变体共享 [只读三次贝塞尔控制点](../../src/components/LoadingIndicator/LoadingShapes.cpp)。[原生绘制层](../../src/components/LoadingIndicator/LoadingIndicatorBase.cpp) 使用 `QPainterPath` 逐段插值，每个实例独立维护进度、旋转角度和当前帧；切换一个实例的进度模式不会重置其他实例。
 
 ## 无障碍与限制
 
@@ -54,4 +54,4 @@ Row {
 
 依据 [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 中的 `LoadingIndicator.kt`（`ExperimentalMaterial3ExpressiveApi`）和 [LoadingIndicatorDefaults](https://developer.android.com/reference/kotlin/androidx/compose/material3/LoadingIndicatorDefaults)，两种变体都支持确定和不确定模式。Compose 的 `polygons` 接受至少两个 `RoundedPolygon`；Qt 版目前只绘制预计算的默认形状，不支持自定义多边形序列。
 
-源码：[LoadingIndicator](../../src/components/LoadingIndicator/LoadingIndicator.qml) · [ContainedLoadingIndicator](../../src/components/ContainedLoadingIndicator/ContainedLoadingIndicator.qml) · [LoadingIndicatorDefaults](../../src/components/LoadingIndicatorDefaults/LoadingIndicatorDefaults.qml)
+源码：[LoadingIndicator](../../src/components/LoadingIndicator/LoadingIndicator.h) · [实现](../../src/components/LoadingIndicator/LoadingIndicator.cpp) · [ContainedLoadingIndicator](../../src/components/ContainedLoadingIndicator/ContainedLoadingIndicator.h) · [实现](../../src/components/ContainedLoadingIndicator/ContainedLoadingIndicator.cpp) · [LoadingIndicatorDefaults](../../src/components/LoadingIndicatorDefaults/LoadingIndicatorDefaults.h) · [实现](../../src/components/LoadingIndicatorDefaults/LoadingIndicatorDefaults.cpp)

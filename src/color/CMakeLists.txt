@@ -1,7 +1,5 @@
 qt_add_library(md3e_color SHARED)
 
-set_source_files_properties(ColorUtils.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-
 qt_add_qml_module(md3e_color
     URI MD3E.Color
     VERSION 1.0
@@ -11,8 +9,7 @@ qt_add_qml_module(md3e_color
         ColorPalette.h
         ColorPalette.cpp
         ColorRoles_p.h
-    QML_FILES
-        ColorUtils.qml
+        ColorUtils.h
 )
 
 target_include_directories(md3e_color PUBLIC

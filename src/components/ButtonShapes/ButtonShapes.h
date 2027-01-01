@@ -1,0 +1,31 @@
+#pragma once
+
+#include "../Style/StyleValues.h"
+
+namespace md3e {
+
+class ButtonShapes : public QObject {
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(QVariant shape READ shape WRITE setShape NOTIFY shapeChanged FINAL)
+    Q_PROPERTY(QVariant pressedShape READ pressedShape WRITE setPressedShape NOTIFY pressedShapeChanged FINAL)
+
+  public:
+    explicit ButtonShapes(QObject *parent = nullptr);
+    QVariant shape() const { return m_shape.get(); }
+    void setShape(QVariant value);
+    QVariant pressedShape() const { return m_pressedShape.get(); }
+    void setPressedShape(QVariant value);
+    Q_INVOKABLE ButtonShapes *copy(const QVariantMap &overrides = {}) const;
+
+  signals:
+    void shapeChanged();
+    void pressedShapeChanged();
+
+  private:
+    void refresh();
+    style::Value<QVariant> m_shape;
+    style::Value<QVariant> m_pressedShape;
+};
+
+} // namespace md3e

@@ -1,6 +1,6 @@
 # TopAppBar 小型应用栏
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/app-bars/overview) · [指南](https://m3.material.io/components/app-bars/guidelines) · [规格](https://m3.material.io/components/app-bars/specs) · [无障碍](https://m3.material.io/components/app-bars/accessibility) · [源码](../../src/components/TopAppBar/TopAppBar.qml)
+[组件总览](../components.md) · [概览](https://m3.material.io/components/app-bars/overview) · [指南](https://m3.material.io/components/app-bars/guidelines) · [规格](https://m3.material.io/components/app-bars/specs) · [无障碍](https://m3.material.io/components/app-bars/accessibility) · [C++ 实现](../../src/components/TopAppBar/TopAppBar.h)
 
 ![顶部应用栏：起始对齐、居中、内容滚动后的固定栏](../screenshots/TopAppBar/Compact.png)
 

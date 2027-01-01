@@ -1,6 +1,6 @@
 # TimePickerShapes
 
-[TimePicker 用法与交互](TimePicker.md) · [M3 规格](https://m3.material.io/components/time-pickers/specs) · [QML 源码](../../src/components/TimePickerShapes/TimePickerShapes.qml) · [示例场景](../../tools/screenshots/TimePicker/Variants.qml)
+[TimePicker 用法与交互](TimePicker.md) · [M3 规格](https://m3.material.io/components/time-pickers/specs) · [C++ 源码](../../src/components/TimePickerShapes/TimePickerShapes.cpp) · [示例场景](../../tools/screenshots/TimePicker/Variants.qml)
 
 `timeFieldShape` 用于时间字段，`periodSelectorShape` 用于时段选择器。形状数值以逻辑像素表示。
 

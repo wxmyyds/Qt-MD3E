@@ -36,25 +36,25 @@ Rectangle {
         id: small; width: parent.width
         title: titleText; subtitle: scene.extra ? detail : null
         navigationIcon: back; actions: buttons
-        scrollBehavior: M.TopAppBarDefaults.PinnedScrollBehavior { flickable: list }
+        scrollBehavior: M.TopAppBarPinnedScrollBehavior { flickable: list }
     }
     M.MediumFlexibleTopAppBar {
         id: medium; y: 80; width: parent.width
         title: titleText; subtitle: scene.extra ? detail : null
         navigationIcon: back; actions: buttons
-        scrollBehavior: M.TopAppBarDefaults.ExitUntilCollapsedScrollBehavior { flickable: list }
+        scrollBehavior: M.TopAppBarExitUntilCollapsedScrollBehavior { flickable: list }
     }
     M.LargeFlexibleTopAppBar {
         id: large; y: 230; width: parent.width
         title: titleText; subtitle: scene.extra ? detail : null
         navigationIcon: back; actions: buttons
-        scrollBehavior: M.TopAppBarDefaults.EnterAlwaysScrollBehavior { flickable: list }
+        scrollBehavior: M.TopAppBarEnterAlwaysScrollBehavior { flickable: list }
     }
     M.SearchBarState { id: searchState }
     QtObject { id: query; property string text: "" }
     Component {
         id: field
-        M.SearchBarDefaults.InputField {
+        M.SearchBarInputField {
             textFieldState: query; searchBarState: searchState
             placeholder: Text { text: "Search files" }
         }
@@ -63,7 +63,7 @@ Rectangle {
         id: search; y: 400; width: 440
         state: searchState; inputField: field
         navigationIcon: back; actions: buttons
-        scrollBehavior: M.SearchBarDefaults.EnterAlwaysSearchBarScrollBehavior { flickable: list }
+        scrollBehavior: M.SearchBarEnterAlwaysScrollBehavior { flickable: list }
     }
     M.ExpandedFullScreenContainedSearchBar { state: searchState; inputField: field; content: Item {} }
     TestCase {

@@ -1,6 +1,6 @@
 # ButtonDefaults
 
-[Button 用法与交互](Button.md) · [M3 规格](https://m3.material.io/components/buttons/specs) · [QML 源码](../../src/components/ButtonDefaults/ButtonDefaults.qml) · [示例场景](../../tools/screenshots/Button/Sizes.qml)
+[Button 用法与交互](Button.md) · [M3 规格](https://m3.material.io/components/buttons/specs) · [C++ 源码](../../src/components/ButtonDefaults/ButtonDefaults.cpp) · [示例场景](../../tools/screenshots/Button/Sizes.qml)
 
 五档尺寸、内容内距、排版、形状、颜色和标高工厂。以 `minHeight` 作为 S 档高度。自定义高度时，用同一高度取得形状、图标、内距和文字样式。
 

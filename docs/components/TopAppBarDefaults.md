@@ -1,6 +1,6 @@
 # TopAppBarDefaults 应用栏滚动行为
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/app-bars/overview) · [指南](https://m3.material.io/components/app-bars/guidelines) · [规格](https://m3.material.io/components/app-bars/specs) · [无障碍](https://m3.material.io/components/app-bars/accessibility) · [源码](../../src/components/TopAppBarDefaults/TopAppBarDefaults.qml)
+[组件总览](../components.md) · [概览](https://m3.material.io/components/app-bars/overview) · [指南](https://m3.material.io/components/app-bars/guidelines) · [规格](https://m3.material.io/components/app-bars/specs) · [无障碍](https://m3.material.io/components/app-bars/accessibility) · [C++ 实现](../../src/components/TopAppBarDefaults/TopAppBarDefaults.h)
 
 ![宿主示例：小型栏及其滚动后的颜色](../screenshots/TopAppBar/Compact.png)
 
@@ -19,13 +19,13 @@ QML 单例，提供应用栏尺寸、色彩工厂和滚动行为。类型与默�
 
 ## 滚动行为
 
-滚动工厂在 QML 中声明为内联类型，通过应用栏的 `scrollBehavior` 使用。每个行为对应一个栏和一个 [TopAppBarState](TopAppBarState.md)。
+滚动行为以独立的原生类型注册，通过应用栏的 `scrollBehavior` 使用。每个行为对应一个栏和一个 [TopAppBarState](TopAppBarState.md)。
 
 | QML 类型 | 行为 |
 | --- | --- |
-| `M.TopAppBarDefaults.PinnedScrollBehavior` | 始终保持展开高度，小型栏在内容滚动时改变填色；灵活栏的填色取决于折叠比例。`isPinned` 为 true。 |
-| `M.TopAppBarDefaults.EnterAlwaysScrollBehavior` | 向上滚动收起，反向立即恢复。小型栏可完全隐藏。 |
-| `M.TopAppBarDefaults.ExitUntilCollapsedScrollBehavior` | 向上收起，回到列表起点再展开，适用于中型和大型灵活栏。 |
+| `M.TopAppBarPinnedScrollBehavior` | 始终保持展开高度，小型栏在内容滚动时改变填色；灵活栏的填色取决于折叠比例。`isPinned` 为 true。 |
+| `M.TopAppBarEnterAlwaysScrollBehavior` | 向上滚动收起，反向立即恢复。小型栏可完全隐藏。 |
+| `M.TopAppBarExitUntilCollapsedScrollBehavior` | 向上收起，回到列表起点再展开，适用于中型和大型灵活栏。 |
 
 ```qml
 import QtQuick
@@ -48,7 +48,7 @@ Item {
     M.MediumFlexibleTopAppBar {
         id: bar; width: parent.width
         title: Text { text: "文件" }
-        scrollBehavior: M.TopAppBarDefaults.ExitUntilCollapsedScrollBehavior { flickable: list }
+        scrollBehavior: M.TopAppBarExitUntilCollapsedScrollBehavior { flickable: list }
     }
 }
 ```

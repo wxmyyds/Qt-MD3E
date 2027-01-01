@@ -12,7 +12,7 @@
 
 ![填充与描边的色调配色、上方标签的多行输入和始终缩小的缺口标签](../screenshots/TextField/Options.png)
 
-描边式容器用同一个画布绘制边框和标签缺口，不创建填充式的悬停状态层或底部指示线。M3 Expressive 设计稿将标签移到框内；这里遵循 Compose Material 3 1.5.0 的 `OutlinedTextField` 默认值 `TextFieldLabelPosition.Cutout()`，保留顶边缺口。
+描边式容器由 [原生绘制层](../../src/components/TextField/FieldDecoration.cpp) 在同一条路径上绘制边框和标签缺口，不创建填充式的悬停状态层或底部指示线。M3 Expressive 设计稿将标签移到框内；这里遵循 Compose Material 3 1.5.0 的 `OutlinedTextField` 默认值 `TextFieldLabelPosition.Cutout()`，保留顶边缺口。
 
 ## 示例
 
@@ -27,6 +27,8 @@ M.OutlinedTextField {
     supportingText: Text { text: "可选填" }
 }
 ```
+
+[C++ 声明](../../src/components/OutlinedTextField/OutlinedTextField.h) · [实现](../../src/components/OutlinedTextField/OutlinedTextField.cpp) · [共享编辑与交互](../../src/components/TextField/FieldControl.cpp)
 
 ## 官方依据
 

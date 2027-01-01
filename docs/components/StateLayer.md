@@ -13,7 +13,7 @@
 ```cpp
 #include <QGuiApplication>
 #include <QQuickWindow>
-#include <md3e/StateLayer.h>
+#include <md3e/StateLayer/StateLayer.h>
 
 int main(int argc, char **argv)
 {

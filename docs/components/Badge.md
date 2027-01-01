@@ -32,7 +32,7 @@ Row {
 | --- | --- |
 | `containerColor` | 默认 `BadgeDefaults.containerColor`，对应主题 `error`。 |
 | `contentColor` | 默认通过 `Appearance.contentColorFor(containerColor)` 推导；自定义容器色时可显式覆盖。 |
-| `content` / `contentData` | 可选 Component 插槽与默认内容别名。 |
+| `content` / `contentData` | 可选 `Component` 插槽与默认子对象列表。 |
 | `implicitWidth` / `implicitHeight` | 无内容使用 `BadgeDefaults.size`；有内容高度使用 `BadgeDefaults.largeSize`，宽度按内容和水平内边距计算。 |
 
 ## BadgedBox
@@ -66,4 +66,4 @@ M.BadgedBox {
 
 本项目不在徽标内部实现通知清除、点击、悬停或涟漪；显示/隐藏动画也由宿主决定。与官方 Compose 的差异是 QML 用 Component/default-property 插槽表达 `content`，而不是 Kotlin composable lambda。
 
-源码：[Badge](../../src/components/Badge/Badge.qml) · [BadgedBox](../../src/components/BadgedBox/BadgedBox.qml) · [BadgeDefaults](../../src/components/BadgeDefaults/BadgeDefaults.qml)
+源码：[Badge](../../src/components/Badge/Badge.h) · [BadgedBox](../../src/components/BadgedBox/BadgedBox.h) · [BadgeDefaults](../../src/components/BadgeDefaults/BadgeDefaults.h)

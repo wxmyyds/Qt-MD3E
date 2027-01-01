@@ -17,7 +17,7 @@ Item {
 
         M.DropdownMenuGroup {
             shapes: M.MenuDefaults.groupShape(0, 2)
-            M.MenuDefaults.DropdownMenuGroupLabel {
+            M.DropdownMenuGroupLabel {
                 Text { text: qsTr("File") }
             }
             M.HorizontalDivider {
@@ -31,7 +31,7 @@ Item {
                 shape: M.MenuDefaults.itemShape(0, 2).shape
                 text: Component { Text { text: qsTr("New document") } }
                 leadingIcon: MaterialSymbol { text: "add" }
-                trailingContent: M.MenuDefaults.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+N" } }
+                trailingContent: M.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+N" } }
             }
             M.CheckableDropdownMenuItem {
                 id: keepLocal
