@@ -35,8 +35,6 @@ jobs:
             -DMD3E_QML_INSTALL_DIR=modules \
             -DMD3E_WITH_MCU=ON \
             -DMD3E_BUILD_GALLERY=ON \
-            -DMD3E_BUILD_COMPONENTS=OFF \
-            -DMD3E_BUILD_ICONS=OFF \
             -DMD3E_BUILD_ANIMATION=OFF \
             -DBUILD_TESTING=OFF
 

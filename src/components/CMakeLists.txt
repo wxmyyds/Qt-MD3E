@@ -290,7 +290,6 @@ set(component_files
     SplitButtonDefaults/SplitButtonSegment.qml
     SplitButtonLayout/SplitButtonLayout.qml
     SplitButtonShapes/SplitButtonShapes.qml
-    StateLayer/StateLayer.qml
     SwitchColors/SwitchColors.qml
     SwitchDefaults/SwitchDefaults.qml
     Switch/Switch.qml
@@ -374,7 +373,15 @@ qt_add_qml_module(md3e_components
     URI MD3E.Components
     VERSION 1.0
     DEPENDENCIES MD3E.Color MD3E.Theme MD3E.Icons
+    SOURCES
+        StateLayer/StateLayer.h
+        StateLayer/StateLayer.cpp
     QML_FILES ${component_files}
+)
+
+target_include_directories(md3e_components PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/StateLayer>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/Qt-MD3E>
 )
 
 target_link_libraries(md3e_components PUBLIC

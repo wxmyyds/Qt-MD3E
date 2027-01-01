@@ -14,7 +14,7 @@ Qt-MD3E 是基于 Qt 6.8+、C++17 和 QML 的 Material Design 3 Expressive 组�
 ./tools/run-gallery-preview.sh
 ```
 
-启动器读取当前工作区的源码，不需要重新编译、下载预览包或触发工作流。首次准备、从源码构建、添加示例和故障排查见 [Gallery 预览](docs/gallery.md)。Gallery 不属于正式库，也不是应用运行时依赖。
+启动器从当前工作区读取 QML；原生组件（如 `StateLayer`）由插件提供，修改 C++ 后需重新构建或更新预览包。首次准备、从源码构建、添加示例和故障排查见 [Gallery 预览](docs/gallery.md)。Gallery 不属于正式库，也不是应用运行时依赖。
 
 ## 在应用中使用
 
@@ -62,7 +62,7 @@ ctest --test-dir build --output-on-failure
 | `MD3E_BUILD_ANIMATION` | 跟随 Theme | `md3e_animation` | `MD3E.Animation`：动效曲线与时长；依赖 Theme |
 | `MD3E_BUILD_ICONS` | `ON` | `md3e_icons` | `MD3E.Icons`：Material Symbols 渲染器，可独立使用 |
 | `MD3E_BUILD_COMPONENTS` | 跟随 Theme | `md3e_components` | `MD3E.Components`：公开组件；依赖 Color、Theme 和 Icons |
-| `MD3E_BUILD_GALLERY` | `OFF` | `Qt-MD3E-Gallery` | Linux 本地预览工具；需要原生 Color、Theme，组件从源码加载 |
+| `MD3E_BUILD_GALLERY` | `OFF` | `Qt-MD3E-Gallery` | Linux 本地预览工具；需要 Components 及其依赖，QML 从源码加载 |
 | `BUILD_TESTING` | `ON` | — | 构建并注册已启用模块的测试 |
 
 “跟随”指首次配置时的默认值。切换已有构建目录的配置时请检查 CMake 缓存。至少保留 Color、Icons 之一。关闭 MCU 后仍可使用静态配色、手动覆盖和自定义引擎。关闭 Animation 不会关闭组件动效。

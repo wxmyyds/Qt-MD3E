@@ -9,6 +9,7 @@ qt_add_qml_module(md3e_theme
     VERSION 1.0
     DEPENDENCIES MD3E.Color
     SOURCES
+        InteractionTokens.h
         ThemeController.h
         ThemeController.cpp
     QML_FILES

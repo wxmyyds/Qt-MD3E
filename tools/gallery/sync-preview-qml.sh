@@ -30,7 +30,7 @@ for module in MD3E/Color MD3E/Theme MD3E/Icons MD3E/Animation MD3E/Components Qt
     mkdir -p "$dir"
     manifest="$dir/qmldir"
     case $module in
-        MD3E/Color|MD3E/Theme)
+        MD3E/Color|MD3E/Theme|MD3E/Components)
             native="$modules/$module"
             [[ -f $native/qmldir ]] || fail "missing $native/qmldir"
             grep -Fxq "module ${module//\//.}" "$native/qmldir" || fail "invalid $native/qmldir"

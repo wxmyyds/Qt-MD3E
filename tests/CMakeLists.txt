@@ -28,4 +28,12 @@ if(TARGET md3e_theme)
     add_test(NAME theme_color_tests COMMAND theme_color_tests)
 endif()
 
+if(TARGET md3e_components)
+    qt_add_executable(state_layer_tests test_state_layer.cpp)
+    target_link_libraries(state_layer_tests PRIVATE md3e_components Qt6::Test)
+    add_test(NAME state_layer_tests COMMAND state_layer_tests)
+    set_tests_properties(state_layer_tests PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_IM_MODULE=compose;QT_IM_MODULES=compose")
+endif()
+
 add_subdirectory(qml)

@@ -4,21 +4,24 @@
 
 ## 组件登记与磁盘预览
 
-正式库和 Gallery 使用同一份 QML 源码。正式库在构建时登记类型，Gallery 在启动时登记。
+正式库和 Gallery 使用相同的组件实现。C++ 类型由 Qt 在构建时登记；其余 QML 类型在正式库构建时登记，在 Gallery 启动时从源码发现。
+
+- 原生组件以 `QQuickItem` 为宿主，可直接在 C++ 的 `QQuickWindow` 下使用，无需创建 QML 引擎。通过 `QML_ELEMENT` 让现有调用方直接使用同一个类，不加 QML 包装层。原生头文件与实现列入 Components 的 `SOURCES`，公开头文件随模块安装。
+- [StateLayer](components/StateLayer.md) 由宿主提供状态和尺寸。GUI 线程计算互斥状态、目标颜色与透明度；内部填充项首次动效时创建动画，场景图同步时才生成所需纹理，淡出结束释放节点。圆角使用设备像素比对应的抗锯齿图像，直角只需单色像素。只有形状、尺寸、颜色或设备像素比变化才需要更新填充，透明度由场景图合成。
 
 ### 正式组件库
 
-- [组件清单](../src/components/CMakeLists.txt) 显式列出 `component_files`。`src/components/<Name>/<Name>.qml` 是公开入口，同目录其他 QML 文件标记为 `QT_QML_INTERNAL_TYPE`。类型名以大写字母开头，在模块内唯一。带 `pragma Singleton` 的文件在清单中同时设置 `QT_QML_SINGLETON_TYPE`。
+- [组件清单](../src/components/CMakeLists.txt) 显式列出 `component_files`。对 QML 组件，`src/components/<Name>/<Name>.qml` 是公开入口，同目录其他 QML 文件标记为 `QT_QML_INTERNAL_TYPE`。类型名以大写字母开头，在模块内唯一。带 `pragma Singleton` 的文件在清单中同时设置 `QT_QML_SINGLETON_TYPE`。
 - `QT_RESOURCE_ALIAS` 将入口与内部文件映射到同一模块根目录。CI 用 [组件清单检查脚本](../tools/component-qmldir.sh) 对照源码与 Qt 生成的 `qmldir`，检查遗漏、多余条目、重名和公开范围。
 
 ### Gallery 运行时
 
 1. [启动器](../tools/run-gallery-preview.sh) 选择解压包或本地构建的原生运行环境。两种入口共用 [同步脚本](../tools/gallery/sync-preview-qml.sh)，不读取上次构建的组件列表。
-2. 脚本保留 Color 和 Theme 的原生插件注册与类型信息，移除编译资源的 `prefer` 重定向和旧 QML 条目。组件使用与正式库检查相同的发现规则。其余模块从源码目录读取 QML 文件和 `pragma Singleton` 声明，包括 Gallery 页面。
+2. 脚本保留 Color、Theme 和 Components 的原生插件注册与类型信息，移除编译资源的 `prefer` 重定向和旧 QML 条目。组件使用与正式库检查相同的发现规则。其余模块从源码目录读取 QML 文件和 `pragma Singleton` 声明，包括 Gallery 页面。
 3. 脚本在预览目录内生成临时导入树，用相对符号链接指向源码。校验成功后替换 `qml/`，不向正式库的安装目录写入文件。同步失败时停止启动并报告路径，不使用旧页面。
 4. [原生入口](../tools/gallery/main.cpp) 从 `MD3E_QML_DIR` 加载 `QtMD3E.Gallery.Main`。启动器为本次运行关闭 QML 磁盘缓存，避免快速同尺寸编辑后命中旧内容。
 
-Gallery 不作为库依赖，不参与安装导出。预览包只需启动程序、Color 和 Theme 的原生运行库与插件、模块元数据及许可证。组件、图标、动效和 Gallery 页面不作为预览包的编译输入。
+Gallery 不作为库依赖，不参与安装导出。预览运行环境包含启动程序、Color、Theme、Components 及其依赖的运行库、插件、模块元数据和许可证。Gallery 页面及未迁移的 QML 类型从工作区读取，修改原生类型需重新构建对应模块。
 
 ## 依赖方向
 

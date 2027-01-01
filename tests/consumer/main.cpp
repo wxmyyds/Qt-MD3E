@@ -6,6 +6,9 @@
 #ifdef HAS_Theme
 #include <md3e/ThemeController.h>
 #endif
+#ifdef HAS_Components
+#include <md3e/StateLayer.h>
+#endif
 #ifdef HAS_MCU
 #include <md3e/McuFactory.h>
 #endif
@@ -27,6 +30,12 @@ int main(int argc, char **argv)
     const auto roles = engine->generateRoles(QColor("#669cb1"), "scheme-tonal-spot", true, 2021, 0.0);
     if (roles.value("primary").toString() != "#88d0ec")
         return 3;
+#endif
+#ifdef HAS_Components
+    md3e::StateLayer layer;
+    layer.setHovered(true);
+    if (!layer.active() || layer.activeColor() != theme->colors()->onSurface() || layer.activeOpacity() != 0.08)
+        return 4;
 #endif
     return 0;
 }

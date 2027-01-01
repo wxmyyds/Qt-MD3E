@@ -41,6 +41,8 @@ launch() {
 runtime_files > before
 "$sync"
 cp "$components/qmldir" original
+[[ ! -e $components/StateLayer.qml && ! -L $components/StateLayer.qml ]]
+grep -Fq 'MD3E.Components/StateLayer 1.0' "$components/md3e_components.qmltypes"
 expect_error "Missing Gallery QML in" env MD3E_QML_DIR="$work/missing" timeout 5 gallery-preview/bin/Qt-MD3E-Gallery
 [[ -L $qml/QtMD3E/Gallery/Main.qml && -L $qml/MD3E/Theme/Appearance.qml ]]
 [[ -z $(find "$qml" -xtype l -print -quit) ]]
@@ -144,6 +146,9 @@ mv src/hidden src/components
 mv tools/gallery/Main.qml tools/gallery/Main.hidden
 expect_error 'missing Gallery entry:' "$sync"
 mv tools/gallery/Main.hidden tools/gallery/Main.qml
+mv gallery-preview/modules/MD3E/Components gallery-preview/modules/MD3E/hidden
+expect_error 'modules/MD3E/Components/qmldir' "$sync"
+mv gallery-preview/modules/MD3E/hidden gallery-preview/modules/MD3E/Components
 mv gallery-preview/modules/MD3E/Theme gallery-preview/modules/MD3E/hidden
 expect_error 'modules/MD3E/Theme/qmldir' "$sync"
 cmp original "$components/qmldir"

@@ -75,7 +75,7 @@
 | [Snackbar](components/Snackbar.md)：排队显示可关闭、可执行操作的短消息 | [SnackbarHost](components/SnackbarHost.md)、[SnackbarHostState](components/SnackbarHostState.md)、[SnackbarData](components/SnackbarData.md)、[SnackbarVisuals](components/SnackbarVisuals.md) | [消息与操作](screenshots/Snackbar/Variants.png) |
 | [LoadingIndicator](components/LoadingIndicator.md)：以形状变化表示短时加载 | [ContainedLoadingIndicator](components/ContainedLoadingIndicator.md)、[LoadingIndicatorDefaults](components/LoadingIndicatorDefaults.md) | [独立与带容器](screenshots/LoadingIndicator/Variants.png) |
 | [ProgressIndicator](components/ProgressIndicator.md)：确定进度或不确定时长的持续任务 | [LinearProgressIndicator](components/LinearProgressIndicator.md)、[CircularProgressIndicator](components/CircularProgressIndicator.md)、[LinearWavyProgressIndicator](components/LinearWavyProgressIndicator.md)、[CircularWavyProgressIndicator](components/CircularWavyProgressIndicator.md) | [直线、圆形与波浪](screenshots/ProgressIndicator/Variants.png) |
-| [StateLayer](components/StateLayer.md)：公开的状态反馈层，悬停、聚焦、按下、拖动互斥 | — | [四种状态](screenshots/StateLayer/Variants.png) |
+| [StateLayer](components/StateLayer.md)：原生 Qt Quick 状态反馈层，悬停、聚焦、按下、拖动互斥 | — | [四种状态](screenshots/StateLayer/Variants.png) |
 | [RippleEffect](components/RippleEffect.md)：按下扩散、保持、释放淡出的涟漪 | — | [有界与无界](screenshots/RippleEffect/Variants.png) |
 
 ## 默认值、状态与样式类型

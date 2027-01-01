@@ -4,9 +4,35 @@
 
 ![悬停、聚焦、按下和拖动状态层](../screenshots/StateLayer/Variants.png)
 
-`StateLayer` 是本库保留的公开基础组件。Compose M3 当前源码没有同名的独立公开 Composable，而是在 Ripple/Indication 机制中合并实现；本项目根据 Foundations 的状态层令牌提供显式 QML 层，供组件作者和自定义控件复用。
+`StateLayer` 是本库保留的公开基础组件。[Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 的 `Ripple.kt` 通过 Indication 提供反馈，没有同名独立公开 Composable。Qt 版保留单独的 `md3e::StateLayer`，透明度取自 `tokens/StateTokens.kt`。状态优先级、时长和圆角覆盖遵循本库的宿主契约。
 
 ## 用法
+
+链接 `Qt-MD3E::md3e_components` 后，C++ 可直接创建状态层，无需 QML 引擎。以下窗口展示悬停态：
+
+```cpp
+#include <QGuiApplication>
+#include <QQuickWindow>
+#include <md3e/StateLayer.h>
+
+int main(int argc, char **argv)
+{
+    QGuiApplication app(argc, argv);
+    QQuickWindow window;
+    window.resize(240, 120);
+    window.setColor(Qt::white);
+    md3e::StateLayer layer(window.contentItem());
+    layer.setPosition({40, 32});
+    layer.setSize({160, 56});
+    layer.setLayerRadius(16);
+    layer.setColor(Qt::black);
+    layer.setHovered(true);
+    window.show();
+    return app.exec();
+}
+```
+
+QML 直接实例化同一个 C++ 类型：
 
 ```qml
 import QtQuick
@@ -41,13 +67,15 @@ Rectangle {
 | `color` | 基础内容色，默认 `Theme.colors.onSurface`。四个状态颜色默认跟随它。 |
 | `hoverColor`、`focusColor`、`pressedColor`、`draggedColor` | 按状态覆盖内容色。 |
 | `hoverOpacity`、`focusOpacity`、`pressedOpacity`、`draggedOpacity` | 默认分别 0.08、0.10、0.10、0.16。 |
-| `layerRadius` | 统一圆角；也可用 `leftRadius`、`rightRadius` 或四个角半径分别覆盖。 |
+| `layerRadius` | 默认 0；`leftRadius`、`rightRadius` 继承统一半径，`topLeftRadius`、`bottomLeftRadius`、`topRightRadius`、`bottomRightRadius` 继承对应侧。可单独覆盖，绘制时上限为短边的一半。 |
 | `activeState`、`active`、`activeColor`、`activeOpacity` | 只读生效状态与目标值。 |
 
 多个输入同时为真时，本实现按 **dragged > pressed > focused > hovered** 选择一层，不叠加不透明度。禁用时立即清除层。`activeOpacity` 是目标值，不代表动画中间帧。
 
 ## 尺寸、动效与无障碍
 
-状态层没有固定尺寸或命中区域；通常填充视觉表面，而宿主保留至少 48×48dp 的交互目标。悬停/聚焦/按下/拖动进入与离场使用 `Appearance.interaction` 的主题时长，聚焦和拖动离场可使用独立时长。状态层通过 `Accessible.ignored` 排除，不替代焦点环，也不负责阴影、选中状态或容器颜色。
+状态层没有固定尺寸或命中区域；通常填充视觉表面，而宿主保留至少 48×48dp 的交互目标。无文字或排版。悬停、聚焦、按下、拖动分别在 15、45、15、45 ms 内线性进入；拖动离场 150 ms，其余离场 15 ms。令牌由 [InteractionTokens](../../src/theme/InteractionTokens.h) 定义，与 `Appearance.interaction` 共用。切换状态从当前透明度继续；禁用父项也会立即停止并清零，重新启用时按输入重新计算。状态层通过 `Accessible.ignored` 排除，不替代焦点环，也不负责阴影、选中状态或容器颜色。
 
-源码：[StateLayer.qml](../../src/components/StateLayer/StateLayer.qml)。
+圆角填充按窗口的设备像素比栅格化，再由场景图合成。大面积圆角、高 DPI 或连续改变形状会增加临时纹理与上传开销；不同后端的抗锯齿边缘和混色可能存在像素差异。
+
+源码：[StateLayer.h](../../src/components/StateLayer/StateLayer.h) · [StateLayer.cpp](../../src/components/StateLayer/StateLayer.cpp)。

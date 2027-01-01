@@ -77,24 +77,7 @@ QtObject {
         readonly property int expressiveSlowEffects: 300
     }
 
-    readonly property QtObject interaction: QtObject {
-        readonly property int rippleFadeInDuration: 75
-        readonly property int rippleExpandDuration: 225
-        readonly property int rippleFadeOutDuration: 150
-        readonly property real rippleOpacity: pressedStateLayerOpacity
-        readonly property real rippleStartRadiusFactor: 0.30
-        readonly property real rippleRadiusPadding: 10
-        readonly property int hoverStateLayerDuration: 15
-        readonly property int focusStateLayerDuration: 45
-        readonly property int pressedStateLayerDuration: 15
-        readonly property int draggedStateLayerDuration: 45
-        readonly property int draggedStateLayerFadeOutDuration: 150
-        readonly property int stateLayerFadeOutDuration: 15
-        readonly property real hoverStateLayerOpacity: 0.08
-        readonly property real focusStateLayerOpacity: 0.10
-        readonly property real pressedStateLayerOpacity: 0.10
-        readonly property real draggedStateLayerOpacity: 0.16
-    }
+    readonly property QtObject interaction: Theme._interaction
 
     readonly property QtObject navigationRail: QtObject {
         property real collapsedWidth: 96
