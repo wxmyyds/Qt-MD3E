@@ -381,9 +381,27 @@ void ButtonGroup::positionItems()
             fixed += widths.at(i);
     }
     if (totalWeight > 0) {
-        const qreal remaining = qMax<qreal>(0, available - fixed);
-        for (int i = 0; i < m_visible; ++i)
-            widths[i] = qMax(widths.at(i), remaining * weights.at(i) / totalWeight);
+        // Reserve the natural width of constrained items before dividing the
+        // remainder. Clamping each share independently can overrun the group.
+        qreal remaining = qMax<qreal>(0, available - fixed);
+        while (totalWeight > 0) {
+            const qreal unit = remaining / totalWeight;
+            bool constrained = false;
+            for (int i = 0; i < m_visible; ++i) {
+                if (weights[i] > 0 && unit * weights[i] < widths[i]) {
+                    remaining -= widths[i];
+                    totalWeight -= weights[i];
+                    weights[i] = 0;
+                    constrained = true;
+                }
+            }
+            if (!constrained) {
+                for (int i = 0; i < m_visible; ++i)
+                    if (weights[i] > 0)
+                        widths[i] = unit * weights[i];
+                break;
+            }
+        }
     }
 
     const int active = m_items.indexOf(m_active);

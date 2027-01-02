@@ -20,21 +20,21 @@ void IconToggleButtonShapes::refresh()
 
 void IconToggleButtonShapes::setShape(QVariant value)
 {
-    if (!m_shape.assign(value))
+    if (!m_shape.assign(this, value, &IconToggleButtonShapes::shapeChanged))
         return;
     emit shapeChanged();
 }
 
 void IconToggleButtonShapes::setPressedShape(QVariant value)
 {
-    if (!m_pressedShape.assign(value))
+    if (!m_pressedShape.assign(this, value, &IconToggleButtonShapes::pressedShapeChanged))
         return;
     emit pressedShapeChanged();
 }
 
 void IconToggleButtonShapes::setCheckedShape(QVariant value)
 {
-    if (!m_checkedShape.assign(value))
+    if (!m_checkedShape.assign(this, value, &IconToggleButtonShapes::checkedShapeChanged))
         return;
     emit checkedShapeChanged();
 }

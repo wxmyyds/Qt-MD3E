@@ -100,7 +100,9 @@ class SliderControl : public SliderPart {
     void movePointer(const QPointF &point);
     void clearDrag();
     void updateHover(const QPointF &point);
+    void capture(Handle &handle);
     void restore(Handle &handle);
+    void detachScale();
     void layout();
     QPointer<SliderScale> m_scale;
     QPointer<QQmlComponent> m_trackSource;
@@ -114,6 +116,7 @@ class SliderControl : public SliderPart {
     bool m_vertical, m_topToBottom = true, m_rtl = false;
     bool m_showIndicator = false, m_overlap = false, m_layoutActive = false;
     int m_active = -1, m_label = 0;
+    QPointF m_lastPointer;
     qreal m_pressX = 0, m_corner = 0;
 };
 

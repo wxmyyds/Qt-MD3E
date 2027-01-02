@@ -4,10 +4,13 @@
 #include "Typography.h"
 
 #include <QEasingCurve>
-#include <QJSEngine>
+#include <QCoreApplication>
+#include <QMetaProperty>
+#include <QQmlEngine>
 #include <QPointer>
 #include <cmath>
 #include <optional>
+#include <type_traits>
 
 namespace md3e {
 namespace {
@@ -22,6 +25,41 @@ class TokenGroup : public QObject {
 
   signals:
     void edited();
+
+  protected:
+    template<typename T, typename Group>
+    bool store(std::optional<T> &slot, const T &value, const T &previous, void (Group::*)())
+    {
+        slot = value;
+        return previous != value;
+    }
+
+    // Token groups outlive QML pages. Do not retain a raw pointer to a
+    // page's typography or motion override after the page has gone away.
+    struct ObjectOverride {
+        QPointer<QObject> object;
+        QMetaObject::Connection destroyed;
+        explicit operator bool() const { return !object.isNull(); }
+        QObject *operator*() const { return object.data(); }
+    };
+
+    template<typename Group>
+    bool store(ObjectOverride &slot, QObject *value, QObject *previous, void (Group::*notify)())
+    {
+        if (slot.object == value)
+            return false;
+        disconnect(slot.destroyed);
+        slot.object = value;
+        if (value) {
+            slot.destroyed = connect(value, &QObject::destroyed, this, [this, notify] {
+                if (!QCoreApplication::closingDown()) {
+                    (static_cast<Group *>(this)->*notify)();
+                    emit edited();
+                }
+            });
+        }
+        return previous != value;
+    }
 };
 
 // A write overrides only the named token. Other defaults continue to track
@@ -32,12 +70,15 @@ class TokenGroup : public QObject {
     Type name() const { return m_##name ? *m_##name : (__VA_ARGS__); }           \
     void set##Setter(Type value)                                                \
     {                                                                           \
-        const bool changed = name() != value;                                   \
-        m_##name = value;                                                       \
-        if (changed) { emit name##Changed(); emit edited(); }                   \
+        using Group = std::remove_pointer_t<decltype(this)>;                    \
+        if (store(m_##name, value, name(), &Group::name##Changed)) {            \
+            emit name##Changed();                                               \
+            emit edited();                                                      \
+        }                                                                       \
     }                                                                           \
   private:                                                                      \
-    std::optional<Type> m_##name;                                               \
+    std::conditional_t<std::is_same_v<Type, QObject *>, ObjectOverride,          \
+                       std::optional<Type>> m_##name;                           \
   public:
 
 #define CONSTANT_TOKEN(Type, name, ...)                                        \
@@ -62,7 +103,7 @@ QVariantList springCurve(int duration, qreal stiffness, qreal ratio)
         const qreal t = i * dt;
         const qreal e = std::exp(-decay * t);
         const qreal s = frequency ? std::sin(frequency * t) / frequency : t;
-        const qreal value = i == steps ? 1 : 1 - e * (std::cos(frequency * t) + decay * s);
+        const qreal value = i == steps || e == 0 ? 1 : 1 - e * (std::cos(frequency * t) + decay * s);
         const qreal tangent = i == steps ? 0 : e * stiffness * s * dt / 3;
         points << (i - 2.0 / 3) / steps << y + slope << (i - 1.0 / 3) / steps
                << value - tangent << qreal(i) / steps << value;
@@ -89,14 +130,45 @@ class MotionSpring : public TokenGroup {
         connect(this, &MotionSpring::dampingRatioChanged, this, refresh);
         refresh();
     }
-    TOKEN(int, duration, Duration, 0)
-    TOKEN(qreal, stiffness, Stiffness, 0)
-    TOKEN(qreal, dampingRatio, DampingRatio, 0)
+    Q_PROPERTY(int duration READ duration WRITE setDuration NOTIFY durationChanged FINAL)
+    Q_PROPERTY(qreal stiffness READ stiffness WRITE setStiffness NOTIFY stiffnessChanged FINAL)
+    Q_PROPERTY(qreal dampingRatio READ dampingRatio WRITE setDampingRatio NOTIFY dampingRatioChanged FINAL)
+    int duration() const { return m_duration; }
+    qreal stiffness() const { return m_stiffness; }
+    qreal dampingRatio() const { return m_dampingRatio; }
+    void setDuration(int ms)
+    {
+        if (ms < 0 || ms == m_duration) return;
+        m_duration = ms;
+        emit durationChanged();
+        emit edited();
+    }
+    void setStiffness(qreal k)
+    {
+        if (k <= 0 || k == m_stiffness || !std::isfinite(std::sqrt(k) * m_dampingRatio))
+            return;
+        m_stiffness = k;
+        emit stiffnessChanged();
+        emit edited();
+    }
+    void setDampingRatio(qreal ratio)
+    {
+        if (ratio < 0 || ratio == m_dampingRatio || !std::isfinite(ratio * std::sqrt(m_stiffness)))
+            return;
+        m_dampingRatio = ratio;
+        emit dampingRatioChanged();
+        emit edited();
+    }
+    Q_SIGNAL void durationChanged();
+    Q_SIGNAL void stiffnessChanged();
+    Q_SIGNAL void dampingRatioChanged();
     Q_PROPERTY(QVariantList curve READ curve NOTIFY curveChanged FINAL)
     QVariantList curve() const { return m_curve; }
     Q_SIGNAL void curveChanged();
 
   private:
+    int m_duration;
+    qreal m_stiffness, m_dampingRatio;
     QVariantList m_curve;
 };
 
@@ -1359,7 +1431,8 @@ class FabTokens : public TokenGroup {
     TOKEN(qreal, loweredHoveredElevation, LoweredHoveredElevation, 3)
     TOKEN(qreal, shadowBlur, ShadowBlur, 6)
     TOKEN(qreal, shadowOffsetY, ShadowOffsetY, 3)
-    TOKEN(QVariantMap, sizes, Sizes, defaultSizes())
+    const QVariantMap defaultSizeTable = defaultSizes();
+    TOKEN(QVariantMap, sizes, Sizes, defaultSizeTable)
     TOKEN(QVariantMap, extendedSizes, ExtendedSizes, defaultExtendedSizes())
     QVariantMap defaultSizes() const
     {
@@ -1474,7 +1547,8 @@ class SplitButtonTokens : public TokenGroup {
     TOKEN(qreal, spacing, Spacing, 2)
     TOKEN(int, rotationDuration, RotationDuration, 350)
     TOKEN(QVariantList, rotationCurve, RotationCurve, QVariantList{0.27, 1.06, 0.18, 1, 1, 1})
-    TOKEN(QVariantMap, sizes, Sizes, defaultSizes())
+    const QVariantMap defaultSizeTable = defaultSizes();
+    TOKEN(QVariantMap, sizes, Sizes, defaultSizeTable)
     QVariantMap defaultSizes() const
     {
         QVariantMap result;
@@ -1494,7 +1568,8 @@ class ButtonGroupTokens : public TokenGroup {
 
     TOKEN(qreal, connectedSpacing, ConnectedSpacing, 2)
     TOKEN(qreal, expandedRatio, ExpandedRatio, 0.15)
-    TOKEN(QVariantMap, sizes, Sizes, defaultSizes())
+    const QVariantMap defaultSizeTable = defaultSizes();
+    TOKEN(QVariantMap, sizes, Sizes, defaultSizeTable)
     QVariantMap defaultSizes() const
     {
         QVariantMap result;
@@ -1529,7 +1604,8 @@ class ButtonTokens : public TokenGroup {
     TOKEN(qreal, tonalDisabledContainerOpacity, TonalDisabledContainerOpacity, 0.12)
     TOKEN(qreal, disabledOutlineOpacity, DisabledOutlineOpacity, 0.10)
     TOKEN(qreal, disabledContentOpacity, DisabledContentOpacity, 0.38)
-    TOKEN(QVariantMap, sizes, Sizes, defaultSizes())
+    const QVariantMap defaultSizeTable = defaultSizes();
+    TOKEN(QVariantMap, sizes, Sizes, defaultSizeTable)
     QVariantMap defaultSizes() const
     {
         QVariantMap result;
@@ -1552,7 +1628,8 @@ class IconButtonTokens : public TokenGroup {
     TOKEN(qreal, focusOffset, FocusOffset, 2)
     TOKEN(qreal, disabledContainerOpacity, DisabledContainerOpacity, 0.10)
     TOKEN(qreal, disabledContentOpacity, DisabledContentOpacity, 0.38)
-    TOKEN(QVariantMap, sizes, Sizes, defaultSizes())
+    const QVariantMap defaultSizeTable = defaultSizes();
+    TOKEN(QVariantMap, sizes, Sizes, defaultSizeTable)
     QVariantMap defaultSizes() const
     {
         QVariantMap result;
@@ -1708,7 +1785,23 @@ GROUP(slowEffects, MotionSpring, instance(), token("durations.expressiveSlowEffe
 
 QColor Appearance::contentColorFor(const QColor &background) const
 {
-    const auto *bar = static_cast<ToolbarTokens *>(toolbar());
+    auto *bar = static_cast<ToolbarTokens *>(toolbar());
+    // An unchanged background can acquire a different foreground. The
+    // roles share one notifier; toolbar overrides can change independently.
+    if (auto *engine = qmlEngine(this)) {
+        static const auto &palette = ColorPalette::staticMetaObject;
+        static const auto role = palette.property(palette.indexOfProperty("primary"));
+        engine->captureProperty(ThemeController::instance()->colors(), role);
+        static const auto &meta = ToolbarTokens::staticMetaObject;
+        static const QMetaProperty toolbarColors[] = {
+            meta.property(meta.indexOfProperty("standardContainerColor")),
+            meta.property(meta.indexOfProperty("standardContentColor")),
+            meta.property(meta.indexOfProperty("vibrantContainerColor")),
+            meta.property(meta.indexOfProperty("vibrantContentColor"))
+        };
+        for (const auto &property : toolbarColors)
+            engine->captureProperty(bar, property);
+    }
     if (background == bar->standardContainerColor()) return bar->standardContentColor();
     if (background == bar->vibrantContainerColor()) return bar->vibrantContentColor();
     const auto *p = ThemeController::instance()->colors();

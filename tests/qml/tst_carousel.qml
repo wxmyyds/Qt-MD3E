@@ -54,6 +54,22 @@ Rectangle {
         }
     }
 
+    Component {
+        id: swappingFactory
+        M.HorizontalMultiBrowseCarousel {
+            id: swapping
+            width: 360; height: 160
+            preferredItemWidth: 140
+            state: M.CarouselState { itemCount: 8 }
+            content: Item {
+                Component.onCompleted: {
+                    if (parent.itemIndex === 0)
+                        swapping.content = keyboardTile;
+                }
+            }
+        }
+    }
+
     TestCase {
         name: "Carousel"
         when: windowShown
@@ -159,6 +175,35 @@ Rectangle {
             verify(first.visible && !first.activeFocus && second.activeFocus);
             keyClick(Qt.Key_Return);
             compare(second.activations, 1);
+        }
+
+        function test_reentrantContent() {
+            const c = createTemporaryObject(swappingFactory, scene);
+            compare(c.content, keyboardTile);
+            verify(!!findChild(c, "action-0"));
+            c.state.scrollToItem(7);
+            verify(!!findChild(c, "action-7"));
+        }
+
+        function test_detachStateDuringAnimation() {
+            const c = createTemporaryObject(multiBrowseFactory, scene);
+            const state = c.state;
+            state.currentItemChanged.connect(() => c.state = null);
+            state.animateScrollToItem(2);
+            tryCompare(c, "state", null);
+            verify(!state.isScrollInProgress);
+            compare(c._maxScroll, 0);
+        }
+
+        function test_jumpBeforeProviderFrame() {
+            const c = createTemporaryObject(multiBrowseFactory, scene);
+            let count = 2;
+            c.state.itemCount = () => count;
+            count = 15;
+            c.state.scrollToItem(14);
+            compare(c.state.currentItem, 14);
+            compare(c._scrollOffset, c._maxScroll);
+            verify(!!findChild(c, "tile-14"));
         }
 
         function test_multiBrowseAndNavigation() {

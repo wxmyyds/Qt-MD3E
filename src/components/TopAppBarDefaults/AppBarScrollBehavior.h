@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AppBarScrollState.h"
+#include "../Button/ButtonReference.h"
 #include <QPointer>
 #include <QQmlParserStatus>
 #include <QQuickItem>
@@ -78,7 +79,7 @@ class AppBarScrollBehavior : public QObject, public QQmlParserStatus {
     const Mode m_mode;
     const bool m_requireSnap;
     QPointer<QQuickItem> m_view;
-    QPointer<AppBarScrollState> m_state;
+    button::Reference<AppBarScrollState> m_state;
     QPointer<QObject> m_spec;
     QVariantAnimation m_snap;
     qreal m_limit = 0;

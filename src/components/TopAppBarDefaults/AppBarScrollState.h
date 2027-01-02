@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 #include <limits>
+#include <optional>
 
 namespace md3e {
 
@@ -46,6 +47,8 @@ class AppBarScrollState : public QObject {
     void overlapChanged();
 
   private:
+    friend class AppBarScrollBehavior;
+    void setScroll(qreal limit, std::optional<qreal> position, std::optional<qreal> content);
     void update(qreal limit, qreal position, qreal content);
     qreal m_initialLimit = std::numeric_limits<qreal>::lowest();
     qreal m_initialPosition = 0;

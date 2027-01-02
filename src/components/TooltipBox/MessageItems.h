@@ -62,6 +62,7 @@ class Slot final : public QQuickItem {
     Q_PROPERTY(QObject *textStyle READ textStyle NOTIFY textStyleChanged)
   public:
     explicit Slot(QQuickItem *parent, const QString &name = {});
+    ~Slot() override;
     QColor contentColor() const { return m_color; }
     QQuickItem *item() const { return m_item; }
     QObject *textStyle() const { return m_style; }

@@ -245,9 +245,8 @@ void SheetPanel::layoutPanel(qreal width, qreal height)
     m_scroll->configure(content(), contentColor(), bodyWidth, 0);
     const qreal before = m_handle->height() + m_insets.y();
     const qreal maximum = qMax<qreal>(0, qMin(height - margin, before + m_scroll->contentHeight() + m_insets.height()));
-    auto *state = sheetState();
-    if (state) state->measure(height, maximum);
-    const qreal extent = state ? state->extent() : 0;
+    if (sheetState()) sheetState()->measure(height, maximum);
+    const qreal extent = sheetState() ? sheetState()->extent() : 0;
     m_panel->setSize({w, maximum});
     m_panel->setPosition({(width - w) / 2, height - extent});
     const qreal radius = qBound<qreal>(0, shape(), qMin(w, maximum) / 2);

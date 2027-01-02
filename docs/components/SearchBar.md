@@ -77,7 +77,7 @@ Item {
 | [ExpandedFullScreenSearchBar](ExpandedFullScreenSearchBar.md) | 顶部 72 dp 输入区，带分隔线 | 紧凑窗口，结果占余下空间 |
 | [ExpandedFullScreenContainedSearchBar](ExpandedFullScreenContainedSearchBar.md) | 胶囊保持独立，不绘制分隔线 | 紧凑窗口，结果占余下空间 |
 
-可以用 `Loader` 在响应式布局中切换展开组件。将查询及业务状态放在 `Loader` 外，同一时刻只挂载一个展开组件。
+可以用 `Loader` 在响应式布局中切换展开组件。将查询及业务状态放在 `Loader` 外，同一时刻只挂载一个展开组件。Gallery 示例的自动布局按搜索预览区宽度切换：小于 600 逻辑像素时全屏，否则停靠。这个阈值由示例设置，不是 `SearchBar` 的默认行为。
 
 ## 公开接口与外观
 

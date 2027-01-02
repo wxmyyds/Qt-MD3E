@@ -11,12 +11,14 @@ using namespace message;
 MenuLabel::MenuLabel(bool group, QQuickItem *parent)
     : QQuickItem(parent), m_group(group), m_direction(this), m_slot(new Slot(this))
 {
+    m_padding.update({});
+    connect(this, &MenuLabel::paddingChanged, this, &MenuLabel::refresh);
     connect(&m_direction, &Direction::changed, this, &MenuLabel::refresh);
     connect(m_slot, &Slot::measureChanged, this, &MenuLabel::refresh);
     connect(this, &QQuickItem::parentChanged, this, &MenuLabel::observeParent);
     connect(Appearance::instance(), &Appearance::tokensChanged, this, [this] {
-        if (!m_padding.isValid()) emit paddingChanged();
-        refresh();
+        if (!m_padding.get().isValid()) emit paddingChanged();
+        else refresh();
     });
     observeParent();
 }
@@ -67,7 +69,7 @@ void MenuLabel::setContentItem(QQuickItem *item)
 
 QVariant MenuLabel::padding() const
 {
-    if (m_padding.isValid()) return m_padding;
+    if (const auto value = m_padding.get(); value.isValid()) return value;
     const auto *defaults = MenuDefaults::instance();
     return m_group ? defaults->dropdownMenuGroupLabelHorizontalPadding()
                    : defaults->dropdownMenuItemTrailingLabelHorizontalPadding();
@@ -75,10 +77,8 @@ QVariant MenuLabel::padding() const
 
 void MenuLabel::setPadding(const QVariant &padding)
 {
-    if (m_padding == padding) return;
-    m_padding = padding;
-    refresh();
-    emit paddingChanged();
+    if (m_padding.assign(this, padding, &MenuLabel::paddingChanged))
+        emit paddingChanged();
 }
 
 void DropdownMenuGroupLabel::setContentAlignment(int value)

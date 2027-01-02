@@ -360,10 +360,8 @@ void SplitButtonSegment::applyHeight(qreal value)
     m_minHeight = value;
     if (!m_explicitShapes) {
         auto &d = button::defaults<SplitButtonDefaults>();
-        auto *previous = shapes();
+        m_shapes.retireDefault(this, this);
         applyShapes(button::adopt(m_trailing ? d.trailingButtonShapesFor(value) : d.leadingButtonShapesFor(value), this));
-        if (previous)
-            previous->deleteLater();
     }
     updateMetrics();
     emit minContainerHeightChanged();

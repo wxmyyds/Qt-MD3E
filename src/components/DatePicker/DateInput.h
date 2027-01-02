@@ -26,11 +26,13 @@ class DateInput final : public QQuickItem {
   public:
     explicit DateInput(DateCalendarPrivate *calendar);
     void restore();
+    void revalidate();
     void arrange(qreal width);
   private:
     void edit(int changed);
     DateCalendarPrivate *const m_calendar;
     std::array<DateField *, 2> m_fields{};
+    int m_edited = -1;
     bool m_syncing = false;
 };
 

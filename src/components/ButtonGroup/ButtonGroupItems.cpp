@@ -65,6 +65,12 @@ ButtonGroupClickableItem::ButtonGroupClickableItem(QQuickItem *parent)
     updateSize();
 }
 
+ButtonGroupClickableItem::~ButtonGroupClickableItem()
+{
+    disconnect(m_button, nullptr, this, nullptr);
+    disconnect(m_slot, nullptr, this, nullptr);
+}
+
 void ButtonGroupClickableItem::componentComplete()
 {
     QQuickItem::componentComplete();

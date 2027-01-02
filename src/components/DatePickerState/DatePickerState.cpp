@@ -8,13 +8,13 @@ void DatePickerState::componentComplete()
 {
     const QVariant seed = m_selectedDateMillis.isNull() ? m_initialSelectedDateMillis : m_selectedDateMillis;
     if (!seed.isNull())
-        setSelectedDateMillis(normalizedDay(seed));
+        setSelectedDateMillis(seed);
     DateStateBase::componentComplete();
 }
 
 void DatePickerState::setInitialSelectedDateMillis(const QVariant &value)
 {
-    if (m_initialSelectedDateMillis == value)
+    if (value.value<QObject *>() || m_initialSelectedDateMillis == value)
         return;
     m_initialSelectedDateMillis = value;
     emit initialSelectedDateMillisChanged();
@@ -22,9 +22,10 @@ void DatePickerState::setInitialSelectedDateMillis(const QVariant &value)
 
 void DatePickerState::setSelectedDateMillis(const QVariant &value)
 {
-    if (m_selectedDateMillis == value)
+    const auto day = normalizedDay(value);
+    if (m_selectedDateMillis == day)
         return;
-    m_selectedDateMillis = value;
+    m_selectedDateMillis = day;
     emit selectedDateMillisChanged();
     emit selectionStartChanged();
 }

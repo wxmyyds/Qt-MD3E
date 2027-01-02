@@ -309,8 +309,7 @@ void ToggleButtonBase::updateMetrics()
             && next->pressedShape() == m_shapes->pressedShape()) {
             delete next;
         } else {
-            if (m_shapes)
-                m_shapes->deleteLater();
+            m_shapes.retireDefault(this, this);
             applyShapes(button::adopt(next, this));
         }
     }

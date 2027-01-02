@@ -34,7 +34,7 @@ void BarItem::detachBehavior()
         m_behavior->m_bar.clear();
         m_behavior->setLimit(0);
     }
-    m_behavior.clear();
+    m_behavior.set(this, nullptr);
 }
 
 void BarItem::componentComplete()
@@ -89,7 +89,7 @@ void BarItem::setBehavior(AppBarScrollBehavior *value)
         return;
     release(false);
     detachBehavior();
-    m_behavior = value;
+    m_behavior.set(this, value);
     if (value) {
         value->m_bar = this;
         connect(value, &AppBarScrollBehavior::offsetChanged, this, &BarItem::relayout);
@@ -99,7 +99,7 @@ void BarItem::setBehavior(AppBarScrollBehavior *value)
                 release(false);
         });
         connect(value, &QObject::destroyed, this, [this] {
-            m_behavior.clear();
+            m_behavior.set(this, nullptr);
             release(false);
             relayout();
             emit scrollBehaviorChanged();

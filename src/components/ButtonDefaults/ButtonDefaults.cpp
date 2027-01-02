@@ -81,14 +81,7 @@ ButtonColors * ButtonDefaults::buttonColors(const QVariantMap &overrides) const
 
 ButtonElevation * ButtonDefaults::buttonElevation(const QVariantMap &overrides) const
 {
-    auto *value = new ButtonElevation;
-    value->setDefaultElevation(0);
-    value->setPressedElevation(0);
-    value->setFocusedElevation(0);
-    value->setHoveredElevation(1);
-    value->setDisabledElevation(0);
-    style::apply(value, overrides);
-    return value;
+    return style::make<ButtonElevation>(overrides);
 }
 
 ButtonColors * ButtonDefaults::elevatedButtonColors(const QVariantMap &overrides) const
@@ -119,14 +112,7 @@ ButtonColors * ButtonDefaults::filledTonalButtonColors(const QVariantMap &overri
 
 ButtonElevation * ButtonDefaults::filledTonalButtonElevation(const QVariantMap &overrides) const
 {
-    auto *value = new ButtonElevation;
-    value->setDefaultElevation(0);
-    value->setPressedElevation(0);
-    value->setFocusedElevation(0);
-    value->setHoveredElevation(1);
-    value->setDisabledElevation(0);
-    style::apply(value, overrides);
-    return value;
+    return style::make<ButtonElevation>(overrides);
 }
 
 ButtonColors * ButtonDefaults::outlinedButtonColors(const QVariantMap &overrides) const

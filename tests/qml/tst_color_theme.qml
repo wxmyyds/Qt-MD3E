@@ -101,6 +101,23 @@ TestCase {
         }
     }
 
+    function test_contentColorBindingWithStableBackground() {
+        const bound = Qt.createQmlObject('import QtQuick; import MD3E.Theme; QtObject {'
+                + 'property color background: Theme.colors.primary;'
+                + 'property color content: Appearance.contentColorFor(background);'
+                + 'property color toolbar: Appearance.toolbar.contentColorFor(background) }', this);
+        try {
+            compare(bound.content, Theme.colors.onPrimary);
+            verify(Theme.setRole("onPrimary", "#123456"));
+            compare(bound.content.toString(), "#123456");
+            compare(bound.toolbar, bound.content);
+            Theme.clearRole("onPrimary");
+            compare(bound.content, Theme.colors.onPrimary);
+        } finally {
+            bound.destroy();
+        }
+    }
+
     function test_interactionTokens() {
         compare(Appearance.interaction.hoverStateLayerOpacity, 0.08);
         compare(Appearance.interaction.focusStateLayerOpacity, 0.10);

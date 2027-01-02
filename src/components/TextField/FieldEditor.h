@@ -38,6 +38,7 @@ class FieldEditor final : public QQuickPaintedItem {
     ~FieldEditor() override;
     QString text() const { return m_text; }
     void setText(const QString &text);
+    void resetEditingSession();
     int length() const { return int(m_text.size()); }
     int cursorPosition() const { return m_cursor.position(); }
     void setCursorPosition(int position);
@@ -130,7 +131,7 @@ class FieldViewport final : public QQuickItem {
     ~FieldViewport() override;
     FieldEditor *editor() const { return m_editor; }
     qreal contentY() const { return -m_editor->y(); }
-    void resizeEditor(bool single);
+    void resizeEditor(const QSizeF &viewport, bool single);
     void scrollTo(qreal y);
     void reveal();
   signals:

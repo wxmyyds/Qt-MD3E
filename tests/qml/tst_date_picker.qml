@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Theme
 
@@ -8,12 +9,7 @@ Item {
     id: scene
     width: 800; height: 720
 
-    // Qt Quick Test can crop window grabs to the item's logical size on the software backend.
-    Item {
-        id: captureArea
-        width: scene.width * scene.Screen.devicePixelRatio
-        height: scene.height * scene.Screen.devicePixelRatio
-    }
+    WindowCapture { id: capture }
 
     Component {
         id: singlePickerFactory
@@ -68,6 +64,7 @@ Item {
         }
     }
 
+
     TestCase {
         name: "DatePicker"
         when: windowShown
@@ -80,11 +77,6 @@ Item {
             return o;
         }
 
-        function pixel(image, item, x, y) {
-            const point = item.mapToItem(scene, x, y);
-            const scale = scene.Screen.devicePixelRatio;
-            return image.pixel(Math.round(point.x * scale), Math.round(point.y * scale));
-        }
 
         function replaceText(field, value) {
             const editor = get(field, "fieldEditor");
@@ -152,7 +144,7 @@ Item {
             mouseClick(chosen);
             compare(p.state.selectedDateMillis, Date.UTC(2024, 1, 20));
             mouseMove(scene, 4, 4);
-            tryVerify(() => Qt.colorEqual(pixel(grabImage(captureArea), chosen, 9, chosen.height / 2),
+            tryVerify(() => Qt.colorEqual(capture.pixel(grabImage(capture), chosen, 9, chosen.height / 2),
                                          p.colors.selectedDayContainerColor));
             mouseClick(toggle);
             verify(get(p, "dateStartField") === field);
@@ -188,6 +180,52 @@ Item {
             compare(p.state.displayedMonthMillis, Date.UTC(2024, 2, 1));
         }
 
+        function test_constraintsRevalidateDraft() {
+            const p = createTemporaryObject(singlePickerFactory, scene);
+            p.state.displayMode = M.DisplayMode.Input;
+            const field = get(p, "dateStartField");
+            replaceText(field, "2024-03-15");
+            p.state.selectableDates.isSelectableDateFn = ms => ms !== Date.UTC(2024, 2, 15);
+            verify(field.isError);
+            compare(p.state.selectedDateMillis, null);
+            compare(get(field, "fieldEditor").text, "2024-03-15");
+            p.state.selectableDates.isSelectableDateFn = null;
+            verify(!field.isError);
+            compare(p.state.selectedDateMillis, Date.UTC(2024, 2, 15));
+            p.state.yearRange = { first: 2025, last: 2026 };
+            verify(field.isError);
+            compare(p.state.selectedDateMillis, null);
+        }
+        function test_runtimeDatesUseUtcBoundaries() {
+            const p = createTemporaryObject(singlePickerFactory, scene);
+            p.state.selectedDateMillis = -1;
+            compare(p.state.selectedDateMillis, Date.UTC(1969, 11, 31));
+            p.state.displayedMonthMillis = -1;
+            compare(p.state.displayedMonthMillis, Date.UTC(1969, 11, 1));
+            verify(get(p, "day-31").isSelected);
+            const range = createTemporaryObject(rangePickerFactory, scene);
+            range.state.selectedStartDateMillis = Date.UTC(2024, 1, 11, 10);
+            range.state.selectedEndDateMillis = Date.UTC(2024, 1, 15, 12);
+            compare(range.state.selectedStartDateMillis, Date.UTC(2024, 1, 11));
+            compare(range.state.selectedEndDateMillis, Date.UTC(2024, 1, 15));
+        }
+        function test_skipDisabledYears() {
+            const p = createTemporaryObject(singlePickerFactory, scene);
+            p.state.yearRange = {first: 2024, last: 2030};
+            p.state.displayedMonthMillis = Date.UTC(2024, 11, 1);
+            let calls = 0;
+            p.state.selectableDates.isSelectableYearFn = y => { ++calls; return y === 2024; };
+            const last = get(p, "day-31");
+            last.forceActiveFocus(Qt.TabFocusReason);
+            calls = 0;
+            keyClick(Qt.Key_Right);
+            verify(last.activeFocus);
+            compare(calls, 6);
+            p.state.selectableDates.isSelectableYearFn = y => y !== 2025;
+            keyClick(Qt.Key_Down);
+            compare(p.state.displayedMonthMillis, Date.UTC(2026, 0, 1));
+            verify(get(p, "day-6").activeFocus);
+        }
         function test_inputCentury() {
             const p = createTemporaryObject(singlePickerFactory, scene);
             p.state.displayMode = M.DisplayMode.Input;
@@ -253,10 +291,10 @@ Item {
             verify(startField.visible && endField.visible);
             compare(endField.x, startField.width + 12);
             verify(waitForRendering(rp));
-            const firstFrame = grabImage(captureArea);
+            const firstFrame = grabImage(capture);
             for (const field of [startField, endField]) {
                 const border = get(field, "fieldOutline");
-                compare(pixel(firstFrame, border, 0, border.height / 2), border.strokeColor);
+                compare(capture.pixel(firstFrame, border, 0, border.height / 2), border.strokeColor);
             }
             replaceText(endField, "2024-02-09");
             verify(endField.isError);
@@ -320,10 +358,10 @@ Item {
             const panel = get(win.contentItem, "datePickerContainer");
             function checkCorners(rounded, fill) {
                 waitForRendering(panel.parent);
-                const image = grabImage(captureArea);
-                compare(pixel(image, panel, panel.width / 2, 2), fill);
+                const image = grabImage(capture);
+                compare(capture.pixel(image, panel, panel.width / 2, 2), fill);
                 for (const x of [2, panel.width - 3])
-                    compare(Qt.colorEqual(pixel(image, panel, x, 2), fill), !rounded);
+                    compare(Qt.colorEqual(capture.pixel(image, panel, x, 2), fill), !rounded);
             }
             checkCorners(true, Theme.colors.surfaceContainerHigh);
             dlg.shape = 0;

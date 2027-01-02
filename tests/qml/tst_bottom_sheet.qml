@@ -229,6 +229,60 @@ Item {
             touch.release(0, sheet, 175, 122).commit();
             settled(state, expanded);
         }
+        Component {
+            id: passiveModal
+            M.ModalBottomSheet {
+                dragHandle: null
+                content: Item { implicitHeight: 200 }
+            }
+        }
+        function test_modalWithoutTabStops() {
+            opener.forceActiveFocus();
+            const sheet = create(passiveModal);
+            settled(sheet.sheetState, partial);
+            const panel = findChild(scene.Overlay.overlay, "sheetPanel");
+            verify(panel.activeFocus);
+            keyClick(Qt.Key_Tab);
+            verify(panel.activeFocus);
+            keyClick(Qt.Key_Backtab, Qt.ShiftModifier);
+            verify(panel.activeFocus);
+            sheet.sheetState.hide();
+            settled(sheet.sheetState, hidden);
+            verify(opener.activeFocus);
+        }
+        function test_unbindDuringMeasurement() {
+            const sheet = create(standard);
+            const original = sheet.sheetState;
+            const state = create(controller, { initialValue: expanded });
+            state.hasExpandedStateChanged.connect(() => {
+                if (state.hasExpandedState) sheet.sheetState = null;
+            });
+            sheet.sheetState = state;
+            compare(sheet.sheetState, null);
+            verify(!state.hasExpandedState);
+            verify(!findChild(sheet, "sheetPanel").visible);
+            sheet.sheetState = original;
+            verify(original.hasExpandedState);
+            original.expand();
+            settled(original, expanded);
+            verify(findChild(sheet, "sheetPanel").visible);
+        }
+        function test_reentrantConfirmation() {
+            const state = create(standard).sheetState;
+            state.confirmValueChange = value => {
+                if (value === partial) state.expand();
+                return true;
+            };
+            state.show();
+            settled(state, expanded);
+            state.confirmValueChange = value => {
+                state.enabledValues = [hidden, expanded];
+                return true;
+            };
+            state.partialExpand();
+            settled(state, expanded);
+            verify(!state.hasPartiallyExpandedState);
+        }
         function test_modal() {
             opener.forceActiveFocus(Qt.TabFocusReason);
             const sheet = create(modal), state = sheet.sheetState, overlay = scene.Overlay.overlay;

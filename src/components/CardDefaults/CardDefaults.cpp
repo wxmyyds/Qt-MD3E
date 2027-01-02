@@ -11,15 +11,7 @@ CardColors * CardDefaults::cardColors(const QVariantMap &overrides) const
 
 CardElevation * CardDefaults::cardElevation(const QVariantMap &overrides) const
 {
-    auto *value = new CardElevation;
-    value->setDefaultElevation(0);
-    value->setPressedElevation(0);
-    value->setFocusedElevation(0);
-    value->setHoveredElevation(1);
-    value->setDraggedElevation(6);
-    value->setDisabledElevation(0);
-    style::apply(value, overrides);
-    return value;
+    return style::make<CardElevation>(overrides);
 }
 
 CardColors * CardDefaults::elevatedCardColors(const QVariantMap &overrides) const

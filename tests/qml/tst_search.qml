@@ -16,6 +16,8 @@ Rectangle {
     M.SearchBarState { id: stateObject }
     QtObject { id: query; property string text: "" }
     QtObject { id: interactions; property bool hovered; property bool focused; property bool pressed }
+    Component { id: stateFactory; M.SearchBarState {} }
+    Component { id: entryFactory; M.SearchBar { inputField: Item {} } }
     Component {
         id: field
         M.SearchBarInputField {
@@ -91,6 +93,35 @@ Rectangle {
             stateObject.animateToCollapsed(); finish(M.SearchBarState.Collapsed);
             verify(findChild(bar, "editor").visible);
         }
+        function test_parentlessState() {
+            const entry = createTemporaryObject(entryFactory, scene, {state: null});
+            function replace() { entry.state = stateFactory.createObject(null); }
+            replace();
+            gc(); wait(0);
+            verify(!!entry.state);
+            compare(entry.state._bar, entry);
+        }
+        function test_snapDuringTargetChange() {
+            const cancel = () => {
+                if (stateObject.targetValue === M.SearchBarState.Expanded)
+                    stateObject.snapTo(0);
+            };
+            stateObject.targetValueChanged.connect(cancel);
+            stateObject.animateToExpanded();
+            stateObject.targetValueChanged.disconnect(cancel);
+            verify(!stateObject.isAnimating);
+            compare(stateObject.progress, 0);
+            compare(stateObject.targetValue, M.SearchBarState.Collapsed);
+            verify(findChild(bar, "editor").visible);
+        }
+        function test_resultFocusDuringOpen() {
+            stateObject.snapTo(1);
+            const result = get("first");
+            result.forceActiveFocus(Qt.TabFocusReason);
+            verify(result.activeFocus);
+            wait(10);
+            verify(result.activeFocus);
+        }
         function test_docked() {
             compare(bar.height, 56); compare(bar.shape, 28);
             const editor = findChild(bar, "editor");
@@ -131,6 +162,17 @@ Rectangle {
             compare(editor.text, "ab");
             keyClick(Qt.Key_Return); finish(M.SearchBarState.Expanded);
             keyClick(Qt.Key_Down); tryVerify(() => get("first").activeFocus);
+        }
+        function test_hiddenEntryReleasesFocus() {
+            const input = findChild(bar, "editor");
+            input.forceActiveFocus();
+            verify(input.activeFocus);
+            bar.visible = false;
+            keyClick(Qt.Key_A);
+            bar.visible = true;
+            compare(query.text, "");
+            verify(!input.activeFocus);
+            compare(stateObject.targetValue, M.SearchBarState.Collapsed);
         }
         function test_adaptive() {
             bar.width = 242; scene.rtl = true;

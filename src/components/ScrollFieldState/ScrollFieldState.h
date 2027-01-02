@@ -19,9 +19,7 @@ class ScrollFieldState : public QObject, public QQmlParserStatus {
     Q_PROPERTY(int targetOption READ targetOption NOTIFY targetOptionChanged FINAL)
     Q_PROPERTY(bool isScrollInProgress READ isScrollInProgress NOTIFY isScrollInProgressChanged FINAL)
 
-    // These names are intentionally kept as implementation properties.  TimeScroll
-    // uses the same state object as the QML implementation did, while applications
-    // only need the public properties above.
+    // QPropertyAnimation writes the unwrapped page position.
     Q_PROPERTY(qreal _position READ position WRITE setPosition NOTIFY positionChanged FINAL)
     Q_PROPERTY(bool _dragging READ dragging WRITE setDragging NOTIFY draggingChanged FINAL)
 
@@ -70,6 +68,8 @@ class ScrollFieldState : public QObject, public QQmlParserStatus {
     void setSnapRunning(bool running);
     friend class ScrollField;
     void stopSnap();
+    int wrappedPage(qint64 page) const;
+    void settle(qint64 page);
 
     int m_itemCount = 0;
     int m_index = 0;
@@ -77,9 +77,8 @@ class ScrollFieldState : public QObject, public QQmlParserStatus {
     qreal m_position = 0;
     bool m_dragging = false;
     bool m_ready = true;
-    bool m_updating = false;
     bool m_snapRunning = false;
-    int m_snapTo = 0;
+    qint64 m_snapTo = 0;
     QPropertyAnimation *m_snap = nullptr;
 };
 

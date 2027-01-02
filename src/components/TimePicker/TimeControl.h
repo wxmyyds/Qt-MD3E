@@ -38,6 +38,7 @@ class TimeControl : public QQuickItem {
     void classBegin() override;
     void componentComplete() override;
     void geometryChange(const QRectF &now, const QRectF &old) override;
+    void updatePolish() override { refresh(); }
     bool event(QEvent *event) override;
     virtual void arrange() = 0;
     bool is12h() const { return !state() || !state()->is24hour(); }

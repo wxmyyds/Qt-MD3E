@@ -36,7 +36,7 @@ Gallery 窗口使用 `surfaceContainer` 作为底色，左侧导航和中间页�
 ### 使用预览包
 
 1. 从 GitHub Actions 的 **Gallery Preview** 成功运行中下载 `Qt-MD3E-Gallery-linux-x86_64`。预览包中的原生插件与类型信息须与工作区的组件声明匹配。
-2. 解开下载的 ZIP，将其中的 `Qt-MD3E-Gallery-linux-x86_64.tar.gz` 解压到当前仓库的空目录 `gallery-preview/`。检查该目录直接包含 `bin/`、`lib/`、`modules/` 和 `licenses/`，不要多套一层目录。
+2. 解开下载的 ZIP，将其中的 `Qt-MD3E-Gallery-linux-x86_64.tar.gz` 解压到当前仓库的空目录 `gallery-preview/`。检查该目录直接包含 `bin/`、`lib/`、`modules/`、`modules.list` 和 `licenses/`，不要多套一层目录。
 3. 运行 `./tools/run-gallery-preview.sh`。该目录已被 Git 忽略。运行库和 QML 导入路径只对本次启动生效，不用安装到系统或用户目录。
 
 ### 从源码构建一次
@@ -75,7 +75,7 @@ cmake --build build-gallery --target Qt-MD3E-Gallery
 
 - **类型不可用**：检查终端中最早的 QML 报错、路径、文件名大小写和导入。删除后仍有引用会明确报错，不会加载旧包中的同名实现。
 - **组件没有显示在侧栏**：类型注册不等于页面注册，检查导航和示例是否已接入。
-- **缺少原生模块**：检查 `modules/MD3E/` 下的 `Color`、`Theme`、`Icons`、`Components` 和预览包的 `lib/`，确认解压完整、组件导出与源码一致且 Qt 版本匹配。
+- **缺少原生模块**：检查 `modules.list`、`modules/MD3E/` 下的 `Color`、`Theme`、`Icons`、`Components` 和预览包的 `lib/`，确认解压完整、组件导出与源码一致且 Qt 版本匹配。
 - **离屏输入隔离**：仅设 `QT_QPA_PLATFORM=offscreen` 仍可能连接桌面输入法，导致其他应用丢失输入焦点。CTest 的 QML 测试和预览同步脚本会为测试进程指定 Qt 本地 Compose 插件。Linux 下手动运行 `qmltestrunner` 时请使用下面的独立 D-Bus 会话（从仓库根目录运行，替换最后的路径可测单个文件）。不要把这些变量写入桌面或 Shell 的全局配置，正常交互预览沿用系统输入法。
 
   ```bash

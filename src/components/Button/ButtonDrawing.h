@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Style/StateMotion.h"
 #include <QPainterPath>
 #include <QVariantAnimation>
 
@@ -39,14 +40,7 @@ inline QPainterPath outline(const QRectF &rect, Corners radii, qreal adjustment 
 inline void animate(QVariantAnimation &animation, QObject *motion, const QVariant &from, const QVariant &to)
 {
     const auto type = QEasingCurve::Type(motion->property("type").toInt());
-    QEasingCurve easing(type);
-    if (type == QEasingCurve::BezierSpline) {
-        const auto curve = motion->property("bezierCurve").toList();
-        for (qsizetype i = 0; i + 5 < curve.size(); i += 6)
-            easing.addCubicBezierSegment({curve[i].toReal(), curve[i + 1].toReal()},
-                                          {curve[i + 2].toReal(), curve[i + 3].toReal()},
-                                          {curve[i + 4].toReal(), curve[i + 5].toReal()});
-    }
+    const auto easing = detail::stateMotionCurve(type, motion->property("bezierCurve"));
     // Setting endpoints on a stopped animation can itself emit valueChanged.
     {
         QSignalBlocker blocker(&animation);

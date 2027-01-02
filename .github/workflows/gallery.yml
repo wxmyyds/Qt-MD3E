@@ -55,10 +55,11 @@ jobs:
           cmake --install build --prefix "$stage"
           mkdir -p "$bundle"/{bin,lib,modules}
           cp build/libexec/Qt-MD3E-Gallery "$bundle/bin/"
+          cp build/gallery-preview/modules.list "$bundle/"
           cp -a "$stage"/lib/libmd3e_*.so* "$bundle/lib/"
           (cd "$stage/modules" && cp --parents MD3E/*/qmldir MD3E/*/*.qmltypes MD3E/*/*.so "$bundle/modules/")
           cp -a "$stage/share/licenses/Qt-MD3E" "$bundle/licenses"
-          tar -C "$bundle" -czf Qt-MD3E-Gallery-linux-x86_64.tar.gz bin lib modules licenses
+          tar -C "$bundle" -czf Qt-MD3E-Gallery-linux-x86_64.tar.gz bin lib modules modules.list licenses
           mv build "$RUNNER_TEMP/original-build"
 
       - name: Verify archived licenses and launch the extracted preview

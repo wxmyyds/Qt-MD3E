@@ -28,6 +28,14 @@ ButtonToggle::ButtonToggle(const QString &inputName, QQuickItem *parent) : QQuic
     m_input->setEnabled(isVisible());
 }
 
+ButtonToggle::~ButtonToggle()
+{
+    // Detaching the focus scope sends focusOut to the still-live input.
+    // Do not forward that event into an already destructed toggle variant.
+    disconnect(m_input, nullptr, this, nullptr);
+    disconnect(this, nullptr, this, nullptr);
+}
+
 void ButtonToggle::classBegin()
 {
     QQuickItem::classBegin();

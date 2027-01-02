@@ -67,14 +67,11 @@ class DropdownMenu : public MenuPopupBase {
         refresh();
         emit shadowElevationChanged();
     }
-    QVariant border() const { return m_border; }
+    QVariant border() const { return m_border.get(); }
     void setBorder(const QVariant &value)
     {
-        if (m_border == value)
-            return;
-        m_border = value;
-        refresh();
-        emit borderChanged();
+        if (m_border.assign(this, value, &DropdownMenu::borderChanged))
+            emit borderChanged();
     }
   signals:
     void offsetChanged();
@@ -95,6 +92,6 @@ class DropdownMenu : public MenuPopupBase {
     bool m_tonalElevationSet = false;
     qreal m_shadowElevation = 0;
     bool m_shadowElevationSet = false;
-    QVariant m_border;
+    button::SpecValue m_border;
 };
 } // namespace md3e

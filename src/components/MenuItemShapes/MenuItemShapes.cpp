@@ -8,14 +8,14 @@ MenuItemShapes::MenuItemShapes(QObject *parent) : QObject(parent)
 
 void MenuItemShapes::setShape(QVariant value)
 {
-    if (!m_shape.assign(value))
+    if (!m_shape.assign(this, value, &MenuItemShapes::shapeChanged))
         return;
     emit shapeChanged();
 }
 
 void MenuItemShapes::setSelectedShape(QVariant value)
 {
-    if (!m_selectedShape.assign(value))
+    if (!m_selectedShape.assign(this, value, &MenuItemShapes::selectedShapeChanged))
         return;
     emit selectedShapeChanged();
 }

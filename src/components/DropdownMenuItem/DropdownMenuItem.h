@@ -25,14 +25,11 @@ class DropdownMenuItem : public MenuItemBase {
         refresh();
         emit onClickChanged();
     }
-    QVariant shape() const { return m_shape; }
+    QVariant shape() const { return m_shape.get(); }
     void setShape(const QVariant &value)
     {
-        if (m_shape == value)
-            return;
-        m_shape = value;
-        refresh();
-        emit shapeChanged();
+        if (m_shape.assign(this, value, &DropdownMenuItem::shapeChanged))
+            emit shapeChanged();
     }
     QQmlComponent *trailingIcon() const { return m_trailingIcon; }
     void setTrailingIcon(QQmlComponent* value)
@@ -54,7 +51,7 @@ class DropdownMenuItem : public MenuItemBase {
     void arrange() override;
     void activate() override;
     QJSValue m_onClick;
-    QVariant m_shape;
+    button::SpecValue m_shape;
     QPointer<QQmlComponent> m_trailingIcon;
     button::Reference<MenuItemColors> m_colors;
 };

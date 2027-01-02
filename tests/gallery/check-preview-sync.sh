@@ -6,7 +6,7 @@ trap 'rm -rf -- "$work"' EXIT
 cd "$work"
 cp -a "$root/src" "$root/tools" .
 mkdir gallery-preview
-cp -a "$root/gallery-preview/"{bin,lib,modules} gallery-preview/
+cp -a "$root/gallery-preview/"{bin,lib,modules,modules.list} gallery-preview/
 export LD_LIBRARY_PATH="$work/gallery-preview/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1
 export QT_IM_MODULE=compose QT_IM_MODULES=compose
@@ -25,7 +25,7 @@ expect_error() {
 }
 
 runtime_files() {
-    find gallery-preview/{bin,lib,modules} -type f -print0 | sort -z | xargs -0 sha256sum
+    find gallery-preview/{bin,lib,modules,modules.list} -type f -print0 | sort -z | xargs -0 sha256sum
 }
 
 # Exercise the real executable. Type registration alone doesn't prove the
@@ -135,6 +135,18 @@ cmp before after
 cmp original "$components/qmldir"
 [[ -z $(find "$qml/MD3E" -name '*.qml' -print -quit) ]]
 
+mv gallery-preview/modules.list modules.saved
+expect_error "missing $work/gallery-preview/modules.list" "$sync"
+printf 'MD3E/Components\ninvalid\n' > gallery-preview/modules.list
+expect_error 'invalid module in' "$sync"
+for required in MD3E/Components MD3E/Color MD3E/Theme MD3E/Icons; do
+    grep -Fxv "$required" modules.saved > gallery-preview/modules.list
+    expect_error "missing $required in" "$sync"
+    cmp original "$components/qmldir"
+done
+mv modules.saved gallery-preview/modules.list
+cmp original "$components/qmldir"
+
 mv src/components src/hidden
 expect_error 'missing directory:' timeout 5 tools/run-gallery-preview.sh
 mv src/hidden src/components
@@ -144,6 +156,11 @@ mv tools/gallery/Main.hidden tools/gallery/Main.qml
 mv gallery-preview/modules/MD3E/Components gallery-preview/modules/MD3E/hidden
 expect_error 'modules/MD3E/Components/qmldir' "$sync"
 mv gallery-preview/modules/MD3E/hidden gallery-preview/modules/MD3E/Components
+theme_info=gallery-preview/modules/MD3E/Theme/md3e_theme.qmltypes
+mv "$theme_info" Theme.hidden
+expect_error 'missing typeinfo in' "$sync"
+mv Theme.hidden "$theme_info"
+cmp original "$components/qmldir"
 mv gallery-preview/modules/MD3E/Theme gallery-preview/modules/MD3E/hidden
 expect_error 'modules/MD3E/Theme/qmldir' "$sync"
 cmp original "$components/qmldir"

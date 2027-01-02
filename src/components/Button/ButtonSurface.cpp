@@ -195,9 +195,13 @@ QVariantMap ButtonSurface::border() const
 
 void ButtonSurface::setBorderSpec(const QVariant &value, bool animate)
 {
+    if (m_borderSpec.get() == value && m_animateBorder == animate)
+        return;
     button::observe(m_borderSpec.object(), value.value<QObject *>(), {"width", "color"},
                     this, SLOT(resolveBorder()));
     m_borderSpec.set(m_control, value);
+    if (auto *object = m_borderSpec.object())
+        connect(object, SIGNAL(destroyed(QObject*)), this, SLOT(resolveBorder()));
     m_animateBorder = animate;
     resolveBorder();
 }
@@ -317,6 +321,7 @@ void ButtonSurface::setTargetShape(const QVariant &spec)
         disconnect(m_shape.object(), nullptr, this, SLOT(resolveCorners()));
     m_shape.set(m_control, value);
     if (auto *object = m_shape.object()) {
+        connect(object, SIGNAL(destroyed(QObject*)), this, SLOT(resolveCorners()));
         for (const auto *key : {"radius", "topStart", "topEnd", "bottomStart", "bottomEnd",
                                 "topLeft", "topRight", "bottomLeft", "bottomRight"})
             QQmlProperty(object, QString::fromLatin1(key)).connectNotifySignal(this, SLOT(resolveCorners()));

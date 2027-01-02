@@ -41,7 +41,7 @@ class SearchHost : public QQuickItem {
 
   protected:
     explicit SearchHost(bool contained, QQuickItem *parent);
-    QPointer<SearchBarState> m_state;
+    button::Reference<SearchBarState> m_state;
     QPointer<QQmlComponent> m_input;
     button::Reference<SearchBarColors> m_colors;
     qreal m_tone = 0, m_shadow = 0;

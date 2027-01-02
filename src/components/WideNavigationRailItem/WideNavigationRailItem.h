@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../ShortNavigationBarItem/ShortNavigationBarItem.h"
+#include "../WideNavigationRail/WideNavigationRail.h"
 #include <QtQml/qqmlregistration.h>
 
 namespace md3e {
@@ -22,15 +23,11 @@ class WideNavigationRailItem : public NavigationItemBase {
         refresh();
         emit railExpandedChanged();
     }
-    QVariant indicatorPadding() const { return m_indicatorPadding; }
+    QVariant indicatorPadding() const { return m_indicatorPadding.get(); }
     void setIndicatorPadding(const QVariant &value)
     {
-        m_indicatorPaddingSet = true;
-        if (m_indicatorPadding == value)
-            return;
-        m_indicatorPadding = value;
-        refresh();
-        emit indicatorPaddingChanged();
+        if (m_indicatorPadding.set(this, value, &WideNavigationRailItem::indicatorPaddingChanged))
+            emit indicatorPaddingChanged();
     }
   signals:
     void railExpandedChanged();
@@ -38,7 +35,6 @@ class WideNavigationRailItem : public NavigationItemBase {
   private:
     void arrange() override;
     bool m_railExpanded = false;
-    QVariant m_indicatorPadding;
-    bool m_indicatorPaddingSet = false;
+    RailSpec m_indicatorPadding;
 };
 } // namespace md3e

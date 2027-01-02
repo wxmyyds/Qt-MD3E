@@ -42,6 +42,7 @@ FloatingToolbarLayout::FloatingToolbarLayout(bool vertical, QQuickItem *parent)
     m_shadow->setObjectName(QStringLiteral("toolbarShadow"));
     m_viewport->setObjectName(QStringLiteral("toolbarViewport"));
     m_fab->setObjectName(QStringLiteral("toolbarFab"));
+    connect(this, &FloatingToolbarLayout::contentPaddingChanged, this, &FloatingToolbarLayout::relayout);
     connect(this, &QQuickItem::parentChanged, this, &FloatingToolbarLayout::watchParent);
     connect(this, &QQuickItem::xChanged, this, &FloatingToolbarLayout::relayout);
     connect(this, &QQuickItem::yChanged, this, &FloatingToolbarLayout::relayout);
@@ -175,10 +176,8 @@ void FloatingToolbarLayout::setColors(FloatingToolbarColors *colors)
 
 void FloatingToolbarLayout::setContentPadding(const QVariant &value)
 {
-    if (!m_padding.assign(button::value(value)))
-        return;
-    relayout();
-    emit contentPaddingChanged();
+    if (m_padding.assign(this, button::value(value), &FloatingToolbarLayout::contentPaddingChanged))
+        emit contentPaddingChanged();
 }
 
 void FloatingToolbarLayout::setScrollBehavior(FloatingToolbarScrollBehavior *value)

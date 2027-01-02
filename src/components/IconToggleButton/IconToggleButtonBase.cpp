@@ -23,6 +23,15 @@ IconToggleButtonBase::IconToggleButtonBase(Variant variant, QQuickItem *parent)
     m_content->initialize();
 }
 
+IconToggleButtonBase::~IconToggleButtonBase()
+{
+    // A held Space key is canceled on focus loss. The content must not
+    // resolve the released shape against a partially destroyed owner.
+    disconnect(input(), nullptr, m_content, nullptr);
+    disconnect(this, nullptr, m_content, nullptr);
+    disconnect(m_content, nullptr, this, nullptr);
+}
+
 void IconToggleButtonBase::classBegin()
 {
     ButtonToggle::classBegin();

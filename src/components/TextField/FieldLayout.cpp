@@ -12,7 +12,7 @@ namespace md3e {
 
 void FieldControl::layoutItems()
 {
-    const auto inset = button::padding(m_padding);
+    const auto inset = button::padding(contentPadding());
     const auto x = [this](qreal start, qreal size) { return m_rtl ? width() - start - size : start; };
     const auto positive = [](qreal n) { return qMax<qreal>(0, n); };
     auto *caption = m_slots[Label];
@@ -46,7 +46,7 @@ void FieldControl::layoutItems()
     const qreal w = positive(available - before - after);
     m_editor->setWidth(w);
     const int count = m_editor->lineCount();
-    const auto limits = m_limits.toMap();
+    const auto limits = lineLimits().toMap();
     const int minLines = limits.value(QStringLiteral("minHeightInLines"), 1).toInt();
     const int maxLines = limits.value(QStringLiteral("maxHeightInLines"), std::numeric_limits<int>::max()).toInt();
     const int lines = single() ? 1 : qMax(minLines, qMin(maxLines, count));
@@ -54,9 +54,8 @@ void FieldControl::layoutItems()
     const qreal viewportHeight = lines * spacing;
     const qreal extra = positive(line - spacing);
     m_viewport->setPosition({x(m_start + before, w), top + extra / 2});
-    m_viewport->setSize({w, viewportHeight});
     m_viewport->setOpacity(m_rowOpacity);
-    m_viewport->resizeEditor(single());
+    m_viewport->resizeEditor({w, viewportHeight}, single());
     hint->applyStyle(m_font);
     hint->setPosition({m_viewport->x(), top});
     hint->fit({w, line});
@@ -91,7 +90,7 @@ void FieldControl::layoutItems()
         const qreal start = above() ? padding : border ? inset.left() : m_start;
         const qreal space = above() ? positive(width() - 2 * padding)
             : border ? positive(width() - inset.left() - inset.right()) : available;
-        const int align = button::field(m_position, minimized ? "minimizedAlignment" : "expandedAlignment").toInt();
+        const int align = button::field(labelPosition(), minimized ? "minimizedAlignment" : "expandedAlignment").toInt();
         return start + (space - labelWidth) * (align == Qt::AlignRight ? 1 : align == Qt::AlignHCenter ? 0.5 : 0);
     };
     const qreal minimizedY = above() ? -boxY : cutout() ? -caption->height() * scale / 2 : inset.top();
@@ -99,10 +98,11 @@ void FieldControl::layoutItems()
                           mix((h - caption->height() * scale) / 2, minimizedY)});
 
     const qreal limit = positive(qMin(width(), h) / 2);
+    const auto radii = shape();
     const auto corner = [&](const char *key, const char *physical) {
-        auto radius = button::field(m_shape, key);
-        if (!radius.isValid()) radius = button::field(m_shape, physical);
-        return qBound<qreal>(0, radius.isValid() ? radius.toReal() : m_shape.toReal(), limit);
+        auto radius = button::field(radii, key);
+        if (!radius.isValid()) radius = button::field(radii, physical);
+        return qBound<qreal>(0, radius.isValid() ? radius.toReal() : radii.toReal(), limit);
     };
     const button::Corners corners{
         corner(m_rtl ? "topEnd" : "topStart", "topLeft"), corner(m_rtl ? "topStart" : "topEnd", "topRight"),

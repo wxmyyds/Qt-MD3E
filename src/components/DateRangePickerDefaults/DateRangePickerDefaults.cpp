@@ -27,7 +27,7 @@ DateRangePickerHeadline::DateRangePickerHeadline(QQuickItem *parent)
 
 void DateRangePickerHeadline::setSelectedStartDateMillis(const QVariant &value)
 {
-    if (m_start == value) return;
+    if (value.value<QObject *>() || m_start == value) return;
     m_start = value;
     refreshText();
     emit selectedStartDateMillisChanged();
@@ -35,7 +35,7 @@ void DateRangePickerHeadline::setSelectedStartDateMillis(const QVariant &value)
 
 void DateRangePickerHeadline::setSelectedEndDateMillis(const QVariant &value)
 {
-    if (m_end == value) return;
+    if (value.value<QObject *>() || m_end == value) return;
     m_end = value;
     refreshText();
     emit selectedEndDateMillisChanged();

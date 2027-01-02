@@ -32,9 +32,18 @@ DialogOverlay::DialogOverlay(bool alert, QQuickItem *parent, Transition transiti
     connect(m_popup, &Popup::outsidePress, this, [this] { dismiss("dismissOnClickOutside"); });
     connect(m_popup, &Popup::backPress, this, [this] { dismiss("dismissOnBackPress"); });
     connect(m_popup, &QQuickItem::visibleChanged, this, &DialogOverlay::visibleInOverlayChanged);
+    connect(m_popup, &Popup::openedChanged, this, &DialogOverlay::openedChanged);
     connect(this, &QQuickItem::windowChanged, this, &DialogOverlay::transition);
+    connect(this, &QQuickItem::visibleChanged, this, &DialogOverlay::transition);
     connect(m_direction, &Direction::changed, this, &DialogOverlay::refresh);
     connect(Appearance::instance(), &Appearance::tokensChanged, this, &DialogOverlay::refresh);
+}
+
+DialogOverlay::~DialogOverlay()
+{
+    disconnect(this, nullptr, this, nullptr);
+    disconnect(m_popup, nullptr, this, nullptr);
+    disconnect(m_direction, nullptr, this, nullptr);
 }
 
 void DialogOverlay::componentComplete()
@@ -67,9 +76,18 @@ void DialogOverlay::dismiss(const char *policy)
 
 void DialogOverlay::transition()
 {
-    if (!isComponentComplete() || !window() || (!m_requested && !visibleInOverlay()))
+    if (!isComponentComplete())
         return;
     m_transition.stop();
+    if (!window() || !isVisible()) {
+        if (m_requested)
+            m_popup->hide();
+        else
+            finished(); // Complete a pending user dismissal even if the host detaches mid-exit.
+        return;
+    }
+    if (!m_requested && !visibleInOverlay())
+        return;
     if (m_requested && !visibleInOverlay()) {
         if (m_fade) {
             m_popup->setOpacity(0);
@@ -77,11 +95,8 @@ void DialogOverlay::transition()
         }
         m_popup->show(true, true);
     }
-    if (m_opened) {
-        m_popup->setOpened(false);
-        m_opened = false;
-        emit openedChanged();
-    }
+    m_popup->contentItem()->setEnabled(m_requested);
+    m_popup->setOpened(false);
     if (!m_fade) {
         finished();
         return;
@@ -97,8 +112,6 @@ void DialogOverlay::finished()
 {
     if (m_requested) {
         m_popup->setOpened(true);
-        m_opened = true;
-        emit openedChanged();
     } else {
         m_popup->hide();
         if (std::exchange(m_pendingDismiss, false) && m_onDismissRequest.isCallable())

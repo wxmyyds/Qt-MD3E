@@ -18,6 +18,17 @@ ComponentSlot::~ComponentSlot()
         disconnect(m_source, nullptr, this, nullptr);
 }
 
+void ComponentSlot::clearItem()
+{
+    if (auto *old = m_item.data()) {
+        // The deferred destruction of this item must not clear a replacement.
+        disconnect(old, nullptr, this, nullptr);
+        m_item.clear();
+        old->setParentItem(nullptr);
+        old->deleteLater();
+    }
+}
+
 void ComponentSlot::setSource(QQmlComponent *component)
 {
     if (m_source == component)
@@ -25,21 +36,18 @@ void ComponentSlot::setSource(QQmlComponent *component)
     if (m_source)
         disconnect(m_source, nullptr, this, nullptr);
     m_source = component;
-    if (auto *old = m_item.data()) {
-        disconnect(old, nullptr, this, nullptr);
-        m_item.clear();
-        old->setParentItem(nullptr);
-        old->deleteLater();
-    }
+    clearItem();
+    if (m_source != component)
+        return;
     if (component) {
         connect(component, &QObject::destroyed, this, [this] {
-            if (m_item) {
-                m_item->setParentItem(nullptr);
-                m_item->deleteLater();
-                m_item.clear();
-                measure();
-                emit itemChanged();
-            }
+            // QPointer clears before destroyed(). An earlier observer may have
+            // already installed a replacement through the host's change signal.
+            if (m_source)
+                return;
+            clearItem();
+            measure();
+            emit itemChanged();
         });
         if (component->isLoading())
             connect(component, &QQmlComponent::statusChanged, this, &ComponentSlot::load);
@@ -74,7 +82,8 @@ void ComponentSlot::load()
                 connect(visual, &QQuickItem::implicitWidthChanged, this, &ComponentSlot::measure);
                 connect(visual, &QQuickItem::implicitHeightChanged, this, &ComponentSlot::measure);
                 connect(visual, &QObject::destroyed, this, [this] {
-                    m_item.clear();
+                    if (m_item)
+                        return;
                     measure();
                     emit itemChanged();
                 });

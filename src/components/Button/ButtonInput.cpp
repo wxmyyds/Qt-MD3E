@@ -48,7 +48,14 @@ ButtonInput::ButtonInput(QQuickItem *parent) : QQuickItem(parent), m_background(
     });
 }
 
-ButtonInput::~ButtonInput() { releaseSource(); }
+ButtonInput::~ButtonInput()
+{
+    // QQuickItem clears focus while detaching, after ButtonInput's members
+    // are gone. Neither the input nor its surface may read that state then.
+    disconnect(this, nullptr, this, nullptr);
+    disconnect(this, nullptr, m_background, nullptr);
+    releaseSource();
+}
 
 QQuickItem *ButtonInput::backgroundItem() const { return m_background; }
 
@@ -216,8 +223,13 @@ void ButtonInput::setPressed(bool value)
     if (m_pressed == value)
         return;
     m_pressed = value;
-    if (!m_explicitDown)
+    if (!m_explicitDown) {
+        const QPointer<ButtonInput> guard(this);
+        const auto id = m_pressId;
         updateDown(value);
+        if (!guard || m_pressId != id || m_pressed != value)
+            return;
+    }
     emit pressedChanged();
 }
 
@@ -297,24 +309,39 @@ bool ButtonInput::begin(Device device, const QPointF &position)
 {
     if (m_device != Device::None || !isEnabled() || !isVisible() || !m_background->valid())
         return false;
+    // Notifications during begin() can cancel this press and even start
+    // another one on the same device (e.g. animateClick in onCanceled).
+    const auto id = ++m_pressId;
+    const QPointer<ButtonInput> guard(this);
+    const auto current = [&] { return guard && m_pressId == id && m_device == device; };
     m_device = device;
     m_held = false;
     const QPointF previous = m_press;
     m_press = position;
     if (previous.x() != position.x())
         emit pressXChanged();
+    if (!current())
+        return false;
     if (previous.y() != position.y())
         emit pressYChanged();
+    if (!current())
+        return false;
     if (device == Device::Mouse || device == Device::Touch) {
         setFocusReason(Qt::MouseFocusReason);
+        if (!current())
+            return false;
         if (focusPolicy() & Qt::ClickFocus)
             forceActiveFocus(Qt::MouseFocusReason);
+        if (!current())
+            return false;
         if (isSignalConnected(QMetaMethod::fromSignal(&ButtonInput::pressAndHold)))
             m_holdTimer.start(QGuiApplication::styleHints()->mousePressAndHoldInterval());
     }
     setPressed(true);
+    if (!current())
+        return false;
     emit pressed();
-    return true;
+    return current();
 }
 
 void ButtonInput::move(const QPointF &position)
@@ -332,13 +359,16 @@ void ButtonInput::end(bool inside)
     m_animateTimer.stop();
     m_device = Device::None;
     m_touchId = -1;
+    const QPointer<ButtonInput> guard(this);
     setPressed(false);
+    if (!guard)
+        return;
     if (!activate) {
         emit canceled();
         return;
     }
     emit released();
-    if (!held)
+    if (guard && !held)
         emit clicked();
 }
 

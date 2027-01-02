@@ -55,7 +55,7 @@ class FieldControl : public QQuickItem {
     void setReadOnly(bool value);
     QFont textStyle() const { return m_font; }
     void setTextStyle(const QFont &font);
-    QVariant labelPosition() const { return m_position; }
+    QVariant labelPosition() const { return m_position.get(); }
     void setLabelPosition(const QVariant &value);
     QQmlComponent *label() const { return m_sources[Label]; }
     void setLabel(QQmlComponent *source) { setSlot(Label, source); }
@@ -75,13 +75,13 @@ class FieldControl : public QQuickItem {
     void setIsError(bool value);
     int keyboardOptions() const { return m_hints; }
     void setKeyboardOptions(int value);
-    QVariant lineLimits() const { return m_limits; }
+    QVariant lineLimits() const { return m_limits.get(); }
     void setLineLimits(const QVariant &limits);
-    QVariant shape() const { return m_shape; }
+    QVariant shape() const { return m_shape.get(); }
     void setShape(const QVariant &value);
     TextFieldColors *colors() const { return m_colors; }
     void setColors(TextFieldColors *value);
-    QVariant contentPadding() const { return m_padding; }
+    QVariant contentPadding() const { return m_padding.get(); }
     void setContentPadding(const QVariant &value);
     QObject *interactionSource() const { return m_interaction; }
     void setInteractionSource(QObject *value);
@@ -172,15 +172,16 @@ class FieldControl : public QQuickItem {
     FieldEditor *m_editor = nullptr;
     std::array<QPointer<QQmlComponent>, SlotCount> m_sources;
     std::array<FieldSlot *, SlotCount> m_slots{};
-    QPointer<QObject> m_state, m_interaction;
+    button::Reference<QObject> m_state, m_interaction;
+    QMetaObject::Connection m_stateDestroyed, m_interactionDestroyed;
     button::Reference<TextFieldColors> m_colors;
     std::array<QVariant, 3> m_oldSource;
-    QVariant m_limits, m_position, m_shape, m_padding;
+    button::SpecValue m_limits, m_position, m_shape, m_padding;
     QFont m_font, m_small;
     QString m_description;
     bool m_ready = false, m_complete = true, m_inLayout = false, m_pendingLayout = false;
     bool m_readOnly = false, m_error = false, m_rtl = false, m_empty = true, m_focused = false;
-    bool m_hovered = false, m_pressed = false, m_customShape = false, m_customPadding = false, m_customFont = false;
+    bool m_hovered = false, m_pressed = false, m_customFont = false;
     int m_hints = 0;
     std::array<QVariantAnimation, MotionCount> m_animations;
     std::array<qreal, MotionCount> m_values{};

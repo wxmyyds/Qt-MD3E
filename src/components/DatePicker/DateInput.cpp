@@ -153,14 +153,21 @@ void DateInput::restore()
 {
     if (m_syncing || !m_calendar->input) return;
     QScopedValueRollback guard(m_syncing, true);
+    m_edited = -1;
     m_fields[0]->restore(m_calendar->start);
     if (m_fields[1]) m_fields[1]->restore(m_calendar->end);
+}
+
+void DateInput::revalidate()
+{
+    if (m_edited >= 0) edit(m_edited);
 }
 
 void DateInput::edit(int changed)
 {
     DateStateBase *state = m_calendar->state;
     if (m_syncing || !m_calendar->input || !state) return;
+    m_edited = changed;
     QScopedValueRollback guard(m_syncing, true);
     static const QRegularExpression pattern(QStringLiteral(R"(^([0-9]{4})[-/.]([0-9]{1,2})[-/.]([0-9]{1,2})$)"));
     std::array<QDate, 2> dates;

@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.21)
 project(MD3EConsumer LANGUAGES CXX)
 
 enable_testing()
+if(NOT "Icons" IN_LIST EXPECTED_MODULES)
+    # A non-visual installation must not require the Qt Quick development package.
+    set(CMAKE_DISABLE_FIND_PACKAGE_Qt6Quick TRUE)
+endif()
 find_package(Qt-MD3E CONFIG REQUIRED)
 
 set(modules Color Theme Animation Icons Components MCU)
@@ -61,6 +65,8 @@ if(NOT "MCU" IN_LIST EXPECTED_MODULES AND TARGET Qt-MD3E::cirrus_mcu)
     message(FATAL_ERROR "Disabled MCU dependency was exported")
 endif()
 add_test(NAME native_consumer COMMAND consumer)
+set_tests_properties(native_consumer PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_IM_MODULE=compose;QT_IM_MODULES=compose")
 
 set(MD3E_TARGET_PREFIX "Qt-MD3E::")
 add_subdirectory(../qml qml)

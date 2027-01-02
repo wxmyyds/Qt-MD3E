@@ -25,8 +25,14 @@ trap 'rm -rf -- "$stage"' EXIT
 
 # Only native registrations belong to the runtime. Never copy a QML entry or
 # resource redirect from the build that produced the executable.
-modules_list=(MD3E/Color MD3E/Theme MD3E/Icons MD3E/Components)
-if [[ -d $modules/MD3E/Animation ]]; then modules_list+=(MD3E/Animation); fi
+[[ -f $bundle/modules.list ]] || fail "missing $bundle/modules.list"
+mapfile -t modules_list < "$bundle/modules.list"
+for module in "${modules_list[@]}"; do
+    [[ $module =~ ^MD3E/[A-Za-z][A-Za-z0-9_]*$ ]] || fail "invalid module in $bundle/modules.list: $module"
+done
+for required in MD3E/Components MD3E/Color MD3E/Theme MD3E/Icons; do
+    grep -Fxq "$required" "$bundle/modules.list" || fail "missing $required in $bundle/modules.list"
+done
 for module in "${modules_list[@]}" QtMD3E/Gallery; do
     dir="$stage/$module"
     mkdir -p "$dir"
@@ -39,7 +45,9 @@ for module in "${modules_list[@]}" QtMD3E/Gallery; do
             sed '/^prefer /d; /\.qml$/d' "$native/qmldir" > "$manifest"
             plugin=$(awk '$1 == "plugin" || ($1 == "optional" && $2 == "plugin") {print $NF}' "$manifest")
             [[ -n $plugin && -f $native/lib$plugin.so ]] || fail "missing plugin in $native"
-            cp "$native/lib$plugin.so" "$native/"*.qmltypes "$dir/"
+            info=$(awk '$1 == "typeinfo" {print $2}' "$manifest")
+            [[ -n $info && -f $native/$info ]] || fail "missing typeinfo in $native"
+            cp "$native/lib$plugin.so" "$native/$info" "$dir/"
             if [[ $module == MD3E/Components ]]; then
                 "$repo/tools/component-qmldir.sh" "$manifest"
             fi

@@ -4,7 +4,7 @@
 
 ![宿主示例：独立胶囊和全屏背景的配色](../screenshots/SearchBar/Contained.png)
 
-[SearchBarDefaults.colors()](SearchBarDefaults.md) 与 `containedColors()` 创建此对象。`copy(overrides = {})` 返回覆盖部分属性的副本。
+[SearchBarDefaults.colors()](SearchBarDefaults.md) 与 `containedColors()` 创建此对象。`copy(overrides = {})` 默认深复制 `inputFieldColors`，修改原调色板不会影响副本。若调用 `copy({ inputFieldColors: custom })`，副本直接引用传入的 `custom` 对象。
 
 | 字段 | 默认值 |
 | --- | --- |

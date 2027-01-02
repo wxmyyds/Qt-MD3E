@@ -29,6 +29,7 @@ class IconToggleButtonBase : public ButtonToggle {
     Q_PROPERTY(QVariantList _styledItems READ styledItems NOTIFY styledItemsChanged FINAL)
 
   public:
+    ~IconToggleButtonBase() override;
     QObject *toolbar() const { return m_content->toolbar(); }
     QVariant shape() const { return m_content->shape(); }
     void setShape(const QVariant &value) { m_content->setShape(value); }

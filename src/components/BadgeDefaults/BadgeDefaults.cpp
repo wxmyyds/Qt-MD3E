@@ -1,7 +1,5 @@
 #include "BadgeDefaults.h"
 
-#include <QJSEngine>
-#include <QQmlEngine>
 #include "Appearance.h"
 
 namespace md3e {

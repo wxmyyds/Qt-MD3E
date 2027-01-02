@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Button/ButtonReference.h"
 #include "../Style/StyleValues.h"
 
 namespace md3e {
@@ -23,8 +24,8 @@ class MenuItemShapes : public QObject {
     void selectedShapeChanged();
 
   private:
-    style::Value<QVariant> m_shape;
-    style::Value<QVariant> m_selectedShape;
+    button::SpecValue m_shape;
+    button::SpecValue m_selectedShape;
 };
 
 } // namespace md3e

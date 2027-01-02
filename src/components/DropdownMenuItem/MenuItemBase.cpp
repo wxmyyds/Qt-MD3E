@@ -9,6 +9,8 @@ MenuItemBase::MenuItemBase(QQuickItem *parent)
       m_leading(new Slot(m_iconBox, QStringLiteral("menuItemLeading"))), m_label(new Slot(this, QStringLiteral("menuItemText"))),
       m_support(new Slot(this, QStringLiteral("menuItemSupporting"))), m_trailing(new Slot(this, QStringLiteral("menuItemTrailing")))
 {
+    connect(this, &MenuItemBase::horizontalArrangementChanged, this, &MenuItemBase::refresh);
+    connect(this, &MenuItemBase::contentPaddingChanged, this, &MenuItemBase::refresh);
     for (auto *slot : {m_leading, m_label, m_support, m_trailing})
         connect(slot, &Slot::measureChanged, this, &MenuItemBase::refresh);
     connect(&m_expand, &QVariantAnimation::valueChanged, this, [this](const QVariant &v) { m_expansion = v.toReal(); refresh(); });
@@ -81,14 +83,10 @@ void MenuItemBase::layout(QAccessible::Role role, bool selected, QObject *colors
     const qreal spacing = metric("menu.spacing");
     const QVariantMap padding{{QStringLiteral("start"), p}, {QStringLiteral("end"), p}, {QStringLiteral("top"), v}, {QStringLiteral("bottom"), v}};
     const QVariantMap arrangement{{QStringLiteral("spacing"), spacing}, {QStringLiteral("leadingSpacing"), spacing}, {QStringLiteral("trailingSpacing"), spacing}};
-    if (!m_horizontalArrangementSet && m_horizontalArrangement != arrangement) {
-        m_horizontalArrangement = arrangement;
+    if (m_horizontalArrangement.followsTheme() && m_horizontalArrangement.update(arrangement))
         emit horizontalArrangementChanged();
-    }
-    if (!m_contentPaddingSet && m_contentPadding != padding) {
-        m_contentPadding = padding;
+    if (m_contentPadding.followsTheme() && m_contentPadding.update(padding))
         emit contentPaddingChanged();
-    }
     if (!colors)
         return;
     const auto resolve = [this, selected, colors](const char *normal, const char *active, const char *disabled) {
@@ -136,18 +134,19 @@ void MenuItemBase::layout(QAccessible::Role role, bool selected, QObject *colors
     styleSlot(m_trailing, trailing, end, "menu.trailing", iconSize);
     if (changed)
         emit appearanceChanged();
-    const auto pads = button::padding(button::value(m_contentPadding));
+    const auto pads = button::padding(button::value(contentPadding()));
     const bool rtl = m_direction->rtl();
     const qreal x = expressive ? metric("menu.padding") : 0;
     const qreal y = supporting ? metric("menu.supportingInset") : 0;
+    const auto horizontal = horizontalArrangement();
     const auto gap = [&](const char *key) {
         if (!expressive)
             return p;
-        auto value = field(m_horizontalArrangement, key);
+        auto value = field(horizontal, key);
         if (!value.isValid())
-            value = field(m_horizontalArrangement, "spacing");
+            value = field(horizontal, "spacing");
         bool numeric = false;
-        const auto number = m_horizontalArrangement.toReal(&numeric);
+        const auto number = horizontal.toReal(&numeric);
         return numeric ? number : value.isValid() ? value.toReal() : spacing;
     };
     const qreal first = hasLeading ? gap("leadingSpacing") : 0, last = trailing ? gap("trailingSpacing") : 0;

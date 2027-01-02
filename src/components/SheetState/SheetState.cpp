@@ -227,11 +227,17 @@ void SheetState::request(int value, bool user, bool spatial)
     if (!m_dragging && m_target == value) return;
     if ((!m_dragging || value != m_origin) && !m_confirm.isUndefined()) {
         const QPointer<SheetState> guard(this);
+        const int previousTarget = m_target;
         const auto result = m_confirm.call({value});
-        if (!guard) return;
+        if (!guard || m_target != previousTarget) return;
         if (result.isError() || !result.toBool()) {
             cancelDrag();
             if (result.isError()) fail(result.toString());
+            return;
+        }
+        // The callback may have changed the allowed anchors synchronously.
+        if (!m_enabled.contains(value) || (value == Value::PartiallyExpanded && !allowsPartial())) {
+            cancelDrag();
             return;
         }
     }
@@ -294,7 +300,7 @@ void SheetState::dragTo(qreal value)
 
 void SheetState::cancelDrag()
 {
-    if (m_dragging) move(m_origin, false, true);
+    if (m_dragging) move(m_enabled.contains(m_origin) ? m_origin : Value::Expanded, false, true);
 }
 
 void SheetState::settle(qreal velocity)

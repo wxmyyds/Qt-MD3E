@@ -119,6 +119,18 @@ void FieldEditor::setText(const QString &value)
     emit textChanged();
 }
 
+void FieldEditor::resetEditingSession()
+{
+    // Equal text in a different model is not the same editing session.
+    m_document.clearUndoRedoStacks();
+    if (composing()) {
+        clearPreedit();
+        reflow();
+    }
+    if (m_cursor.hasSelection())
+        deselect();
+}
+
 void FieldEditor::replace(const QString &text)
 {
     if (m_readOnly)
@@ -514,12 +526,16 @@ FieldViewport::~FieldViewport()
     disconnect(m_editor, nullptr, this, nullptr);
 }
 
-void FieldViewport::resizeEditor(bool single)
+void FieldViewport::resizeEditor(const QSizeF &viewport, bool single)
 {
-    m_editor->setWidth(width());
+    // Styling and label motion also run layout. Only a changed viewport
+    // constraint should override a manual scroll without cursor movement.
+    const bool resized = size() != viewport;
+    setSize(viewport);
     m_editor->setHeight(single ? height() : m_editor->contentHeight());
     scrollTo(contentY());
-    reveal();
+    if (resized)
+        reveal();
 }
 
 void FieldViewport::scrollTo(qreal y)

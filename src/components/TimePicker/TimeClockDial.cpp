@@ -45,7 +45,7 @@ void TimeClockDial::configure(TimePickerState *state, TimePickerColors *colors, 
 {
     const bool hour = !state || state->selection() == TimePickerSelectionMode::Hour;
     const bool dual = hour && state && state->is24hour();
-    if (m_preview >= 0 && (state != m_state || m_hour != hour || m_dual != dual)) {
+    if (m_preview >= 0 && (!state || state != m_state || m_hour != hour || m_dual != dual)) {
         m_preview = -1;
         emit previewChanged();
     }
@@ -166,7 +166,7 @@ void TimeClockDial::previewAt(QPointF point)
 void TimeClockDial::mousePressEvent(QMouseEvent *event)
 {
     const auto delta = event->position() - boundingRect().center();
-    if (std::hypot(delta.x(), delta.y()) > width() / 2) {
+    if (!m_state || std::hypot(delta.x(), delta.y()) > width() / 2) {
         event->ignore();
         return;
     }
@@ -189,11 +189,13 @@ void TimeClockDial::mouseReleaseEvent(QMouseEvent *)
 {
     if (m_preview < 0) return;
     const int value = m_preview;
+    const auto pressedState = m_state;
     m_preview = -1;
     emit previewChanged();
+    if (m_state != pressedState) return;
     if (m_state && m_hour) {
         m_state->setHour(m_dual ? value : value % 12 + (m_state->isPm() ? 12 : 0));
-        if (m_state) m_state->setSelection(TimePickerSelectionMode::Minute);
+        if (m_state && m_state == pressedState) m_state->setSelection(TimePickerSelectionMode::Minute);
     } else if (m_state) {
         m_state->setMinute(value);
     }

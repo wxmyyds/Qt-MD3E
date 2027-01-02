@@ -2,7 +2,7 @@
 
 #include "../Badge/ComponentSlot.h"
 #include "../HorizontalDivider/HorizontalDivider.h"
-#include "../SearchBarState/StateMotion.h"
+#include "../Style/StateMotion.h"
 #include "../TooltipBox/MessagePopup.h"
 
 #include <QMouseEvent>
@@ -93,9 +93,13 @@ SearchOverlay::SearchOverlay(Variant variant, QQuickItem *parent)
             m_state->animateToCollapsed();
     });
     connect(m_popup, &message::Popup::reposition, this, &SearchOverlay::layout);
+    m_focus.setSingleShot(true);
+    connect(&m_focus, &QTimer::timeout, this, &SearchOverlay::focusInput);
     connect(m_field, &ComponentSlot::itemChanged, this, [this] {
         if (m_field->item())
-            QTimer::singleShot(0, this, &SearchOverlay::focusInput);
+            m_focus.start(0);
+        else
+            m_focus.stop();
     });
     connect(m_results, &QQuickItem::implicitHeightChanged, this, &SearchOverlay::layout);
     connect(this, &SearchHost::inputFieldChanged, this, &SearchOverlay::loadSlots);
@@ -134,8 +138,10 @@ void SearchOverlay::bindState()
         connect(m_state, &SearchBarState::targetValueChanged, this, &SearchOverlay::fadeResults);
         connect(m_state, &SearchBarState::_focusResults, this, &SearchOverlay::focusResults);
     }
+    const bool wasOpen = m_popup->opened();
     bindBar();
-    fadeResults();
+    if (wasOpen && m_popup->opened())
+        fadeResults();
 }
 
 void SearchOverlay::bindBar()
@@ -177,8 +183,9 @@ void SearchOverlay::syncVisibility()
             layout();
             loadSlots();
             fadeResults();
+        } else {
+            layout();
         }
-        layout();
     } else if (m_popup->opened() || m_popup->isVisible()) {
         m_downOutside = false;
         m_delay.stop();
@@ -226,7 +233,8 @@ void SearchOverlay::setProperties(QObject *properties)
 
 void SearchOverlay::focusInput()
 {
-    if (m_popup->opened() && m_field->item())
+    // A result or action can take focus before the deferred slot load finishes.
+    if (m_popup->opened() && m_field->item() && window() && window()->activeFocusItem() == m_popup)
         m_field->item()->forceActiveFocus(Qt::OtherFocusReason);
 }
 

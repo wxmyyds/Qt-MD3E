@@ -4,15 +4,8 @@ namespace md3e {
 
 CardElevation::CardElevation(QObject *parent) : QObject(parent)
 {
-    refresh();
-}
-
-void CardElevation::refresh()
-{
-    if (m_hoveredElevation.followsTheme() && m_hoveredElevation.update(1))
-        emit hoveredElevationChanged();
-    if (m_draggedElevation.followsTheme() && m_draggedElevation.update(6))
-        emit draggedElevationChanged();
+    m_hoveredElevation.update(1);
+    m_draggedElevation.update(6);
 }
 
 void CardElevation::setDefaultElevation(qreal value)

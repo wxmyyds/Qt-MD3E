@@ -48,7 +48,7 @@ DatePickerHeadline::DatePickerHeadline(QQuickItem *parent) : DateHeadline(Typogr
 
 void DatePickerHeadline::setSelectedDateMillis(const QVariant &value)
 {
-    if (m_date == value) return;
+    if (value.value<QObject *>() || m_date == value) return;
     m_date = value;
     refreshText();
     emit selectedDateMillisChanged();

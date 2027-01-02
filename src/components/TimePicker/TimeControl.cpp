@@ -126,12 +126,16 @@ void TimeControl::preparePeriod(bool horizontal, qreal height)
 void TimeControl::geometryChange(const QRectF &now, const QRectF &old)
 {
     QQuickItem::geometryChange(now, old);
-    if (now.size() != old.size()) refresh();
+    if (!m_arranging && now.size() != old.size()) refresh();
 }
 
 void TimeControl::refresh()
 {
-    if (!isComponentComplete() || m_arranging) return;
+    if (!isComponentComplete()) return;
+    if (m_arranging) {
+        polish();
+        return;
+    }
     QScopedValueRollback guard(m_arranging, true);
     arrange();
     m_initialized = true;

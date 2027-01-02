@@ -67,6 +67,7 @@ class TabStrip : public QQuickItem {
     void collect();
     void layout();
     void publish();
+    void scrollStateUpdated();
     void reveal(int index, bool center);
     void updateMark();
     void positionMark(qreal progress);
@@ -88,6 +89,7 @@ class TabStrip : public QQuickItem {
     QRectF m_from, m_target;
     int m_index = 0;
     bool m_ready = false, m_busy = false, m_publish = false, m_pending = false;
+    bool m_stateDirty = false;
     bool m_defaultIndicator = true, m_defaultDivider = true;
 };
 

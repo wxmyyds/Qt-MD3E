@@ -1,6 +1,7 @@
 #include "FlexibleBottomAppBar.h"
 #include "ToolbarItems.h"
 #include "../Badge/BarSurface.h"
+#include "../Button/ButtonStyle.h"
 #include "Appearance.h"
 
 namespace md3e {
@@ -8,6 +9,9 @@ namespace md3e {
 FlexibleBottomAppBar::FlexibleBottomAppBar(QQuickItem *parent)
     : ToolbarNavigation(parent), m_surface(new BarSurface(this)), m_items(new ToolbarItems(this))
 {
+    m_arrangement.update(QStringLiteral("spaceBetween"));
+    connect(this, &FlexibleBottomAppBar::contentPaddingChanged, this, &FlexibleBottomAppBar::relayout);
+    connect(this, &FlexibleBottomAppBar::horizontalArrangementChanged, this, &FlexibleBottomAppBar::relayout);
     setTargets({m_items}, nullptr);
     setDragAxis(false, false);
     connect(m_items, &QQuickItem::implicitWidthChanged, this, &FlexibleBottomAppBar::relayout);
@@ -34,12 +38,10 @@ void FlexibleBottomAppBar::refresh()
             emit contentColorChanged();
         }
     }
-    if (!m_customPadding) {
+    if (m_padding.followsTheme()) {
         const auto padding = ToolbarItems::padding(Appearance::token("toolbar.dockedPadding").toReal(), 0);
-        if (m_padding != padding) {
-            m_padding = padding;
+        if (m_padding.update(padding))
             emit contentPaddingChanged();
-        }
     }
     if (!m_customHeight) {
         const auto h = Appearance::token("toolbar.containerSize").toReal();
@@ -75,21 +77,14 @@ void FlexibleBottomAppBar::setContentColor(const QColor &color)
 
 void FlexibleBottomAppBar::setContentPadding(const QVariant &value)
 {
-    m_customPadding = true;
-    if (m_padding == value)
-        return;
-    m_padding = value;
-    relayout();
-    emit contentPaddingChanged();
+    if (m_padding.assign(this, button::value(value), &FlexibleBottomAppBar::contentPaddingChanged))
+        emit contentPaddingChanged();
 }
 
 void FlexibleBottomAppBar::setHorizontalArrangement(const QVariant &value)
 {
-    if (m_arrangement == value)
-        return;
-    m_arrangement = value;
-    relayout();
-    emit horizontalArrangementChanged();
+    if (m_arrangement.assign(this, button::value(value), &FlexibleBottomAppBar::horizontalArrangementChanged))
+        emit horizontalArrangementChanged();
 }
 
 void FlexibleBottomAppBar::setExpandedHeight(qreal value)
@@ -113,12 +108,15 @@ void FlexibleBottomAppBar::setWindowInsets(const QRectF &value)
 
 void FlexibleBottomAppBar::layout()
 {
-    m_items->arrange(mirrored(), m_arrangement);
-    const auto padding = m_padding.toMap();
-    const qreal start = padding.value(QStringLiteral("start")).toReal();
-    const qreal end = padding.value(QStringLiteral("end")).toReal();
-    const qreal top = padding.value(QStringLiteral("top")).toReal();
-    const qreal bottom = padding.value(QStringLiteral("bottom")).toReal();
+    auto arrangement = horizontalArrangement();
+    // ToolbarItems caches its input across layout passes. Only pass value data.
+    if (auto *object = arrangement.value<QObject *>())
+        arrangement = QVariantMap{{QStringLiteral("spacing"), object->property("spacing").toReal()},
+                                  {QStringLiteral("alignment"), object->property("alignment").toString()}};
+    m_items->arrange(mirrored(), arrangement);
+    const auto padding = button::padding(contentPadding());
+    const qreal start = padding.left(), end = padding.right();
+    const qreal top = padding.top(), bottom = padding.bottom();
     const qreal horizontal = m_insets.x() + m_insets.width() + start + end;
     const qreal body = qIsFinite(m_height) && m_height > 0 ? m_height : Appearance::token("toolbar.containerSize").toReal();
     const qreal inner = qMax(body - top - bottom, m_items->implicitHeight());

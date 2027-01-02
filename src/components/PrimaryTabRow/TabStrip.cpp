@@ -196,11 +196,27 @@ void TabStrip::setScrollState(QObject *state)
     if (m_state == state) return;
     if (m_state) disconnect(m_state, nullptr, this, nullptr);
     m_state.set(this, state);
-    if (state) QQmlProperty(state, QStringLiteral("value")).connectNotifySignal(this, SLOT(restore()));
+    if (state) {
+        QQmlProperty(state, QStringLiteral("value")).connectNotifySignal(this, SLOT(restore()));
+        connect(state, &QObject::destroyed, this, &TabStrip::scrollStateUpdated);
+    }
+    scrollStateUpdated();
+}
+
+void TabStrip::scrollStateUpdated()
+{
     if (m_ready) {
-        m_pending = true;
-        layout();
-        restore();
+        m_pending = m_state != nullptr;
+        m_stateDirty = m_busy || m_publish;
+        m_view->stop();
+        if (m_stateDirty) {
+            // Changing the state from a viewport notification must not mutate
+            // the layout while its previous dimensions are being published.
+            polish();
+        } else {
+            layout();
+            restore();
+        }
     }
     emit scrollStateChanged();
 }
@@ -273,6 +289,7 @@ void TabStrip::layout()
     }
     setImplicitHeight(h);
     for (const auto &item : std::as_const(m_items)) if (item) item->setHeight(height());
+    const bool becameReady = m_view->width() <= 0 && width() > 0;
     const bool changed = m_positions != positions || m_view->width() != width();
     m_positions = std::move(positions);
     m_background->setSize(size());
@@ -281,7 +298,7 @@ void TabStrip::layout()
     m_host->setSize({extent, height()});
     m_view->resize(size(), extent);
     updateMark();
-    if (changed && m_ready && scroll) polish();
+    if (changed && m_ready && scroll && (!m_pending || becameReady)) polish();
 }
 
 void TabStrip::geometryChange(const QRectF &now, const QRectF &old)
@@ -319,9 +336,13 @@ void TabStrip::publish()
 {
     if (!m_ready || !m_state || m_pending || m_publish) return;
     QScopedValueRollback guard(m_publish, true);
-    if (m_state == m_defaultState) m_defaultState->update(m_view->range(), m_view->moving());
+    if (m_state == m_defaultState) {
+        m_defaultState->update(m_view->range(), m_view->moving());
+        if (m_state != m_defaultState) return;
+    }
     const auto x = m_direction->rtl() ? m_view->range() - m_view->offset() : m_view->offset();
-    if (m_state->property("value").toReal() != x) m_state->setProperty("value", x);
+    auto *state = scrollState();
+    if (state->property("value").toReal() != x && m_state == state) state->setProperty("value", x);
 }
 
 void TabStrip::restore()
@@ -352,6 +373,10 @@ void TabStrip::revealFocus(TabButton *item) { reveal(m_items.indexOf(item), fals
 void TabStrip::updatePolish()
 {
     collect();
+    if (m_stateDirty) {
+        m_stateDirty = false;
+        layout();
+    }
     if (m_pending) { restore(); return; }
     if (!m_state) return;
     for (auto *item : m_host->childItems()) {

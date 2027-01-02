@@ -33,6 +33,7 @@ class ScrollField : public QQuickItem {
     Q_PROPERTY(Qt::FocusReason focusReason READ focusReason WRITE setFocusReason NOTIFY focusReasonChanged FINAL)
   public:
     explicit ScrollField(QQuickItem *parent = nullptr);
+    ~ScrollField() override;
     ScrollFieldState *state() const { return m_state; }
     void setState(ScrollFieldState *value);
     QVariant contentDescription() const { return m_description; }
@@ -69,6 +70,7 @@ class ScrollField : public QQuickItem {
     void focusReasonChanged();
   protected:
     void componentComplete() override;
+    void updatePolish() override { updateFields(); }
     void geometryChange(const QRectF &now, const QRectF &old) override;
     void keyPressEvent(QKeyEvent *event) override;
     void focusInEvent(QFocusEvent *event) override;
@@ -93,6 +95,7 @@ class ScrollField : public QQuickItem {
     void updateAccessibility();
     void layout();
     void updateFields();
+    void detachSource();
     void updateSource();
     void feedback();
     void cancel();
@@ -114,6 +117,7 @@ class ScrollField : public QQuickItem {
     style::Value<qreal> m_shape;
     qreal m_step = 0, m_remainder = 0, m_start = 0, m_origin = 0;
     bool m_hover = false, m_visual = false, m_pressed = false, m_empty = false, m_updating = false;
+    bool m_resetPending = false;
     Qt::FocusReason m_reason = Qt::OtherFocusReason;
 };
 

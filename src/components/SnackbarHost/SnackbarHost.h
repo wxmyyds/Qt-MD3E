@@ -20,6 +20,7 @@ class SnackbarHost : public QQuickItem {
 
   public:
     explicit SnackbarHost(QQuickItem *parent = nullptr);
+    ~SnackbarHost() override;
 
     SnackbarHostState *hostState() const { return m_state; }
     void setHostState(SnackbarHostState *state);
@@ -39,6 +40,7 @@ class SnackbarHost : public QQuickItem {
     void updateMetrics();
     void layoutFrame();
     void rememberFocus();
+    bool canPresent() const;
     void refresh();
     void present();
     QQuickItem *createDelegate(SnackbarData *data);
@@ -58,10 +60,12 @@ class SnackbarHost : public QQuickItem {
     QPropertyAnimation *const m_fade;
     QPropertyAnimation *const m_scale;
     QMetaObject::Connection m_focusConnection;
+    QMetaObject::Connection m_visibilityConnection;
     qreal m_margin = 0;
     qreal m_maximumWidth = 0;
     qreal m_hiddenScale = 0;
     bool m_default = true;
+    bool m_delegateChanged = false;
     bool m_scheduled = false;
     bool m_closing = false;
 };

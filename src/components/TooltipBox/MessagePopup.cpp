@@ -115,6 +115,8 @@ void Popup::hide()
     if (!m_window)
         return;
     setOpened(false);
+    if (!m_window)
+        return;
     auto *w = m_window.data();
     w->removeEventFilter(this);
     if (auto *root = parentItem())
@@ -124,11 +126,16 @@ void Popup::hide()
     m_tracking.clear();
     const bool restore = hasActiveFocus();
     m_window = nullptr;
-    setVisible(false);
     m_scrim->setVisible(false);
     m_hovered = false;
+    setVisible(false);
+    // A visibleChanged handler may synchronously show this popup again.
+    if (m_window)
+        return;
     if (restore && m_previous && m_previous->window() == w && m_previous->isEnabled() && m_previous->isVisible())
         m_previous->forceActiveFocus(m_reason);
+    if (m_window)
+        return;
     m_previous = nullptr;
     m_scrim->setParentItem(nullptr);
     setParentItem(nullptr);

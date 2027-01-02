@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Theme
 import MD3E.Icons
 import MD3E.Components as M
@@ -102,6 +103,17 @@ Rectangle {
         }
     }
 
+    Component {
+        id: liveSpec
+        QtObject {
+            property real top: 15
+            property real topStart: 12
+            property real vertical: 16
+        }
+    }
+
+    WindowCapture { id: capture }
+
     TestCase {
         name: "WideNavigationRail"
         when: windowShown
@@ -143,6 +155,63 @@ Rectangle {
             compare(inbox._textColor, Theme.colors.secondary);
         }
 
+        function test_liveLayoutSpec() {
+            const rail = createTemporaryObject(standardRailFactory, scene);
+            const spec = createTemporaryObject(liveSpec, scene);
+            const surface = part(rail, "wideRailSurface"), header = part(rail, "wideRailHeader");
+            const home = part(rail, "home");
+            rail.state.snapTo(M.WideNavigationRailValue.Expanded);
+            rail.contentPadding = spec;
+            rail.shape = spec;
+            home.indicatorPadding = spec;
+            compare(header.y, 15);
+            spec.top = 88;
+            compare(header.y, 88);
+            rail.contentPadding = { top: 55 };
+            spec.topStart = 24;
+            compare(surface.topLeftRadius, 24);
+            spec.vertical = 24;
+            compare(home.height, 72);
+            spec.destroy();
+            tryCompare(surface, "topLeftRadius", 0);
+            compare(home.height, 56);
+            compare(header.y, 55);
+        }
+
+        function test_reverseInTargetHandler() {
+            const rail = createTemporaryObject(standardRailFactory, scene);
+            rail.state.targetValueChanged.connect(() => {
+                if (rail.state.targetValue === M.WideNavigationRailValue.Expanded)
+                    rail.state.collapse();
+            });
+            rail.state.expand();
+            tryCompare(rail.state, "isAnimating", false);
+            compare(rail.state.currentValue, M.WideNavigationRailValue.Collapsed);
+            compare(rail.width, 96);
+        }
+
+        function test_hiddenInlineWidth() {
+            const rail = createTemporaryObject(modalRailFactory, scene, { hideOnCollapse: true });
+            let changes = 0;
+            rail.implicitWidthChanged.connect(() => ++changes);
+            rail.height -= 20;
+            compare(changes, 0);
+            compare(rail.implicitWidth, 0);
+        }
+
+        function test_hiddenModal() {
+            const rail = createTemporaryObject(modalRailFactory, scene);
+            const popup = part(rail, "modalWideRailPopup");
+            rail.state.snapTo(M.WideNavigationRailValue.Expanded);
+            verify(popup.visible);
+            rail.visible = false;
+            verify(!popup.visible && !popup.opened);
+            verify(!part(rail, "modalWideRailScrim").visible);
+            rail.visible = true;
+            verify(popup.visible && popup.opened);
+            rail.state.snapTo(M.WideNavigationRailValue.Collapsed);
+        }
+
         function test_keyboardNavigation() {
             const rail = createTemporaryObject(standardRailFactory, scene);
             const home = part(rail, "home"), inbox = part(rail, "inbox"), dis = part(rail, "disabled");
@@ -165,8 +234,8 @@ Rectangle {
             const popup = part(rail, "modalWideRailPopup");
             const surface = opener.background;
             function ringPixel() {
-                const p = surface.mapToItem(scene, surface.width / 2, -surface.tokens.focusOffset - 1);
-                return grabImage(scene).pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                const y = -surface.tokens.focusOffset - surface.tokens.focusThickness / 2;
+                return capture.pixel(grabImage(capture), surface, surface.width / 2, y);
             }
             mouseMove(scene, 700, 660);
             opener.forceActiveFocus(Qt.TabFocusReason);

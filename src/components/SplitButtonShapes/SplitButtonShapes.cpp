@@ -20,21 +20,21 @@ void SplitButtonShapes::refresh()
 
 void SplitButtonShapes::setShape(QVariant value)
 {
-    if (!m_shape.assign(value))
+    if (!m_shape.assign(this, value, &SplitButtonShapes::shapeChanged))
         return;
     emit shapeChanged();
 }
 
 void SplitButtonShapes::setPressedShape(QVariant value)
 {
-    if (!m_pressedShape.assign(value))
+    if (!m_pressedShape.assign(this, value, &SplitButtonShapes::pressedShapeChanged))
         return;
     emit pressedShapeChanged();
 }
 
 void SplitButtonShapes::setCheckedShape(QVariant value)
 {
-    if (!m_checkedShape.assign(value))
+    if (!m_checkedShape.assign(this, value, &SplitButtonShapes::checkedShapeChanged))
         return;
     emit checkedShapeChanged();
 }

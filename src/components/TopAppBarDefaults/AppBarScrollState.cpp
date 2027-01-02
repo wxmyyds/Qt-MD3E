@@ -42,8 +42,18 @@ void AppBarScrollState::setInitialPosition(qreal value)
 
 void AppBarScrollState::setLimit(qreal value)
 {
+    setScroll(value, std::nullopt, std::nullopt);
+}
+
+void AppBarScrollState::setScroll(qreal limit, std::optional<qreal> position, std::optional<qreal> content)
+{
+    // Publish one complete sample. A notify handler can replace or detach the state.
     m_limitSet = true;
-    update(value, m_positionSet ? m_position : m_initialPosition, m_content);
+    if (position)
+        m_positionSet = true;
+    if (content)
+        m_contentSet = true;
+    update(limit, position.value_or(m_positionSet ? m_position : m_initialPosition), content.value_or(m_content));
 }
 
 void AppBarScrollState::setPosition(qreal value)

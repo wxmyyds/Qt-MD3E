@@ -20,21 +20,21 @@ void ToggleButtonShapes::refresh()
 
 void ToggleButtonShapes::setShape(QVariant value)
 {
-    if (!m_shape.assign(value))
+    if (!m_shape.assign(this, value, &ToggleButtonShapes::shapeChanged))
         return;
     emit shapeChanged();
 }
 
 void ToggleButtonShapes::setPressedShape(QVariant value)
 {
-    if (!m_pressedShape.assign(value))
+    if (!m_pressedShape.assign(this, value, &ToggleButtonShapes::pressedShapeChanged))
         return;
     emit pressedShapeChanged();
 }
 
 void ToggleButtonShapes::setCheckedShape(QVariant value)
 {
-    if (!m_checkedShape.assign(value))
+    if (!m_checkedShape.assign(this, value, &ToggleButtonShapes::checkedShapeChanged))
         return;
     emit checkedShapeChanged();
 }

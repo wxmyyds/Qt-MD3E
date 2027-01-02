@@ -20,6 +20,7 @@ class MenuPopupBase : public QQuickItem {
     Q_PROPERTY(QJSValue onDismissRequest READ onDismissRequest WRITE setOnDismissRequest NOTIFY onDismissRequestChanged REQUIRED FINAL)
     Q_PROPERTY(QVariant properties READ properties WRITE setProperties NOTIFY propertiesChanged FINAL)
   public:
+    ~MenuPopupBase() override;
     QQmlListProperty<QObject> content() { return message::data(m_column); }
     bool expanded() const { return m_expanded; }
     void setExpanded(bool value);
@@ -32,14 +33,11 @@ class MenuPopupBase : public QQuickItem {
         refresh();
         emit onDismissRequestChanged();
     }
-    QVariant properties() const { return m_properties; }
+    QVariant properties() const { return m_properties.get(); }
     void setProperties(const QVariant &value)
     {
-        if (m_properties == value)
-            return;
-        m_properties = value;
-        refresh();
-        emit propertiesChanged();
+        if (m_properties.assign(this, value, &MenuPopupBase::propertiesChanged))
+            emit propertiesChanged();
     }
   signals:
     void expandedChanged();
@@ -77,7 +75,7 @@ class MenuPopupBase : public QQuickItem {
     bool m_present = false;
     bool m_expanded = false;
     QJSValue m_onDismissRequest;
-    QVariant m_properties;
+    button::SpecValue m_properties;
 };
 
 class DropdownMenuPopup : public MenuPopupBase {

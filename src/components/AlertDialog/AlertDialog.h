@@ -15,8 +15,9 @@ class DialogOverlay : public QQuickItem {
     Q_PROPERTY(QObject *properties READ properties WRITE setProperties NOTIFY propertiesChanged FINAL)
     Q_PROPERTY(QJSValue onDismissRequest READ onDismissRequest WRITE setOnDismissRequest NOTIFY onDismissRequestChanged FINAL)
   public:
+    ~DialogOverlay() override;
     bool visibleInOverlay() const { return m_popup->isVisible(); }
-    bool opened() const { return m_opened; }
+    bool opened() const { return m_popup->opened(); }
     void setVisibleInOverlay(bool visible);
     Q_INVOKABLE void open() { setVisibleInOverlay(true); }
     Q_INVOKABLE void close() { setVisibleInOverlay(false); }
@@ -60,7 +61,6 @@ class DialogOverlay : public QQuickItem {
     QPropertyAnimation *const m_fade;
     QPropertyAnimation *const m_scale;
     bool m_busy = false;
-    bool m_opened = false;
     bool m_requested = false;
     bool m_pendingDismiss = false;
     QPointer<QObject> m_properties;

@@ -30,24 +30,17 @@ class ModalWideNavigationRail : public RailBase {
         refresh();
         emit hideOnCollapseChanged();
     }
-    QVariant collapsedShape() const { return m_collapsedShape; }
+    QVariant collapsedShape() const { return m_collapsedShape.get(); }
     void setCollapsedShape(const QVariant &value)
     {
-        if (m_collapsedShape == value)
-            return;
-        m_collapsedShape = value;
-        refresh();
-        emit collapsedShapeChanged();
+        if (m_collapsedShape.set(this, value, &ModalWideNavigationRail::collapsedShapeChanged))
+            emit collapsedShapeChanged();
     }
-    QVariant expandedShape() const { return m_expandedShape; }
+    QVariant expandedShape() const { return m_expandedShape.get(); }
     void setExpandedShape(const QVariant &value)
     {
-        m_expandedShapeSet = true;
-        if (m_expandedShape == value)
-            return;
-        m_expandedShape = value;
-        refresh();
-        emit expandedShapeChanged();
+        if (m_expandedShape.set(this, value, &ModalWideNavigationRail::expandedShapeChanged))
+            emit expandedShapeChanged();
     }
     qreal expandedHeaderTopPadding() const { return m_expandedHeaderTopPadding; }
     void setExpandedHeaderTopPadding(qreal value)
@@ -80,9 +73,8 @@ class ModalWideNavigationRail : public RailBase {
     message::Surface *const m_inline;
     bool m_open = false;
     bool m_hideOnCollapse = false;
-    QVariant m_collapsedShape = 0;
-    QVariant m_expandedShape;
-    bool m_expandedShapeSet = false;
+    RailSpec m_collapsedShape;
+    RailSpec m_expandedShape;
     qreal m_expandedHeaderTopPadding = 0;
     QPointer<ModalWideNavigationRailProperties> m_expandedProperties;
 };

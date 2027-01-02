@@ -1,15 +1,17 @@
 import QtQuick
 import QtTest
+import "../support"
 import QtMD3E.Gallery
 import MD3E.Components as M
 import MD3E.Icons
 import MD3E.Theme
 
 Item {
-    id: scene
     width: 1200
     height: 840
     Gallery { id: gallery; anchors.fill: parent; currentId: "Button" }
+
+    WindowCapture { id: capture }
 
     TestCase {
         name: "GalleryButton"
@@ -25,18 +27,7 @@ Item {
         }
 
         function iconPainted(icon) {
-            const window = gallery.Window.window.contentItem;
-            const image = grabImage(window);
-            const pos = icon.mapToItem(window, 0, 0);
-            const scale = scene.Screen.devicePixelRatio;
-            const x = Math.round(pos.x * scale), y = Math.round(pos.y * scale);
-            const corner = image.pixel(x, y);
-            for (let dy = 1; dy < icon.height * scale; ++dy) {
-                for (let dx = 1; dx < icon.width * scale; ++dx) {
-                    if (!Qt.colorEqual(image.pixel(x + dx, y + dy), corner)) return true;
-                }
-            }
-            return false;
+            return capture.hasContent(grabImage(capture), icon);
         }
 
         function test_leadingIcon_data() { return [{ tag: "light" }, { tag: "dark" }]; }

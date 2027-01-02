@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Button/ButtonReference.h"
 #include "../Style/StyleValues.h"
 
 namespace md3e {
@@ -29,9 +30,9 @@ class ChipShapes : public QObject {
 
   private:
     void refresh();
-    style::Value<QVariant> m_shape;
-    style::Value<QVariant> m_selectedShape;
-    style::Value<QVariant> m_pressedShape;
+    button::SpecValue m_shape;
+    button::SpecValue m_selectedShape;
+    button::SpecValue m_pressedShape;
 };
 
 } // namespace md3e

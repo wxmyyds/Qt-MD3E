@@ -88,7 +88,7 @@ class ToolbarFab : public ButtonInput {
     QPointer<QQmlComponent> m_content;
     ToolbarFabIcon *const m_icon;
     SurfaceShadow *const m_shadow;
-    QPointer<ToolbarFabHost> m_host;
+    QMetaObject::Connection m_progressConnection;
     QColor m_container, m_contentColor;
     qreal m_shape = 0;
     const bool m_vibrant;

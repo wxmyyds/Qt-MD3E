@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Theme
 import MD3E.Icons
 import MD3E.Components as M
@@ -37,6 +38,8 @@ Rectangle {
         id: symbol
         MaterialSymbol { objectName: "mark"; text: "check" }
     }
+    WindowCapture { id: capture }
+
     TestCase {
         name: "Switch"
         when: windowShown
@@ -120,9 +123,7 @@ Rectangle {
             waitForRendering(sw);
             sw.value = true;
             tryVerify(() => track.outline.a > 0 && track.outline.a < 0.85);
-            const shot = grabImage(sw);
-            const x = Math.floor(shot.width / 2), y = Math.floor(shot.height * 9 / sw.height);
-            const pixel = shot.pixel(x, y);
+            const pixel = capture.pixel(grabImage(capture), sw, sw.width / 2, 9);
             verify(pixel.g < 0.01 && pixel.b < 0.01 && pixel.a > 0.99, pixel.toString());
         }
         function test_controlled() {
@@ -186,6 +187,23 @@ Rectangle {
             mouseRelease(sw, to, 24);
             compare(sw.calls, 1);
             verify(sw.checked);
+        }
+        function test_finalDragPosition() {
+            const sw = make();
+            mousePress(sw, 16, 24);
+            mouseMove(sw, 40, 24, 20);
+            verify(center(sw) > 26);
+            mouseRelease(sw, 12, 24);
+            compare(sw.calls, 0);
+            verify(!sw.checked);
+            const touch = touchEvent(sw);
+            touch.press(0, sw, 16, 24).commit();
+            touch.move(0, sw, 40, 24).commit();
+            tryVerify(() => center(sw) > 26);
+            touch.release(0, sw, 12, 24).commit();
+            tryVerify(() => !sw.interactionSource.pressed);
+            compare(sw.calls, 0);
+            tryVerify(() => center(sw) === 16);
         }
         function test_repeatDragAfterCancel_data() {
             return [{tag: "hidden", flag: "visible"}, {tag: "disabled", flag: "enabled"}];

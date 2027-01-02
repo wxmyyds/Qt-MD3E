@@ -53,11 +53,9 @@ ToolbarFab::ToolbarFab(bool vibrant, QQuickItem *parent)
 
 void ToolbarFab::attachHost()
 {
-    if (m_host)
-        disconnect(m_host, nullptr, this, nullptr);
-    m_host = qobject_cast<ToolbarFabHost *>(parentItem());
-    if (m_host)
-        connect(m_host, &ToolbarFabHost::progressChanged, this, &ToolbarFab::refresh);
+    disconnect(m_progressConnection);
+    if (auto *host = qobject_cast<ToolbarFabHost *>(parentItem()))
+        m_progressConnection = connect(host, &ToolbarFabHost::progressChanged, this, &ToolbarFab::refresh);
     refresh();
 }
 
@@ -128,7 +126,9 @@ qreal ToolbarFab::elevation() const { return m_shadow->targetElevation(); }
 void ToolbarFab::refresh()
 {
     auto *spec = Appearance::instance()->toolbar();
-    const qreal fraction = m_host ? m_host->progress() : 1;
+    // QQuickItem can detach children after the host's derived destructor ran.
+    const auto *host = qobject_cast<ToolbarFabHost *>(parentItem());
+    const qreal fraction = host ? host->progress() : 1;
     const auto interpolate = [spec, fraction](const char *normal, const char *medium) {
         const qreal start = spec->property(normal).toReal();
         return start + (1 - fraction) * (spec->property(medium).toReal() - start);

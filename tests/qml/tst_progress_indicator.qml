@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Theme
 import MD3E.Components as M
 
@@ -19,6 +20,8 @@ Rectangle {
     Component { id: circularFactory; M.CircularProgressIndicator { x: 24; y: 24; Accessible.name: "正在加载" } }
     Component { id: linearWavyFactory; M.LinearWavyProgressIndicator { x: 24; y: 24; Accessible.name: "正在加载" } }
     Component { id: circularWavyFactory; M.CircularWavyProgressIndicator { x: 24; y: 24; Accessible.name: "正在加载" } }
+
+    WindowCapture { id: capture }
 
     TestCase {
         name: "ProgressIndicator"
@@ -94,6 +97,18 @@ Rectangle {
             compare(lwInd.wavelength, 40);
         }
 
+        function test_staticWaveReachesTarget() {
+            const lw = createTemporaryObject(linearWavyFactory, scene, {
+                progress: 0.5, waveSpeed: 0, amplitude: 0
+            });
+            for (const target of [0.0009, 1, 0]) {
+                lw.amplitude = target;
+                verify(lw._animating);
+                tryCompare(lw, "_animating", false);
+                compare(lw._ampCurrent, target);
+            }
+        }
+
         function test_circularIndeterminate() {
             const cw = createTemporaryObject(circularWavyFactory, scene);
             verify(!cw.determinate);
@@ -112,32 +127,32 @@ Rectangle {
                 width: 200, height: 8, strokeWidth: 8, trackStrokeWidth: 8, progress: 0
             });
             wait(40);
-            let shot = grabImage(scene);
-            // Compose M3 Round cap at 0%: start dot at x=24+4 is primary, gap at x=24+10 is surface, track at x=24+18 is secondaryContainer, stop dot at x=24+196 is primary
-            compare(shot.pixel(24 + 4, 24 + 4), Theme.colors.primary);
-            compare(shot.pixel(24 + 10, 24 + 4), Theme.colors.surface);
-            compare(shot.pixel(24 + 18, 24 + 4), Theme.colors.secondaryContainer);
-            compare(shot.pixel(24 + 196, 24 + 4), Theme.colors.primary);
+            let shot = grabImage(capture);
+            // At 0% the round start cap and stop dot flank the gap and inactive track.
+            compare(capture.pixel(shot, indicator, 4, 4), Theme.colors.primary);
+            compare(capture.pixel(shot, indicator, 10, 4), Theme.colors.surface);
+            compare(capture.pixel(shot, indicator, 18, 4), Theme.colors.secondaryContainer);
+            compare(capture.pixel(shot, indicator, 196, 4), Theme.colors.primary);
 
             indicator.progress = 0.25;
             wait(40);
-            shot = grabImage(scene);
-            compare(shot.pixel(24 + 12, 24 + 4), Theme.colors.primary);
-            compare(shot.pixel(24 + 120, 24 + 4), Theme.colors.secondaryContainer);
-            compare(shot.pixel(24 + 196, 24 + 4), Theme.colors.primary);
-            compare(shot.pixel(24 + 100, 22), Theme.colors.surface);
+            shot = grabImage(capture);
+            compare(capture.pixel(shot, indicator, 12, 4), Theme.colors.primary);
+            compare(capture.pixel(shot, indicator, 120, 4), Theme.colors.secondaryContainer);
+            compare(capture.pixel(shot, indicator, 196, 4), Theme.colors.primary);
+            compare(capture.pixel(shot, indicator, 100, -2), Theme.colors.surface);
 
             indicator.drawStopIndicator = false;
             wait(40);
-            shot = grabImage(scene);
-            compare(shot.pixel(24 + 196, 24 + 4), Theme.colors.secondaryContainer);
+            shot = grabImage(capture);
+            compare(capture.pixel(shot, indicator, 196, 4), Theme.colors.secondaryContainer);
 
             indicator.drawStopIndicator = true;
             indicator.LayoutMirroring.enabled = true;
             wait(40);
-            shot = grabImage(scene);
-            compare(shot.pixel(24 + 188, 24 + 4), Theme.colors.primary);
-            compare(shot.pixel(24 + 80, 24 + 4), Theme.colors.secondaryContainer);
+            shot = grabImage(capture);
+            compare(capture.pixel(shot, indicator, 188, 4), Theme.colors.primary);
+            compare(capture.pixel(shot, indicator, 80, 4), Theme.colors.secondaryContainer);
         }
     }
 }

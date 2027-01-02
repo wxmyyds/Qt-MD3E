@@ -111,7 +111,8 @@ void InkInput::finish(bool inside)
     }
     m_owner->endMove(activate);
     emit interactionChanged();
-    if (activate)
+    // The release notification can disable the control or remove its action.
+    if (activate && isVisible() && isEnabled() && m_owner->interactive())
         m_owner->activate();
 }
 
@@ -136,8 +137,11 @@ void InkInput::mouseMoveEvent(QMouseEvent *event)
 
 void InkInput::mouseReleaseEvent(QMouseEvent *event)
 {
-    if (m_device == Mouse)
+    if (m_device == Mouse && event->button() == Qt::LeftButton) {
+        if (keepMouseGrab())
+            moveTo(event->position());
         finish(keepMouseGrab() || contains(event->position()));
+    }
 }
 
 void InkInput::mouseUngrabEvent()
@@ -159,8 +163,11 @@ void InkInput::touchEvent(QTouchEvent *event)
             continue;
         if (point.state() == QEventPoint::Updated)
             moveTo(point.position());
-        else if (point.state() == QEventPoint::Released)
+        else if (point.state() == QEventPoint::Released) {
+            if (keepTouchGrab())
+                moveTo(point.position());
             finish(keepTouchGrab() || contains(point.position()));
+        }
         event->accept();
         return;
     }

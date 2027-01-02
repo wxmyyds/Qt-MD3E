@@ -4,6 +4,7 @@
 #include <QSGTextNode>
 #include <QTextLayout>
 #include <cmath>
+#include <limits>
 
 namespace md3e {
 
@@ -58,10 +59,10 @@ void MaterialSymbol::setFontFamily(const QString &family)
 
 void MaterialSymbol::setIconSize(qreal size)
 {
-    if (m_size == size || !std::isfinite(size))
+    if (m_size == size || !std::isfinite(size) || size > std::numeric_limits<int>::max())
         return;
     m_size = size;
-    const int pixels = qMax(1, qRound(size));
+    const int pixels = size <= 1 ? 1 : qRound(size);
     if (m_pixels != pixels) {
         const int previous = opticalSize();
         m_pixels = pixels;
@@ -76,7 +77,7 @@ void MaterialSymbol::setIconSize(qreal size)
 
 void MaterialSymbol::setFill(qreal fill)
 {
-    if (m_fill == fill || !std::isfinite(fill))
+    if (m_fill == fill || !std::isfinite(fill) || std::abs(fill) > std::numeric_limits<float>::max())
         return;
     m_fill = fill;
     // Preserve decimal rounding of the actual binary value at half steps.
@@ -97,8 +98,8 @@ void MaterialSymbol::updateFont()
     QFont next;
     next.setFamily(m_family);
     next.setPixelSize(m_pixels);
-    next.setWeight(static_cast<QFont::Weight>(qBound(1, qRound(QFont::Normal +
-        (QFont::DemiBold - QFont::Normal) * m_rounded), 1000)));
+    const qreal weight = QFont::Normal + (QFont::DemiBold - QFont::Normal) * m_rounded;
+    next.setWeight(static_cast<QFont::Weight>(qRound(qBound<qreal>(1, weight, 1000))));
     next.setVariableAxis("FILL", float(m_rounded));
     next.setVariableAxis("opsz", float(opticalSize()));
     if (m_font == next)

@@ -1,7 +1,5 @@
 #include "ProgressIndicatorDefaults.h"
 
-#include <QQmlEngine>
-
 #include "Appearance.h"
 
 namespace md3e {

@@ -11,10 +11,12 @@ class Column final : public QQuickItem {
     Q_OBJECT
   public:
     explicit Column(QQuickItem *parent);
+    ~Column() override;
     void arrange(qreal width, qreal spacing = 0, bool rail = false);
   signals:
     void invalidated();
   private:
+    void unwatch();
     void watch();
     QList<QPointer<QQuickItem>> m_children;
 };

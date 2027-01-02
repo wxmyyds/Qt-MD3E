@@ -31,7 +31,16 @@ Rectangle {
             text: "unit " + index
         }
     }
+    Component {
+        id: resettingField
+        Text {
+            required property int index
+            required property bool selected
+            Component.onCompleted: tests.wheel.field = null
+        }
+    }
     TestCase {
+        id: tests
         name: "ScrollField"
         when: windowShown
         property var wheel
@@ -63,6 +72,55 @@ Rectangle {
             mouseWheel(wheel, 40, 100, 0, -120); settled(0);
             s.itemCount = 0; verify(!wheel.visible);
             s.itemCount = 10; verify(wheel.visible); settled(0);
+        }
+        function test_cancelBeforeFirstFrame() {
+            const s = wheel.state;
+            s.animateScrollToOption(12);
+            s.selectedOption = 7;
+            verify(!s.isScrollInProgress);
+            settled(7);
+            s.isScrollInProgressChanged.connect(() => {
+                if (s.isScrollInProgress) s.scrollToOption(14);
+            });
+            s.animateScrollToOption(20);
+            settled(14);
+        }
+        function test_delegateResetDuringCreation() {
+            wheel.field = resettingField;
+            compare(wheel.field, null);
+            tryVerify(() => wheel.contentItem.children.some(slot => slot.children[0]?.objectName === "scrollValue-7"));
+            compare(label(7).text, "07");
+        }
+        function test_stateReplacementClearsWheelRemainder() {
+            mouseWheel(wheel, 50, 60, 0, -60);
+            wheel.state = Qt.createQmlObject('import MD3E.Components; ScrollFieldState { itemCount: 10 }', wheel);
+            mouseWheel(wheel, 50, 60, 0, -60);
+            settled(0);
+            mouseWheel(wheel, 50, 60, 0, -60);
+            settled(1);
+        }
+        function test_detachInteractionDuringPublish() {
+            const source = Qt.createQmlObject('import QtQuick; QtObject { property bool hovered: true; '
+                + 'property bool focused; property bool pressed }', scene);
+            source.hoveredChanged.connect(() => wheel.interactionSource = null);
+            wheel.interactionSource = source;
+            compare(wheel.interactionSource, null);
+            wheel.interactionSource = source;
+            wheel.forceActiveFocus(Qt.TabFocusReason);
+            verify(source.focused);
+            wheel.destroy();
+            tryCompare(source, "focused", false);
+            source.destroy();
+        }
+        function test_largeCountWrap() {
+            wheel.state.itemCount = 2147483647;
+            wheel.state.scrollToOption(2147483646);
+            compare(label(0).parent.y - label(2147483646).parent.y, 52);
+            compare(label(1).parent.y - label(0).parent.y, 52);
+            wheel.state.animateScrollToOption(2147483645);
+            settled(2147483645);
+            mouseWheel(wheel, 50, 60, 0, -360);
+            settled(1);
         }
         function test_geometry() {
             compare(wheel.height, 120); compare(M.ScrollFieldDefaults.scrollFieldHeight, 120); compare(wheel.Layout.minimumHeight, 120);

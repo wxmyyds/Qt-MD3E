@@ -38,6 +38,14 @@ void ListItemBase::componentComplete()
             m_slots[Headline]->setItem(children.first());
     }
     InkSurface::componentComplete();
+    // A delegate can reference a sibling Component by id in onCompleted.
+    // All inline declarations must exist before creating any slot.
+    for (auto slot : {Leading, Overline, Headline, Supporting, Trailing}) {
+        if (slot == Headline && content())
+            reload(Content);
+        else if (m_components[slot])
+            reload(slot);
+    }
 }
 
 void ListItemBase::setComponent(Slot slot, QQmlComponent *value)
@@ -64,11 +72,24 @@ void ListItemBase::setComponent(Slot slot, QQmlComponent *value)
 
 void ListItemBase::reload(Slot slot)
 {
-    if (slot == Headline && content())
+    if (!isComponentComplete() || (slot == Headline && content()))
         return;
     auto *target = m_slots[slot == Content ? Headline : slot];
-    auto *component = slot == Content && !content() ? headlineContent() : m_components[slot].data();
-    target->setItem(load(component, target));
+    const auto source = [this, slot] {
+        return slot == Content || slot == Headline ? (content() ? content() : headlineContent())
+                                                   : m_components[slot].data();
+    };
+    auto *component = source();
+    auto *item = load(component, target);
+    // Component.onCompleted may have already installed another source.
+    if (component != source()) {
+        if (item) {
+            item->setParentItem(nullptr);
+            item->deleteLater();
+        }
+        return;
+    }
+    target->setItem(item);
     refresh();
 }
 
@@ -137,6 +158,9 @@ void ListItemBase::longPress() { invoke(m_longClick); }
 
 void ListItemBase::setVerticalAlignment(const QVariant &value)
 {
+    // Alignment is a scalar ("auto" or a Qt alignment), not a live specification.
+    if (value.metaType().flags().testFlag(QMetaType::PointerToQObject))
+        return;
     if (m_alignment != value) {
         m_alignment = value;
         refresh();
@@ -177,8 +201,7 @@ void ListItemBase::defaultShapes()
         for (auto key : {"shape", "selectedShape", "pressedShape", "focusedShape", "hoveredShape", "draggedShape"})
             shapes->setProperty(key, 0);
     }
-    if (m_shapes)
-        m_shapes->deleteLater();
+    m_shapes.retireDefault(this, this);
     applyShapes(shapes);
 }
 
@@ -207,11 +230,18 @@ void ListItemBase::setContentPadding(const QVariant &value)
 
 void ListItemBase::applyPadding(const QVariant &value)
 {
-    if (m_padding == value)
+    if (m_padding.get() == value)
         return;
-    unobserve(m_padding.value<QObject *>());
-    m_padding = value;
-    observe(m_padding.value<QObject *>());
+    unobserve(m_padding.object());
+    disconnect(m_paddingDestroyed);
+    m_padding.set(this, value);
+    if (auto *object = m_padding.object()) {
+        observe(object);
+        m_paddingDestroyed = connect(object, &QObject::destroyed, this, [this] {
+            refresh();
+            emit contentPaddingChanged();
+        });
+    }
     refresh();
     emit contentPaddingChanged();
 }
@@ -223,8 +253,8 @@ void ListItemBase::arrange()
     const qreal vertical = spec->property("verticalPadding").toReal();
     if (!m_explicitPadding)
         applyPadding(QVariantMap{{"start", horizontal}, {"end", horizontal}, {"top", vertical}, {"bottom", vertical}});
-    const auto pad = [this](const char *key, qreal fallback) {
-        const auto v = button::field(m_padding, key);
+    const auto pad = [padding = contentPadding()](const char *key, qreal fallback) {
+        const auto v = button::field(padding, key);
         return v.isValid() && !v.isNull() ? v.toReal() : fallback;
     };
     const qreal start = pad("start", horizontal), end = pad("end", horizontal);

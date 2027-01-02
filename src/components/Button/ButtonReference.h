@@ -21,12 +21,24 @@ template<typename T> class Reference {
         if (object && !object->parent() && QJSEngine::objectOwnership(object) == QJSEngine::JavaScriptOwnership) {
             // Nested factory values have an existing JS wrapper but no QQmlContext.
             auto *engine = qjsEngine(object);
-            if (!engine)
+            if (!engine && host)
                 engine = qjsEngine(host);
             if (engine)
                 handle = engine->newQObject(object);
         }
         m_handle = std::move(handle);
+    }
+
+    // A caller can reselect a default before deferred cleanup runs. Only
+    // retire objects still owned by this control and no longer in use.
+    void retireDefault(QObject *host, QObject *owner)
+    {
+        if (m_object && m_object->parent() == owner) {
+            QMetaObject::invokeMethod(host, [this, previous = m_object, owner] {
+                if (previous && previous->parent() == owner && previous != m_object)
+                    delete previous.data();
+            }, Qt::QueuedConnection);
+        }
     }
 
     T *operator->() const { return m_object.data(); }
@@ -53,6 +65,37 @@ class Spec {
   private:
     Reference<QObject> m_object;
     QVariant m_value = QVariant::fromValue(nullptr);
+};
+
+// A live style property may be inactive when its object is destroyed.
+// Notify the host even if the value is not currently being rendered.
+class SpecValue {
+  public:
+    QVariant get() const { return m_spec.get(); }
+    bool followsTheme() const { return !m_explicit; }
+    bool update(const QVariant &value)
+    {
+        if (get() == value)
+            return false;
+        m_spec.set(nullptr, value);
+        return true;
+    }
+    template<typename T> bool assign(T *host, const QVariant &value, void (T::*changed)())
+    {
+        m_explicit = true;
+        if (get() == value)
+            return false;
+        QObject::disconnect(m_destroyed);
+        m_spec.set(host, value);
+        if (auto *object = m_spec.object())
+            m_destroyed = QObject::connect(object, &QObject::destroyed, host, changed);
+        return true;
+    }
+
+  private:
+    Spec m_spec;
+    QMetaObject::Connection m_destroyed;
+    bool m_explicit = false;
 };
 
 } // namespace md3e::button

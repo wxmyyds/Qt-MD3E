@@ -58,6 +58,7 @@ class WheelSlot final : public QQuickItem {
                     field->setInitialProperties(object, {{"index", index}, {"selected", selected}});
                 }
                 field->completeCreate();
+                if (host->m_resetPending) return;
                 if (!m_item || field->isError()) {
                     qmlWarning(host) << "Invalid ScrollField delegate" << field->errorString();
                     object->deleteLater();
@@ -70,13 +71,13 @@ class WheelSlot final : public QQuickItem {
                 label->setSelected(selected);
                 label->setColors(host->colors());
                 m_item = label;
+                m_label = label;
             }
             message::attached(m_item, "Accessible.ignored", true, host);
             connect(m_item, &QQuickItem::widthChanged, this, &WheelSlot::center);
             connect(m_item, &QQuickItem::heightChanged, this, &WheelSlot::center);
         }
-        if (!host->field()) {
-            auto *label = static_cast<ScrollFieldItem *>(m_item.data());
+        if (auto *label = m_label.data()) {
             if (label->index() != index + host->m_numberOffset || label->objectName().isEmpty())
                 label->setObjectName(QStringLiteral("scrollValue-%1").arg(index));
             label->setLocale(host->locale());
@@ -95,6 +96,7 @@ class WheelSlot final : public QQuickItem {
         if (m_item) m_item->setPosition({(width() - m_item->width()) / 2, (height() - m_item->height()) / 2});
     }
     QPointer<QQuickItem> m_item;
+    QPointer<ScrollFieldItem> m_label;
 };
 
 ScrollField::ScrollField(QQuickItem *parent)
@@ -118,6 +120,13 @@ ScrollField::ScrollField(QQuickItem *parent)
     refresh();
 }
 
+ScrollField::~ScrollField()
+{
+    // Detaching a focused item emits activeFocusChanged from ~QQuickItem.
+    disconnect(this, nullptr, this, nullptr);
+    detachSource();
+}
+
 void ScrollField::componentComplete()
 {
     QQuickItem::componentComplete();
@@ -138,13 +147,14 @@ void ScrollField::setState(ScrollFieldState *state)
 {
     if (m_state == state) return;
     cancel();
+    m_remainder = 0;
     if (m_state) disconnect(m_state, nullptr, this, nullptr);
     m_state = state;
     if (state) {
         connect(state, &ScrollFieldState::itemCountChanged, this, &ScrollField::refresh);
         connect(state, &ScrollFieldState::positionChanged, this, &ScrollField::updateFields);
         connect(state, &ScrollFieldState::targetOptionChanged, this, &ScrollField::updateAccessibility);
-        connect(state, &QObject::destroyed, this, [this] { refresh(); emit stateChanged(); });
+        connect(state, &QObject::destroyed, this, [this] { cancel(); refresh(); emit stateChanged(); });
     }
     refresh();
     emit stateChanged();
@@ -152,7 +162,7 @@ void ScrollField::setState(ScrollFieldState *state)
 
 void ScrollField::setContentDescription(const QVariant &value)
 {
-    if (m_description == value) return;
+    if (value.value<QObject *>() || m_description == value) return;
     m_description = value;
     updateAccessibility();
     emit contentDescriptionChanged();
@@ -215,20 +225,29 @@ void ScrollField::setColors(ScrollFieldColors *colors)
 void ScrollField::setInteractionSource(QObject *source)
 {
     if (m_source == source) return;
-    if (m_source) {
-        for (auto *key : {"hovered", "focused", "pressed"}) m_source->setProperty(key, false);
-    }
+    detachSource();
     m_source = source;
     updateSource();
     emit interactionSourceChanged();
 }
 
+void ScrollField::detachSource()
+{
+    const auto source = m_source;
+    m_source.clear();
+    for (auto *key : {"hovered", "focused", "pressed"}) {
+        if (!source || source == m_source) break;
+        source->setProperty(key, false);
+    }
+}
+
 void ScrollField::updateSource()
 {
-    if (!m_source) return;
-    m_source->setProperty("hovered", isEnabled() && m_hover);
-    m_source->setProperty("focused", m_visual);
-    m_source->setProperty("pressed", isEnabled() && m_pressed);
+    const auto source = m_source;
+    if (!source) return;
+    source->setProperty("hovered", isEnabled() && m_hover);
+    if (source && source == m_source) source->setProperty("focused", m_visual);
+    if (source && source == m_source) source->setProperty("pressed", isEnabled() && m_pressed);
 }
 
 void ScrollField::setField(QQmlComponent *field)
@@ -238,9 +257,9 @@ void ScrollField::setField(QQmlComponent *field)
     m_field = field;
     if (field) {
         connect(field, &QQmlComponent::statusChanged, this, &ScrollField::updateFields);
-        connect(field, &QObject::destroyed, this, [this] { resetPool(); emit fieldChanged(); });
+        connect(field, &QObject::destroyed, this, [this] { m_resetPending = true; updateFields(); emit fieldChanged(); });
     }
-    resetPool();
+    m_resetPending = true;
     updateFields();
     emit fieldChanged();
 }
@@ -331,8 +350,17 @@ void ScrollField::resetPool()
 
 void ScrollField::updateFields()
 {
-    if (!isComponentComplete() || m_updating) return;
+    if (!isComponentComplete()) return;
+    if (m_updating) {
+        // A delegate can change the field or state while it is being created.
+        polish();
+        return;
+    }
     QScopedValueRollback guard(m_updating, true);
+    if (m_resetPending) {
+        m_resetPending = false;
+        resetPool();
+    }
     if (!m_state || !m_state->itemCount() || m_step <= 0) {
         resetPool();
         return;
@@ -342,15 +370,18 @@ void ScrollField::updateFields()
     while (m_pool.size() < count) m_pool.append(new WheelSlot(m_view));
     while (m_pool.size() > count) delete m_pool.takeLast();
     const qreal position = m_state->position();
-    const int center = qFloor(position + .5), first = center - side;
+    const qint64 center = qint64(std::floor(position + .5)), first = center - side;
     for (int i = 0; i < count; ++i) {
         // Only recycle at a viewport edge. Visible pages retain their motion tracks.
-        const int page = first + ((i - first) % count + count) % count;
+        const qint64 page = first + ((i - first) % count + count) % count;
+        if (m_resetPending || !m_state || !m_state->itemCount()) return;
+        const int option = m_state->wrappedPage(page);
         auto *slot = m_pool.at(i);
         slot->setVisible(m_state->itemCount() > 1 || page == center);
         slot->setSize({width(), m_step});
         slot->setY((height() - m_step) / 2 + (page - position) * m_step);
-        slot->configure(this, m_state->_wrap(page), page == center);
+        if (m_resetPending || !m_state) return;
+        slot->configure(this, option, page == center);
     }
 }
 
@@ -358,7 +389,9 @@ void ScrollField::press(QPointF point)
 {
     forceActiveFocus(Qt::MouseFocusReason);
     setFocusReason(Qt::MouseFocusReason);
+    if (!m_state) return;
     m_state->stopSnap();
+    if (!m_state) return;
     m_origin = m_state->position();
     m_start = point.y();
     m_pressed = true;
@@ -371,7 +404,7 @@ void ScrollField::move(qreal y)
     if (!m_pressed || !m_state || m_state->itemCount() < 2 || m_step <= 0) return;
     const qreal delta = m_start - y;
     if (qAbs(delta) > QGuiApplication::styleHints()->startDragDistance()) m_state->setDragging(true);
-    if (m_state->dragging()) m_state->setPosition(m_origin + delta / m_step);
+    if (m_pressed && m_state && m_state->dragging()) m_state->setPosition(m_origin + delta / m_step);
 }
 
 void ScrollField::release(qreal y)
@@ -382,7 +415,7 @@ void ScrollField::release(qreal y)
     updateSource();
     if (!m_state || m_step <= 0) return;
     const auto offset = m_state->dragging() || m_state->itemCount() < 2 ? 0 : (y - height() / 2) / m_step;
-    m_state->_settle(qFloor(m_state->position() + offset + .5));
+    m_state->settle(qint64(std::floor(m_state->position() + offset + .5)));
 }
 
 void ScrollField::cancel()
@@ -390,7 +423,7 @@ void ScrollField::cancel()
     if (!m_pressed) return;
     m_pressed = false;
     m_ripple->finish();
-    if (m_state) m_state->scrollToOption(m_state->_wrap(qFloor(m_origin + .5)));
+    if (m_state) m_state->scrollToOption(m_state->wrappedPage(qint64(std::floor(m_origin + .5))));
     updateSource();
 }
 
@@ -399,7 +432,9 @@ void ScrollField::wheel(QWheelEvent *event)
     const auto pixels = event->pixelDelta().y();
     const auto angle = event->angleDelta().y();
     if (!m_state || (!pixels && !angle) || m_step <= 0) { event->ignore(); return; }
+    const auto state = m_state;
     if (hasActiveFocus()) setFocusReason(Qt::MouseFocusReason);
+    if (!state || state != m_state) return;
     m_remainder -= pixels ? pixels / m_step : angle / 120.;
     const int steps = int(std::trunc(m_remainder));
     m_remainder -= steps;

@@ -9,6 +9,8 @@
 #include <QQmlInfo>
 #include <QQmlProperty>
 #include <QQuickWindow>
+#include <QScopedValueRollback>
+#include <utility>
 
 namespace md3e {
 
@@ -201,14 +203,20 @@ void CarouselBase::setCarouselState(CarouselState *state)
 {
     if (m_state == state)
         return;
-    if (m_state) {
-        disconnect(m_state, nullptr, this, nullptr);
-        m_state->setScrolling(false);
-    }
+    auto *previous = m_state.data();
+    if (previous)
+        disconnect(previous, nullptr, this, nullptr);
+    interrupt();
     m_requested = -1;
     m_state = state;
     if (state) {
-        connect(state, &CarouselState::_jumpRequested, this, &CarouselBase::positionAt);
+        connect(state, &CarouselState::_jumpRequested, this, [this, state](int item, bool animated) {
+            // A closure can change its count before the next scene frame.
+            if (state->itemCount().isCallable() && state->count() != m_count)
+                layout();
+            if (state == m_state)
+                positionAt(item, animated);
+        });
         connect(state, &CarouselState::_countChanged, this, &CarouselBase::layout);
         connect(state, &CarouselState::itemCountChanged, this, &CarouselBase::observeProvider);
         connect(state, &QObject::destroyed, this, [this] {
@@ -217,6 +225,10 @@ void CarouselBase::setCarouselState(CarouselState *state)
             emit carouselStateChanged();
         });
     }
+    if (previous)
+        previous->setScrolling(false);
+    if (m_state != state)
+        return;
     observeProvider();
     layout();
     emit carouselStateChanged();
@@ -229,9 +241,7 @@ void CarouselBase::setContent(QQmlComponent *content)
     if (m_content)
         disconnect(m_content, nullptr, this, nullptr);
     m_content = content;
-    for (auto *slot : std::as_const(m_slots))
-        delete slot->parentItem();
-    m_slots.clear();
+    m_resetDelegates = true;
     if (content) {
         connect(content, &QQmlComponent::statusChanged, this, &CarouselBase::updateDelegates);
         connect(content, &QObject::destroyed, this, [this] {
@@ -353,22 +363,37 @@ void CarouselBase::setUserScrollEnabled(bool value)
 
 void CarouselBase::updateDelegates()
 {
+    m_delegatesDirty = true;
+    if (m_updatingDelegates)
+        return;
+    QScopedValueRollback guard(m_updatingDelegates, true);
+    while (m_delegatesDirty) {
+        m_delegatesDirty = false;
+        updateWindow();
+    }
+}
+
+void CarouselBase::updateWindow()
+{
+    const bool reset = std::exchange(m_resetDelegates, false);
     const auto &a = m_arrangement;
     const int first = qBound(0, int(m_page) - m_center, m_run);
     const int count = m_content && m_content->isReady()
         ? int(qMin<qint64>(m_count, qint64(a.largeCount) + a.mediumCount + a.smallCount + 4)) : 0;
     const int start = qBound(0, first - 2, m_count - count);
     for (auto it = m_slots.begin(); it != m_slots.end();) {
-        if (it.key() < start || it.key() >= start + count) {
+        if (reset || it.key() < start || it.key() >= start + count) {
             auto *clip = it.value()->parentItem();
             it = m_slots.erase(it);
-            delete clip;
+            // The delegate itself may have requested this jump or replacement.
+            clip->setParentItem(nullptr);
+            clip->deleteLater();
         } else {
             ++it;
         }
     }
     const qreal minimum = a.small ? a.small : a.medium ? a.medium : a.large;
-    for (int i = start; i < start + count; ++i) {
+    for (int i = start; !m_delegatesDirty && i < start + count; ++i) {
         auto *slot = static_cast<CarouselSlot *>(m_slots.value(i));
         const bool create = !slot;
         if (create) {
@@ -381,7 +406,7 @@ void CarouselBase::updateDelegates()
         const qreal x = m_rtl ? m_view->width() - bounds.x - bounds.size : bounds.x;
         const bool visible = m_view->height() > 0 && qMin(x + bounds.size, m_view->width()) > qMax(x, 0.);
         slot->place({x, 0, bounds.size, m_view->height()}, a.large, minimum, visible);
-        if (create)
+        if (create && m_content)
             slot->populate(m_content);
     }
 }
@@ -403,10 +428,15 @@ void CarouselBase::sync()
     if (!m_state)
         return;
     const int stop = qRound(m_page);
-    m_state->setCurrentItem(m_count ? itemAt(stop) : 0);
-    m_state->setOffsetFraction(m_page - stop);
-    m_state->setScrolling(m_dragging || m_animation.state() == QAbstractAnimation::Running || m_wheelEnd.isActive());
-    if (!m_state->isScrollInProgress()) {
+    auto *state = m_state.data();
+    state->setCurrentItem(m_count ? itemAt(stop) : 0);
+    if (state != m_state || stop != qRound(m_page))
+        return;
+    state->setOffsetFraction(m_page - stop);
+    if (state != m_state)
+        return;
+    state->setScrolling(m_dragging || m_animation.state() == QAbstractAnimation::Running || m_wheelEnd.isActive());
+    if (state == m_state && !state->isScrollInProgress()) {
         focusCurrent();
         m_focusReason = Qt::OtherFocusReason;
     }

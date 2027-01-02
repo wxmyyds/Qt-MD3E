@@ -84,7 +84,7 @@ void SliderFocus::focusOutEvent(QFocusEvent *event)
 
 void SliderFocus::move(int direction, bool large)
 {
-    if (!isEnabled() || !m_scale)
+    if (!isEnabled() || !isVisible() || !m_scale)
         return;
     const qreal next = m_scale->_snap(m_value + direction * m_scale->_stepDelta(large), m_low, m_high);
     if (next != m_value)
@@ -94,13 +94,13 @@ void SliderFocus::move(int direction, bool large)
 void SliderFocus::keyPressEvent(QKeyEvent *event)
 {
     const int key = event->key();
-    if (!isEnabled() || !m_scale || (m_vertical && (key == Qt::Key_Right || key == Qt::Key_Left))) {
+    if (!isEnabled() || !isVisible() || !m_scale || (m_vertical && (key == Qt::Key_Right || key == Qt::Key_Left))) {
         event->ignore();
         return;
     }
     int direction = 0;
     switch (key) {
-    case Qt::Key_Space: m_space = true; break;
+    case Qt::Key_Space:
     case Qt::Key_Home:
     case Qt::Key_End: break;
     case Qt::Key_Up:
@@ -112,10 +112,16 @@ void SliderFocus::keyPressEvent(QKeyEvent *event)
     default: event->ignore(); return;
     }
     event->accept();
+    const auto *scale = m_scale.data();
     setVisualFocus(true);
-    if (direction) {
+    // A visual-focus handler can transfer focus or replace the bound state.
+    if (!hasActiveFocus() || !isEnabled() || !isVisible() || m_scale != scale)
+        return;
+    if (key == Qt::Key_Space) {
+        m_space = true;
+    } else if (direction) {
         move(direction, m_space || key == Qt::Key_PageUp || key == Qt::Key_PageDown || (event->modifiers() & Qt::ShiftModifier));
-    } else if (key != Qt::Key_Space) {
+    } else {
         const qreal next = key == Qt::Key_Home ? m_low : m_high;
         if (next != m_value)
             emit adjust(next);

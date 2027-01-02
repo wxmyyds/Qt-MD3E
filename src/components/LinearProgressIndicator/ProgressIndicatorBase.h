@@ -56,6 +56,7 @@ class ProgressIndicatorBase : public QQuickPaintedItem {
     Q_PROPERTY(bool _drawSecondLine READ drawSecondLine NOTIFY animationChanged FINAL)
 
   public:
+    ~ProgressIndicatorBase() override;
     qreal progress() const { return m_progress; }
     void setProgress(qreal value);
     QColor color() const { return m_style.color; }

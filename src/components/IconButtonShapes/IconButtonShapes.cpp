@@ -18,14 +18,14 @@ void IconButtonShapes::refresh()
 
 void IconButtonShapes::setShape(QVariant value)
 {
-    if (!m_shape.assign(value))
+    if (!m_shape.assign(this, value, &IconButtonShapes::shapeChanged))
         return;
     emit shapeChanged();
 }
 
 void IconButtonShapes::setPressedShape(QVariant value)
 {
-    if (!m_pressedShape.assign(value))
+    if (!m_pressedShape.assign(this, value, &IconButtonShapes::pressedShapeChanged))
         return;
     emit pressedShapeChanged();
 }

@@ -1,6 +1,7 @@
 #include "SearchTopAppBar.h"
 
 #include "../Badge/ComponentSlot.h"
+#include "../Button/ButtonStyle.h"
 #include "../TooltipBox/MessageItems.h"
 #include "MaterialSymbol.h"
 
@@ -42,6 +43,8 @@ SearchTopAppBar::SearchTopAppBar(QQuickItem *parent)
       m_nav(new ComponentSlot(this)), m_middle(new QQuickItem(this)), m_entry(new SearchBar(m_middle)),
       m_tail(new ComponentSlot(this))
 {
+    m_width.update(int(SearchBarWidth::Bounded));
+    connect(this, &SearchTopAppBar::searchBarWidthChanged, this, &SearchTopAppBar::relayout);
     m_entry->setObjectName(QStringLiteral("appBarSearch"));
     connect(m_entry, &SearchHost::searchStateChanged, this, &SearchTopAppBar::searchStateChanged);
     connect(m_entry, &SearchBar::shapeChanged, this, &SearchTopAppBar::shapeChanged);
@@ -119,11 +122,8 @@ void SearchTopAppBar::setSearchBarHorizontalAlignment(int value)
 
 void SearchTopAppBar::setSearchBarWidth(const QVariant &value)
 {
-    if (m_width == value)
-        return;
-    m_width = value;
-    relayout();
-    emit searchBarWidthChanged();
+    if (m_width.assign(this, button::value(value), &SearchTopAppBar::searchBarWidthChanged))
+        emit searchBarWidthChanged();
 }
 
 void SearchTopAppBar::setTonalElevation(qreal value)
@@ -257,7 +257,7 @@ void SearchTopAppBar::layout()
     m_tail->setVisible(implicitHeight() > 0);
 
     const qreal available = qMax(0., m_middle->width() - 2 * gap);
-    const auto adaptive = message::field(m_width, "maxWidth");
+    const auto adaptive = message::field(searchBarWidth(), "maxWidth");
     const qreal maximum = adaptive.isValid() ? adaptive.toReal() : message::metric("search.maxWidth");
     const qreal preferred = adaptive.isValid() ? qMax(message::metric("appBar.searchBreakpoint"),
                                                       std::round(available * message::metric("appBar.searchWidthFraction"))) : maximum;

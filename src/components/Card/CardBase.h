@@ -24,7 +24,7 @@ class CardBase : public InkSurface {
 
   public:
     QQmlListProperty<QObject> content();
-    QVariant shape() const { return m_shape; }
+    QVariant shape() const { return m_shape.get(); }
     void setShape(const QVariant &value);
     CardColors *colors() const { return m_colors; }
     void setColors(CardColors *value);
@@ -45,7 +45,7 @@ class CardBase : public InkSurface {
     CardBase(Variant variant, QQuickItem *parent);
     void classBegin() override;
     void updateVisuals() override;
-    QVariant border() const { return m_border; }
+    QVariant border() const { return m_border.get(); }
     void setBorder(const QVariant &value);
 
   private:
@@ -54,8 +54,8 @@ class CardBase : public InkSurface {
     CardColumn *const m_column;
     button::Reference<CardColors> m_colors;
     button::Reference<CardElevation> m_elevation;
-    QVariant m_shape;
-    QVariant m_border = QVariant::fromValue(nullptr);
+    button::Spec m_shape, m_border;
+    QMetaObject::Connection m_shapeDestroyed, m_borderDestroyed;
     QColor m_contentColor, m_containerColor;
     bool m_explicitShape = false;
     bool m_explicitBorder = false;

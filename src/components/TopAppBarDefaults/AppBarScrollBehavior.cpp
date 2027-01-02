@@ -105,12 +105,12 @@ void AppBarScrollBehavior::setBarState(AppBarScrollState *state)
         return;
     if (m_state)
         disconnect(m_state, nullptr, this, nullptr);
-    m_state = state;
+    m_state.set(this, state);
     if (state) {
         connect(state, &AppBarScrollState::positionChanged, this, &AppBarScrollBehavior::publish);
         connect(state, &AppBarScrollState::overlapChanged, this, &AppBarScrollBehavior::publish);
         connect(state, &QObject::destroyed, this, [this] {
-            m_state.clear();
+            m_state.set(this, nullptr);
             attach();
             emit barStateChanged();
         });
@@ -149,12 +149,11 @@ void AppBarScrollBehavior::attach()
     stop();
     m_measured = m_ready && m_state && m_limit < 0;
     if (m_measured) {
-        m_state->setLimit(m_limit);
         if (m_canScroll && m_view) {
             const qreal position = -distance();
-            m_state->setContentOffset(position);
-            if (!isPinned())
-                m_state->setPosition(position);
+            m_state->setScroll(m_limit, isPinned() ? std::nullopt : std::optional(position), position);
+        } else {
+            m_state->setLimit(m_limit);
         }
     }
     publish();
@@ -172,9 +171,9 @@ void AppBarScrollBehavior::setLimit(qreal value)
         const qreal fraction = m_state->fraction();
         const bool settling = m_snap.state() == QAbstractAnimation::Running;
         stop();
-        m_state->setLimit(value);
-        m_state->setPosition(fraction * value);
-        if (settling)
+        auto *state = barState();
+        state->setScroll(value, fraction * value, std::nullopt);
+        if (settling && m_state == state && m_limit == value)
             _settle();
     }
     emit limitChanged();
@@ -189,13 +188,11 @@ void AppBarScrollBehavior::scroll()
     if (delta == 0)
         return;
     stop();
-    m_state->setContentOffset(position);
-    if (isPinned())
+    if (isPinned() || (position != 0 && delta > 0 && m_mode == ExitUntilCollapsed)) {
+        m_state->setContentOffset(position);
         return;
-    if (position == 0)
-        m_state->setPosition(0);
-    else if (delta < 0 || m_mode == EnterAlways)
-        m_state->setPosition(m_state->position() + delta);
+    }
+    m_state->setScroll(m_state->limit(), position == 0 ? 0 : m_state->position() + delta, position);
 }
 
 void AppBarScrollBehavior::stop() { m_snap.stop(); }

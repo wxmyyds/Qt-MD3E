@@ -38,6 +38,7 @@ class SnackbarVisuals : public QObject {
   private:
     QString m_message;
     QVariant m_actionLabel = QVariant::fromValue(nullptr);
+    QMetaObject::Connection m_labelDestroyed;
     bool m_withDismissAction = false;
     std::optional<int> m_duration;
 };

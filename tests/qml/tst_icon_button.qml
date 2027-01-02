@@ -44,6 +44,16 @@ Rectangle {
 
         function cleanup() { Theme.reset(); }
 
+        function test_reassignDefaultIconColors() {
+            const item = createTemporaryObject(stdToggleFactory, host);
+            const saved = item.colors;
+            item.shapes = M.IconButtonDefaults.toggleableShapes();
+            verify(item.colors !== saved);
+            item.colors = saved;
+            wait(1);
+            verify(!!item.colors && item.colors === saved);
+        }
+
         function test_sizesAndWidthOptions_data() {
             return [
                 { tag: "extraSmall", fn: "extraSmallContainerSize", h: 32, widths: [28, 32, 40], icon: 20 },

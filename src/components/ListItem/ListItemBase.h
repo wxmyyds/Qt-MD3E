@@ -68,7 +68,7 @@ class ListItemBase : public InkSurface {
     void setElevation(ListItemElevation *value);
     ListItemShapes *shapes() const { return m_shapes; }
     void setShapes(ListItemShapes *value);
-    QVariant contentPadding() const { return m_padding; }
+    QVariant contentPadding() const { return m_padding.get(); }
     void setContentPadding(const QVariant &value);
     bool isToggle() const { return m_checked.isBool() && m_onChecked.isCallable(); }
     bool isSelect() const { return m_selected.isBool() && onClick().isCallable(); }
@@ -117,7 +117,8 @@ class ListItemBase : public InkSurface {
     button::Reference<ListItemElevation> m_elevation;
     button::Reference<ListItemShapes> m_shapes;
     QVariant m_alignment = QStringLiteral("auto");
-    QVariant m_padding;
+    button::Spec m_padding;
+    QMetaObject::Connection m_paddingDestroyed;
     QJSValue m_longClick{QJSValue::NullValue};
     QString m_longLabel;
     QJSValue m_selected, m_checked;

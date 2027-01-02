@@ -1,4 +1,5 @@
 #include "SearchBarColors.h"
+#include "../SearchBarDefaults/SearchBarDefaults.h"
 
 namespace md3e {
 
@@ -6,15 +7,9 @@ SearchBarColors::SearchBarColors(QObject *parent) : SearchBarColors(Variant::Sta
 
 SearchBarColors::SearchBarColors(Variant variant, QObject *parent) : QObject(parent), m_variant(variant)
 {
-    m_inputFieldColors.set(this, new TextFieldColors(this));
-    m_inputFieldColors->setFocusedContainerColor(Qt::transparent);
-    m_inputFieldColors->setUnfocusedContainerColor(Qt::transparent);
-    m_inputFieldColors->setDisabledContainerColor(Qt::transparent);
-    m_inputFieldColors->setErrorContainerColor(Qt::transparent);
-    m_inputFieldColors->setFocusedIndicatorColor(Qt::transparent);
-    m_inputFieldColors->setUnfocusedIndicatorColor(Qt::transparent);
-    m_inputFieldColors->setDisabledIndicatorColor(Qt::transparent);
-    m_inputFieldColors->setErrorIndicatorColor(Qt::transparent);
+    auto *input = SearchBarDefaults::inputFieldColors();
+    input->setParent(this);
+    m_inputFieldColors.set(this, input);
     connect(Appearance::instance(), &Appearance::tokensChanged, this, &SearchBarColors::refresh);
     refresh();
 }

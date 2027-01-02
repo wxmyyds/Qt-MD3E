@@ -11,6 +11,7 @@
 #include <QQmlProperty>
 #include <QQuickWindow>
 #include <QScopedValueRollback>
+#include <QSet>
 
 namespace md3e {
 
@@ -262,8 +263,9 @@ void SheetHost::layout()
 void SheetHost::layoutOnce()
 {
     const QSizeF size = m_modal && m_window ? QSizeF(m_window->size()) : this->size();
-    const bool show = m_state && m_state->present() && (!m_modal || m_available);
-    const bool leaving = show && !m_state->dragging() && m_state->targetValue() == SheetValue::Hidden;
+    const auto *state = m_state.data();
+    const bool show = state && state->present() && (!m_modal || m_available);
+    const bool leaving = show && !state->dragging() && state->targetValue() == SheetValue::Hidden;
     m_view->configure(size, m_scrim, show && !leaving);
     if (leaving && containsFocus()) {
         if (m_modal) m_view->forceActiveFocus(Qt::OtherFocusReason);
@@ -272,8 +274,11 @@ void SheetHost::layoutOnce()
     m_panel->setEnabled(isEnabled() && !leaving);
     const auto previous = m_scroll->size();
     layoutPanel(size.width(), size.height());
+    // Measuring anchors can synchronously rebind sheetState. The pending
+    // layout pass will compute visibility for the replacement state.
+    if (state != m_state.data()) return;
     if (show != m_presented) present(show);
-    if (show && !leaving && !m_state->dragging() && previous != m_scroll->size())
+    if (show && !leaving && previous != m_scroll->size())
         focusChanged();
 }
 
@@ -359,13 +364,17 @@ bool SheetHost::eventFilter(QObject *watched, QEvent *event)
         auto *first = m_window->activeFocusItem();
         if (!first) first = m_panel;
         auto *next = first;
-        do {
+        // The focused panel need not itself be a Tab stop. Without a
+        // focusable child the chain can cycle entirely outside the sheet.
+        QSet<QQuickItem *> visited;
+        while (next && !visited.contains(next)) {
+            visited.insert(next);
             next = next->nextItemInFocusChain(forward);
             if (next && m_panel->isAncestorOf(next)) {
                 next->forceActiveFocus(forward ? Qt::TabFocusReason : Qt::BacktabFocusReason);
                 break;
             }
-        } while (next && next != first);
+        }
     }
     return true;
 }

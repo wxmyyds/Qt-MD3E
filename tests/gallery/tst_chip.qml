@@ -50,6 +50,14 @@ Item {
             verify(chip.visible);
             control("chip-avatar").click();
             verify(!chip.avatar && !!chip.leadingIcon);
+            control("chip-withIcon").click();
+            control("chip-checked").click();
+            verify(!control("chip-showCheckmark").visible);
+            verify(chip.selected && !chip.leadingIcon);
+            control("chip-withIcon").click();
+            verify(control("chip-showCheckmark").visible);
+            compare(findChild(chip, "chipLeading").item.text, "check");
+            control("chip-checked").click();
             control("chip-filter").click();
             control("chip-none").click();
             control("chip-elevated").click();

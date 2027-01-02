@@ -22,7 +22,7 @@ void SearchHost::setSearchState(SearchBarState *state)
         return;
     if (m_state)
         disconnect(m_state, nullptr, this, nullptr);
-    m_state = state;
+    m_state.set(this, state);
     if (state)
         connect(state, &QObject::destroyed, this, &SearchHost::searchStateChanged);
     emit searchStateChanged();
@@ -192,10 +192,10 @@ void SearchBar::bindState()
 {
     if (!isComponentComplete())
         return;
-    if (m_bound != m_state) {
+    if (m_bound != searchState()) {
         if (m_bound && m_bound->bar() == this)
             m_bound->setBar(nullptr);
-        m_bound = m_state;
+        m_bound = searchState();
         if (m_state) {
             connect(m_state, &SearchBarState::_presentChanged, this, &SearchBar::refresh);
             m_state->setBar(this);

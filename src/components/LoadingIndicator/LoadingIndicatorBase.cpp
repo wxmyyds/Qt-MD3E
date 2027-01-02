@@ -2,8 +2,8 @@
 
 #include "Appearance.h"
 #include "LoadingShapes.h"
+#include "../LinearProgressIndicator/IndicatorClock_p.h"
 
-#include <QAbstractAnimation>
 #include <QAccessible>
 #include <QPainter>
 #include <QQmlContext>
@@ -13,23 +13,6 @@
 #include <cmath>
 
 namespace md3e {
-
-class LoadingClock final : public QAbstractAnimation {
-  public:
-    explicit LoadingClock(LoadingIndicatorBase *owner) : QAbstractAnimation(owner), m_owner(owner) {}
-    int duration() const override { return -1; }
-
-  private:
-    void updateCurrentTime(int now) override
-    {
-        const int delta = now - m_previous;
-        m_previous = now;
-        if (delta > 0)
-            m_owner->advance(delta);
-    }
-    LoadingIndicatorBase *const m_owner;
-    int m_previous = 0;
-};
 
 class LoadingContainer final : public QQuickPaintedItem {
     Q_OBJECT
@@ -77,6 +60,10 @@ class LoadingFrame final : public QObject {
   public:
     using QObject::QObject;
     QPainterPath path;
+    int index = -1;
+    qreal fraction = 0;
+    qreal scale = 0;
+    bool fixed = false;
     QColor color;
     qreal angle = 0;
 };
@@ -104,7 +91,7 @@ class LoadingCanvas final : public QQuickPaintedItem {
 LoadingIndicatorBase::LoadingIndicatorBase(bool contained, QQuickItem *parent)
     : QQuickItem(parent), m_contained(contained), m_spec(Appearance::instance()->loadingIndicator()),
       m_viewport(new QQuickItem(this)), m_background(new LoadingContainer(m_viewport)),
-      m_canvas(new LoadingCanvas(m_viewport)), m_clock(new LoadingClock(this))
+      m_canvas(new LoadingCanvas(m_viewport)), m_clock(new IndicatorClock(this))
 {
     m_viewport->setObjectName(QStringLiteral("loadingViewport"));
     m_background->setVisible(contained);
@@ -119,6 +106,14 @@ LoadingIndicatorBase::LoadingIndicatorBase(bool contained, QQuickItem *parent)
     };
     connect(this, &QQuickItem::windowChanged, this, watch);
     watch(window());
+}
+
+LoadingIndicatorBase::~LoadingIndicatorBase()
+{
+    // QQuickItem detaches from the window after the derived members are gone.
+    disconnect(this, nullptr, this, nullptr);
+    disconnect(m_windowVisible);
+    m_clock->stop();
 }
 
 void LoadingIndicatorBase::componentComplete()
@@ -189,10 +184,8 @@ void LoadingIndicatorBase::setContainerShape(qreal value)
 
 void LoadingIndicatorBase::setPolygons(const QVariant &value)
 {
-    if (m_polygons != value) {
-        m_polygons = value;
+    if (m_polygons.assign(this, value, &LoadingIndicatorBase::polygonsChanged))
         emit polygonsChanged();
-    }
 }
 
 void LoadingIndicatorBase::resolve()
@@ -292,9 +285,16 @@ void LoadingIndicatorBase::updateFrame()
     auto &frame = m_canvas->frame;
     frame.color = m_ink;
     frame.angle = fixed ? -clampedProgress() * 180 : m_fraction * 90 + m_quarter + m_angle;
-    frame.path = valid() && scale > 0
-        ? LoadingShapes::path(fixed, fixed ? 0 : m_index, fixed ? clampedProgress() : m_fraction, scale)
-        : QPainterPath{};
+    const int index = valid() && scale > 0 ? (fixed ? 0 : m_index) : -1;
+    const qreal fraction = fixed ? clampedProgress() : m_fraction;
+    // Rotation continues after each morph settles; the cubic path does not change.
+    if (frame.index != index || frame.fixed != fixed || frame.fraction != fraction || frame.scale != scale) {
+        frame.index = index;
+        frame.fixed = fixed;
+        frame.fraction = fraction;
+        frame.scale = scale;
+        frame.path = index < 0 ? QPainterPath{} : LoadingShapes::path(fixed, index, fraction, scale);
+    }
     m_canvas->update();
 }
 

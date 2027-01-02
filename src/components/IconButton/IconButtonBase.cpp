@@ -25,6 +25,12 @@ IconButtonBase::IconButtonBase(Variant variant, QQuickItem *parent)
     m_content->initialize();
 }
 
+IconButtonBase::~IconButtonBase()
+{
+    disconnect(this, nullptr, m_content, nullptr);
+    disconnect(m_content, nullptr, this, nullptr);
+}
+
 void IconButtonBase::classBegin()
 {
     ButtonInput::classBegin();

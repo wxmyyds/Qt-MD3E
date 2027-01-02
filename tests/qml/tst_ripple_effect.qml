@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components
 import MD3E.Theme
 
@@ -17,9 +18,17 @@ Rectangle {
         }
     }
 
+    WindowCapture { id: capture }
+
     TestCase {
         name: "RippleEffect"
         when: windowShown
+
+        function channel(name, x, y) {
+            const image = grabImage(capture);
+            const p = capture.point(image, surface, x, y);
+            return image[name](p.x, p.y);
+        }
 
         function test_unboundedAndRadius() {
             const r = createTemporaryObject(rippleComponent, surface, {
@@ -30,11 +39,11 @@ Rectangle {
             compare(r.centerX, 60);
             compare(r.centerY, 24);
             compare(r.currentRadius, Math.hypot(120, 48) / 2);
-            tryVerify(() => grabImage(surface).red(120, 15) > 240);
+            tryVerify(() => channel("red", 120, 15) > 240);
             r.radius = 12;
             compare(r.currentRadius, 12);
-            tryVerify(() => grabImage(surface).red(120, 15) === 0);
-            verify(grabImage(surface).red(120, 50) > 240);
+            tryVerify(() => channel("red", 120, 15) === 0);
+            verify(channel("red", 120, 50) > 240);
             r.clear();
         }
         function test_rippleLifecycle() {
@@ -112,7 +121,7 @@ Rectangle {
             r.startAt(0, 0);
             r.children[0].item.painted.connect(() => ++paints);
             tryCompare(r, "progress", 1);
-            tryVerify(() => grabImage(surface).red(20, 20) > 245);
+            tryVerify(() => channel("red", 20, 20) > 245);
             wait(60);
             paints = 0;
             wait(180);
@@ -121,15 +130,15 @@ Rectangle {
             compare(r.centerX, 110);
             compare(r.currentRadius, Math.hypot(220, 40) / 2 + 10);
             compare(r.targetDiameter, r.currentRadius * 2);
-            tryVerify(() => grabImage(surface).red(213, 20) > 245);
-            compare(grabImage(surface).red(1, 1), 0);
+            tryVerify(() => channel("red", 213, 20) > 245);
+            compare(channel("red", 1, 1), 0);
             r.shapeRadius = 0;
             r.color = "blue";
             r.effectOpacity = 0.5;
-            tryVerify(() => grabImage(surface).blue(1, 1) > 120);
-            verify(grabImage(surface).blue(1, 1) < 135);
+            tryVerify(() => channel("blue", 1, 1) > 120);
+            verify(channel("blue", 1, 1) < 135);
             r.clear();
-            tryVerify(() => grabImage(surface).blue(1, 1) === 0);
+            tryVerify(() => channel("blue", 1, 1) === 0);
         }
 
         function test_resizeDuringExpansionAndFade() {
@@ -208,9 +217,7 @@ Rectangle {
             });
             surface.color = data.tag === "light" ? "white" : "black";
             const ink = r.children[0];
-            const x = Math.round(r.width / 2 * Screen.devicePixelRatio);
-            const y = Math.round(r.height / 2 * Screen.devicePixelRatio);
-            const center = () => grabImage(surface).pixel(x, y).toString();
+            const center = () => capture.pixel(grabImage(capture), r, r.width / 2, r.height / 2).toString();
             const backdrop = surface.color.toString();
             compare(ink.item, null);
             tryCompare(surface, "visible", true);
@@ -234,6 +241,42 @@ Rectangle {
             tryCompare(ink, "item", null);
             tryVerify(() => center() === backdrop);
             surface.color = "black";
+        }
+
+        function test_replaceInkDuringRestart() {
+            const r = createTemporaryObject(rippleComponent, surface, {
+                fadeInDuration: 0, expandDuration: 0, fadeOutDuration: 0
+            });
+            r.startAt(10, 10);
+            const replace = () => {
+                if (r.progress !== 0) return;
+                r.progressChanged.disconnect(replace);
+                r.clear();
+                r.startAt(20, 20);
+            };
+            r.progressChanged.connect(replace);
+            r.startAt(15, 15);
+            verify(r.active);
+            compare(r.progress, 1);
+            compare(r.alpha, 1);
+            r.finish();
+            verify(!r.active);
+        }
+
+        function test_restartDuringClear() {
+            const r = createTemporaryObject(rippleComponent, surface, {
+                fadeInDuration: 0, expandDuration: 0, fadeOutDuration: 0
+            });
+            r.startAt(10, 10);
+            const restart = () => { if (!r.active) r.startAt(20, 20); };
+            r.progressChanged.connect(restart);
+            r.clear();
+            r.progressChanged.disconnect(restart);
+            verify(r.active);
+            compare(r.progress, 1);
+            compare(r.alpha, 1);
+            r.finish();
+            verify(!r.active);
         }
 
         function test_instantMotion() {

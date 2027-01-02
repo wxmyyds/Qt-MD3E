@@ -46,6 +46,59 @@ TestCase {
         compare(host.search.searchBarColors.inputFieldColors.focusedTextColor, Qt.color("red"));
     }
 
+    function test_nestedColorCopies() {
+        const search = SearchBarDefaults.searchTopAppBarColors();
+        const date = DatePickerDefaults.colors();
+        search.searchBarColors.inputFieldColors.focusedTextColor = "red";
+        date.dateTextFieldColors.focusedTextColor = "blue";
+        const searchCopy = search.copy();
+        const dateCopy = date.copy();
+        const custom = TextFieldDefaults.colors({ focusedTextColor: "green" });
+        const overridden = search.searchBarColors.copy({ inputFieldColors: custom });
+        compare(overridden.inputFieldColors, custom);
+        search.searchBarColors.inputFieldColors.focusedTextColor = "yellow";
+        date.dateTextFieldColors.focusedTextColor = "yellow";
+        search.destroy();
+        date.destroy();
+        wait(0);
+        gc();
+        wait(0);
+        verify(!!searchCopy.searchBarColors);
+        verify(!!searchCopy.searchBarColors.inputFieldColors);
+        verify(!!dateCopy.dateTextFieldColors);
+        compare(searchCopy.searchBarColors.inputFieldColors.focusedTextColor, Qt.color("red"));
+        compare(dateCopy.dateTextFieldColors.focusedTextColor, Qt.color("blue"));
+        compare(overridden.inputFieldColors.focusedTextColor, Qt.color("green"));
+    }
+
+    Component {
+        id: variantHost
+        Item {
+            property DatePickerState dates: DatePickerState {}
+            property ScrollField wheel: ScrollField {
+                state: ScrollFieldState { itemCount: 3 }
+                contentDescription: "Unit"
+            }
+            property LoadingIndicator indicator: LoadingIndicator {}
+        }
+    }
+
+    function test_variantLifetime() {
+        const host = createTemporaryObject(variantHost, testCase);
+        const object = Qt.createQmlObject('import QtQuick; QtObject {}', host);
+        const range = host.dates.yearRange;
+        host.dates.yearRange = object;
+        host.dates.initialSelectedDateMillis = object;
+        host.wheel.contentDescription = object;
+        host.indicator.polygons = object;
+        compare(host.indicator.polygons, object);
+        object.destroy();
+        tryCompare(host.indicator, "polygons", null);
+        compare(host.dates.yearRange, range);
+        verify(host.dates.initialSelectedDateMillis == null);
+        compare(host.wheel.contentDescription, "Unit");
+    }
+
     function test_liveFactoryColors() {
         Theme.setDark(false);
         const normal = ButtonDefaults.buttonColors();

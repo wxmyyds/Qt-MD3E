@@ -3,23 +3,11 @@
 #include "../TooltipBox/MessageItems.h"
 
 #include <QAbstractAnimation>
-#include <QEasingCurve>
 #include <QPropertyAnimation>
-#include <QPointF>
 #include <QtGlobal>
-
-#include <cmath>
 
 namespace md3e {
 namespace {
-
-int wrapPage(int page, int count)
-{
-    if (count <= 0)
-        return -1;
-    const int value = page % count;
-    return value < 0 ? value + count : value;
-}
 
 int clampOption(int option, int count)
 {
@@ -66,24 +54,30 @@ void ScrollFieldState::setIndex(int value)
 
 void ScrollFieldState::setSelectedOption(int value)
 {
-    if (m_selectedOption == value && (!m_ready || m_position == _clamp(value)))
-        return;
-    if (m_ready && !m_updating) {
+    if (m_ready) {
         scrollToOption(value);
         return;
     }
+    if (m_selectedOption == value) return;
     m_selectedOption = value;
     emit selectedOptionChanged();
 }
 
 int ScrollFieldState::targetOption() const
 {
-    return _wrap(m_snapRunning ? m_snapTo : qRound(m_position));
+    return wrappedPage(m_snapRunning ? m_snapTo : qRound64(m_position));
 }
 
 int ScrollFieldState::_wrap(int page) const
 {
-    return wrapPage(page, m_itemCount);
+    return wrappedPage(page);
+}
+
+int ScrollFieldState::wrappedPage(qint64 page) const
+{
+    if (m_itemCount <= 0) return -1;
+    const int option = int(page % m_itemCount);
+    return option < 0 ? option + m_itemCount : option;
 }
 
 int ScrollFieldState::_clamp(int option) const
@@ -116,12 +110,10 @@ void ScrollFieldState::setDragging(bool value)
 
 void ScrollFieldState::syncSelected()
 {
-    const int option = _wrap(qRound(m_position));
+    const int option = wrappedPage(qRound64(m_position));
     if (option < 0 || option == m_selectedOption)
         return;
-    m_updating = true;
     m_selectedOption = option;
-    m_updating = false;
     emit selectedOptionChanged();
 }
 
@@ -162,18 +154,23 @@ void ScrollFieldState::animateScrollToOption(int option)
     if (m_itemCount <= 0)
         return;
     const int target = _clamp(option);
-    _settle(qRound(m_position) + target - m_selectedOption);
+    settle(qRound64(m_position) + target - m_selectedOption);
 }
 
 void ScrollFieldState::_step(int delta)
 {
     if (m_itemCount <= 1)
         return;
-    const int page = m_snapRunning ? m_snapTo : qRound(m_position);
-    _settle(page + delta);
+    const qint64 page = m_snapRunning ? m_snapTo : qRound64(m_position);
+    settle(page + delta);
 }
 
 void ScrollFieldState::_settle(int page)
+{
+    settle(page);
+}
+
+void ScrollFieldState::settle(qint64 page)
 {
     if (m_itemCount <= 0)
         return;
@@ -186,16 +183,13 @@ void ScrollFieldState::_settle(int page)
     }
     message::motion(*m_snap, "scrollField.snapMotion", m_position, qreal(page));
     setSnapRunning(true);
-    m_snap->start();
+    // A target/progress observer may already have canceled or replaced this snap.
+    if (m_snapRunning && m_snap->state() == QAbstractAnimation::Stopped)
+        m_snap->start();
 }
 
 void ScrollFieldState::finishSnap()
 {
-    if (!m_snapRunning && !m_dragging) {
-        syncSelected();
-        emit _settled(selectedOption());
-        return;
-    }
     setSnapRunning(false);
     setDragging(false);
     syncSelected();

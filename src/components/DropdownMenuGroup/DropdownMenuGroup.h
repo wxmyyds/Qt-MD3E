@@ -22,6 +22,7 @@ class DropdownMenuGroup : public QQuickItem {
     Q_PROPERTY(QObject *interactionSource READ interactionSource WRITE setInteractionSource NOTIFY interactionSourceChanged FINAL)
   public:
     explicit DropdownMenuGroup(QQuickItem *parent = nullptr);
+    ~DropdownMenuGroup() override;
     bool isMenuGroup() const { return true; }
     QQmlListProperty<QObject> content() { return message::data(m_column); }
     MenuGroupShapes *shapes() const { return m_shapes; }
@@ -56,24 +57,17 @@ class DropdownMenuGroup : public QQuickItem {
         refresh();
         emit shadowElevationChanged();
     }
-    QVariant border() const { return m_border; }
+    QVariant border() const { return m_border.get(); }
     void setBorder(const QVariant &value)
     {
-        if (m_border == value)
-            return;
-        m_border = value;
-        refresh();
-        emit borderChanged();
+        if (m_border.assign(this, value, &DropdownMenuGroup::borderChanged))
+            emit borderChanged();
     }
-    QVariant contentPadding() const { return m_contentPadding; }
+    QVariant contentPadding() const { return m_contentPadding.get(); }
     void setContentPadding(const QVariant &value)
     {
-        m_contentPaddingSet = true;
-        if (m_contentPadding == value)
-            return;
-        m_contentPadding = value;
-        refresh();
-        emit contentPaddingChanged();
+        if (m_contentPadding.assign(this, value, &DropdownMenuGroup::contentPaddingChanged))
+            emit contentPaddingChanged();
     }
     QObject *interactionSource() const { return m_interactionSource; }
     void setInteractionSource(QObject* value);
@@ -107,9 +101,8 @@ class DropdownMenuGroup : public QQuickItem {
     bool m_tonalElevationSet = false;
     qreal m_shadowElevation = 0;
     bool m_shadowElevationSet = false;
-    QVariant m_border;
-    QVariant m_contentPadding;
-    bool m_contentPaddingSet = false;
+    button::SpecValue m_border;
+    button::SpecValue m_contentPadding;
     QPointer<QObject> m_interactionSource;
 };
 } // namespace md3e

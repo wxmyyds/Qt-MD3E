@@ -110,6 +110,8 @@ Rectangle {
                 }
 
                 ListView {
+                    id: navigation
+                    objectName: "componentList"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
@@ -117,7 +119,25 @@ Rectangle {
                     model: root.pages
                     delegate: PanelOption {
                         required property var modelData
-                        width: ListView.view.width
+                        required property int index
+                        width: navigation.width
+                        focusPolicy: activeFocus || ListView.isCurrentItem ? Qt.StrongFocus : Qt.ClickFocus
+                        // Virtualized delegates need not be in model order in the focus chain.
+                        Keys.onPressed: event => {
+                            const tab = event.key === Qt.Key_Tab;
+                            if (!tab && event.key !== Qt.Key_Backtab && event.key !== Qt.Key_Up && event.key !== Qt.Key_Down) return;
+                            const forward = tab ? !(event.modifiers & Qt.ShiftModifier) : event.key === Qt.Key_Down;
+                            const next = index + (forward ? 1 : -1);
+                            if (next < 0 || next >= navigation.count) return;
+                            event.accepted = true;
+                            navigation.positionViewAtIndex(next, ListView.Contain);
+                            navigation.itemAtIndex(next).forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
+                        }
+                        onActiveFocusChanged: {
+                            if (!activeFocus) return;
+                            navigation.currentIndex = index;
+                            navigation.positionViewAtIndex(index, ListView.Contain);
+                        }
                         text: modelData.label
                         checked: root.currentId === modelData.id
                         onClick: () => root.currentId = modelData.id

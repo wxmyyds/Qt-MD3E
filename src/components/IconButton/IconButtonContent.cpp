@@ -150,8 +150,7 @@ void IconButtonContent::setDefaultColors()
         case Variant::Outlined: next = d.outlinedIconButtonColors(); break;
         }
     }
-    if (m_colors)
-        m_colors->deleteLater();
+    m_colors.retireDefault(this, m_owner);
     applyColors(button::adopt(next, m_owner));
 }
 

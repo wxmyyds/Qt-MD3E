@@ -190,7 +190,7 @@ bool CarouselBase::press(const QPointF &point, quint64 time)
 {
     if (!interactive() || !m_view->contains(m_view->mapFromItem(this, point)))
         return false;
-    m_interrupted = m_animation.state() == QAbstractAnimation::Running;
+    m_interrupted = m_animation.state() == QAbstractAnimation::Running || m_wheelEnd.isActive();
     interrupt();
     m_pressed = true;
     m_origin = point;

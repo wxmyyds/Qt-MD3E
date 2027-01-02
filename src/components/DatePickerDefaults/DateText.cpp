@@ -196,7 +196,7 @@ void DateHeadline::setDateFormatter(DatePickerFormatter *value)
 
 void DateHeadline::setLocale(const QVariant &value)
 {
-    if (m_locale == value) return;
+    if (value.value<QObject *>() || m_locale == value) return;
     m_locale = value;
     refreshText();
     emit localeChanged();

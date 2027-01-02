@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import MD3E.Theme
-import MD3E.Icons
 import MD3E.Components as MD3EComponents
 
 // 显示当前选中组件的预览。每个条目都直接渲染真实的组件库组件，
@@ -315,6 +314,7 @@ ScrollView {
         property bool avatar: true
         property bool withIcon: true
         property bool showCheckmark: true
+        readonly property bool canShowCheckmark: variant !== "input" || avatar || withIcon
         property bool checked: false
         property bool enabled: true
         property bool dragged: false
@@ -355,7 +355,7 @@ ScrollView {
         property bool userScrollEnabled: true
         property string layout: "multiBrowse"
         property real preferredItemWidth: Appearance.carousel.preferredItemWidth
-        property real itemSpacing: layout === "fullScreen" ? 16 : 8
+        property real itemSpacing: 8
         property bool outlined: false
         property bool reducedMotion: false
         property bool disableSecond: false

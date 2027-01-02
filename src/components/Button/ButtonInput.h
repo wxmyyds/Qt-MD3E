@@ -127,6 +127,7 @@ class ButtonInput : public QQuickItem {
     ButtonSurface *const m_background;
     QMarginsF m_insets;
     Device m_device = Device::None;
+    quint64 m_pressId = 0;
     int m_touchId = -1;
     QPointF m_press;
     bool m_hovered = false;

@@ -19,6 +19,7 @@ class ButtonGroupClickableItem : public QQuickItem {
 
   public:
     explicit ButtonGroupClickableItem(QQuickItem *parent = nullptr);
+    ~ButtonGroupClickableItem() override;
     QJSValue onClick() const { return m_button->onClick(); }
     void setOnClick(const QJSValue &callback) { m_button->setOnClick(callback); }
     QString label() const;

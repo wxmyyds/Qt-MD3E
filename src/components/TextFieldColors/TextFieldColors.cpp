@@ -1,4 +1,5 @@
 #include "TextFieldColors.h"
+#include "../Button/ButtonStyle.h"
 
 namespace md3e {
 
@@ -435,7 +436,7 @@ void TextFieldColors::setErrorCursorColor(QColor value)
 
 void TextFieldColors::setTextSelectionColors(QVariant value)
 {
-    if (!m_textSelectionColors.assign(value))
+    if (!m_textSelectionColors.assign(this, button::value(value), &TextFieldColors::textSelectionColorsChanged))
         return;
     emit textSelectionColorsChanged();
 }

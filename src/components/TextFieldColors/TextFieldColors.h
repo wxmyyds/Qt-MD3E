@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Button/ButtonReference.h"
 #include "../Style/StyleValues.h"
 
 namespace md3e {
@@ -253,7 +254,7 @@ class TextFieldColors : public QObject {
     style::Value<QColor> m_errorSuffixColor;
     style::Value<QColor> m_cursorColor;
     style::Value<QColor> m_errorCursorColor;
-    style::Value<QVariant> m_textSelectionColors;
+    button::SpecValue m_textSelectionColors;
 };
 
 } // namespace md3e

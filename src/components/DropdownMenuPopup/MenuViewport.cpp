@@ -13,13 +13,24 @@ Column::Column(QQuickItem *parent) : QQuickItem(parent)
     connect(this, &QQuickItem::childrenChanged, this, &Column::watch);
 }
 
-void Column::watch()
+Column::~Column()
+{
+    disconnect(this, nullptr, this, nullptr);
+    unwatch();
+}
+
+void Column::unwatch()
 {
     for (auto &child : m_children) {
         if (child)
             disconnect(child, nullptr, this, nullptr);
     }
     m_children.clear();
+}
+
+void Column::watch()
+{
+    unwatch();
     const auto children = childItems();
     for (auto *child : children) {
         m_children << child;

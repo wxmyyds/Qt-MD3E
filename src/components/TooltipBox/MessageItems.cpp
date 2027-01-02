@@ -47,11 +47,8 @@ void motion(QVariantAnimation &animation, const char *path, const QVariant &from
     auto curve = spec->property("curve").toList();
     if (curve.isEmpty())
         curve = spec->property("bezierCurve").toList();
-    QEasingCurve easing(curve.isEmpty() ? QEasingCurve::Type(spec->property("type").toInt()) : QEasingCurve::BezierSpline);
-    for (qsizetype i = 0; i + 5 < curve.size(); i += 6)
-        easing.addCubicBezierSegment({curve[i].toReal(), curve[i + 1].toReal()},
-                                      {curve[i + 2].toReal(), curve[i + 3].toReal()},
-                                      {curve[i + 4].toReal(), curve[i + 5].toReal()});
+    const auto type = curve.isEmpty() ? QEasingCurve::Type(spec->property("type").toInt()) : QEasingCurve::BezierSpline;
+    const auto easing = detail::stateMotionCurve(type, curve);
     animation.stop();
     QSignalBlocker blocker(&animation);
     animation.setDuration(spec->property("duration").toInt());
@@ -107,6 +104,13 @@ void Direction::refresh()
 Slot::Slot(QQuickItem *parent, const QString &name) : QQuickItem(parent)
 {
     setObjectName(name);
+}
+
+Slot::~Slot()
+{
+    // Detaching a child in ~QQuickItem can change its implicit size.
+    if (m_item)
+        disconnect(m_item, nullptr, this, nullptr);
 }
 
 void Slot::setColor(const QColor &color)

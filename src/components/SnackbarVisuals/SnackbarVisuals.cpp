@@ -17,7 +17,15 @@ void SnackbarVisuals::setActionLabel(const QVariant &label)
     if (m_actionLabel.metaType() == label.metaType() && m_actionLabel == label)
         return;
     const int previous = duration();
+    disconnect(m_labelDestroyed);
     m_actionLabel = label;
+    // QML can assign a QObject before showSnackbar validates the label.
+    // QVariant holds a raw pointer, not a weak reference.
+    if (auto *object = label.value<QObject *>()) {
+        m_labelDestroyed = connect(object, &QObject::destroyed, this, [this] {
+            setActionLabel(QVariant::fromValue(nullptr));
+        });
+    }
     emit actionLabelChanged();
     if (previous != duration())
         emit durationChanged();

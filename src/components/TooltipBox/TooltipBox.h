@@ -20,6 +20,7 @@ class TooltipBox : public QQuickItem {
     Q_PROPERTY(bool hasAction READ hasAction WRITE setHasAction NOTIFY hasActionChanged FINAL)
   public:
     explicit TooltipBox(QQuickItem *parent = nullptr);
+    ~TooltipBox() override;
     QQmlListProperty<QObject> content() { return message::data(m_anchor); }
     QQuickItem *anchorHost() const { return m_anchor; }
     void installTooltip(QQuickItem *item);

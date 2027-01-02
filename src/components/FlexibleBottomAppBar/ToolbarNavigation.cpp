@@ -34,7 +34,12 @@ ToolbarNavigation::ToolbarNavigation(QQuickItem *parent, bool vertical) : BarIte
     trackWindow(window());
 }
 
-ToolbarNavigation::~ToolbarNavigation() { disconnect(m_focusConnection); }
+ToolbarNavigation::~ToolbarNavigation()
+{
+    disconnect(m_focusConnection);
+    while (!m_ignored.isEmpty())
+        releaseControl(m_ignored.constBegin().key(), true);
+}
 
 void ToolbarNavigation::trackWindow(QQuickWindow *window)
 {
@@ -69,7 +74,10 @@ void ToolbarNavigation::expose(QQuickItem *group, bool available)
         if (m_previous && m_previous->hasActiveFocus() && group->isAncestorOf(m_previous))
             m_keyboard = keyboardFocus(m_previous) || m_keyboard;
         group->setEnabled(available);
-        QMetaObject::invokeMethod(this, &ToolbarNavigation::reconcile, Qt::QueuedConnection);
+        if (!m_reconcilePending) {
+            m_reconcilePending = true;
+            QMetaObject::invokeMethod(this, &ToolbarNavigation::reconcile, Qt::QueuedConnection);
+        }
     }
     if (!available || !m_ignored.isEmpty()) {
         QList<QQuickItem *> controls;
@@ -77,20 +85,43 @@ void ToolbarNavigation::expose(QQuickItem *group, bool available)
         for (auto *control : controls) {
             if (m_ignored.contains(control) != available)
                 continue;
+            if (available) {
+                releaseControl(control, true);
+                continue;
+            }
             auto *context = qmlContext(control);
             if (!context || !context->isValid())
                 continue;
             const QQmlProperty ignored(control, QStringLiteral("Accessible.ignored"), context);
             if (!ignored.isValid())
                 continue;
-            if (!available) {
-                m_ignored.insert(control, ignored.read().toBool());
-                connect(control, &QObject::destroyed, this, [this, control] { m_ignored.remove(control); });
-                ignored.write(true);
-            } else {
-                ignored.write(m_ignored.take(control));
+            auto &entry = m_ignored[control];
+            entry.previous = ignored.read().toBool();
+            entry.connections << connect(control, &QObject::destroyed, this, [this, control] {
+                releaseControl(control, false);
+            });
+            // A whole row can leave the toolbar without its controls being destroyed.
+            for (auto *item = control; item && item != group; item = item->parentItem()) {
+                entry.connections << connect(item, &QQuickItem::parentChanged, this, [this, group, control] {
+                    if (!group->isAncestorOf(control))
+                        releaseControl(control, true);
+                });
             }
+            ignored.write(true);
         }
+    }
+}
+
+void ToolbarNavigation::releaseControl(QQuickItem *control, bool restore)
+{
+    const auto entry = m_ignored.take(control);
+    if (entry.connections.isEmpty())
+        return;
+    for (const auto &connection : entry.connections)
+        disconnect(connection);
+    if (restore) {
+        if (auto *context = qmlContext(control); context && context->isValid())
+            QQmlProperty::write(control, QStringLiteral("Accessible.ignored"), entry.previous, context);
     }
 }
 
@@ -114,7 +145,8 @@ QList<QQuickItem *> ToolbarNavigation::controls() const
 
 void ToolbarNavigation::reconcile()
 {
-    if (!m_previous || exposed(m_previous))
+    m_reconcilePending = false;
+    if (!m_previous || !isAncestorOf(m_previous) || exposed(m_previous))
         return;
     const auto available = controls();
     for (auto *item : available) {

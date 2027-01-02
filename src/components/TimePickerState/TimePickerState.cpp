@@ -44,12 +44,14 @@ void TimePickerState::setIs24hour(bool value)
 {
     Time next = m_time;
     next.is24hour = value;
+    if (next.validHour())
+        next.hour = next.hourInput;
     updateTime(next);
 }
 
 void TimePickerState::setHour(int value)
 {
-    if (value == hour())
+    if (value < 0 || value > 23 || (value == hour() && value == hourInput()))
         return;
     Time next = m_time;
     next.hour = next.hourInput = value;
@@ -58,7 +60,7 @@ void TimePickerState::setHour(int value)
 
 void TimePickerState::setMinute(int value)
 {
-    if (value == minute())
+    if (value < 0 || value > 59 || (value == minute() && value == minuteInput()))
         return;
     Time next = m_time;
     next.minute = next.minuteInput = value;

@@ -143,7 +143,7 @@ class TimeDigit final : public InkRect {
         if (!state) return 0;
         if (!m_hour) return state->minuteInput();
         if (state->is24hour()) return state->hourInput();
-        if (invalid) return state->hourInput() - (state->isPm() ? 12 : 0);
+        if (invalid) return state->hourInput() - (state->isPm() && state->hourInput() >= 12 ? 12 : 0);
         return (state->hourInput() + 11) % 12 + 1;
     }
 

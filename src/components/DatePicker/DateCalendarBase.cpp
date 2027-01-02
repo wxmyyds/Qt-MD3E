@@ -150,9 +150,12 @@ void DateCalendarPrivate::setState(DateStateBase *value)
         }
         connect(value, &DateStateBase::displayedMonthMillisChanged, this, &DateCalendarPrivate::refresh);
         connect(value, &DateStateBase::displayModeChanged, this, &DateCalendarPrivate::refresh);
-        connect(value, &DateStateBase::yearRangeChanged, this, &DateCalendarPrivate::refresh);
+        connect(value, &DateStateBase::yearRangeChanged, this, &DateCalendarPrivate::constraintsChanged);
         connect(value, &DateStateBase::localeChanged, this, &DateCalendarPrivate::refresh);
-        connect(value, &DateStateBase::selectableDatesChanged, this, &DateCalendarPrivate::watchSelectable);
+        connect(value, &DateStateBase::selectableDatesChanged, this, [this] {
+            watchSelectable();
+            if (fields) fields->revalidate();
+        });
         connect(value, &QObject::destroyed, this, &DateCalendarPrivate::watchSelectable);
     }
     watchSelectable();
@@ -164,8 +167,14 @@ void DateCalendarPrivate::watchSelectable()
 {
     if (m_selectable) disconnect(m_selectable, nullptr, this, nullptr);
     m_selectable = state ? state->selectableDates() : nullptr;
-    message::observe(m_selectable, this, "refresh()");
+    message::observe(m_selectable, this, "constraintsChanged()");
     refresh();
+}
+
+void DateCalendarPrivate::constraintsChanged()
+{
+    refresh();
+    if (fields) fields->revalidate();
 }
 
 void DateCalendarPrivate::syncSelection()
@@ -288,10 +297,20 @@ void DateCalendarPrivate::navigate(CalendarCell *cell, QKeyEvent *event)
     }
     event->accept();
     if (step) {
-        do {
+        for (;;) {
             target = year ? target.addYears(step) : target.addDays(step);
-            if (!target.isValid() || target.year() < first || target.year() > last) return;
-        } while (!allowed(target, year));
+            if (!target.isValid() || target.year() < first || target.year() > last || !state) return;
+            if (!allowed(target, true)) {
+                // Skip a rejected year in one jump, retaining the weekday for vertical movement.
+                if (!year) {
+                    const int remaining = step > 0 ? target.daysInYear() - target.dayOfYear() : target.dayOfYear() - 1;
+                    target = target.addDays(remaining / qAbs(step) * step);
+                }
+                continue;
+            }
+            auto *filter = state ? state->selectableDates() : nullptr;
+            if (year || !filter || filter->isSelectableDate(millis(target))) break;
+        }
     } else if (!allowed(target, year)) {
         return;
     }

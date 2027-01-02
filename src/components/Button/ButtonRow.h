@@ -49,6 +49,7 @@ class ButtonRow : public QQuickItem {
   private:
     struct Entry {
         QPointer<QQuickItem> item;
+        QList<QMetaObject::Connection> layoutLinks;
         bool text = false;
         bool tint = false;
         bool sizeIcon = false;
@@ -66,6 +67,7 @@ class ButtonRow : public QQuickItem {
 
     const Layout m_layout;
     QList<Entry> m_entries;
+    QList<QMetaObject::Connection> m_repeaterLinks;
     Entry m_leading;
     QPointer<QObject> m_typography;
     QColor m_color;

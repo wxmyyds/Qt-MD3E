@@ -67,6 +67,23 @@ Rectangle {
             compare(results[1], M.SnackbarResult.ActionPerformed);
             compare(f.messages.currentSnackbarData, null);
         }
+        Component { id: temporaryLabel; QtObject {} }
+        function test_temporaryObjectLabel() {
+            const data = createTemporaryObject(visuals, scene);
+            const label = createTemporaryObject(temporaryLabel, scene);
+            data.actionLabel = label;
+            compare(data.actionLabel, label);
+            label.destroy();
+            tryCompare(data, "duration", M.SnackbarDuration.Short);
+            compare(data.actionLabel, null);
+            const replacement = createTemporaryObject(temporaryLabel, scene);
+            data.actionLabel = replacement;
+            data.actionLabel = "Retry";
+            replacement.destroy();
+            wait(0);
+            compare(data.actionLabel, "Retry");
+            compare(data.duration, M.SnackbarDuration.Indefinite);
+        }
         function test_invalidLabel() {
             const f = createTemporaryObject(fixture, scene);
             const data = createTemporaryObject(visuals, scene);
@@ -168,6 +185,53 @@ Rectangle {
             verify(panel.height >= 116);
             f.width = 320;
             compare(panel.height, 68);
+        }
+        Component {
+            id: alternateBar
+            M.Snackbar { objectName: "alternateBar" }
+        }
+        function test_replaceActiveDelegate() {
+            const f = createTemporaryObject(fixture, scene);
+            f.messages.showSnackbar("Keep", "Undo");
+            const request = f.messages.currentSnackbarData;
+            tryVerify(() => !!findChild(f, "snackbarMessage"));
+            f.host.snackbar = alternateBar;
+            tryVerify(() => !!findChild(f, "alternateBar"));
+            compare(get(f, "alternateBar").snackbarData, request);
+            compare(f.messages.currentSnackbarData, request);
+            request.dismiss();
+            tryCompare(f.host, "height", 0);
+        }
+        Component {
+            id: standaloneHost
+            M.SnackbarHost { objectName: "activeHost"; hostState: M.SnackbarHostState {} }
+        }
+        function test_destroyActiveDelegateComponent() {
+            const host = createTemporaryObject(standaloneHost, scene);
+            const original = host.snackbar;
+            const custom = Qt.createComponent("MD3E.Components", "Snackbar");
+            compare(custom.status, Component.Ready);
+            host.snackbar = custom;
+            host.hostState.showSnackbar("Keep");
+            const request = host.hostState.currentSnackbarData;
+            const timer = get(host, "snackbarTimeout");
+            tryVerify(() => timer.running);
+            custom.destroy();
+            tryCompare(host, "snackbar", null);
+            verify(!timer.running);
+            tryCompare(host, "height", 0);
+            compare(host.hostState.currentSnackbarData, request);
+            host.snackbar = original;
+            tryVerify(() => timer.running);
+            request.dismiss();
+            tryCompare(host, "height", 0);
+        }
+        function test_destroyActiveHost() {
+            const host = createTemporaryObject(standaloneHost, scene);
+            host.hostState.showSnackbar("Active");
+            tryVerify(() => get(host, "snackbarTimeout").running);
+            host.destroy();
+            tryVerify(() => !findChild(scene, "activeHost"));
         }
         function test_rapid() {
             const f = createTemporaryObject(fixture, scene);

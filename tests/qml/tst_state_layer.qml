@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Theme
 
@@ -9,11 +10,7 @@ Rectangle {
     width: 180; height: 100
     color: Theme.colors.surface
 
-    Item {
-        id: captureArea
-        width: scene.width * scene.Screen.devicePixelRatio
-        height: scene.height * scene.Screen.devicePixelRatio
-    }
+    WindowCapture { id: capture }
     Item {
         id: host
         x: 16; y: 12; width: 120; height: 64
@@ -25,13 +22,7 @@ Rectangle {
         when: windowShown
 
         function pixel(item, x, y) {
-            const p = item.mapToItem(scene, x, y);
-            const image = grabImage(captureArea);
-            // The software backend crops in pixels. On fractional Wayland
-            // displays the window's actual DPR may differ from the screen's.
-            const scale = scene.GraphicsInfo.api === GraphicsInfo.Software
-                ? scene.Screen.devicePixelRatio : image.width / captureArea.width;
-            return image.pixel(Math.round(p.x * scale), Math.round(p.y * scale));
+            return capture.pixel(grabImage(capture), item, x, y);
         }
 
         function cleanup() {

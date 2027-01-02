@@ -36,7 +36,6 @@ class ButtonElevation : public QObject {
     void disabledElevationChanged();
 
   private:
-    void refresh();
     style::Value<qreal> m_defaultElevation;
     style::Value<qreal> m_pressedElevation;
     style::Value<qreal> m_focusedElevation;

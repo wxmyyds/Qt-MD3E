@@ -4,7 +4,7 @@
 
 ![宿主示例：搜索应用栏，最后一行为正文滚动后的颜色](../screenshots/SearchBar/AppBar.png)
 
-[SearchTopAppBar](SearchTopAppBar.md) 使用 [SearchBarDefaults.searchTopAppBarColors(overrides)](SearchBarDefaults.md) 创建此对象。`copy(overrides = {})` 返回副本。
+[SearchTopAppBar](SearchTopAppBar.md) 使用 [SearchBarDefaults.searchTopAppBarColors(overrides)](SearchBarDefaults.md) 创建此对象。`copy(overrides = {})` 默认深复制 `searchBarColors` 及其 `inputFieldColors`。若调用 `copy({ searchBarColors: custom })`，副本直接引用传入的 `custom` 对象。
 
 | 字段 | 默认值 |
 | --- | --- |

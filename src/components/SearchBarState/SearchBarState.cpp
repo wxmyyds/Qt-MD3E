@@ -1,7 +1,7 @@
 #include "SearchBarState.h"
 
 #include "Appearance.h"
-#include "StateMotion.h"
+#include "../Style/StateMotion.h"
 
 #include <QQmlInfo>
 
@@ -140,8 +140,15 @@ void SearchBarState::animate(qreal to, QObject *spec)
     const int duration = spec->property("duration").toInt();
     const auto type = QEasingCurve::Type(spec->property("type").toInt());
     const auto easing = detail::stateMotionCurve(type, spec->property("bezierCurve"));
+    // Stopping and publishing the target both run user handlers synchronously.
+    // A newer snap or reversal must win over this pending animation.
+    const auto request = ++m_motionRequest;
     m_motion.stop();
+    if (request != m_motionRequest)
+        return;
     setTarget(to);
+    if (request != m_motionRequest)
+        return;
     m_motion.setStartValue(m_position);
     m_motion.setEndValue(to);
     m_motion.setDuration(duration);
@@ -152,9 +159,13 @@ void SearchBarState::animate(qreal to, QObject *spec)
 void SearchBarState::snapTo(qreal fraction)
 {
     m_usesInitial = false;
+    const auto request = ++m_motionRequest;
     m_motion.stop();
+    if (request != m_motionRequest)
+        return;
     setTarget(qBound<qreal>(0, fraction, 1));
-    setPosition(m_target);
+    if (request == m_motionRequest)
+        setPosition(m_target);
 }
 
 } // namespace md3e

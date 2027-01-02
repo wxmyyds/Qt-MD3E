@@ -100,8 +100,11 @@ void CardColumn::rebuild()
     QList<Label> labels;
     const auto children = childItems();
     for (auto *item : children) {
-        if (item->property("model").isValid() && item->property("delegate").isValid())
+        if (item->inherits("QQuickRepeater")) {
+            // Repeater stacks new delegates after childrenChanged.
+            m_links.append(connect(item, SIGNAL(countChanged()), this, SLOT(rebuild())));
             continue;
+        }
         const auto old = std::find_if(m_entries.cbegin(), m_entries.cend(), [item](const Entry &e) { return e.item == item; });
         entries.append({item, old == m_entries.cend() ? item->size() : old->initialSize});
         for (auto signal : {&QQuickItem::implicitWidthChanged, &QQuickItem::implicitHeightChanged, &QQuickItem::visibleChanged})
@@ -197,8 +200,31 @@ void CardColumn::layout()
             stretch += qMax<qreal>(1, cell.preferred.height());
     }
     setImplicitSize(naturalWidth, naturalHeight);
-    const qreal spare = height() - naturalHeight;
+    qreal spare = height() - naturalHeight;
     const qreal slotExtra = !stretch && !cells.isEmpty() ? qMax<qreal>(0, spare / cells.size()) : 0;
+    // A fill item at its limit cannot take its full share. Redistribute the
+    // difference to the remaining fill items, for both growth and shrinkage.
+    while (stretch > 0 && spare != 0) {
+        const qreal unit = spare / stretch;
+        bool constrained = false;
+        for (auto &cell : cells) {
+            if (!cell.fillHeight)
+                continue;
+            const qreal h = cell.preferred.height();
+            const qreal weight = qMax<qreal>(1, h);
+            const qreal requested = h + unit * weight;
+            const qreal bounded = qBound(cell.minimum.height(), requested, cell.maximum.height());
+            if (requested == bounded)
+                continue;
+            spare -= bounded - h;
+            stretch -= weight;
+            cell.preferred.setHeight(bounded);
+            cell.fillHeight = false;
+            constrained = true;
+        }
+        if (!constrained)
+            break;
+    }
     qreal y = 0;
     for (const auto &cell : std::as_const(cells)) {
         const qreal left = m_rtl ? cell.margins.right() : cell.margins.left();

@@ -11,4 +11,4 @@
 - `color`：`containerColor`、`titleContentColor`、`headlineContentColor`、`weekdayContentColor`、`subheadContentColor`、`navigationContentColor`、`yearContentColor`、`disabledYearContentColor`、`currentYearContentColor`、`selectedYearContentColor`、`disabledSelectedYearContentColor`、`selectedYearContainerColor`、`disabledSelectedYearContainerColor`、`dayContentColor`、`disabledDayContentColor`、`selectedDayContentColor`、`disabledSelectedDayContentColor`、`selectedDayContainerColor`、`disabledSelectedDayContainerColor`、`todayContentColor`、`todayDateBorderColor`、`dayInSelectionRangeContentColor`、`dayInSelectionRangeContainerColor`、`dividerColor`
 - `TextFieldColors`：`dateTextFieldColors`
 
-**方法** · `copy(overrides)`
+**方法** · `copy(overrides = {})` 默认深复制 `dateTextFieldColors`，修改原调色板不会影响副本。若调用 `copy({ dateTextFieldColors: custom })`，副本直接引用传入的 `custom` 对象。

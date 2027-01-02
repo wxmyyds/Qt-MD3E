@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Theme
 import MD3E.Icons
@@ -70,11 +71,23 @@ Rectangle {
         }
     }
 
+    WindowCapture { id: capture }
+
     TestCase {
         name: "SplitButton"
         when: windowShown
 
         function cleanup() { Theme.reset(); }
+
+        function test_reassignDefaultSplitShapes() {
+            const item = createTemporaryObject(trailingFactory, scene);
+            const saved = item.shapes;
+            item.minContainerHeight = 96;
+            verify(item.shapes !== saved);
+            item.shapes = saved;
+            wait(1);
+            verify(!!item.shapes && item.shapes === saved);
+        }
 
         function test_sizes_data() {
             return [
@@ -104,8 +117,7 @@ Rectangle {
             const trail = createTemporaryObject(trailingFactory, scene);
             const bg = trail.background;
             function center() {
-                const p = bg.mapToItem(scene, bg.width / 2, bg.height / 2);
-                return grabImage(scene).pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                return capture.pixel(grabImage(capture), bg, bg.width / 2, bg.height / 2);
             }
             function selected() {
                 const pixel = center();

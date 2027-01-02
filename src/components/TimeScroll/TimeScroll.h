@@ -26,6 +26,7 @@ class TimeScroll : public TimeFieldControl {
     ScrollFieldColors *const m_wheelColors;
     ScrollField *const m_hours;
     ScrollField *const m_minutes;
+    QPointer<TimePickerState> m_wheelState;
     bool m_updating = false;
 };
 

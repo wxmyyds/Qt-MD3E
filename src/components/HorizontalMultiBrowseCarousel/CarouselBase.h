@@ -104,6 +104,7 @@ class CarouselBase : public QQuickItem {
     Line line(int row, int index) const;
     Line metrics(int index) const;
     void updateDelegates();
+    void updateWindow();
     void sync();
     void focusCurrent();
     void positionAt(int item, bool animated);
@@ -130,6 +131,7 @@ class CarouselBase : public QQuickItem {
     qreal m_spacing = 0, m_minSmall = 0, m_maxSmall = 0, m_preferred = -1;
     qreal m_defaultWidth = 0, m_defaultHeight = 0, m_anchor = 0;
     bool m_spacingOverride = false, m_minOverride = false, m_maxOverride = false;
+    bool m_updatingDelegates = false, m_delegatesDirty = false, m_resetDelegates = false;
     bool m_rtl = false, m_scrollEnabled = true, m_layoutActive = false, m_layoutDirty = false;
     int m_count = 0, m_center = 0, m_run = 0, m_last = 0, m_requested = -1;
     Arrangement m_arrangement;

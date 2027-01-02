@@ -94,6 +94,8 @@ SearchBarInputField::SearchBarInputField(QQuickItem *parent)
     const auto availability = [this] {
         if (!isVisible() || !isEnabled()) {
             m_pressed = false;
+            if (hasActiveFocus())
+                setFocus(false);
             m_ripple->clear();
             setHover(false);
         }
@@ -147,9 +149,11 @@ void SearchBarInputField::setTextFieldState(QObject *state)
     if (m_model)
         disconnect(m_model, nullptr, this, SLOT(readModel()));
     m_model.set(this, state);
+    m_editor->resetEditingSession();
     if (state) {
         QQmlProperty(state, QStringLiteral("text")).connectNotifySignal(this, SLOT(readModel()));
         m_modelDestroyed = connect(state, &QObject::destroyed, this, [this] {
+            m_editor->resetEditingSession();
             readModel();
             emit textFieldStateChanged();
         });

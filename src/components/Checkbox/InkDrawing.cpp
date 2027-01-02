@@ -24,14 +24,7 @@ void InkMotion::move(const QVariant &target, bool animate, int duration, const Q
     {
         QSignalBlocker block(this);
         setDuration(qMax(0, duration));
-        QEasingCurve curve(type);
-        if (type == QEasingCurve::BezierSpline) {
-            for (qsizetype i = 0; i + 5 < points.size(); i += 6)
-                curve.addCubicBezierSegment({points[i].toReal(), points[i + 1].toReal()},
-                                            {points[i + 2].toReal(), points[i + 3].toReal()},
-                                            {points[i + 4].toReal(), points[i + 5].toReal()});
-        }
-        setEasingCurve(curve);
+        setEasingCurve(detail::stateMotionCurve(type, points));
         setStartValue(run ? from : target);
         setEndValue(target);
         setCurrentTime(0);

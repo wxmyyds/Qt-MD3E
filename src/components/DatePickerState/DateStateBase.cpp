@@ -45,7 +45,7 @@ void DateStateBase::componentComplete()
 
 void DateStateBase::setInitialDisplayedMonthMillis(const QVariant &value)
 {
-    if (m_initialDisplayedMonthMillis == value)
+    if (value.value<QObject *>() || m_initialDisplayedMonthMillis == value)
         return;
     m_initialDisplayedMonthMillis = value;
     emit initialDisplayedMonthMillisChanged();
@@ -80,15 +80,18 @@ void DateStateBase::updateDisplayMode(int value)
 
 void DateStateBase::setDisplayedMonthMillis(qreal value)
 {
-    if (m_displayedMonthMillis == value)
+    const auto date = dateUtc::calendarDay(value);
+    if (!date.isValid()) return;
+    const auto month = monthStart(date);
+    if (m_displayedMonthMillis == month)
         return;
-    m_displayedMonthMillis = value;
+    m_displayedMonthMillis = month;
     emit displayedMonthMillisChanged();
 }
 
 void DateStateBase::setYearRange(const QVariant &value)
 {
-    if (m_yearRange == value)
+    if (value.value<QObject *>() || m_yearRange == value)
         return;
     m_yearRange = value;
     emit yearRangeChanged();
@@ -111,7 +114,7 @@ void DateStateBase::setSelectableDates(SelectableDates *value)
 
 void DateStateBase::setLocale(const QVariant &value)
 {
-    if (m_locale == value)
+    if (value.value<QObject *>() || m_locale == value)
         return;
     m_locale = value;
     emit localeChanged();

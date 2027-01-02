@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ActionItem.h"
+#include "../Button/ButtonReference.h"
 #include <QtQml/qqmlregistration.h>
 
 namespace md3e {
@@ -60,25 +61,17 @@ class MenuItemBase : public message::ActionItem {
         refresh();
         emit trailingContentChanged();
     }
-    QVariant horizontalArrangement() const { return m_horizontalArrangement; }
+    QVariant horizontalArrangement() const { return m_horizontalArrangement.get(); }
     void setHorizontalArrangement(const QVariant &value)
     {
-        m_horizontalArrangementSet = true;
-        if (m_horizontalArrangement == value)
-            return;
-        m_horizontalArrangement = value;
-        refresh();
-        emit horizontalArrangementChanged();
+        if (m_horizontalArrangement.assign(this, value, &MenuItemBase::horizontalArrangementChanged))
+            emit horizontalArrangementChanged();
     }
-    QVariant contentPadding() const { return m_contentPadding; }
+    QVariant contentPadding() const { return m_contentPadding.get(); }
     void setContentPadding(const QVariant &value)
     {
-        m_contentPaddingSet = true;
-        if (m_contentPadding == value)
-            return;
-        m_contentPadding = value;
-        refresh();
-        emit contentPaddingChanged();
+        if (m_contentPadding.assign(this, value, &MenuItemBase::contentPaddingChanged))
+            emit contentPaddingChanged();
     }
   signals:
     void appearanceChanged();
@@ -111,9 +104,7 @@ class MenuItemBase : public message::ActionItem {
     QPointer<QQmlComponent> m_leadingIcon;
     QPointer<QQmlComponent> m_supportingText;
     QPointer<QQmlComponent> m_trailingContent;
-    QVariant m_horizontalArrangement;
-    bool m_horizontalArrangementSet = false;
-    QVariant m_contentPadding;
-    bool m_contentPaddingSet = false;
+    button::SpecValue m_horizontalArrangement;
+    button::SpecValue m_contentPadding;
 };
 } // namespace md3e

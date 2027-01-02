@@ -117,14 +117,18 @@ SliderControl::SliderControl(Kind kind, QQuickItem *parent)
             connect(track, &SliderTrack::cornerChanged, this, &SliderControl::layout, Qt::UniqueConnection);
         layout();
     });
-    connect(this, &QQuickItem::enabledChanged, this, [this] {
+    const auto availabilityChanged = [this] {
         setCursor(isEnabled() ? Qt::PointingHandCursor : Qt::ArrowCursor);
-        if (!isEnabled()) {
+        if (!isVisible() && hasActiveFocus())
+            setFocus(false);
+        if (!isEnabled() || !isVisible()) {
             m_handles[0].hovered = m_handles[1].hovered = false;
             clearDrag();
         }
         refresh();
-    });
+    };
+    connect(this, &QQuickItem::enabledChanged, this, availabilityChanged);
+    connect(this, &QQuickItem::visibleChanged, this, availabilityChanged);
     connect(this, &SliderPart::sliderSizeChanged, this, &SliderControl::refresh);
     connect(this, &SliderPart::colorsChanged, this, &SliderControl::refresh);
     connect(Appearance::instance(), &Appearance::tokensChanged, this, &SliderControl::refresh);
@@ -137,11 +141,7 @@ SliderControl::SliderControl(Kind kind, QQuickItem *parent)
 SliderControl::~SliderControl()
 {
     disconnect(this, nullptr, this, nullptr);
-    if (m_scale) {
-        disconnect(m_scale, nullptr, this, nullptr);
-        if (m_active >= 0)
-            m_scale->setDragging(false);
-    }
+    detachScale();
     for (int i = 0; i < count(); ++i) {
         disconnect(m_handles[i].focus, nullptr, this, nullptr);
         restore(m_handles[i]);
@@ -151,6 +151,8 @@ SliderControl::~SliderControl()
 void SliderControl::componentComplete()
 {
     QQuickItem::componentComplete();
+    for (int i = 0; i < count(); ++i)
+        capture(m_handles[i]);
     auto *context = qmlContext(this);
     QQmlProperty::write(this, QStringLiteral("Accessible.ignored"), true, context);
     QQmlProperty(this, QStringLiteral("Accessible.name"), context).connectNotifySignal(this, SLOT(updateNames()));
@@ -190,13 +192,28 @@ void SliderControl::updateNames()
     }
 }
 
+void SliderControl::detachScale()
+{
+    if (!m_scale)
+        return;
+    disconnect(m_scale, nullptr, this, nullptr);
+    if (m_active >= 0)
+        m_scale->setDragging(false);
+    m_active = -1;
+    m_overlap = false;
+    if (auto *state = single()) {
+        state->setVisualFocus(false);
+    } else if (auto *state = range()) {
+        state->setStartVisualFocus(false);
+        state->setEndVisualFocus(false);
+    }
+}
+
 void SliderControl::setScaleState(SliderScale *state)
 {
     if (m_scale == state)
         return;
-    clearDrag();
-    if (m_scale)
-        disconnect(m_scale, nullptr, this, nullptr);
+    detachScale();
     m_scale = state;
     if (state) {
         connect(state, &SliderScale::trackRangeChanged, this, &SliderControl::refresh);
@@ -265,14 +282,25 @@ void SliderControl::setThumbComponent(int index, QQmlComponent *value)
     emit index ? lastThumbChanged() : firstThumbChanged();
 }
 
+void SliderControl::capture(Handle &handle)
+{
+    if (!handle.source)
+        return;
+    for (int i = 0; i < 3; ++i)
+        handle.previous[i] = handle.source->property(interactionNames[i]);
+}
+
 void SliderControl::restore(Handle &handle)
 {
     if (!handle.source)
         return;
     disconnect(handle.sourceDestroyed);
-    for (int i = 0; i < 3; ++i) {
-        if (handle.previous[i].isValid())
-            handle.source->setProperty(interactionNames[i], handle.previous[i]);
+    const auto source = handle.source;
+    handle.source = nullptr;
+    const auto previous = handle.previous;
+    for (int i = 0; source && i < 3; ++i) {
+        if (previous[i].isValid())
+            source->setProperty(interactionNames[i], previous[i]);
     }
 }
 
@@ -284,8 +312,8 @@ void SliderControl::setInteraction(int index, QObject *source)
     restore(h);
     h.source = source;
     if (source) {
-        for (int i = 0; i < 3; ++i)
-            h.previous[i] = source->property(interactionNames[i]);
+        if (isComponentComplete())
+            capture(h);
         h.sourceDestroyed = connect(source, &QObject::destroyed, this, [this, index] {
             emit index ? lastSourceChanged() : firstSourceChanged();
         });
@@ -378,14 +406,28 @@ void SliderControl::refresh()
             h.standard->setFocused(focused);
             h.standard->setHovered(h.hovered);
         }
-        if (h.source) {
+        if (h.source && isComponentComplete()) {
+            // A notify handler can detach or replace the source synchronously.
+            const auto source = h.source;
             const bool flags[] = {h.hovered, focused, pressed};
-            for (int j = 0; j < 3; ++j) {
-                const bool next = isEnabled() && flags[j];
+            for (int j = 0; j < 3 && source && source == h.source; ++j) {
+                const bool next = isVisible() && isEnabled() && flags[j];
                 if (h.previous[j].isValid() && h.source->property(interactionNames[j]).toBool() != next)
                     h.source->setProperty(interactionNames[j], next);
             }
         }
+    }
+    // Publish focus outside the layout guard. Its notify handlers may move
+    // focus again, and that nested refresh must clear the old focus state.
+    const auto visualFocus = [this](int index) {
+        return isVisible() && isEnabled() && m_handles[index].focus->visualFocus();
+    };
+    if (auto *state = single()) {
+        state->setVisualFocus(visualFocus(0));
+    } else if (auto *state = range()) {
+        state->setStartVisualFocus(visualFocus(0));
+        if (state == range())
+            state->setEndVisualFocus(visualFocus(1));
     }
     layout();
 }
@@ -419,19 +461,23 @@ void SliderControl::layout()
                               : QRectF(left, (height() - thickness) / 2, axis, thickness));
     auto *track = qobject_cast<SliderTrack *>(m_track->item());
     m_corner = track ? track->corner() : qMin(thickness / 2, slider::metric("slider.trackCorners", sliderSize()));
-    if (m_scale)
-        m_scale->setRtl(m_rtl);
-    if (single()) {
-        single()->setVertical(m_vertical);
-        single()->setReverseVertical(!m_topToBottom);
-        single()->setVisualFocus(isEnabled() && m_handles[0].focus->visualFocus());
-        single()->setThumbWidth(size[0].width());
-        single()->setThumbHeight(size[0].height());
-    } else if (range()) {
-        range()->setStartVisualFocus(isEnabled() && m_handles[0].focus->visualFocus());
-        range()->setEndVisualFocus(isEnabled() && m_handles[1].focus->visualFocus());
-        range()->setStartThumbWidth(size[0].width());
-        range()->setEndThumbWidth(size[1].width());
+    // Each setter can synchronously detach the state through a QML binding.
+    auto *scale = m_scale.data();
+    if (scale)
+        scale->setRtl(m_rtl);
+    if (auto *state = single()) {
+        state->setVertical(m_vertical);
+        if (state == single()) state->setReverseVertical(!m_topToBottom);
+        if (state == single()) state->setThumbWidth(size[0].width());
+        if (state == single()) state->setThumbHeight(size[0].height());
+    } else if (auto *state = range()) {
+        state->setStartThumbWidth(size[0].width());
+        if (state == range()) state->setEndThumbWidth(size[1].width());
+    }
+    if (m_scale != scale) {
+        m_layoutActive = false;
+        layout();
+        return;
     }
     const auto bounds = m_scale ? m_scale->trackRange() : QPointF();
     bool moved = false;
@@ -465,21 +511,23 @@ void SliderControl::updateIndicator()
         if (m_handles[i].focus->visualFocus())
             active = i;
     }
-    const bool shown = isEnabled() && m_showIndicator && active >= 0;
+    if (!m_scale || !m_showIndicator || !isVisible() || !isEnabled()) {
+        m_indicator->setShown(false);
+        return;
+    }
+    const bool shown = active >= 0;
     if (shown)
         m_label = active;
     QString text;
-    if (m_scale) {
-        const qreal value = current(m_label);
-        if (m_formatter.isCallable()) {
-            const QJSValue result = m_formatter.call({value});
-            if (result.isError())
-                qmlWarning(this) << result.toString();
-            else
-                text = result.toString();
-        } else {
-            text = slider::formatValue(value, m_scale->steps());
-        }
+    const qreal value = current(m_label);
+    if (m_formatter.isCallable()) {
+        const QJSValue result = m_formatter.call({value});
+        if (result.isError())
+            qmlWarning(this) << result.toString();
+        else
+            text = result.toString();
+    } else {
+        text = slider::formatValue(value, m_scale->steps());
     }
     m_indicator->setText(text);
     auto *slot = m_handles[m_label].slot;
@@ -501,6 +549,8 @@ void SliderControl::updateHover(const QPointF &point)
         return;
     const qreal x = point.x() - m_track->x();
     const bool first = !m_range || qAbs(x - m_handles[0].position) <= qAbs(x - m_handles[1].position);
+    if (m_handles[0].hovered == first && m_handles[1].hovered == !first)
+        return;
     m_handles[0].hovered = first;
     m_handles[1].hovered = !first;
     refresh();
@@ -528,7 +578,8 @@ void SliderControl::mousePressEvent(QMouseEvent *event)
         return;
     }
     event->accept();
-    m_pressX = event->position().x() - m_track->x();
+    m_lastPointer = event->position();
+    m_pressX = m_lastPointer.x() - m_track->x();
     const qreal first = m_handles[0].position, last = m_handles[1].position;
     const bool same = m_range && first == last;
     m_overlap = same && qAbs(first - m_pressX) <= m_handles[0].slot->width() / 2;
@@ -544,6 +595,7 @@ void SliderControl::movePointer(const QPointF &point)
 {
     if (m_active < 0 || !m_scale)
         return;
+    m_lastPointer = point;
     const qreal pos = m_vertical ? point.y() - m_track->y() : point.x() - m_track->x();
     if (m_overlap) {
         if (qAbs(pos - m_pressX) < 1)
@@ -559,8 +611,12 @@ void SliderControl::movePointer(const QPointF &point)
 
 void SliderControl::mouseMoveEvent(QMouseEvent *event) { movePointer(event->position()); }
 void SliderControl::mouseUngrabEvent() { clearDrag(); }
-void SliderControl::mouseReleaseEvent(QMouseEvent *)
+void SliderControl::mouseReleaseEvent(QMouseEvent *event)
 {
+    if (event->button() != Qt::LeftButton)
+        return;
+    if (event->position() != m_lastPointer)
+        movePointer(event->position());
     if (m_active < 0)
         return;
     clearDrag();

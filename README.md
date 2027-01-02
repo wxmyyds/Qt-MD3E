@@ -46,7 +46,7 @@ ApplicationWindow {
 
 ## 构建与测试
 
-本地开发需要 CMake 3.21+、C++17 编译器和 Qt 6.8+（Core、Gui、Qml、Quick；测试另需 Qt Test）。以下示例使用 Ninja，在仓库根目录执行：
+本地开发需要 CMake 3.21+、C++17 编译器和 Qt 6.8+（Core、Gui、Qml）。启用 Icons（含构建 Components 时）还需要 Qt Quick 开发包。测试另需 Qt Test，运行 QML 测试需要 `qmltestrunner` 和 Qt Quick、QtTest 等 QML 模块。以下示例使用 Ninja，在仓库根目录执行：
 
 ```bash
 cmake -S . -B build -G Ninja

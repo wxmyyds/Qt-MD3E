@@ -93,6 +93,7 @@ class SearchBarState : public QObject, public QQmlParserStatus {
     qreal m_position = 0;
     qreal m_target = 0;
     bool m_present = false;
+    quint64 m_motionRequest = 0;
     QPropertyAnimation m_motion;
 };
 

@@ -38,7 +38,7 @@ class SearchTopAppBar : public BarItem {
     void setActions(QQmlComponent *value);
     int searchBarHorizontalAlignment() const { return m_alignment; }
     void setSearchBarHorizontalAlignment(int value);
-    QVariant searchBarWidth() const { return m_width; }
+    QVariant searchBarWidth() const { return m_width.get(); }
     void setSearchBarWidth(const QVariant &value);
     qreal shape() const { return m_entry->shape(); }
     void setShape(qreal value) { m_entry->setShape(value); }
@@ -87,7 +87,7 @@ class SearchTopAppBar : public BarItem {
     QPointer<QQmlComponent> m_input, m_navigation, m_actions;
     button::Reference<SearchTopAppBarColors> m_colors;
     button::Reference<SearchBarColors> m_searchColors;
-    QVariant m_width = int(SearchBarWidth::Bounded);
+    button::SpecValue m_width;
     int m_alignment = Qt::AlignHCenter;
     qreal m_tone = 0, m_shadow = 0;
     QRectF m_insets, m_padding;

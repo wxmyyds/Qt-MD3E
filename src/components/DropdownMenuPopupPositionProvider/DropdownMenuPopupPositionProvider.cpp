@@ -34,6 +34,7 @@ qreal pivot(qreal start, qreal end, qreal origin, qreal extent)
 
 DropdownMenuPopupPositionProvider::DropdownMenuPopupPositionProvider(QObject *parent) : QObject(parent), m_margin(Appearance::token("menu.edge").toReal())
 {
+    m_position.update(1);
     connect(Appearance::instance(), &Appearance::tokensChanged, this, [this] {
         const auto margin = Appearance::token("menu.edge").toReal();
         if (!m_customMargin && m_margin != margin) {
@@ -45,10 +46,8 @@ DropdownMenuPopupPositionProvider::DropdownMenuPopupPositionProvider(QObject *pa
 
 void DropdownMenuPopupPositionProvider::setPosition(const QVariant &value)
 {
-    if (m_position == value)
-        return;
-    m_position = value;
-    emit changed();
+    if (m_position.assign(this, value, &DropdownMenuPopupPositionProvider::changed))
+        emit changed();
 }
 
 void DropdownMenuPopupPositionProvider::setOffset(QPointF offset)
@@ -70,12 +69,20 @@ void DropdownMenuPopupPositionProvider::setHorizontalMargin(qreal margin)
 
 QPointF DropdownMenuPopupPositionProvider::calculatePosition(QRectF anchor, QSizeF screen, int direction, QSizeF size)
 {
+    return calculate(anchor, screen, direction, size, {});
+}
+
+QPointF DropdownMenuPopupPositionProvider::calculate(QRectF anchor, QSizeF screen, int direction, QSizeF size,
+                                                   const std::function<bool()> &active)
+{
     const bool rtl = direction == Qt::RightToLeft;
     const qreal w = size.width(), h = size.height();
     const qreal left = anchor.left(), right = anchor.right(), top = anchor.top(), bottom = anchor.bottom();
     QList<qreal> xs, ys;
-    auto *custom = m_position.value<QObject *>();
-    if (custom) {
+    const auto current = position();
+    if (auto *custom = current.value<QObject *>()) {
+        const QPointer<DropdownMenuPopupPositionProvider> self(this);
+        const QPointer<QObject> anchorPosition(custom);
         auto *engine = qmlEngine(custom);
         if (!engine)
             return {};
@@ -86,17 +93,19 @@ QPointF DropdownMenuPopupPositionProvider::calculatePosition(QRectF anchor, QSiz
             const auto result = callback.callWithInstance(engine->newQObject(custom), {scope});
             if (result.isError()) {
                 engine->throwError(result);
-                return;
+                return false;
             }
             const auto list = result.toVariant().toList();
             for (const auto &value : list)
                 values << value.toReal();
+            // A candidate callback can detach the provider or replace its anchor.
+            return self && anchorPosition && position() == current && (!active || active());
         };
-        candidates("xCandidates", xs);
-        candidates("yCandidates", ys);
+        if (!candidates("xCandidates", xs) || !candidates("yCandidates", ys))
+            return {};
     } else {
         enum { Above, Below, Left, Right, Start, End };
-        const int side = m_position.toInt();
+        const int side = current.isNull() ? Below : current.toInt();
         if (side == Above || side == Below) {
             xs = rtl ? QList<qreal>{right - w, left} : QList<qreal>{left, right - w};
             ys = side == Above ? QList<qreal>{top - h, bottom} : QList<qreal>{bottom, top - h};

@@ -8,14 +8,14 @@ MenuGroupShapes::MenuGroupShapes(QObject *parent) : QObject(parent)
 
 void MenuGroupShapes::setShape(QVariant value)
 {
-    if (!m_shape.assign(value))
+    if (!m_shape.assign(this, value, &MenuGroupShapes::shapeChanged))
         return;
     emit shapeChanged();
 }
 
 void MenuGroupShapes::setInactiveShape(QVariant value)
 {
-    if (!m_inactiveShape.assign(value))
+    if (!m_inactiveShape.assign(this, value, &MenuGroupShapes::inactiveShapeChanged))
         return;
     emit inactiveShapeChanged();
 }

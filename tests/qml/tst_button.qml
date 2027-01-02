@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Color
 import MD3E.Theme
@@ -113,6 +114,8 @@ Rectangle {
     Component { id: firstIcon; MaterialSymbol { objectName: "firstIcon"; text: "add" } }
     Component { id: secondIcon; MaterialSymbol { objectName: "secondIcon"; text: "close" } }
 
+    WindowCapture { id: capture }
+
     TestCase {
         name: "Button"
         when: windowShown
@@ -120,6 +123,23 @@ Rectangle {
         function cleanup() {
             mouseMove(host, host.width - 2, host.height - 2);
             Theme.reset();
+        }
+
+        Component { id: liveShape; QtObject { property real radius: 7 } }
+
+        function test_destroyedStateShape() {
+            const button = createTemporaryObject(filledFactory, host, { shapes: M.ButtonDefaults.shapesFor(40) });
+            const spec = liveShape.createObject(host);
+            button.shapes.pressedShape = spec;
+            let changes = 0;
+            button.shapes.pressedShapeChanged.connect(() => ++changes);
+            spec.destroy();
+            tryVerify(() => changes === 1);
+            compare(button.shapes.pressedShape, null);
+            button.shapes.pressedShape = 6;
+            mousePress(button);
+            tryCompare(button.background, "radius", 6);
+            mouseRelease(button);
         }
 
         function test_fontOverrides() {
@@ -233,28 +253,27 @@ Rectangle {
             const action = createTemporaryObject(filledFactory, host);
             const raised = createTemporaryObject(elevatedFactory, host, { x: 240 });
             const flat = createTemporaryObject(outlinedFactory, host, { x: 460 });
-            const outside = b => b.background.mapToItem(host, b.background.width / 2, b.background.height + 1);
-            const sample = (image, pos) => image.pixel(Math.round(pos.x), Math.round(pos.y)).toString();
+            const sample = (image, bg) => capture.pixel(image, bg, bg.width / 2, bg.height + 1).toString();
             const backdrop = host.color.toString();
             wait(220);
-            const before = grabImage(host);
-            compare(sample(before, outside(action)), backdrop);
-            compare(sample(before, outside(flat)), backdrop);
-            verify(sample(before, outside(raised)) !== backdrop, "elevated resting shadow");
+            const before = grabImage(capture);
+            compare(sample(before, action.background), backdrop);
+            compare(sample(before, flat.background), backdrop);
+            verify(sample(before, raised.background) !== backdrop, "elevated resting shadow");
             mouseMove(action);
             tryCompare(action, "hovered", true);
             wait(220);
-            const hover = grabImage(host);
-            verify(sample(hover, outside(action)) !== backdrop, "hover shadow outside filled button");
-            compare(sample(hover, outside(raised)), sample(before, outside(raised)));
-            compare(sample(hover, outside(flat)), backdrop);
+            const hover = grabImage(capture);
+            verify(sample(hover, action.background) !== backdrop, "hover shadow outside filled button");
+            compare(sample(hover, raised.background), sample(before, raised.background));
+            compare(sample(hover, flat.background), backdrop);
             verify(findChild(action, "buttonSurfaceState").hovered);
             mousePress(action);
             verify(findChild(action, "buttonSurfaceRipple").active);
             mouseRelease(action);
             action.enabled = false;
             verify(!findChild(action, "buttonSurfaceRipple").active);
-            compare(sample(grabImage(host), outside(action)), backdrop);
+            compare(sample(grabImage(capture), action.background), backdrop);
             host.forceActiveFocus();
             action.enabled = true;
             keyClick(Qt.Key_Tab);
@@ -271,10 +290,9 @@ Rectangle {
             const button = createTemporaryObject(asymmetricFactory, host);
             const bg = button.background;
             function cornersMatch() {
-                const image = grabImage(host);
+                const image = grabImage(capture);
                 function pixel(x, y) {
-                    const p = bg.mapToItem(host, x, y);
-                    return image.pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                    return capture.pixel(image, bg, x, y);
                 }
                 const left = button.rtl ? host.color : bg.color;
                 const right = button.rtl ? bg.color : host.color;
@@ -282,7 +300,7 @@ Rectangle {
                     && Qt.colorEqual(pixel(1, bg.height - 2), right) && Qt.colorEqual(pixel(bg.width - 2, bg.height - 2), left);
             }
             tryVerify(() => bg.topRightRadius === 18 && bg.bottomLeftRadius === 16 && cornersMatch());
-            const initial = grabImage(host);
+            const initial = grabImage(capture);
             button.width = 168;
             tryVerify(cornersMatch);
             button.width = 24;
@@ -292,7 +310,7 @@ Rectangle {
             button.width = 144;
             tryVerify(() => bg.topLeftRadius === 18 && bg.bottomRightRadius === 16 && cornersMatch());
             button.rtl = false;
-            tryVerify(() => initial.equals(grabImage(host)));
+            tryVerify(() => initial.equals(grabImage(capture)));
         }
 
         function test_interactionSourceLifetime() {
@@ -301,7 +319,7 @@ Rectangle {
             const first = createTemporaryObject(sourceFactory, host);
             const second = createTemporaryObject(sourceFactory, host);
             wait(220);
-            const normal = grabImage(host);
+            const normal = grabImage(capture);
             mouseMove(button);
             tryCompare(button, "hovered", true);
             button.interactionSource = first;
@@ -323,7 +341,7 @@ Rectangle {
             verify(first.focused && first.pressed && first.hovered);
             verify(second.focused && second.pressed && second.hovered);
             host.forceActiveFocus();
-            tryVerify(() => normal.equals(grabImage(host)));
+            tryVerify(() => normal.equals(grabImage(capture)));
         }
 
         function test_lazyEffects_data() { return [{ tag: "light" }, { tag: "dark" }]; }
@@ -336,23 +354,22 @@ Rectangle {
             const ink = ripple.children[0];
             wait(200);
             verify(!shadow.context && !ink.item);
-            const initial = grabImage(host);
+            const initial = grabImage(capture);
             const initialWidth = button.width;
             button.width = initialWidth + 32;
             wait(50);
             verify(!shadow.context && !ink.item);
-            const pos = button.background.mapToItem(host, button.background.width / 2, button.background.height + 1);
-            const x = Math.round(pos.x * Screen.devicePixelRatio);
-            const y = Math.round(pos.y * Screen.devicePixelRatio);
+            const bg = button.background;
+            const outside = () => capture.pixel(grabImage(capture), bg, bg.width / 2, bg.height + 1).toString();
             const backdrop = host.color.toString();
-            compare(grabImage(host).pixel(x, y).toString(), backdrop);
+            compare(outside(), backdrop);
             mouseMove(button);
-            tryVerify(() => grabImage(host).pixel(x, y).toString() !== backdrop);
+            tryVerify(() => outside() !== backdrop);
             verify(!!shadow.context && !ink.item);
             wait(220);
-            const hover = grabImage(host);
+            const hover = grabImage(capture);
             mousePress(button);
-            tryVerify(() => !!ink.item?.context && ripple.alpha > 0 && !hover.equals(grabImage(host)));
+            tryVerify(() => !!ink.item?.context && ripple.alpha > 0 && !hover.equals(grabImage(capture)));
             mouseRelease(button);
             button.visible = false;
             compare(ink.item, null);
@@ -360,7 +377,7 @@ Rectangle {
             button.width = initialWidth;
             wait(240);
             button.visible = true;
-            tryVerify(() => initial.equals(grabImage(host)));
+            tryVerify(() => initial.equals(grabImage(capture)));
             mouseMove(button);
             tryVerify(() => !!shadow.context && shadow.visible);
         }
@@ -373,7 +390,7 @@ Rectangle {
             const label = findChild(button, "persistentText");
             label.color = "black";
             wait(240);
-            const before = grabImage(host);
+            const before = grabImage(capture);
             for (let i = 0; i < 24; ++i) {
                 button.alternate = !button.alternate;
                 button.delegates = (i + 1) % 4;
@@ -387,7 +404,7 @@ Rectangle {
             // Deferred deletes can leave the last batch awaiting collection.
             verify(button._styledItems.length <= 4, "do not retain earlier delegates or loader items");
             wait(240);
-            verify(before.equals(grabImage(host)), "restoring the slots must restore the rendered button");
+            verify(before.equals(grabImage(capture)), "restoring the slots must restore the rendered button");
             mouseClick(button);
             tryCompare(button, "checked", true);
             tryCompare(findChild(button, "firstIcon"), "color", button.colors.checkedContentColor);
@@ -401,6 +418,16 @@ Rectangle {
             compare(M.ButtonDefaults.shapesFor(49).pressedShape, 12);
             compare(M.ButtonDefaults.textStyleFor(135).pixelSize, 24);
             verify(M.ElevatedToggleButtonDefaults.elevation().copy() instanceof M.ToggleButtonElevation);
+        }
+
+        function test_reassignDefaultToggleShapes() {
+            const item = createTemporaryObject(toggleFactory, host);
+            const saved = item.shapes;
+            item.buttonSize = 96;
+            verify(item.shapes !== saved);
+            item.shapes = saved;
+            wait(1);
+            verify(!!item.shapes && item.shapes === saved);
         }
 
         function test_toggleButtons() {

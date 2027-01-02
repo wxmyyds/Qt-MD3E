@@ -125,6 +125,25 @@ Item {
             waitForState(M.SearchBarState.Collapsed);
         }
 
+        function test_autoLayoutUsesPreviewWidth() {
+            const layout = get("searchLayout");
+            const originalWidth = scene.width;
+            try {
+                scene.width = 900;
+                tryVerify(() => layout.item instanceof M.ExpandedFullScreenContainedSearchBar);
+                const input = openSearch();
+                keyClick(Qt.Key_A);
+                compare(input.text, "a");
+                scene.width = originalWidth;
+                tryVerify(() => layout.item instanceof M.ExpandedDockedSearchBarWithGap);
+                tryVerify(() => scene.Window.window.activeFocusItem?.text === "a");
+                keyClick(Qt.Key_Escape);
+                waitForState(M.SearchBarState.Collapsed);
+            } finally {
+                scene.width = originalWidth;
+            }
+        }
+
         function test_connectedLayouts() {
             const layout = get("searchLayout");
             mouseClick(get("searchStyle"));

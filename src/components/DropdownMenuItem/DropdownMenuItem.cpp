@@ -5,6 +5,8 @@
 namespace md3e {
 DropdownMenuItem::DropdownMenuItem(QQuickItem *parent) : MenuItemBase(parent)
 {
+    m_shape.update({});
+    connect(this, &DropdownMenuItem::shapeChanged, this, &DropdownMenuItem::refresh);
     setColors(button::adopt(button::defaults<MenuDefaults>().itemColors(), this));
 }
 
@@ -22,9 +24,10 @@ void DropdownMenuItem::setColors(MenuItemColors *value)
 
 void DropdownMenuItem::arrange()
 {
-    const bool expressive = m_shape.isValid() && !m_shape.isNull();
+    const auto current = shape();
+    const bool expressive = current.isValid() && !current.isNull();
     layout(expressive ? QAccessible::Button : QAccessible::MenuItem, false, m_colors,
-           expressive ? m_shape : QVariant(0), nullptr, expressive ? trailingContent() : m_trailingIcon.data());
+           expressive ? current : QVariant(0), nullptr, expressive ? trailingContent() : m_trailingIcon.data());
 }
 
 void DropdownMenuItem::activate()

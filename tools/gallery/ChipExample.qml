@@ -13,7 +13,7 @@ ColumnLayout {
     readonly property bool input: settings.variant === "input"
     readonly property bool removable: input || settings.trailingAction === "remove"
     readonly property bool compact: !input && settings.trailingAction === "menu" && settings.compactMenu
-    readonly property bool mark: settings.checked && settings.showCheckmark
+    readonly property bool mark: settings.checked && settings.canShowCheckmark && settings.showCheckmark
     readonly property bool showLeading: mark || settings.withIcon
     readonly property Component trailing: removable ? action : settings.trailingAction !== "menu" ? null
         : compact ? arrow : action

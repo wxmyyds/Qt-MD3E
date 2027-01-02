@@ -110,7 +110,7 @@ class FloatingToolbarLayout : public ToolbarNavigation {
     QPointer<QObject> m_spec;
     QVariantAnimation m_animation;
     style::Value<qreal> m_shape, m_expandedElevation, m_collapsedElevation;
-    style::Value<QVariant> m_padding;
+    button::SpecValue m_padding;
     qreal m_progress = 0;
     int m_position;
     bool m_expanded = false;

@@ -30,6 +30,7 @@ class IconButtonBase : public ButtonInput {
     Q_PROPERTY(QVariantList _styledItems READ styledItems NOTIFY styledItemsChanged FINAL)
 
   public:
+    ~IconButtonBase() override;
     QJSValue onClick() const { return m_callback; }
     void setOnClick(const QJSValue &callback);
     QQuickItem *contentItem() const { return m_content; }

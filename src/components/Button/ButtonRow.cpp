@@ -1,5 +1,7 @@
 #include "ButtonRow.h"
+#include "ButtonStyle.h"
 
+#include <QMetaProperty>
 #include <QQmlContext>
 #include <QQmlProperty>
 #include <QScopedValueRollback>
@@ -16,9 +18,12 @@ ButtonRow::~ButtonRow()
 {
     // QQuickItem detaches visual children after the derived members are gone.
     disconnect(this, nullptr, this, nullptr);
+    button::clearConnections(m_repeaterLinks);
     for (const auto &entry : std::as_const(m_entries)) {
         if (entry.item)
             disconnect(entry.item, nullptr, this, nullptr);
+        for (const auto &link : entry.layoutLinks)
+            disconnect(link);
     }
 }
 
@@ -109,15 +114,15 @@ void ButtonRow::syncChildren()
     }
     QScopedValueRollback guard(m_busy, true);
     m_childrenDirty = false;
+    button::clearConnections(m_repeaterLinks);
     QList<Entry> entries;
     const auto children = childItems();
     for (auto *item : children) {
         // Repeater is a position marker, not a visible member of the row.
-        if (item->property("delegate").isValid() && item->property("model").isValid()
-            && item->property("count").isValid()) {
+        if (item->inherits("QQuickRepeater")) {
             // Repeater finishes stacking its delegates after childrenChanged.
             // Observe the completed insertion before publishing their positions.
-            connect(item, SIGNAL(countChanged()), this, SLOT(syncChildren()), Qt::UniqueConnection);
+            m_repeaterLinks.append(connect(item, SIGNAL(countChanged()), this, SLOT(syncChildren())));
             continue;
         }
         const auto old = std::find_if(m_entries.cbegin(), m_entries.cend(),
@@ -141,16 +146,25 @@ void ButtonRow::syncChildren()
         }
         if (auto *context = qmlContext(item); context && context->isValid()) {
             if (m_layout == Layout::Row) {
-                for (const auto &key : {QStringLiteral("Layout.preferredWidth"), QStringLiteral("Layout.preferredHeight")})
-                    QQmlProperty(item, key, context).connectNotifySignal(this, SLOT(relayout()));
+                const auto slot = metaObject()->method(metaObject()->indexOfSlot("relayout()"));
+                for (const auto &key : {QStringLiteral("Layout.preferredWidth"), QStringLiteral("Layout.preferredHeight")}) {
+                    const QQmlProperty prop(item, key, context);
+                    if (prop.hasNotifySignal())
+                        entry.layoutLinks.append(connect(prop.object(), prop.property().notifySignal(), this, slot));
+                }
             }
         }
         style(entry);
         entries.append(entry);
     }
     for (const auto &entry : std::as_const(m_entries)) {
-        if (entry.item && !children.contains(entry.item))
-            disconnect(entry.item, nullptr, this, nullptr);
+        if (!entry.item || !children.contains(entry.item)) {
+            if (entry.item)
+                disconnect(entry.item, nullptr, this, nullptr);
+            // Layout notifications are sent by the attached object, not the item.
+            for (const auto &link : entry.layoutLinks)
+                disconnect(link);
+        }
     }
     m_entries = std::move(entries);
     emit styledItemsChanged();

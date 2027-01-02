@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Theme
 import MD3E.Components as M
 
@@ -21,6 +22,8 @@ Rectangle {
         id: vFactory
         M.VerticalDivider { x: 10; y: 10; height: 80 }
     }
+    WindowCapture { id: capture }
+
     TestCase {
         name: "Divider"
         when: windowShown
@@ -59,8 +62,9 @@ Rectangle {
         function test_pixels() {
             const h = createTemporaryObject(hFactory, scene, { x: 26, y: 10, width: 104, color: "#ff0000" });
             function red(x, y) {
-                const shot = grabImage(scene);
-                return shot.red(x, y) === 255 && shot.green(x, y) === 0;
+                const shot = grabImage(capture);
+                const p = capture.point(shot, scene, x, y);
+                return shot.red(p.x, p.y) === 255 && shot.green(p.x, p.y) === 0;
             }
             tryVerify(() => red(26, 10));
             verify(!red(25, 10) && !red(26, 11) && red(129, 10));

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Button/ButtonReference.h"
 #include "../Style/StyleValues.h"
 
 namespace md3e {
@@ -28,9 +29,9 @@ class SplitButtonShapes : public QObject {
 
   private:
     void refresh();
-    style::Value<QVariant> m_shape;
-    style::Value<QVariant> m_pressedShape;
-    style::Value<QVariant> m_checkedShape;
+    button::SpecValue m_shape;
+    button::SpecValue m_pressedShape;
+    button::SpecValue m_checkedShape;
 };
 
 } // namespace md3e

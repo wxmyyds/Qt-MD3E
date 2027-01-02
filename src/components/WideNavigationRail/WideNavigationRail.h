@@ -11,6 +11,22 @@
 namespace md3e {
 class ComponentSlot;
 
+// Each property owns its connections: one object can supply both padding
+// and corners, and replacing one must not disconnect the other.
+class RailSpec : public button::SpecValue {
+  public:
+    template<class T> bool set(T *owner, const QVariant &value, void (T::*changed)())
+    {
+        if (!assign(owner, value, changed))
+            return false;
+        observe(owner);
+        return true;
+    }
+  private:
+    void observe(QObject *owner);
+    QList<QMetaObject::Connection> m_links;
+};
+
 class RailBase : public QQuickItem {
     Q_OBJECT
     QML_ANONYMOUS
@@ -52,15 +68,11 @@ class RailBase : public QQuickItem {
         refresh();
         emit arrangementChanged();
     }
-    QVariant contentPadding() const { return m_contentPadding; }
+    QVariant contentPadding() const { return m_contentPadding.get(); }
     void setContentPadding(const QVariant &value)
     {
-        m_contentPaddingSet = true;
-        if (m_contentPadding == value)
-            return;
-        m_contentPadding = value;
-        refresh();
-        emit contentPaddingChanged();
+        if (m_contentPadding.set(this, value, &RailBase::contentPaddingChanged))
+            emit contentPaddingChanged();
     }
   signals:
     void stateChanged();
@@ -75,7 +87,8 @@ class RailBase : public QQuickItem {
     void componentComplete() override;
     void geometryChange(const QRectF &now, const QRectF &old) override;
     virtual void arrange() = 0;
-    void layoutPanel(const QVariant &shape, bool modal, qreal extra, qreal availableHeight);
+    enum class PanelMode { Standard, Inline, Modal };
+    void layoutPanel(const QVariant &shape, PanelMode mode, qreal extra = 0);
     message::Direction *const m_direction;
     QQuickItem *const m_panel;
     message::Column *const m_column;
@@ -93,8 +106,7 @@ class RailBase : public QQuickItem {
     QPointer<QQmlComponent> m_header;
     QRectF m_windowInsets;
     int m_arrangement = Qt::AlignTop;
-    QVariant m_contentPadding;
-    bool m_contentPaddingSet = false;
+    RailSpec m_contentPadding;
 };
 
 class WideNavigationRail : public RailBase {
@@ -108,19 +120,16 @@ class WideNavigationRail : public RailBase {
     explicit WideNavigationRail(QQuickItem *parent = nullptr);
     QQmlListProperty<QObject> content() { return message::data(m_column); }
     QQuickItem *itemsHost() const { return m_column; }
-    QVariant shape() const { return m_shape; }
+    QVariant shape() const { return m_shape.get(); }
     void setShape(const QVariant &value)
     {
-        if (m_shape == value)
-            return;
-        m_shape = value;
-        refresh();
-        emit shapeChanged();
+        if (m_shape.set(this, value, &WideNavigationRail::shapeChanged))
+            emit shapeChanged();
     }
   signals:
     void shapeChanged();
   private:
     void arrange() override;
-    QVariant m_shape = 0;
+    RailSpec m_shape;
 };
 } // namespace md3e

@@ -4,19 +4,10 @@ namespace md3e {
 
 FloatingActionButtonElevation::FloatingActionButtonElevation(QObject *parent) : QObject(parent)
 {
-    refresh();
-}
-
-void FloatingActionButtonElevation::refresh()
-{
-    if (m_defaultElevation.followsTheme() && m_defaultElevation.update(6))
-        emit defaultElevationChanged();
-    if (m_pressedElevation.followsTheme() && m_pressedElevation.update(6))
-        emit pressedElevationChanged();
-    if (m_focusedElevation.followsTheme() && m_focusedElevation.update(6))
-        emit focusedElevationChanged();
-    if (m_hoveredElevation.followsTheme() && m_hoveredElevation.update(8))
-        emit hoveredElevationChanged();
+    m_defaultElevation.update(6);
+    m_pressedElevation.update(6);
+    m_focusedElevation.update(6);
+    m_hoveredElevation.update(8);
 }
 
 void FloatingActionButtonElevation::setDefaultElevation(qreal value)

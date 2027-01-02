@@ -18,7 +18,7 @@
 ### Gallery 运行时
 
 1. [启动器](../tools/run-gallery-preview.sh) 选择解压包或本地构建的原生运行环境。两种入口共用[同步脚本](../tools/gallery/sync-preview-qml.sh)。
-2. 脚本复制 Color、Theme、Icons、Components 和已构建的 Animation 插件及类型信息，去掉 `prefer` 重定向，核对组件导出。只有 `tools/gallery/` 下的页面从工作区发现。
+2. 脚本按构建时生成的 `modules.list` 复制 Color、Theme、Icons、Components 和已构建的 Animation 插件及类型信息，去掉 `prefer` 重定向，核对组件导出。只有 `tools/gallery/` 下的页面从工作区发现。
 3. 脚本在预览目录内生成临时导入树，用相对符号链接指向源码。校验成功后替换 `qml/`，不向正式库的安装目录写入文件。同步失败时停止启动并报告路径，不使用旧页面。
 4. [原生入口](../tools/gallery/main.cpp) 从 `MD3E_QML_DIR` 加载 `QtMD3E.Gallery.Main`。启动器为本次运行关闭 QML 磁盘缓存，避免快速同尺寸编辑后命中旧内容。
 

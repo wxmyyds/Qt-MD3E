@@ -49,17 +49,23 @@ void TimeScroll::componentComplete()
 void TimeScroll::arrange()
 {
     QScopedValueRollback guard(m_updating, true);
+    const bool rebound = !state() || state() != m_wheelState;
+    m_wheelState = state();
     m_hours->setNumberOffset(is12h() ? 1 : 0);
     auto *hours = m_hours->state();
-    auto *minutes = m_minutes->state();
     hours->setItemCount(is12h() ? 12 : 24);
-    if (state()) {
-        const int hour = is12h() ? (state()->hour() + 11) % 12 : state()->hour();
-        if (!hours->isScrollInProgress() && hours->selectedOption() != hour)
-            hours->scrollToOption(hour);
-        if (!minutes->isScrollInProgress() && minutes->selectedOption() != state()->minute())
-            minutes->scrollToOption(state()->minute());
-    }
+    // Wheel-originated updates already match the selected option. An external
+    // time change or a new state must supersede any pending gesture or snap.
+    const auto sync = [rebound](ScrollField *wheel, int option) {
+        if (rebound || wheel->state()->selectedOption() != option) {
+            wheel->cancel();
+            wheel->m_remainder = 0;
+            wheel->state()->scrollToOption(option);
+        }
+    };
+    const int hour = state() ? state()->hour() : 0;
+    sync(m_hours, is12h() ? (hour + 11) % 12 : hour);
+    sync(m_minutes, state() ? state()->minute() : 0);
     const auto *palette = ThemeController::instance()->colors();
     m_wheelColors->setContainerColor(static_cast<TimePickerColors *>(effectiveColors())->timeSelectorUnselectedContainerColor());
     m_wheelColors->setSelectedContentColor(palette->onSurface());

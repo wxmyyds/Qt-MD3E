@@ -4,13 +4,7 @@ namespace md3e {
 
 ButtonElevation::ButtonElevation(QObject *parent) : QObject(parent)
 {
-    refresh();
-}
-
-void ButtonElevation::refresh()
-{
-    if (m_hoveredElevation.followsTheme() && m_hoveredElevation.update(1))
-        emit hoveredElevationChanged();
+    m_hoveredElevation.update(1);
 }
 
 void ButtonElevation::setDefaultElevation(qreal value)

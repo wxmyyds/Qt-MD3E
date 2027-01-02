@@ -20,21 +20,21 @@ void ChipShapes::refresh()
 
 void ChipShapes::setShape(QVariant value)
 {
-    if (!m_shape.assign(value))
+    if (!m_shape.assign(this, value, &ChipShapes::shapeChanged))
         return;
     emit shapeChanged();
 }
 
 void ChipShapes::setSelectedShape(QVariant value)
 {
-    if (!m_selectedShape.assign(value))
+    if (!m_selectedShape.assign(this, value, &ChipShapes::selectedShapeChanged))
         return;
     emit selectedShapeChanged();
 }
 
 void ChipShapes::setPressedShape(QVariant value)
 {
-    if (!m_pressedShape.assign(value))
+    if (!m_pressedShape.assign(this, value, &ChipShapes::pressedShapeChanged))
         return;
     emit pressedShapeChanged();
 }

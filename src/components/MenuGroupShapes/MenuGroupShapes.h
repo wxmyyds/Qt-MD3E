@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Button/ButtonReference.h"
 #include "../Style/StyleValues.h"
 
 namespace md3e {
@@ -23,8 +24,8 @@ class MenuGroupShapes : public QObject {
     void inactiveShapeChanged();
 
   private:
-    style::Value<QVariant> m_shape;
-    style::Value<QVariant> m_inactiveShape;
+    button::SpecValue m_shape;
+    button::SpecValue m_inactiveShape;
 };
 
 } // namespace md3e

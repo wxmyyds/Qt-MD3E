@@ -1,10 +1,10 @@
 #include "StateLayer.h"
 
+#include "../Button/ButtonDrawing.h"
 #include "ThemeController.h"
 
 #include <QAbstractAnimation>
 #include <QPainter>
-#include <QPainterPath>
 #include <QQmlContext>
 #include <QQmlProperty>
 #include <QQuickWindow>
@@ -123,10 +123,7 @@ class StateLayerOverlay final : public QQuickItem {
   private:
     QImage rasterize(const QSize &pixels) const
     {
-        const qreal limit = qMin(width(), height()) / 2;
-        const auto corner = [this, limit](qreal r) {
-            return qBound<qreal>(0, r < 0 ? radius() : r, limit);
-        };
+        const auto corner = [this](qreal r) { return qMax<qreal>(0, r < 0 ? radius() : r); };
         const qreal tl = corner(m_layer->topLeftRadius());
         const qreal tr = corner(m_layer->topRightRadius());
         const qreal br = corner(m_layer->bottomRightRadius());
@@ -137,21 +134,7 @@ class StateLayerOverlay final : public QQuickItem {
             return solid;
         }
 
-        QPainterPath path;
-        path.moveTo(tl, 0);
-        path.lineTo(width() - tr, 0);
-        if (tr > 0)
-            path.arcTo(width() - 2 * tr, 0, 2 * tr, 2 * tr, 90, -90);
-        path.lineTo(width(), height() - br);
-        if (br > 0)
-            path.arcTo(width() - 2 * br, height() - 2 * br, 2 * br, 2 * br, 0, -90);
-        path.lineTo(bl, height());
-        if (bl > 0)
-            path.arcTo(0, height() - 2 * bl, 2 * bl, 2 * bl, -90, -90);
-        path.lineTo(0, tl);
-        if (tl > 0)
-            path.arcTo(0, 0, 2 * tl, 2 * tl, 180, -90);
-        path.closeSubpath();
+        const auto path = button::outline(boundingRect(), {tl, tr, br, bl});
 
         QImage image(pixels, QImage::Format_ARGB32_Premultiplied);
         if (image.isNull())

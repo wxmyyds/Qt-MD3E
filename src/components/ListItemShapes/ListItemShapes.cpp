@@ -1,4 +1,5 @@
 #include "ListItemShapes.h"
+#include "../Button/ButtonStyle.h"
 
 namespace md3e {
 
@@ -26,42 +27,42 @@ void ListItemShapes::refresh()
 
 void ListItemShapes::setShape(QVariant value)
 {
-    if (!m_shape.assign(value))
+    if (!m_shape.assign(this, button::value(value), &ListItemShapes::shapeChanged))
         return;
     emit shapeChanged();
 }
 
 void ListItemShapes::setSelectedShape(QVariant value)
 {
-    if (!m_selectedShape.assign(value))
+    if (!m_selectedShape.assign(this, button::value(value), &ListItemShapes::selectedShapeChanged))
         return;
     emit selectedShapeChanged();
 }
 
 void ListItemShapes::setPressedShape(QVariant value)
 {
-    if (!m_pressedShape.assign(value))
+    if (!m_pressedShape.assign(this, button::value(value), &ListItemShapes::pressedShapeChanged))
         return;
     emit pressedShapeChanged();
 }
 
 void ListItemShapes::setFocusedShape(QVariant value)
 {
-    if (!m_focusedShape.assign(value))
+    if (!m_focusedShape.assign(this, button::value(value), &ListItemShapes::focusedShapeChanged))
         return;
     emit focusedShapeChanged();
 }
 
 void ListItemShapes::setHoveredShape(QVariant value)
 {
-    if (!m_hoveredShape.assign(value))
+    if (!m_hoveredShape.assign(this, button::value(value), &ListItemShapes::hoveredShapeChanged))
         return;
     emit hoveredShapeChanged();
 }
 
 void ListItemShapes::setDraggedShape(QVariant value)
 {
-    if (!m_draggedShape.assign(value))
+    if (!m_draggedShape.assign(this, button::value(value), &ListItemShapes::draggedShapeChanged))
         return;
     emit draggedShapeChanged();
 }

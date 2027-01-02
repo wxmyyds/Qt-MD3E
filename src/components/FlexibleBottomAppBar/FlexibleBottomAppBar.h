@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ToolbarNavigation.h"
+#include "../Button/ButtonReference.h"
 #include "../BottomAppBarScrollBehavior/BottomAppBarScrollBehavior.h"
 
 namespace md3e {
@@ -28,9 +29,9 @@ class FlexibleBottomAppBar : public ToolbarNavigation {
     void setContainerColor(const QColor &color);
     QColor contentColor() const { return m_ink; }
     void setContentColor(const QColor &color);
-    QVariant contentPadding() const { return m_padding; }
+    QVariant contentPadding() const { return m_padding.get(); }
     void setContentPadding(const QVariant &value);
-    QVariant horizontalArrangement() const { return m_arrangement; }
+    QVariant horizontalArrangement() const { return m_arrangement.get(); }
     void setHorizontalArrangement(const QVariant &value);
     qreal expandedHeight() const { return m_height; }
     void setExpandedHeight(qreal value);
@@ -55,14 +56,12 @@ class FlexibleBottomAppBar : public ToolbarNavigation {
     BarSurface *const m_surface;
     ToolbarItems *const m_items;
     QColor m_background, m_ink;
-    QVariant m_padding;
-    QVariant m_arrangement = QStringLiteral("spaceBetween");
+    button::SpecValue m_padding, m_arrangement;
     QRectF m_insets;
     qreal m_height = 0;
     bool m_customBackground = false;
     bool m_customInk = false;
     bool m_customHeight = false;
-    bool m_customPadding = false;
 };
 
 } // namespace md3e

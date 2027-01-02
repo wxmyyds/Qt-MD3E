@@ -27,6 +27,8 @@ class MenuScrollState final : public QObject {
 
 DropdownMenu::DropdownMenu(QQuickItem *parent) : MenuPopupBase(true, parent)
 {
+    m_border.update({});
+    connect(this, &DropdownMenu::borderChanged, this, &DropdownMenu::refresh);
     m_provider->setHorizontalMargin(0);
     useScrollState(new MenuScrollState(m_view));
     refresh();
@@ -61,7 +63,7 @@ void DropdownMenu::styleSurface()
     m_provider->setOffset(m_offset);
     m_surface->setFill(m_containerColor, m_tonalElevation, m_shadowElevation, palette()->shadow());
     m_surface->setRadius(m_shape);
-    m_surface->setBorder(m_border);
+    m_surface->setBorder(border());
 }
 } // namespace md3e
 

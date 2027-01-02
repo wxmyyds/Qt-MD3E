@@ -3,6 +3,7 @@
 #include "Appearance.h"
 #include "FieldDecoration.h"
 #include "FieldEditor.h"
+#include "../Style/StateMotion.h"
 #include "../Button/ButtonStyle.h"
 #include "../StateLayer/StateLayer.h"
 #include "../TextFieldLabelPosition/TextFieldLabelPosition.h"
@@ -34,12 +35,7 @@ QFont fieldFont(QObject *style)
 
 void animate(QVariantAnimation &animation, QObject *motion, qreal from, qreal to)
 {
-    const auto curve = motion->property("curve").toList();
-    QEasingCurve easing(QEasingCurve::BezierSpline);
-    for (qsizetype i = 0; i + 5 < curve.size(); i += 6)
-        easing.addCubicBezierSegment({curve[i].toReal(), curve[i + 1].toReal()},
-                                     {curve[i + 2].toReal(), curve[i + 3].toReal()},
-                                     {curve[i + 4].toReal(), curve[i + 5].toReal()});
+    const auto easing = detail::stateMotionCurve(QEasingCurve::BezierSpline, motion->property("curve"));
     animation.stop();
     {
         QSignalBlocker block(&animation);
@@ -57,10 +53,17 @@ void animate(QVariantAnimation &animation, QObject *motion, qreal from, qreal to
 FieldControl::FieldControl(bool outlined, QQuickItem *parent)
     : QQuickItem(parent), m_outlined(outlined), m_spec(Appearance::instance()->textField()),
       m_box(new QQuickItem(this)), m_fill(new FieldDecoration(m_box)),
-      m_stateLayer(outlined ? nullptr : new StateLayer(m_box)), m_border(new FieldDecoration(m_box)),
-      m_limits(int(TextFieldLineLimits::Default)),
-      m_position(outlined ? TextFieldLabelPosition::cutout() : TextFieldLabelPosition::inside())
+      m_stateLayer(outlined ? nullptr : new StateLayer(m_box)), m_border(new FieldDecoration(m_box))
 {
+    m_limits.update(int(TextFieldLineLimits::Default));
+    m_position.update(outlined ? TextFieldLabelPosition::cutout() : TextFieldLabelPosition::inside());
+    connect(this, &FieldControl::labelPositionChanged, this, &FieldControl::syncTheme);
+    connect(this, &FieldControl::lineLimitsChanged, this, [this] {
+        syncEditor();
+        layout();
+    });
+    connect(this, &FieldControl::shapeChanged, this, &FieldControl::layout);
+    connect(this, &FieldControl::contentPaddingChanged, this, &FieldControl::layout);
     setFlag(ItemIsFocusScope);
     setAcceptedMouseButtons(Qt::LeftButton);
     setAcceptHoverEvents(true);
@@ -105,11 +108,16 @@ FieldControl::FieldControl(bool outlined, QQuickItem *parent)
     connect(m_editor, &FieldEditor::textChanged, this, &FieldControl::syncStyle);
     connect(m_editor, &FieldEditor::preeditChanged, this, &FieldControl::syncStyle);
     connect(m_editor, &FieldEditor::activeFocusChanged, this, &FieldControl::syncStyle);
-    connect(this, &QQuickItem::enabledChanged, this, [this] {
-        if (!isEnabled())
+    const auto availability = [this] {
+        if (!isEnabled() || !isVisible()) {
             m_pressed = m_hovered = false;
+            if (hasActiveFocus())
+                setFocus(false);
+        }
         syncStyle();
-    });
+    };
+    connect(this, &QQuickItem::enabledChanged, this, availability);
+    connect(this, &QQuickItem::visibleChanged, this, availability);
     connect(Appearance::instance(), &Appearance::tokensChanged, this, &FieldControl::syncTheme);
     auto *defaultColors = new TextFieldColors(this);
     defaultColors->set_outlined(outlined);
@@ -120,6 +128,7 @@ FieldControl::FieldControl(bool outlined, QQuickItem *parent)
 
 FieldControl::~FieldControl()
 {
+    disconnect(this, nullptr, this, nullptr);
     releaseSource();
     disconnect(m_editor, nullptr, this, nullptr);
     for (auto *slot : m_slots)
@@ -156,24 +165,30 @@ void FieldControl::componentComplete()
 }
 
 QQuickItem *FieldControl::editor() const { return m_editor; }
-bool FieldControl::single() const { return m_limits == QVariant(int(TextFieldLineLimits::SingleLine)); }
-bool FieldControl::above() const { return label() && button::field(m_position, "above").toBool(); }
-bool FieldControl::cutout() const { return label() && button::field(m_position, "cutout").toBool(); }
+bool FieldControl::single() const { return lineLimits() == QVariant(int(TextFieldLineLimits::SingleLine)); }
+bool FieldControl::above() const { return label() && button::field(labelPosition(), "above").toBool(); }
+bool FieldControl::cutout() const { return label() && button::field(labelPosition(), "cutout").toBool(); }
 bool FieldControl::raised() const
 {
-    return !floating() || button::field(m_position, "isAlwaysMinimized").toBool() || focused() || !empty();
+    return !floating() || button::field(labelPosition(), "isAlwaysMinimized").toBool() || focused() || !empty();
 }
 
 void FieldControl::setState(QObject *object)
 {
     if (m_state == object)
         return;
+    disconnect(m_stateDestroyed);
     if (m_state)
-        disconnect(m_state, nullptr, this, nullptr);
-    m_state = object;
+        disconnect(m_state, nullptr, this, SLOT(syncText()));
+    m_state.set(this, object);
+    m_editor->resetEditingSession();
     if (object) {
         QQmlProperty(object, QStringLiteral("text")).connectNotifySignal(this, SLOT(syncText()));
-        connect(object, &QObject::destroyed, this, [this] { syncText(); emit stateChanged(); });
+        m_stateDestroyed = connect(object, &QObject::destroyed, this, [this] {
+            m_editor->resetEditingSession();
+            syncText();
+            emit stateChanged();
+        });
     }
     syncText();
     emit stateChanged();
@@ -261,41 +276,26 @@ void FieldControl::setTextStyle(const QFont &style)
 
 void FieldControl::setLabelPosition(const QVariant &value)
 {
-    const auto position = button::value(value);
-    if (m_position == position) return;
-    m_position = position;
-    syncTheme();
-    emit labelPositionChanged();
+    if (m_position.assign(this, button::value(value), &FieldControl::labelPositionChanged))
+        emit labelPositionChanged();
 }
 
 void FieldControl::setLineLimits(const QVariant &value)
 {
-    const auto limits = button::value(value);
-    if (m_limits == limits) return;
-    m_limits = limits;
-    syncEditor();
-    layout();
-    emit lineLimitsChanged();
+    if (m_limits.assign(this, button::value(value), &FieldControl::lineLimitsChanged))
+        emit lineLimitsChanged();
 }
 
 void FieldControl::setShape(const QVariant &value)
 {
-    m_customShape = true;
-    const auto shape = button::value(value);
-    if (m_shape == shape) return;
-    m_shape = shape;
-    layout();
-    emit shapeChanged();
+    if (m_shape.assign(this, button::value(value), &FieldControl::shapeChanged))
+        emit shapeChanged();
 }
 
 void FieldControl::setContentPadding(const QVariant &value)
 {
-    m_customPadding = true;
-    const auto padding = button::value(value);
-    if (m_padding == padding) return;
-    m_padding = padding;
-    layout();
-    emit contentPaddingChanged();
+    if (m_padding.assign(this, button::value(value), &FieldControl::contentPaddingChanged))
+        emit contentPaddingChanged();
 }
 
 void FieldControl::setIsError(bool value)
@@ -337,24 +337,20 @@ void FieldControl::syncTheme()
         }
     }
     m_small = fieldFont(m_spec->property("labelStyle").value<QObject *>());
-    if (!m_customShape) {
+    if (m_shape.followsTheme()) {
         const auto radius = metric("filledShape");
         const QVariant next = outlined() ? QVariant(metric("outlinedShape"))
             : QVariant(QVariantMap{{QStringLiteral("topStart"), radius}, {QStringLiteral("topEnd"), radius},
                                     {QStringLiteral("bottomStart"), 0}, {QStringLiteral("bottomEnd"), 0}});
-        if (m_shape != next) {
-            m_shape = next;
+        if (m_shape.update(next))
             emit shapeChanged();
-        }
     }
-    if (!m_customPadding) {
+    if (m_padding.followsTheme()) {
         const auto h = metric("horizontalPadding"), v = metric(inside() ? "verticalPadding" : "inputPadding");
         const QVariantMap next{{QStringLiteral("start"), h}, {QStringLiteral("end"), h},
                                {QStringLiteral("top"), v}, {QStringLiteral("bottom"), v}};
-        if (m_padding != next) {
-            m_padding = next;
+        if (m_padding.update(next))
             emit contentPaddingChanged();
-        }
     }
     setImplicitWidth(metric("minWidth"));
     syncEditor();
@@ -494,8 +490,9 @@ void FieldControl::setInteractionSource(QObject *value)
 {
     if (value == m_interaction) return;
     releaseSource();
-    m_interaction = value;
+    m_interaction.set(this, value);
     if (value) {
+        m_interactionDestroyed = connect(value, &QObject::destroyed, this, &FieldControl::interactionSourceChanged);
         for (int i = 0; i < 3; ++i)
             m_oldSource[i] = value->property(sourceKeys[i]);
         updateSource();
@@ -505,9 +502,10 @@ void FieldControl::setInteractionSource(QObject *value)
 
 void FieldControl::releaseSource()
 {
+    disconnect(m_interactionDestroyed);
     for (int i = 0; m_interaction && i < 3; ++i)
         m_interaction->setProperty(sourceKeys[i], m_oldSource[i]);
-    m_interaction.clear();
+    m_interaction.set(this, nullptr);
 }
 
 void FieldControl::updateSource()

@@ -1,4 +1,5 @@
 #include "SnackbarHost.h"
+#include "../Style/StateMotion.h"
 
 #include "../Snackbar/Snackbar.h"
 #include "../SnackbarDuration/SnackbarDuration.h"
@@ -55,17 +56,35 @@ SnackbarHost::SnackbarHost(QQuickItem *parent)
     connect(this, &QQuickItem::visibleChanged, this, &SnackbarHost::refresh);
     connect(this, &QQuickItem::windowChanged, this, [this](QQuickWindow *window) {
         disconnect(m_focusConnection);
+        disconnect(m_visibilityConnection);
         m_opener = nullptr;
         if (window) {
+            m_visibilityConnection = connect(window, &QWindow::visibleChanged, this, &SnackbarHost::refresh);
             m_focusConnection = connect(window, &QQuickWindow::activeFocusItemChanged, this, [this] {
                 if (m_item && !m_closing)
                     rememberFocus();
             });
             rememberFocus();
         }
+        refresh();
     });
     connect(Appearance::instance(), &Appearance::tokensChanged, this, &SnackbarHost::updateMetrics);
     updateMetrics();
+}
+
+SnackbarHost::~SnackbarHost()
+{
+    // ~QQuickItem detaches from the window after the connection handles and
+    // focus pointers have been destroyed.
+    disconnect(this, nullptr, this, nullptr);
+    disconnect(m_focusConnection);
+    disconnect(m_visibilityConnection);
+    if (m_item)
+        disconnect(m_item, nullptr, this, nullptr);
+    if (m_state)
+        disconnect(m_state, nullptr, this, nullptr);
+    if (m_delegate)
+        disconnect(m_delegate, nullptr, this, nullptr);
 }
 
 void SnackbarHost::componentComplete()
@@ -116,10 +135,15 @@ void SnackbarHost::setSnackbar(QQmlComponent *delegate)
         return;
     if (m_delegate)
         disconnect(m_delegate, nullptr, this, nullptr);
+    m_delegateChanged = true;
     m_default = useDefault;
     m_delegate = useDefault ? nullptr : delegate;
     if (m_delegate) {
-        connect(m_delegate, &QObject::destroyed, this, &SnackbarHost::snackbarChanged);
+        connect(m_delegate, &QObject::destroyed, this, [this] {
+            m_delegateChanged = true;
+            emit snackbarChanged();
+            refresh();
+        });
         connect(m_delegate, &QQmlComponent::statusChanged, this, &SnackbarHost::refresh);
     }
     emit snackbarChanged();
@@ -173,13 +197,18 @@ void SnackbarHost::keyPressEvent(QKeyEvent *event)
     QQuickItem::keyPressEvent(event);
 }
 
+bool SnackbarHost::canPresent() const
+{
+    return isVisible() && window() && window()->isVisible();
+}
+
 void SnackbarHost::refresh()
 {
     if (!isComponentComplete() || m_closing)
         return;
     const auto current = m_state ? m_state->currentRequest() : nullptr;
     if (m_item) {
-        if (m_presented == current && isVisible())
+        if (!m_delegateChanged && m_presented == current && canPresent())
             return;
         m_timeout->stop();
         m_closing = true;
@@ -192,7 +221,7 @@ void SnackbarHost::refresh()
         m_frame->setAcceptedMouseButtons(Qt::LeftButton);
         updateAccessibility();
         animate(false);
-    } else if (current && isVisible() && !m_scheduled) {
+    } else if (current && canPresent() && !m_scheduled) {
         // A delegate may finish the request in Component.onCompleted. Never
         // construct its successor on that stack or during a queue notification.
         m_scheduled = true;
@@ -239,14 +268,15 @@ QQuickItem *SnackbarHost::createDelegate(SnackbarData *data)
 void SnackbarHost::present()
 {
     m_scheduled = false;
-    if (m_item || m_closing || !m_state || !m_state->currentSnackbarData() || !isVisible())
+    if (m_item || m_closing || !m_state || !m_state->currentSnackbarData() || !canPresent())
         return;
     rememberFocus();
     const auto request = m_state->currentRequest();
+    m_delegateChanged = false;
     auto *item = createDelegate(request->data);
     if (!item)
         return;
-    if (!m_state || m_state->currentRequest() != request || !isVisible()) {
+    if (m_delegateChanged || !m_state || m_state->currentRequest() != request || !canPresent()) {
         item->setVisible(false);
         item->deleteLater();
         return;
@@ -277,16 +307,8 @@ static void configureMotion(QPropertyAnimation *animation, const char *path, qre
 {
     const auto *motion = Appearance::token(path).value<QObject *>();
     animation->setDuration(motion->property("duration").toInt());
-    QEasingCurve curve(QEasingCurve::Type(motion->property("type").toInt()));
-    if (curve.type() == QEasingCurve::BezierSpline) {
-        const auto values = motion->property("bezierCurve").toList();
-        for (qsizetype i = 0; i + 5 < values.size(); i += 6) {
-            curve.addCubicBezierSegment({values[i].toReal(), values[i + 1].toReal()},
-                                        {values[i + 2].toReal(), values[i + 3].toReal()},
-                                        {values[i + 4].toReal(), values[i + 5].toReal()});
-        }
-    }
-    animation->setEasingCurve(curve);
+    const auto type = QEasingCurve::Type(motion->property("type").toInt());
+    animation->setEasingCurve(detail::stateMotionCurve(type, motion->property("bezierCurve")));
     animation->setStartValue(from);
     animation->setEndValue(to);
 }

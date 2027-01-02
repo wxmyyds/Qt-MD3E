@@ -260,6 +260,7 @@ set(component_native
     LargeFlexibleTopAppBar/LargeFlexibleTopAppBar.h
     LargeFloatingActionButton/LargeFloatingActionButton.h
     LeadingIconTab/LeadingIconTab.h
+    LinearProgressIndicator/IndicatorClock_p.h
     LinearProgressIndicator/LinearProgressIndicator.cpp
     LinearProgressIndicator/LinearProgressIndicator.h
     LinearProgressIndicator/ProgressIndicatorBase.cpp
@@ -380,7 +381,6 @@ set(component_native
     SearchBarScrollState/SearchBarScrollState.h
     SearchBarState/SearchBarState.cpp
     SearchBarState/SearchBarState.h
-    SearchBarState/StateMotion.h
     SearchBarWidth/SearchBarWidth.cpp
     SearchBarWidth/SearchBarWidth.h
     SearchTopAppBar/SearchTopAppBar.cpp
@@ -477,6 +477,7 @@ set(component_native
     StateLayer/StateLayer.cpp
     StateLayer/StateLayer.h
     Style/Defaults.h
+    Style/StateMotion.h
     Style/StyleValues.cpp
     Style/StyleValues.h
     Style/TextStyle.cpp
@@ -626,6 +627,7 @@ qt_add_qml_module(md3e_components
 
 set(component_headers ${component_native})
 list(FILTER component_headers INCLUDE REGEX "[.]h$")
+list(FILTER component_headers EXCLUDE REGEX "_p[.]h$")
 set_property(TARGET md3e_components PROPERTY MD3E_HEADERS "${component_headers}")
 set(component_dirs)
 foreach(header IN LISTS component_headers)

@@ -33,6 +33,7 @@ class ComponentSlot : public QQuickItem {
     void contentColorChanged();
 
   private:
+    void clearItem();
     void load();
     void measure();
     QPointer<QQmlComponent> m_source;

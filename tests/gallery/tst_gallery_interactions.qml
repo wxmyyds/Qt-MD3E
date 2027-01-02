@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Theme
 import QtMD3E.Gallery
 
@@ -12,6 +13,8 @@ Item {
         anchors.fill: parent
         currentId: "Button"
     }
+
+    WindowCapture { id: capture }
 
     TestCase {
         name: "GalleryInteractions"
@@ -89,6 +92,35 @@ Item {
             }
         }
 
+        function test_componentListKeyboardNavigation() {
+            const list = control("componentList");
+            list.positionViewAtBeginning();
+            tryVerify(() => !!list.itemAtIndex(0));
+            list.itemAtIndex(0).forceActiveFocus(Qt.TabFocusReason);
+            for (const direction of [1, -1]) {
+                const key = direction === 1 ? Qt.Key_Tab : Qt.Key_Backtab;
+                for (let i = list.currentIndex + direction; i >= 0 && i < list.count; i += direction) {
+                    keyClick(key);
+                    compare(list.currentIndex, i);
+                    const row = list.currentItem;
+                    verify(row.activeFocus && row.visualFocus);
+                    compare(row.text, gallery.pages[i].label);
+                    const y = row.mapToItem(list, 0, 0).y;
+                    verify(y >= -1 && y + row.height <= list.height + 1, row.text);
+                }
+            }
+            keyClick(Qt.Key_Backtab);
+            verify(!list.activeFocus);
+            keyClick(Qt.Key_Tab);
+            verify(list.currentItem.activeFocus);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Tab, Qt.ShiftModifier);
+            compare(list.currentIndex, 0);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Space);
+            compare(gallery.currentId, gallery.pages[1].id);
+        }
+
         function test_tabFocusScrollsIntoBothViewports() {
             function inView(item, view) {
                 const y = item.mapToItem(view, 0, 0).y;
@@ -162,19 +194,14 @@ Item {
             }
         }
 
-        // grabImage(item) crops the window at the item's local position on
-        // the software backend. Compare the actual label's rendered pixels.
         function labelPixels(label) {
-            const window = gallery.Window.window.contentItem;
-            const image = grabImage(window);
-            const origin = label.mapToItem(window, 0, 0);
-            const scale = gallery.GraphicsInfo.api === GraphicsInfo.Software
-                ? gallery.Screen.devicePixelRatio : image.width / window.width;
-            const x = Math.round(origin.x * scale), y = Math.round(origin.y * scale);
+            const image = grabImage(capture);
+            const origin = capture.point(image, label, 0, 0);
+            const scale = capture.pixelRatio(image);
             const pixels = [];
             for (let dy = 0; dy < Math.round(label.height * scale); ++dy)
                 for (let dx = 0; dx < Math.round(label.width * scale); ++dx)
-                    pixels.push(image.pixel(x + dx, y + dy).toString());
+                    pixels.push(image.pixel(origin.x + dx, origin.y + dy).toString());
             return pixels.join(",");
         }
 
@@ -302,7 +329,10 @@ Item {
             verify(control("requestedColorSpecLabel").text.indexOf("请求 2025 · 生效 2021") !== -1);
             verify(control("effectiveColorSpec").text.indexOf("请求 2025 · 生效 2021") !== -1);
             Theme.setThemeScheme("scheme-vibrant");
-            compare(Theme.effectiveColorSpec, 2025);
+            const hasMcu = Theme.availableEngines.includes("mcu");
+            compare(Theme.effectiveColorSpec, hasMcu ? 2025 : 2021);
+            if (!hasMcu)
+                compare(Theme.engineName, "static");
             verify(Theme.setColorEngineName("static"));
             compare(Theme.effectiveColorSpec, 2021);
             verify(control("effectiveColorSpec").text.indexOf("请求 2025 · 生效 2021") !== -1);
@@ -324,20 +354,6 @@ Item {
             }
         }
 
-        // Inspect the composed window: a covered label can still have valid
-        // text, geometry and visibility, and render fine in isolation.
-        function hasContent(image, slot) {
-            const origin = slot.mapToItem(gallery.Window.window.contentItem, 0, 0);
-            const x = Math.round(origin.x), y = Math.round(origin.y);
-            const corner = image.pixel(x, y);
-            for (let dy = 1; dy < slot.height; ++dy) {
-                for (let dx = 1; dx < slot.width; ++dx) {
-                    if (!Qt.colorEqual(image.pixel(x + dx, y + dy), corner)) return true;
-                }
-            }
-            return false;
-        }
-
         function test_galleryBackgroundAndInitialMenu() {
             gallery.currentId = "Menu";
             const list = control("componentListSurface");
@@ -345,11 +361,9 @@ Item {
             for (const dark of [true, false]) {
                 Theme.setDark(dark);
                 verify(waitForRendering(gallery));
-                const image = grabImage(gallery);
-                for (const area of [list, showcase]) {
-                    const point = area.mapToItem(gallery, 4, 80);
-                    compare(image.pixel(point.x, point.y), Theme.colors.surfaceContainer);
-                }
+                const image = grabImage(capture);
+                for (const area of [list, showcase])
+                    compare(capture.pixel(image, area, 4, 80), Theme.colors.surfaceContainer);
                 compare(control("menuArea").color, Theme.colors.surfaceBright);
                 // Open the initial example directly, without recreating its delegates.
                 mouseClick(control("menuTrigger"));
@@ -357,12 +371,12 @@ Item {
                 tryCompare(popup, "opened", true);
                 const group = findChild(popup.contentItem, "currentMenuGroup0");
                 compare(group.containerColor, Theme.colors.surfaceContainerLow);
-                const windowImage = grabImage(gallery.Window.window.contentItem);
+                const windowImage = grabImage(capture);
                 for (let i = 0; i < 5; ++i) {
                     const row = findChild(group, "currentMenuRow" + i);
                     const label = findChild(row, "menuItemText");
-                    verify(hasContent(windowImage, label), label.item.text);
-                    verify(hasContent(windowImage, findChild(row, "menuItemLeading")), label.item.text + " icon");
+                    verify(capture.hasContent(windowImage, label), label.item.text);
+                    verify(capture.hasContent(windowImage, findChild(row, "menuItemLeading")), label.item.text + " icon");
                 }
                 keyClick(Qt.Key_Escape);
                 tryCompare(popup, "visible", false);

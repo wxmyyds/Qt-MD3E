@@ -26,16 +26,23 @@ void apply(QObject *object, const QVariantMap &values)
 
 void copyProperties(const QObject *from, QObject *to, const QVariantMap &overrides)
 {
-    const auto *meta = from->metaObject();
+    // Only copy fields declared by the destination style, not extra properties
+    // introduced by a caller's QML subclass.
+    const auto *meta = to->metaObject();
     for (int i = QObject::staticMetaObject.propertyCount(); i < meta->propertyCount(); ++i) {
         const auto property = meta->property(i);
         if (!property.isWritable())
             continue;
         const auto key = QString::fromLatin1(property.name());
-        if (key.startsWith(QLatin1String("_follow")))
+        if (key.startsWith(QLatin1String("_follow")) || overrides.contains(key))
             continue;
-        if (!overrides.contains(key))
-            property.write(to, property.read(from));
+        const auto value = property.read(from);
+        // Nested palettes already have their own child object in the new
+        // style. Copy into it rather than borrowing a child from the source.
+        if (property.metaType().flags().testFlag(QMetaType::PointerToQObject) && !value.isNull())
+            copyProperties(value.value<QObject *>(), property.read(to).value<QObject *>(), {});
+        else
+            property.write(to, value);
     }
     apply(to, overrides);
 }

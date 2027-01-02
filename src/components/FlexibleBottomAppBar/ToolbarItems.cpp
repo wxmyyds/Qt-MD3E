@@ -50,12 +50,17 @@ void ToolbarItems::setPalette(const QColor &ink, bool vibrant)
 
 void ToolbarItems::arrange(bool rtl, const QVariant &arrangement)
 {
-    m_rtl = rtl;
-    m_arrangement = arrangement;
     const auto spacing = arrangement.isValid() ? arrangement.toMap().value(QStringLiteral("spacing")).toReal()
                                                : Appearance::token("toolbar.itemSpacing").toReal();
-    m_spacing = qMax<qreal>(0, spacing);
-    synchronize();
+    const auto gap = qMax<qreal>(0, spacing);
+    if (m_rtl == rtl && m_arrangement == arrangement && m_spacing == gap)
+        return;
+    m_rtl = rtl;
+    m_arrangement = arrangement;
+    m_spacing = gap;
+    // childrenChanged and polish maintain the action list. Scrolling and
+    // animation frames need no rescan of unchanged children or layout hints.
+    measure();
 }
 
 void ToolbarItems::watch(Action &action)

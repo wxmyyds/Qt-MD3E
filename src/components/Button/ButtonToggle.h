@@ -20,6 +20,7 @@ class ButtonToggle : public QQuickItem {
     Q_PROPERTY(bool visualFocus READ visualFocus NOTIFY visualFocusChanged FINAL)
 
   public:
+    ~ButtonToggle() override;
     bool checked() const { return m_checked; }
     void setChecked(bool value);
     QJSValue onCheckedChange() const { return m_callback; }

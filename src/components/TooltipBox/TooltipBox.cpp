@@ -40,6 +40,20 @@ TooltipBox::TooltipBox(QQuickItem *parent)
     setState(new TooltipState(this));
 }
 
+TooltipBox::~TooltipBox()
+{
+    // Detaching the anchor can change focus and window during ~QQuickItem.
+    disconnect(this, nullptr, this, nullptr);
+    disconnect(m_anchor, nullptr, this, nullptr);
+    if (m_child)
+        disconnect(m_child, nullptr, this, nullptr);
+    disconnect(m_popup, nullptr, this, nullptr);
+    disconnect(m_tip, nullptr, this, nullptr);
+    disconnect(m_direction, nullptr, this, nullptr);
+    if (m_state)
+        disconnect(m_state, nullptr, this, nullptr);
+}
+
 void TooltipBox::componentComplete()
 {
     QQuickItem::componentComplete();
@@ -60,6 +74,8 @@ void TooltipBox::setState(TooltipState *state)
 {
     if (m_state == state)
         return;
+    m_show.stop();
+    m_hide.stop();
     if (m_state)
         disconnect(m_state, nullptr, this, nullptr);
     m_state = state;
@@ -91,7 +107,7 @@ void TooltipBox::updateAnchor()
 
 void TooltipBox::focusChangedOnAnchor()
 {
-    if (!m_child || !m_enableUserInput || !m_state || m_state->isPersistent())
+    if (!m_child || !isEnabled() || !isVisible() || !m_enableUserInput || !m_state || m_state->isPersistent())
         return;
     if (m_child->property("visualFocus").toBool())
         m_state->show();
@@ -108,7 +124,7 @@ void TooltipBox::geometryChange(const QRectF &now, const QRectF &old)
 void TooltipBox::hoverEnterEvent(QHoverEvent *)
 {
     m_hovered = true;
-    if (m_enableUserInput && m_state && !m_state->isPersistent())
+    if (m_enableUserInput && m_state && !m_state->isPersistent() && !m_state->isVisible())
         m_show.start(int(metric("tooltip.showDelay")));
     updateTimers();
 }
@@ -122,7 +138,7 @@ void TooltipBox::hoverLeaveEvent(QHoverEvent *)
 
 void TooltipBox::updateTimers()
 {
-    if (!m_enableUserInput || !m_state || m_state->isPersistent())
+    if (!window() || !isVisible() || !isEnabled() || !m_enableUserInput || !m_state || m_state->isPersistent() || m_state->isVisible())
         m_show.stop();
     if (m_popup->isVisible() && m_state && !m_state->isPersistent()
         && !(m_enableUserInput && m_hovered) && !m_popup->hovered()) {

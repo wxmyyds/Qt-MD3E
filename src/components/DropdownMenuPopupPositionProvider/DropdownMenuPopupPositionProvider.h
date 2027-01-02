@@ -1,4 +1,6 @@
 #pragma once
+#include "../Button/ButtonReference.h"
+#include <functional>
 #include <QObject>
 #include <QPointF>
 #include <QRectF>
@@ -15,7 +17,7 @@ class DropdownMenuPopupPositionProvider : public QObject {
     Q_PROPERTY(QPointF transformOrigin READ transformOrigin NOTIFY transformOriginChanged FINAL)
   public:
     explicit DropdownMenuPopupPositionProvider(QObject *parent = nullptr);
-    QVariant position() const { return m_position; }
+    QVariant position() const { return m_position.get(); }
     void setPosition(const QVariant &value);
     QPointF offset() const { return m_offset; }
     void setOffset(QPointF offset);
@@ -27,7 +29,9 @@ class DropdownMenuPopupPositionProvider : public QObject {
     void changed();
     void transformOriginChanged();
   private:
-    QVariant m_position = 1;
+    friend class MenuPopupBase;
+    QPointF calculate(QRectF anchor, QSizeF screen, int direction, QSizeF size, const std::function<bool()> &active);
+    button::SpecValue m_position;
     QPointF m_offset;
     QPointF m_origin{.5, .5};
     qreal m_margin = 0;

@@ -1,6 +1,7 @@
 #include "RippleEffect.h"
 
 #include "Appearance.h"
+#include "../Style/StateMotion.h"
 #include "ThemeController.h"
 
 #include <QEasingCurve>
@@ -17,18 +18,6 @@
 
 namespace md3e {
 namespace {
-
-QEasingCurve expansionCurve()
-{
-    const auto points = Appearance::token("curves.fastOutSlowIn").toList();
-    QEasingCurve curve(QEasingCurve::BezierSpline);
-    for (qsizetype i = 0; i + 5 < points.size(); i += 6) {
-        curve.addCubicBezierSegment({points[i].toReal(), points[i + 1].toReal()},
-                                    {points[i + 2].toReal(), points[i + 3].toReal()},
-                                    {points[i + 4].toReal(), points[i + 5].toReal()});
-    }
-    return curve;
-}
 
 // Keep the render-thread paint operation independent of the live item tree.
 // The clip is constant throughout an expansion unless the host changes shape.
@@ -160,7 +149,7 @@ class RippleInk final : public QQuickPaintedItem {
         if (!parentItem())
             return;
         if (m_effect->expandDuration() > 0) {
-            m_curve = expansionCurve();
+            m_curve = detail::stateMotionCurve(QEasingCurve::BezierSpline, Appearance::token("curves.fastOutSlowIn"));
             m_expansion.setDuration(m_effect->expandDuration());
             m_expansion.start();
         } else {
@@ -458,8 +447,10 @@ void RippleEffect::startAt(qreal x, qreal y)
     ink->stop();
     m_origin = {x, y};
     setExpansion(0, 0);
+    if (m_host->item() != ink)
+        return;
     setAlpha(0);
-    if (starting)
+    if (starting && m_host->item() == ink)
         emit activeChanged();
     if (m_host->item() == ink)
         ink->begin();
@@ -476,9 +467,14 @@ void RippleEffect::clear()
     if (!active())
         return;
     m_host->clear();
-    setExpansion(0, 0);
-    setAlpha(0);
-    emit activeChanged();
+    // A reset notification can synchronously start another ripple. Never
+    // apply the previous ink's remaining reset steps to that new ink.
+    if (!active())
+        setExpansion(0, 0);
+    if (!active())
+        setAlpha(0);
+    if (!active())
+        emit activeChanged();
 }
 
 } // namespace md3e

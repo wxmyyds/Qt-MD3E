@@ -1,9 +1,9 @@
 #include "ProgressIndicatorBase.h"
 
+#include "IndicatorClock_p.h"
 #include "../WavyProgressIndicatorDefaults/WavyProgressIndicatorDefaults.h"
 #include "Appearance.h"
 
-#include <QAbstractAnimation>
 #include <QAccessible>
 #include <QQmlContext>
 #include <QQmlProperty>
@@ -13,24 +13,6 @@
 
 namespace md3e {
 namespace {
-
-class ProgressClock final : public QAbstractAnimation {
-  public:
-    explicit ProgressClock(ProgressIndicatorBase *item) : QAbstractAnimation(item), m_item(item) {}
-    int duration() const override { return -1; }
-
-  private:
-    void updateCurrentTime(int now) override
-    {
-        const int delta = now - m_previous;
-        m_previous = now;
-        if (delta > 0)
-            m_item->advance(delta);
-    }
-
-    ProgressIndicatorBase *const m_item;
-    int m_previous = 0;
-};
 
 bool sameReal(qreal a, qreal b)
 {
@@ -56,6 +38,15 @@ ProgressIndicatorBase::ProgressIndicatorBase(Shape shape, Wave wave, QQuickItem 
     };
     connect(this, &QQuickItem::windowChanged, this, watchWindow);
     watchWindow(window());
+}
+
+ProgressIndicatorBase::~ProgressIndicatorBase()
+{
+    // QQuickItem detaches from the window after the derived members are gone.
+    disconnect(this, nullptr, this, nullptr);
+    disconnect(m_windowVisibility);
+    if (m_clock)
+        m_clock->stop();
 }
 
 void ProgressIndicatorBase::componentComplete()
@@ -268,7 +259,7 @@ void ProgressIndicatorBase::syncAmplitude(bool immediate)
     if (immediate) {
         m_ampCurrent = m_ampFrom = m_ampTarget = target;
         m_ampElapsed = m_style.amplitudeDuration;
-    } else if (qAbs(target - m_ampTarget) > 1e-4) {
+    } else if (target != m_ampTarget) {
         m_ampFrom = m_ampCurrent;
         m_ampTarget = target;
         m_ampElapsed = 0;
@@ -278,7 +269,7 @@ void ProgressIndicatorBase::syncAmplitude(bool immediate)
 void ProgressIndicatorBase::updateAnimation()
 {
     const bool active = valid() && isVisible() && width() > 0 && height() > 0
-        && (!determinate() || m_stage != Idle || qAbs(m_ampCurrent - m_ampTarget) > 1e-3
+        && (!determinate() || m_stage != Idle || m_ampCurrent != m_ampTarget
             || (m_ampCurrent > 1e-3 && waveSpeed() > 0));
     if (active != m_animating) {
         m_animating = active;
@@ -286,7 +277,7 @@ void ProgressIndicatorBase::updateAnimation()
     }
     if (active && window() && window()->isVisible() && isComponentComplete()) {
         if (!m_clock)
-            m_clock = new ProgressClock(this);
+            m_clock = new IndicatorClock(this);
         if (m_clock->state() != QAbstractAnimation::Running)
             m_clock->start();
     } else if (m_clock) {
@@ -349,7 +340,7 @@ void ProgressIndicatorBase::advance(qreal ms)
 
     if (m_ampCurrent > 1e-3 && waveSpeed() > 0)
         m_wavePhase = std::fmod(m_wavePhase + (ms / 1000) * (waveSpeed() / wavelength()), 1);
-    if (qAbs(m_ampCurrent - m_ampTarget) > 1e-4) {
+    if (m_ampCurrent != m_ampTarget) {
         const qreal duration = qMax<qreal>(1, m_style.amplitudeDuration);
         m_ampElapsed = qMin(duration, m_ampElapsed + ms);
         const qreal t = m_ampElapsed / duration;

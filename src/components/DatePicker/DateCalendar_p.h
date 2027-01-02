@@ -115,6 +115,7 @@ class DateCalendarPrivate final : public QObject {
 
   public slots:
     void refresh();
+    void constraintsChanged();
     void watchDialog();
     void updateSurface();
 

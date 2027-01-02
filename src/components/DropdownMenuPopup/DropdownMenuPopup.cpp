@@ -13,8 +13,9 @@ MenuPopupBase::MenuPopupBase(bool classic, QQuickItem *parent)
       m_column(new Column(m_view->contentItem())), m_direction(new Direction(this)),
       m_opacity(new QPropertyAnimation(m_popup, "opacity")), m_zoom(new QVariantAnimation)
 {
-    m_properties = QVariantMap{{QStringLiteral("focusable"), true}, {QStringLiteral("dismissOnBackPress"), true},
-                               {QStringLiteral("dismissOnClickOutside"), true}};
+    m_properties.update(QVariantMap{{QStringLiteral("focusable"), true}, {QStringLiteral("dismissOnBackPress"), true},
+                                    {QStringLiteral("dismissOnClickOutside"), true}});
+    connect(this, &MenuPopupBase::propertiesChanged, this, &MenuPopupBase::refresh);
     m_popup->contentItem()->setObjectName(QStringLiteral("menuPanel"));
     m_view->setObjectName(QStringLiteral("menuViewport"));
     if (m_surface)
@@ -39,6 +40,7 @@ MenuPopupBase::MenuPopupBase(bool classic, QQuickItem *parent)
     connect(m_direction, &Direction::changed, this, &MenuPopupBase::refresh);
     connect(Appearance::instance(), &Appearance::tokensChanged, this, &MenuPopupBase::refresh);
     connect(this, &QQuickItem::windowChanged, this, &MenuPopupBase::transition);
+    connect(this, &QQuickItem::visibleChanged, this, &MenuPopupBase::transition);
     connect(m_view, &Viewport::contentYChanged, this, [this] {
         if (m_scrollState && m_popup->isVisible() && m_scrollState->property("value").toReal() != m_view->contentY()) {
             QScopedValueRollback guard(m_writing, true);
@@ -48,6 +50,15 @@ MenuPopupBase::MenuPopupBase(bool classic, QQuickItem *parent)
     });
     connect(m_view, &Viewport::movingChanged, this, [this] { if (!m_view->moving()) focusVisible(false); });
     useProvider(new DropdownMenuPopupPositionProvider(this));
+}
+
+MenuPopupBase::~MenuPopupBase()
+{
+    disconnect(this, nullptr, this, nullptr);
+    disconnect(m_popup, nullptr, this, nullptr);
+    disconnect(m_view, nullptr, this, nullptr);
+    disconnect(m_column, nullptr, this, nullptr);
+    disconnect(m_direction, nullptr, this, nullptr);
 }
 
 void MenuPopupBase::componentComplete()
@@ -72,7 +83,7 @@ void MenuPopupBase::setExpanded(bool value)
 
 bool MenuPopupBase::option(const char *key) const
 {
-    const auto value = field(m_properties, key);
+    const auto value = field(properties(), key);
     return !value.isValid() || value.toBool();
 }
 
@@ -87,8 +98,11 @@ void MenuPopupBase::useProvider(DropdownMenuPopupPositionProvider *provider)
     if (m_provider)
         disconnect(m_provider, nullptr, this, nullptr);
     m_provider.set(this, provider);
-    if (provider)
+    if (provider) {
         connect(provider, &DropdownMenuPopupPositionProvider::changed, this, &MenuPopupBase::refresh);
+        if (m_busy)
+            QMetaObject::invokeMethod(this, &MenuPopupBase::refresh, Qt::QueuedConnection);
+    }
 }
 
 void MenuPopupBase::useScrollState(QObject *state)
@@ -112,11 +126,19 @@ void MenuPopupBase::transition()
 {
     if (!isComponentComplete())
         return;
-    const bool show = m_expanded && window();
+    if (!window() || !isVisible()) {
+        m_present = false;
+        m_motion.stop();
+        m_view->cancel();
+        m_popup->hide();
+        return;
+    }
+    const bool show = m_expanded;
     if (m_present == show)
         return;
     m_present = show;
     m_motion.stop();
+    m_popup->contentItem()->setEnabled(show);
     const qreal closed = metric("menu.closedScale");
     if (show) {
         if (!m_popup->isVisible()) {
@@ -148,7 +170,8 @@ void MenuPopupBase::refresh()
         return;
     QScopedValueRollback guard(m_busy, true);
     styleSurface();
-    if (!m_popup->isVisible() || !m_provider || !parentItem() || !window())
+    const auto provider = m_provider;
+    if (!m_popup->isVisible() || !provider || !parentItem() || !window())
         return;
     bool nested = false;
     for (auto *i = parentItem(); i; i = i->parentItem()) {
@@ -162,7 +185,7 @@ void MenuPopupBase::refresh()
     m_popup->setPolicy(focus, focus && !nested);
     attached(m_popup->contentItem(), "LayoutMirroring.enabled", m_direction->rtl(), this);
     auto *root = window()->contentItem();
-    const qreal margin = m_provider->horizontalMargin();
+    const qreal margin = provider->horizontalMargin();
     const qreal pad = m_surface ? metric("menu.verticalPadding") : 0;
     const qreal maxWidth = qMax<qreal>(0, root->width() - 2 * margin);
     m_column->arrange(m_column->width());
@@ -177,8 +200,21 @@ void MenuPopupBase::refresh()
     m_view->setExtent({w, h}, extent, m_direction->rtl());
     const auto rect = parentItem()->mapRectToItem(root, parentItem()->boundingRect());
     const auto direction = m_direction->rtl() ? Qt::RightToLeft : Qt::LeftToRight;
-    m_popup->setPosition(m_provider->calculatePosition(rect, root->size(), direction, {w, h}));
-    m_popup->setZoom(m_popup->zoom(), m_provider->transformOrigin());
+    const auto active = [&] { return provider && m_provider == provider && m_popup->isVisible(); };
+    if (!active())
+        return;
+    const QPointer<QObject> anchor = provider->position().value<QObject *>();
+    const auto position = provider->calculate(rect, root->size(), direction, {w, h}, active);
+    if (!active())
+        return;
+    if (provider->position().value<QObject *>() != anchor) {
+        QMetaObject::invokeMethod(this, &MenuPopupBase::refresh, Qt::QueuedConnection);
+        return;
+    }
+    m_popup->setPosition(position);
+    if (!active())
+        return;
+    m_popup->setZoom(m_popup->zoom(), provider->transformOrigin());
     focusVisible(false);
 }
 

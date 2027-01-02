@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Button/ButtonReference.h"
 #include "../TooltipBox/MessageItems.h"
 
 namespace md3e {
@@ -36,7 +37,7 @@ class MenuLabel : public QQuickItem {
     QPointer<QQmlComponent> m_content;
     QPointer<QQuickItem> m_colorSource;
     QString m_description;
-    QVariant m_padding;
+    button::SpecValue m_padding;
     bool m_busy = false;
 };
 

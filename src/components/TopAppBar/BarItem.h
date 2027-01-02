@@ -45,7 +45,7 @@ class BarItem : public QQuickItem {
     bool move(const QPointF &point, int touchId = -1);
     bool release(bool settle);
     bool handleTouch(QTouchEvent *event);
-    QPointer<AppBarScrollBehavior> m_behavior;
+    button::Reference<AppBarScrollBehavior> m_behavior;
     QPointF m_press;
     qreal m_start = 0;
     bool m_horizontal = false;

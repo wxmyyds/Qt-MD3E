@@ -1,11 +1,28 @@
 #include "WideNavigationRail.h"
 #include "../Badge/ComponentSlot.h"
+#include "../Button/ButtonStyle.h"
 #include "../ShortNavigationBar/ShortNavigationBar.h"
 #include <QKeyEvent>
+#include <QQuickWindow>
 #include <QScopedValueRollback>
 
 namespace md3e {
 using namespace message;
+
+void RailSpec::observe(QObject *owner)
+{
+    button::clearConnections(m_links);
+    auto *object = get().value<QObject *>();
+    if (!object)
+        return;
+    const auto *meta = object->metaObject();
+    const auto slot = owner->metaObject()->method(owner->metaObject()->indexOfSlot("refresh()"));
+    for (int i = QObject::staticMetaObject.propertyCount(); i < meta->propertyCount(); ++i) {
+        const auto property = meta->property(i);
+        if (property.hasNotifySignal())
+            m_links << QObject::connect(object, property.notifySignal(), owner, slot);
+    }
+}
 
 class RailPanel final : public QQuickItem {
   public:
@@ -37,6 +54,7 @@ RailBase::RailBase(QQuickItem *parent)
     m_column->setParent(m_view->contentItem());
     m_column->setParentItem(m_view->contentItem());
     static_cast<RailPanel *>(m_panel)->column = m_column;
+    connect(this, &RailBase::contentPaddingChanged, this, &RailBase::refresh);
     observe(m_state, this, "refresh()");
     observe(m_colors, this, "refresh()");
     connect(m_direction, &Direction::changed, this, &RailBase::refresh);
@@ -113,18 +131,17 @@ void RailBase::refresh()
     QScopedValueRollback guard(m_busy, true);
     const QVariantMap padding{{QStringLiteral("start"), 0}, {QStringLiteral("end"), 0},
                               {QStringLiteral("top"), metric("navigationRail.topSpace")}, {QStringLiteral("bottom"), 0}};
-    if (!m_contentPaddingSet && m_contentPadding != padding) {
-        m_contentPadding = padding;
+    if (m_contentPadding.followsTheme() && m_contentPadding.update(padding))
         emit contentPaddingChanged();
-    }
     if (!isComponentComplete() || !m_colors)
         return;
     arrange();
     attached(this, "Layout.preferredWidth", implicitWidth());
 }
 
-void RailBase::layoutPanel(const QVariant &shape, bool modal, qreal extra, qreal availableHeight)
+void RailBase::layoutPanel(const QVariant &shape, PanelMode mode, qreal extra)
 {
+    const bool modal = mode == PanelMode::Modal;
     const bool rtl = m_direction->rtl();
     attached(m_panel, "LayoutMirroring.enabled", rtl, this);
     m_headerSlot->setContentColor(modal ? m_colors->modalContentColor() : m_colors->contentColor());
@@ -139,15 +156,16 @@ void RailBase::layoutPanel(const QVariant &shape, bool modal, qreal extra, qreal
     const qreal natural = qMax(m_column->implicitWidth(), headerWidth + 2 * edge);
     const qreal wide = qBound(metric("navigationRail.minimumWidth"), natural, metric("navigationRail.maximumWidth"));
     const qreal target = qRound(collapsed + progress() * (wide - collapsed));
-    const auto topPadding = field(m_contentPadding, "top"), bottomPadding = field(m_contentPadding, "bottom");
+    const auto padding = contentPadding();
+    const auto topPadding = field(padding, "top"), bottomPadding = field(padding, "bottom");
     const qreal top = (topPadding.isValid() ? topPadding.toReal() : metric("navigationRail.topSpace")) + extra;
     const qreal bottom = bottomPadding.isValid() ? bottomPadding.toReal() : 0;
     const qreal implicit = qMax<qreal>(360, top + headerHeight + m_column->implicitHeight() + bottom);
     setImplicitHeight(implicit);
-    if (!modal)
+    if (mode == PanelMode::Standard)
         setImplicitWidth(target);
     const qreal w = modal ? target : width();
-    const qreal h = modal ? availableHeight : height();
+    const qreal h = modal ? window()->height() : height();
     m_panel->setImplicitWidth(target);
     m_panel->setImplicitHeight(implicit);
     m_panel->setSize({w, h});
@@ -172,6 +190,11 @@ void RailBase::layoutPanel(const QVariant &shape, bool modal, qreal extra, qreal
     m_column->setY(m_arrangement == Qt::AlignVCenter ? free / 2 : m_arrangement == Qt::AlignBottom ? free : 0);
 }
 
-WideNavigationRail::WideNavigationRail(QQuickItem *parent) : RailBase(parent) { refresh(); }
-void WideNavigationRail::arrange() { layoutPanel(m_shape, false, 0, height()); }
+WideNavigationRail::WideNavigationRail(QQuickItem *parent) : RailBase(parent)
+{
+    m_shape.update(0);
+    connect(this, &WideNavigationRail::shapeChanged, this, &WideNavigationRail::refresh);
+    refresh();
+}
+void WideNavigationRail::arrange() { layoutPanel(shape(), PanelMode::Standard); }
 } // namespace md3e

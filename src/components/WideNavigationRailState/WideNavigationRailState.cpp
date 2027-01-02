@@ -1,7 +1,7 @@
 #include "WideNavigationRailState.h"
 
 #include "Appearance.h"
-#include "../SearchBarState/StateMotion.h"
+#include "../Style/StateMotion.h"
 
 namespace md3e {
 
@@ -72,8 +72,11 @@ void WideNavigationRailState::toggle()
 void WideNavigationRailState::applyValue(int value)
 {
     setTargetValue(value);
+    if (m_targetValue != value)
+        return;
     setCurrentValue(value);
-    setProgress(value == Expanded ? 1 : 0);
+    if (m_targetValue == value)
+        setProgress(value == Expanded ? 1 : 0);
 }
 
 void WideNavigationRailState::snapTo(int value)
@@ -86,12 +89,18 @@ void WideNavigationRailState::snapTo(int value)
 void WideNavigationRailState::animateTo(int value)
 {
     m_usesInitial = false;
+    // A target or animation notification can synchronously reverse the request.
     setTargetValue(value);
+    if (m_targetValue != value)
+        return;
     m_motion.stop();
+    if (m_targetValue != value)
+        return;
     const qreal goal = value == Expanded ? 1 : 0;
     if (qAbs(m_progress - goal) < 0.001) {
         setProgress(goal);
-        setCurrentValue(m_targetValue);
+        if (m_targetValue == value)
+            setCurrentValue(value);
         return;
     }
     // Sample the active theme at each start, including an in-flight reversal.

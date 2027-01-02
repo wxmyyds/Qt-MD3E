@@ -1,4 +1,5 @@
 #include "ShortNavigationBarItem.h"
+#include "../Button/ButtonStyle.h"
 #include "../NavigationItemIconPosition/NavigationItemIconPosition.h"
 
 namespace md3e {
@@ -34,8 +35,7 @@ void NavigationItemBase::setColors(NavigationItemColors *colors)
 
 void NavigationItemBase::activate()
 {
-    if (m_onClick.isCallable())
-        m_onClick.call();
+    button::invoke(this, m_onClick);
 }
 
 void NavigationItemBase::updatePill()

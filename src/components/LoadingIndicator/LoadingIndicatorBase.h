@@ -1,11 +1,15 @@
 #pragma once
 
+#include "../Button/ButtonReference.h"
 #include <QQuickItem>
 #include <optional>
 
+QT_BEGIN_NAMESPACE
+class QAbstractAnimation;
+QT_END_NAMESPACE
+
 namespace md3e {
 
-class LoadingClock;
 class LoadingContainer;
 class LoadingCanvas;
 
@@ -32,6 +36,7 @@ class LoadingIndicatorBase : public QQuickItem {
     Q_PROPERTY(qreal _globalAngle READ globalAngle NOTIFY frameChanged FINAL)
 
   public:
+    ~LoadingIndicatorBase() override;
     qreal progress() const { return m_progress; }
     void setProgress(qreal value);
     QColor indicatorColor() const { return m_ink; }
@@ -40,7 +45,7 @@ class LoadingIndicatorBase : public QQuickItem {
     void setContainerColor(const QColor &value);
     qreal containerShape() const { return m_radius; }
     void setContainerShape(qreal value);
-    QVariant polygons() const { return m_polygons; }
+    QVariant polygons() const { return m_polygons.get(); }
     void setPolygons(const QVariant &value);
     bool determinate() const { return qIsFinite(m_progress); }
     bool valid() const { return determinate() || qIsNaN(m_progress); }
@@ -87,13 +92,13 @@ class LoadingIndicatorBase : public QQuickItem {
     QQuickItem *const m_viewport;
     LoadingContainer *const m_background;
     LoadingCanvas *const m_canvas;
-    LoadingClock *const m_clock;
+    QAbstractAnimation *const m_clock;
     QMetaObject::Connection m_windowVisible;
     std::optional<QColor> m_indicatorOverride, m_containerOverride;
     std::optional<qreal> m_shapeOverride;
     QColor m_ink, m_fill;
     qreal m_radius = 0, m_ratio = 0;
-    QVariant m_polygons = QVariant::fromValue(nullptr);
+    button::SpecValue m_polygons;
     qreal m_progress = qQNaN();
     bool m_hiddenInvalid = false;
     int m_index = 0;

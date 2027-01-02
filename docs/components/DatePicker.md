@@ -48,9 +48,9 @@ Row {
 
 ### 状态与辅助类型
 
-- `initialSelectedDateMillis`、`initialSelectedStartDateMillis`、`initialSelectedEndDateMillis`、`initialDisplayedMonthMillis` 是状态的初始化参数；创建完成后使用 `selectedDateMillis`、`displayedMonthMillis` 等可写属性控制状态。
+- `initialSelectedDateMillis`、`initialSelectedStartDateMillis`、`initialSelectedEndDateMillis`、`initialDisplayedMonthMillis` 是状态的初始化参数；创建完成后直接写入单日或范围端点时，状态将时间戳归一到 UTC 当日零点；写入 `displayedMonthMillis` 时归一到 UTC 当月首日零点。
 - `displayMode` 使用 `DisplayMode.Picker` 或 `DisplayMode.Input`。`showModeToggle` 默认 `true`。切换模式时，如已有单日选择或范围起点，则定位到该日期所在月；未选择时保留浏览月份。范围日历滚动时，`displayedMonthMillis` 跟随首个可见月份；外部写入该属性也会定位列表。
-- 输入以 `YYYY-MM-DD` 为提示格式。无效日期、未完成的输入和不可选的日期不会保留上一个有效值。编辑期间输入框保留草稿；单日选择置为 `null`，范围起点无效时两端均为 `null`，终点无效时只清空终点。重新进入输入模式时，输入框按当前选择重新填值，不恢复未提交的无效文本。确认按钮应根据所需日期是否齐全决定能否提交。
+- 输入以 `YYYY-MM-DD` 为提示格式。无效日期、未完成的输入和不可选的日期不会保留上一个有效值。编辑期间输入框保留草稿，`yearRange` 或 `selectableDates` 规则变更时会重新校验。草稿无效时，单日选择置为 `null`，范围起点无效时两端均为 `null`，终点无效时只清空终点。重新进入输入模式时，输入框按当前选择重新填值，不恢复未提交的无效文本。确认按钮应根据所需日期是否齐全决定能否提交。
 - `yearRange` 是形如 `{ first: 1900, last: 2100 }` 的对象，默认范围与 Compose 一致。
 - `SelectableDates` 提供 `isSelectableDateFn` 和 `isSelectableYearFn` 两个可选函数；函数返回 `false` 的日期或年份不可选。
 - `DatePickerFormatter` 提供 `formatDate(dateMillis, locale, forContentDescription)` 与 `formatMonthYear(monthMillis, locale)`。区域设置决定周起始日；摘要显示短日期，日期按钮的无障碍名称使用长日期。

@@ -18,7 +18,7 @@ void DateRangePickerState::componentComplete()
 
 void DateRangePickerState::setInitialSelectedStartDateMillis(const QVariant &value)
 {
-    if (m_initialSelectedStartDateMillis == value)
+    if (value.value<QObject *>() || m_initialSelectedStartDateMillis == value)
         return;
     m_initialSelectedStartDateMillis = value;
     emit initialSelectedStartDateMillisChanged();
@@ -26,7 +26,7 @@ void DateRangePickerState::setInitialSelectedStartDateMillis(const QVariant &val
 
 void DateRangePickerState::setInitialSelectedEndDateMillis(const QVariant &value)
 {
-    if (m_initialSelectedEndDateMillis == value)
+    if (value.value<QObject *>() || m_initialSelectedEndDateMillis == value)
         return;
     m_initialSelectedEndDateMillis = value;
     emit initialSelectedEndDateMillisChanged();
@@ -34,12 +34,12 @@ void DateRangePickerState::setInitialSelectedEndDateMillis(const QVariant &value
 
 void DateRangePickerState::setSelectedStartDateMillis(const QVariant &value)
 {
-    updateSelection(value, m_selectedEndDateMillis);
+    updateSelection(normalizedDay(value), m_selectedEndDateMillis);
 }
 
 void DateRangePickerState::setSelectedEndDateMillis(const QVariant &value)
 {
-    updateSelection(m_selectedStartDateMillis, value);
+    updateSelection(m_selectedStartDateMillis, normalizedDay(value));
 }
 
 void DateRangePickerState::setSelection(const QVariant &startDateMillis, const QVariant &endDateMillis)
