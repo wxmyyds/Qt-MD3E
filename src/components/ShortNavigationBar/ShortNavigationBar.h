@@ -19,6 +19,7 @@ class ShortNavigationBar : public QQuickItem {
     Q_PROPERTY(int arrangement READ arrangement WRITE setArrangement NOTIFY arrangementChanged FINAL)
   public:
     explicit ShortNavigationBar(QQuickItem *parent = nullptr);
+    ~ShortNavigationBar() override;
     QQmlListProperty<QObject> content() { return message::data(m_host); }
     QVariantList items() const;
     QColor containerColor() const { return m_containerColor; }

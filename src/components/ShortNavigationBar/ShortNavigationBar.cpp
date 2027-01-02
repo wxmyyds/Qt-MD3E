@@ -36,6 +36,21 @@ ShortNavigationBar::ShortNavigationBar(QQuickItem *parent)
     refresh();
 }
 
+ShortNavigationBar::~ShortNavigationBar()
+{
+    // QQuickItem tears down the visual tree in its base destructor and can
+    // emit visibleChanged while this derived object is no longer alive.
+    // Disconnect child notifications before that phase instead of letting a
+    // lambda call back into a destructed ShortNavigationBar.
+    disconnect(m_host, nullptr, this, nullptr);
+    for (const auto &item : std::as_const(m_items)) {
+        if (item)
+            disconnect(item, nullptr, this, nullptr);
+    }
+    disconnect(m_direction, nullptr, this, nullptr);
+    disconnect(Appearance::instance(), nullptr, this, nullptr);
+}
+
 void ShortNavigationBar::componentComplete()
 {
     QQuickItem::componentComplete();
