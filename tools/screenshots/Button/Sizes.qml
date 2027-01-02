@@ -2,12 +2,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import MD3E.Components as M
 import MD3E.Icons
-import MD3E.Theme
 
 Item {
-    width: 480
-    height: 440
+    width: samples.implicitWidth + 24
+    height: samples.implicitHeight + 24
     Column {
+        id: samples
         anchors.centerIn: parent
         spacing: 8
         Repeater {

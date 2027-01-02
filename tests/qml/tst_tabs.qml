@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Theme
 import MD3E.Icons
@@ -90,6 +91,8 @@ Rectangle {
     Component { id: state; QtObject { property real value: 80 } }
     Component { id: marker; Rectangle { implicitHeight: 5; color: "red"; readonly property var positions: parent.tabPositions } }
     Component { id: custom; Rectangle { objectName: "customRoot"; implicitWidth: 75; implicitHeight: 25; color: "red" } }
+    WindowCapture { id: capture }
+
     TestCase {
         name: "Tabs"
         when: windowShown
@@ -144,9 +147,9 @@ Rectangle {
             compare(input.Accessible.name, "All");
             verify(input.Accessible.selected);
             waitForRendering(bar);
-            const pixels = grabImage(bar);
-            compare(pixels.pixel(70, 70).toString(), Theme.colors.primary.toString());
-            compare(pixels.pixel(120, 71).toString(), Theme.colors.outlineVariant.toString());
+            const pixels = grabImage(capture);
+            compare(capture.pixel(pixels, bar, 70, 70).toString(), Theme.colors.primary.toString());
+            compare(capture.pixel(pixels, bar, 120, 71).toString(), Theme.colors.outlineVariant.toString());
         }
         function test_controlled() {
             const bar = make(fixed, {accept: false}), tab = entry(bar, 1);
@@ -270,6 +273,29 @@ Rectangle {
             saved.value = 600;
             compare(saved.value, 564);
         }
+        function test_detachOnRangeChange() {
+            const bar = make(scrolling), view = get(bar, "tabViewport");
+            bar.scrollState.maximumChanged.connect(() => bar.scrollState = null);
+            bar.width = 240;
+            tryCompare(view, "contentWidth", 240);
+            compare(bar.scrollState, null);
+        }
+
+        function test_replaceAndDestroyScrollState() {
+            const bar = make(scrolling), view = get(bar, "tabViewport");
+            bar.scrollState = null;
+            const saved = make(state);
+            bar.scrollState = saved;
+            compare(view.contentX, 80);
+            waitForRendering(bar);
+            tryCompare(view, "moving", false);
+            compare(view.contentX, 80);
+            saved.destroy();
+            tryCompare(view, "contentWidth", bar.width);
+            compare(view.contentX, 0);
+            compare(bar.scrollState, null);
+        }
+
         function test_restoreBeforeModel() {
             const saved = make(state), bar = make(scrolling, {count: 0, scrollState: saved});
             bar.count = 8;

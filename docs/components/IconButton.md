@@ -41,6 +41,6 @@ M.FilledIconButton {
 
 必填 `onClick` 无参函数；`enabled` 默认开启。`containerSize: size` 是 Qt 对容器尺寸约束的映射，默认 40 × 40，独立热区至少 48 × 48。`shape` 默认全圆角；`shapes: IconButtonShapes` 为空时固定形状，传 `shapesFor(height, square)` 后按下形变，释放复原。`colors: IconButtonColors` 和可空 `border` 决定颜色与描边，图标按钮无独立阴影。禁用时内容降为 38% 不透明度，不触发动作。
 
-Tab 聚焦，Space / Enter 或点击激活。悬停、键盘焦点、按压分别有状态层、焦点环和涟漪。可选 `interactionSource` 接收 `hovered`、`focused`、`pressed`。图标使用 [MaterialSymbol](../../src/icons/MaterialSymbol.qml) 时会应用默认尺寸与配色。自定义图形需自行布局和设色。
+Tab 聚焦，Space / Enter 或点击激活。悬停、键盘焦点、按压分别有状态层、焦点环和涟漪。可选 `interactionSource` 接收 `hovered`、`focused`、`pressed`。图标使用 [MaterialSymbol](../../src/icons/MaterialSymbol.h) 时会应用默认尺寸与配色。`MD3E.Icons` 的 `MaterialSymbol` 默认使用 Material Symbols Rounded，不随正文字体 `Fonts.ui` 改变。自定义图形需自行布局和设色。
 
-[IconButtonDefaults](IconButtonDefaults.md) · [IconButtonColors](IconButtonColors.md) · [IconButtonShapes](IconButtonShapes.md)
+[C++ 声明](../../src/components/IconButton/IconButton.h) · [实现](../../src/components/IconButton/IconButtonBase.cpp) · [容器与配色](../../src/components/IconButton/IconButtonContent.cpp) · [IconButtonDefaults](IconButtonDefaults.md) · [IconButtonColors](IconButtonColors.md) · [IconButtonShapes](IconButtonShapes.md)

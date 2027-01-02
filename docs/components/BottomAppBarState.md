@@ -1,10 +1,10 @@
 # BottomAppBarState 停靠栏滚动状态
 
-[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/BottomAppBarState) · [源码](../../src/components/BottomAppBarState/BottomAppBarState.qml) · [组件总览](../components.md)
+[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/BottomAppBarState) · [C++ 实现](../../src/components/BottomAppBarState/BottomAppBarState.h) · [组件总览](../components.md)
 
 ![宿主示例：停靠工具栏的两种排列](../screenshots/Toolbars/Docked.png)
 
-对应 Compose Material 3 1.5.0。非可视对象，不增加焦点或朗读节点，由 BottomAppBarDefaults.ExitAlwaysScrollBehavior 持有并可替换。
+对应 Compose Material 3 1.5.0。非可视对象，不增加焦点或朗读节点，由 BottomAppBarScrollBehavior 持有并可替换。
 
 | 属性 | 默认值与说明 |
 | --- | --- |

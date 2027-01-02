@@ -1,6 +1,6 @@
 # SegmentedListItem 分段列表项
 
-[ListItem](ListItem.md) · [源码](../../src/components/SegmentedListItem/SegmentedListItem.qml) · [截图](../screenshots/List/Variants.png)
+[ListItem](ListItem.md) · [源码](../../src/components/SegmentedListItem/SegmentedListItem.cpp) · [截图](../screenshots/List/Variants.png)
 
 `SegmentedListItem` 是分段列表中的独立条目。`shapes` 为必填 `ListItemShapes`，通常由 `ListItemDefaults.segmentedShapes(index, count)` 创建；默认颜色来自 `segmentedColors()`。
 

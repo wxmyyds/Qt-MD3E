@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Theme
 import QtMD3E.Gallery
@@ -9,6 +10,8 @@ Item {
     id: scene
     width: 900; height: 840
     Gallery { id: gallery; anchors.fill: parent; currentId: "DatePicker" }
+    WindowCapture { id: capture }
+
     TestCase {
         name: "GalleryDatePicker"
         when: windowShown
@@ -115,9 +118,8 @@ Item {
             function check(picker, radius) {
                 tryVerify(() => picker.width > 0 && picker.height > 0);
                 waitForRendering(picker);
-                const origin = picker.mapToItem(scene, 0, 0);
-                const image = grabImage(scene);
-                const pixel = (x, y) => image.pixel(Math.round(origin.x + x), Math.round(origin.y + y));
+                const image = grabImage(capture);
+                const pixel = (x, y) => capture.pixel(image, picker, x, y);
                 const fill = Theme.colors.surfaceContainerHigh;
                 compare(pixel(picker.width / 2, 2), fill);
                 for (const x of [2, picker.width - 3]) {

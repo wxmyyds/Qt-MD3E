@@ -1,6 +1,6 @@
 # DropdownMenu
 
-[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [QML 源码](../../src/components/DropdownMenu/DropdownMenu.qml) · [示例场景](../../tools/screenshots/Menu/DropdownMenu.qml)
+[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [C++ 源码](../../src/components/DropdownMenu/DropdownMenu.cpp) · [示例场景](../../tools/screenshots/Menu/DropdownMenu.qml)
 
 传统菜单，父 `Item` 是定位锚点。默认内容插槽直接接收菜单项、分隔线或 `Repeater`。触发控件放在菜单外。
 

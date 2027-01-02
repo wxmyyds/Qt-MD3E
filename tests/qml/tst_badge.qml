@@ -22,17 +22,14 @@ Rectangle {
         }
     }
     Component {
-        id: boxFactory
-        M.BadgedBox {
-            x: 80; y: 40
-            property bool dot: true
-            property string labelText: "8"
-            badge: M.Badge {
-                objectName: "innerBadge"
-                Text { visible: !parent.parent?.dot; text: "8" }
-            }
-            Item { objectName: "anchorIcon"; width: 24; height: 24 }
+        id: slotOwner
+        QtObject {
+            property Component source: Component { Item { width: 30; height: 16 } }
         }
+    }
+    Component {
+        id: replacement
+        Item { width: 60; height: 16 }
     }
     Component {
         id: boxWithCountFactory
@@ -82,6 +79,29 @@ Rectangle {
                 compare(t.font.pixelSize, Typography.labelSmall.pixelSize);
                 compare(t.color.toString(), Theme.colors.onError.toString());
             }
+        }
+
+        function test_replaceDestroyedSource_data() {
+            return [{ tag: "contentChanged" }, { tag: "itemChanged" }];
+        }
+
+        function test_replaceDestroyedSource(data) {
+            const badge = createTemporaryObject(dotFactory, scene);
+            const owner = slotOwner.createObject(scene);
+            badge.content = owner.source;
+            compare(badge.width, 38);
+            const slot = badge.children[0].children[0];
+            const signal = data.tag === "contentChanged" ? badge.contentChanged : slot.itemChanged;
+            signal.connect(() => {
+                if (!badge.content)
+                    badge.content = replacement;
+            });
+            owner.destroy();
+            tryCompare(badge, "content", replacement);
+            // Let the old visual's deferred deletion run before checking the new one.
+            wait(0);
+            compare(badge.width, 68);
+            verify(!!slot.item);
         }
 
         function test_badgedBoxPlacement() {

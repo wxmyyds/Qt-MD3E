@@ -74,14 +74,62 @@ TestCase {
         }
     }
 
+    function test_temporaryObjectOverride() {
+        const badge = Appearance.badge;
+        const original = badge.typography;
+        const first = Qt.createQmlObject('import QtQuick; QtObject {}', this);
+        const second = Qt.createQmlObject('import QtQuick; QtObject {}', this);
+        let changes = 0;
+        const observe = () => ++changes;
+        badge.typographyChanged.connect(observe);
+        try {
+            badge.typography = first;
+            badge.typography = second;
+            first.destroy();
+            wait(1);
+            compare(badge.typography, second);
+            compare(changes, 2);
+            second.destroy();
+            tryVerify(() => changes === 3);
+            compare(badge.typography, original);
+        } finally {
+            badge.typographyChanged.disconnect(observe);
+            badge.typography = original;
+        }
+    }
+
+    function test_springValidation() {
+        const motion = Appearance.fastSpatial;
+        const initial = [motion.duration, motion.stiffness, motion.dampingRatio];
+        const curve = Array.from(motion.curve);
+        try {
+            motion.duration = -1;
+            for (const value of [NaN, Infinity, -1]) {
+                motion.stiffness = value;
+                motion.dampingRatio = value;
+            }
+            compare([motion.duration, motion.stiffness, motion.dampingRatio], initial);
+            compare(Array.from(motion.curve), curve);
+            motion.stiffness = 500;
+            verify(motion.curve[3] !== curve[3]);
+            verify(Array.from(motion.curve).every(Number.isFinite));
+        } finally {
+            motion.duration = initial[0];
+            motion.stiffness = initial[1];
+            motion.dampingRatio = initial[2];
+        }
+    }
+
     function test_emphasizedCurve() {
         compare(Appearance.curves.emphasized, [0.05, 0, 0.1333, 0.06, 0.1667, 0.4, 0.2083, 0.82, 0.25, 1, 1, 1]);
         compare(Appearance.curves.standard, [0.2, 0, 0, 1, 1, 1]);
     }
 
     function test_fontFamilies() {
-        compare(Fonts.bundledFont.status, FontLoader.Ready);
-        compare(Fonts.ui, "Google Sans Flex");
+        compare(Fonts.defaultUi, Qt.application.font.family);
+        compare(Fonts.ui, Fonts.defaultUi);
+        compare(Fonts.expressive, Fonts.ui);
+        verify(!Fonts.familyAvailable("  "));
         compare(Fonts.mono, Fonts.defaultMono);
         compare(Fonts.numeric, Fonts.mono);
         verify(Fonts.mono.length > 0);
@@ -101,8 +149,8 @@ TestCase {
                     compare(Typography[group + size].family, mono);
             }
         } finally {
-            Fonts.ui = ui;
-            Fonts.mono = mono;
+            Fonts.ui = undefined;
+            Fonts.mono = undefined;
         }
         compare(Typography.labelLarge.family, ui);
         compare(Fonts.numeric, mono);

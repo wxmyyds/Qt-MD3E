@@ -75,7 +75,7 @@
 | [Snackbar](components/Snackbar.md)：排队显示可关闭、可执行操作的短消息 | [SnackbarHost](components/SnackbarHost.md)、[SnackbarHostState](components/SnackbarHostState.md)、[SnackbarData](components/SnackbarData.md)、[SnackbarVisuals](components/SnackbarVisuals.md) | [消息与操作](screenshots/Snackbar/Variants.png) |
 | [LoadingIndicator](components/LoadingIndicator.md)：以形状变化表示短时加载 | [ContainedLoadingIndicator](components/ContainedLoadingIndicator.md)、[LoadingIndicatorDefaults](components/LoadingIndicatorDefaults.md) | [独立与带容器](screenshots/LoadingIndicator/Variants.png) |
 | [ProgressIndicator](components/ProgressIndicator.md)：确定进度或不确定时长的持续任务 | [LinearProgressIndicator](components/LinearProgressIndicator.md)、[CircularProgressIndicator](components/CircularProgressIndicator.md)、[LinearWavyProgressIndicator](components/LinearWavyProgressIndicator.md)、[CircularWavyProgressIndicator](components/CircularWavyProgressIndicator.md) | [直线、圆形与波浪](screenshots/ProgressIndicator/Variants.png) |
-| [StateLayer](components/StateLayer.md)：公开的状态反馈层，悬停、聚焦、按下、拖动互斥 | — | [四种状态](screenshots/StateLayer/Variants.png) |
+| [StateLayer](components/StateLayer.md)：原生 Qt Quick 状态反馈层，悬停、聚焦、按下、拖动互斥 | — | [四种状态](screenshots/StateLayer/Variants.png) |
 | [RippleEffect](components/RippleEffect.md)：按下扩散、保持、释放淡出的涟漪 | — | [有界与无界](screenshots/RippleEffect/Variants.png) |
 
 ## 默认值、状态与样式类型
@@ -91,7 +91,7 @@
 
 ## 使用约定
 
-- 接口以 [AndroidX Compose Material 3](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) 1.5.0 为基准，外观参照 [Material 3 Expressive](https://m3.material.io/components)。Qt 适配和已知限制见各组件页。尺寸为逻辑像素，主题角色与动效见 [Appearance.qml](../src/theme/Appearance.qml)。
+- 接口以 [AndroidX Compose Material 3](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) 1.5.0 为基准，外观参照 [Material 3 Expressive](https://m3.material.io/components)。Qt 适配和已知限制见各组件页。尺寸为逻辑像素，主题角色与动效见 [Appearance.cpp](../src/theme/Appearance.cpp)。
 - 点击回调写为 `onClick: () => save()`，不要在属性初始化时执行操作。受控组件由宿主绑定 `checked`、`selected` 或 `expanded` 并处理变更请求。内容参数使用默认子项或具名 `Component` 插槽。
 - 标准和模态面板共用 `sheetState`，避免与 Qt Quick 的 `Item.state` 冲突。侧边面板是项目扩展。全屏对话框、停靠日期选择及纵向整页轮播在 Gallery 里组合展示，不是额外的组件类型。
 - 交互状态层与涟漪是独立的公开基础组件；非零标高不必然产生可见阴影。截图记录静态效果或动效中的采样帧，键盘、指针和状态切换请在 Gallery 中体验。

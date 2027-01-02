@@ -32,4 +32,4 @@ Item {
 
 消息正文必须为字符串；操作标签必须是非空、单行字符串，否则在入队前抛出 `TypeError` 或 `RangeError`。每个 Promise 只完成一次，结果见 [SnackbarResult](SnackbarResult.md)。Qt 端把 Compose 的挂起函数映射为 Promise，这是接口适配而不是额外的异步线程。
 
-源码：[`SnackbarHostState.qml`](../../src/components/SnackbarHostState/SnackbarHostState.qml)。
+源码：[`SnackbarHostState.cpp`](../../src/components/SnackbarHostState/SnackbarHostState.cpp)。

@@ -5,6 +5,8 @@ import MD3E.Components as M
 // the selected appearance always follows the value in the panel model.
 M.TextButton {
     id: option
+    property string text
+    property bool checked: false
     colors: checked ? M.ButtonDefaults.filledTonalButtonColors() : M.ButtonDefaults.textButtonColors()
     minContainerHeight: M.ButtonDefaults.extraSmallContainerHeight
     shapes: M.ButtonDefaults.shapesFor(minContainerHeight)

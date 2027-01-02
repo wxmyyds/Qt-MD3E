@@ -1,6 +1,6 @@
 # DropdownMenuPopupPositionProvider
 
-[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [QML 源码](../../src/components/DropdownMenuPopupPositionProvider/DropdownMenuPopupPositionProvider.qml) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
+[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [C++ 源码](../../src/components/DropdownMenuPopupPositionProvider/DropdownMenuPopupPositionProvider.cpp) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
 
 [DropdownMenuPopup](DropdownMenuPopup.md) 的定位策略。用 `MenuDefaults.rememberDropdownMenuPopupPositionProvider(dropdownMenuAnchorPosition, offset)` 创建，方向见 [MenuAnchorPosition](MenuAnchorPosition.md)，默认偏移为 `Qt.point(0, 0)`。
 

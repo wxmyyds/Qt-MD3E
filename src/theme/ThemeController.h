@@ -11,6 +11,7 @@
 
 #include "ColorEngine.h"
 #include "ColorPalette.h"
+#include "InteractionTokens.h"
 
 class QQmlEngine;
 class QJSEngine;
@@ -48,6 +49,7 @@ class ThemeController : public QObject {
     static ThemeController *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
     ColorPalette *colors() const;
+    InteractionTokens *interaction() { return &m_interaction; }
     QString systemFixedFontFamily() const;
     QString themeMode() const;
     Q_INVOKABLE void setThemeMode(const QString &mode);
@@ -129,6 +131,7 @@ class ThemeController : public QObject {
     void publish(Publication update);
     void setError(const QString &message);
 
+    InteractionTokens m_interaction;
     ColorEngine *m_staticEngine;
     ColorEngine *m_defaultEngine;
     QMetaObject::Connection m_engineDestroyed;

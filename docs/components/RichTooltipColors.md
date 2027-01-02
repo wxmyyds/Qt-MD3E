@@ -1,6 +1,6 @@
 # RichTooltipColors
 
-[Tooltip 用法与交互](Tooltip.md) · [M3 规格](https://m3.material.io/components/tooltips/specs) · [QML 源码](../../src/components/RichTooltipColors/RichTooltipColors.qml) · [示例场景](../../tools/screenshots/Tooltip/Variants.qml)
+[Tooltip 用法与交互](Tooltip.md) · [M3 规格](https://m3.material.io/components/tooltips/specs) · [C++ 源码](../../src/components/RichTooltipColors/RichTooltipColors.cpp) · [示例场景](../../tools/screenshots/Tooltip/Variants.qml)
 
 分别设置气泡、标题、正文和操作按钮内容色。可通过 `TooltipDefaults.richTooltipColors()` 获取主题默认值。
 

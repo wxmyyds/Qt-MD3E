@@ -1,0 +1,56 @@
+#include "SearchBarColors.h"
+#include "../SearchBarDefaults/SearchBarDefaults.h"
+
+namespace md3e {
+
+SearchBarColors::SearchBarColors(QObject *parent) : SearchBarColors(Variant::Standard, parent) {}
+
+SearchBarColors::SearchBarColors(Variant variant, QObject *parent) : QObject(parent), m_variant(variant)
+{
+    auto *input = SearchBarDefaults::inputFieldColors();
+    input->setParent(this);
+    m_inputFieldColors.set(this, input);
+    connect(Appearance::instance(), &Appearance::tokensChanged, this, &SearchBarColors::refresh);
+    refresh();
+}
+
+void SearchBarColors::refresh()
+{
+    const char *role = m_variant == Variant::Contained ? "search.fullScreenColor"
+        : m_variant == Variant::AppBar ? "appBar.searchContainerColor" : "search.containerColor";
+    if (m_containerColor.followsTheme() && m_containerColor.update(Appearance::token(role).value<QColor>()))
+        emit containerColorChanged();
+    if (m_dividerColor.followsTheme() && m_dividerColor.update(Appearance::token("dividerColor").value<QColor>()))
+        emit dividerColorChanged();
+}
+
+void SearchBarColors::setContainerColor(QColor value)
+{
+    if (!m_containerColor.assign(value))
+        return;
+    emit containerColorChanged();
+}
+
+void SearchBarColors::setDividerColor(QColor value)
+{
+    if (!m_dividerColor.assign(value))
+        return;
+    emit dividerColorChanged();
+}
+
+void SearchBarColors::setInputFieldColors(TextFieldColors *value)
+{
+    if (value == m_inputFieldColors)
+        return;
+    m_inputFieldColors.set(this, value);
+    emit inputFieldColorsChanged();
+}
+
+SearchBarColors *SearchBarColors::copy(const QVariantMap &overrides) const
+{
+    auto *result = new SearchBarColors;
+    style::copyProperties(this, result, overrides);
+    return result;
+}
+
+} // namespace md3e

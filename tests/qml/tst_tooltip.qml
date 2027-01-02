@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Icons
 import MD3E.Theme
@@ -62,6 +63,8 @@ Item {
         }
     }
 
+    WindowCapture { id: capture }
+
     TestCase {
         name: "Tooltip"
         when: windowShown
@@ -122,26 +125,51 @@ Item {
             compare(box.tipCreations, 0);
             box.state.show();
             compare(box.tipCreations, 0);
-            const before = grabImage(win.contentItem);
+            const before = grabImage(capture);
             box.visible = true;
             compare(box.tipCreations, 1);
             const tip = get("plainTip"), surface = get("plainTooltipSurface");
             verify(tip._caretAtTop);
             compare(tip.mapToItem(scene, 0, 0).y, box.y + box.height + box.spacingBetweenTooltipAndAnchor);
-            const point = surface.mapToItem(scene, 4, surface.height / 2);
-            const scale = scene.Screen.devicePixelRatio;
-            const x = Math.floor(point.x * scale), y = Math.floor(point.y * scale);
-            compare(grabImage(win.contentItem).pixel(x, y), Theme.colors.inverseSurface);
+            const p = capture.point(before, surface, 4, surface.height / 2, Math.floor);
+            compare(grabImage(capture).pixel(p.x, p.y), Theme.colors.inverseSurface);
 
             tip.maxWidth = 128;
             box.state.dismiss();
-            compare(grabImage(win.contentItem).pixel(x, y), before.pixel(x, y));
+            compare(grabImage(capture).pixel(p.x, p.y), before.pixel(p.x, p.y));
             box.tipText = "Updated while closed";
             box.state.show();
             compare(box.tipCreations, 1);
             verify(get("plainTip") === tip);
             compare(tip.maxWidth, 128);
             compare(get("plainTipText").text, box.tipText);
+        }
+
+        Component { id: replacementState; M.TooltipState {} }
+        function test_replaceStateDuringHoverDelay() {
+            const box = createTemporaryObject(plainBoxFactory, scene);
+            mouseMove(findChild(box, "plainAnchor"), 16, 16);
+            const next = createTemporaryObject(replacementState, scene);
+            box.state = next;
+            wait(Appearance.tooltip.showDelay + 100);
+            verify(!next.isVisible);
+        }
+
+        function test_pendingHoverCancelled() {
+            const box = createTemporaryObject(plainBoxFactory, scene);
+            const anchor = findChild(box, "plainAnchor");
+            mouseMove(anchor, 16, 16);
+            box.enabled = false;
+            wait(Appearance.tooltip.showDelay + 100);
+            verify(!box.state.isVisible);
+            mouseMove(scene, 4, 4);
+            box.enabled = true;
+            box.state.show();
+            mouseMove(anchor, 16, 16);
+            keyClick(Qt.Key_Escape);
+            verify(!box.state.isVisible);
+            wait(Appearance.tooltip.showDelay + 100);
+            verify(!box.state.isVisible);
         }
 
         function test_keyboardAndHoverTrigger() {

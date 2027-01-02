@@ -12,26 +12,26 @@ Item {
         spacing: 24
         M.ButtonGroup {
             anchors.horizontalCenter: parent.horizontalCenter
-            M.ButtonGroup.ClickableItem { label: "Day"; onClick: () => {} }
-            M.ButtonGroup.ClickableItem { label: "Week"; onClick: () => {} }
-            M.ButtonGroup.ClickableItem { label: "Month"; onClick: () => {} }
+            M.ButtonGroupClickableItem { label: "Day"; onClick: () => {} }
+            M.ButtonGroupClickableItem { label: "Week"; onClick: () => {} }
+            M.ButtonGroupClickableItem { label: "Month"; onClick: () => {} }
         }
         M.ButtonGroup {
             anchors.horizontalCenter: parent.horizontalCenter
             horizontalArrangement: M.ButtonGroupDefaults.connectedSpaceBetweenArrangement
-            M.ButtonGroup.ToggleableItem {
+            M.ButtonGroupToggleableItem {
                 label: "Day"
                 checked: false
                 onCheckedChange: value => checked = value
                 shapes: M.ButtonGroupDefaults.connectedLeadingButtonShapes()
             }
-            M.ButtonGroup.ToggleableItem {
+            M.ButtonGroupToggleableItem {
                 label: "Week"
                 checked: true
                 onCheckedChange: value => checked = value
                 shapes: M.ButtonGroupDefaults.connectedMiddleButtonShapes()
             }
-            M.ButtonGroup.ToggleableItem {
+            M.ButtonGroupToggleableItem {
                 label: "Month"
                 checked: false
                 onCheckedChange: value => checked = value
@@ -43,7 +43,7 @@ Item {
             width: 238
             Repeater {
                 model: ["Day", "Week", "Month", "Year"]
-                delegate: M.ButtonGroup.ClickableItem {
+                delegate: M.ButtonGroupClickableItem {
                     required property string modelData
                     label: modelData
                     onClick: () => {}

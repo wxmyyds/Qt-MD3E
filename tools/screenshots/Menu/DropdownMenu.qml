@@ -18,7 +18,7 @@ Item {
             onClick: () => menu.expanded = false
             text: Component { Text { text: qsTr("Open") } }
             leadingIcon: Component { MaterialSymbol { text: "folder_open" } }
-            trailingIcon: M.MenuDefaults.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+O" } }
+            trailingIcon: M.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+O" } }
         }
         M.DropdownMenuItem {
             onClick: () => menu.expanded = false

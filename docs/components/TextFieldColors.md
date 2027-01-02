@@ -1,6 +1,6 @@
 # TextFieldColors 文本框配色
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/text-fields/overview) · [指南](https://m3.material.io/components/text-fields/guidelines) · [规格](https://m3.material.io/components/text-fields/specs) · [无障碍](https://m3.material.io/components/text-fields/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [Compose 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [QML 源码](../../src/components/TextFieldColors/TextFieldColors.qml)
+[组件总览](../components.md) · [概览](https://m3.material.io/components/text-fields/overview) · [指南](https://m3.material.io/components/text-fields/guidelines) · [规格](https://m3.material.io/components/text-fields/specs) · [无障碍](https://m3.material.io/components/text-fields/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [Compose 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [C++ 源码](../../src/components/TextFieldColors/TextFieldColors.cpp)
 
 [TextField](TextField.md) 与 [OutlinedTextField](OutlinedTextField.md) 共用的非可视对象。填充式由 [TextFieldDefaults.colors()](TextFieldDefaults.md) 创建，描边式由 [OutlinedTextFieldDefaults.colors()](OutlinedTextFieldDefaults.md) 创建。`copy(overrides = {})` 复制当前值并覆盖指定属性，不修改原对象。
 

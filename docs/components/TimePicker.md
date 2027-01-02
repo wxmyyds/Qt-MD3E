@@ -78,4 +78,4 @@ M.TimePickerDialog {
 
 焦点、状态层、涟漪、形状和颜色动效使用项目主题的 Expressive motion；这类时长是 Qt 实现映射，不声称为官方平台固定时长。调用方应为组件提供用途明确的无障碍名称；尚未用真实读屏软件验证 AM/PM、表盘刻度和滚轮播报。
 
-源码：[TimePicker](../../src/components/TimePicker/TimePicker.qml) · [TimeInput](../../src/components/TimeInput/TimeInput.qml) · [TimeScroll](../../src/components/TimeScroll/TimeScroll.qml) · [TimePickerDialog](../../src/components/TimePickerDialog/TimePickerDialog.qml) · [VibrantTimePickerDialog](../../src/components/VibrantTimePickerDialog/VibrantTimePickerDialog.qml)
+源码：[TimePicker](../../src/components/TimePicker/TimePicker.cpp) · [TimeInput](../../src/components/TimeInput/TimeInput.cpp) · [TimeScroll](../../src/components/TimeScroll/TimeScroll.cpp) · [TimePickerDialog](../../src/components/TimePickerDialog/TimePickerDialog.cpp) · [VibrantTimePickerDialog](../../src/components/VibrantTimePickerDialog/VibrantTimePickerDialog.h)

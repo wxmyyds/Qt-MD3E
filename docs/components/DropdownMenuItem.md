@@ -1,6 +1,6 @@
 # DropdownMenuItem
 
-[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [QML 源码](../../src/components/DropdownMenuItem/DropdownMenuItem.qml) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
+[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [C++ 源码](../../src/components/DropdownMenuItem/DropdownMenuItem.cpp) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
 
 动作项要求 `text: Component` 和 `onClick: () => void`，由回调决定是否关闭菜单。
 

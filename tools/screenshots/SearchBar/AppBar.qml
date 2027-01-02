@@ -11,7 +11,7 @@ Item {
         id: header
         width: parent.width
         state: M.SearchBarState {}
-        inputField: M.SearchBarDefaults.InputField {
+        inputField: M.SearchBarInputField {
             textFieldState: QtObject { property string text: "" }
             searchBarState: header.state
             placeholder: Text { text: "搜索地点" }
@@ -38,7 +38,7 @@ Item {
         SearchHeader {
             searchBarWidth: M.SearchBarWidth.adaptive(260)
             searchBarHorizontalAlignment: Qt.AlignRight
-            scrollBehavior: M.SearchBarDefaults.EnterAlwaysSearchBarScrollBehavior {
+            scrollBehavior: M.SearchBarEnterAlwaysScrollBehavior {
                 scrollState: M.SearchBarScrollState { initialContentOffset: -64 }
             }
         }

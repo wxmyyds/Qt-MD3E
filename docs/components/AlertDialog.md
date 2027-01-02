@@ -1,6 +1,6 @@
 # AlertDialog
 
-[Dialog 用法与交互](Dialog.md) · [M3 规格](https://m3.material.io/components/dialogs/specs) · [QML 源码](../../src/components/AlertDialog/AlertDialog.qml) · [示例场景](../../tools/screenshots/Dialog/AlertDialog.qml)
+[Dialog 用法与交互](Dialog.md) · [M3 规格](https://m3.material.io/components/dialogs/specs) · [C++ 源码](../../src/components/AlertDialog/AlertDialog.cpp) · [示例场景](../../tools/screenshots/Dialog/AlertDialog.qml)
 
 模态确认对话框。`confirmButton` 是必填操作，标题、图标、正文与次要操作可省略。带图标时标题居中，操作栏不足时换行。确认动作自行关闭弹窗。
 

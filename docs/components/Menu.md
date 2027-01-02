@@ -33,7 +33,7 @@ Item {
 
         M.DropdownMenuGroup {
             shapes: M.MenuDefaults.groupShape(0, 2)
-            M.MenuDefaults.DropdownMenuGroupLabel { Text { text: "显示" } }
+            M.DropdownMenuGroupLabel { Text { text: "显示" } }
             M.CheckableDropdownMenuItem {
                 shapes: M.MenuDefaults.itemShape(0, 1)
                 text: Text { text: "显示网格" }
@@ -49,7 +49,7 @@ Item {
             M.DropdownMenuItem {
                 shape: M.MenuDefaults.itemShape(0, 1).shape
                 text: Text { text: "还原视图" }
-                trailingContent: M.MenuDefaults.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+0" } }
+                trailingContent: M.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+0" } }
                 onClick: () => { page.showGrid = true; page.menuOpen = false; }
             }
         }
@@ -88,7 +88,7 @@ Item {
         M.DropdownMenuItem {
             text: Text { text: "打开文件" }
             leadingIcon: MaterialSymbol { text: "folder_open" }
-            trailingIcon: M.MenuDefaults.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+O" } }
+            trailingIcon: M.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+O" } }
             onClick: () => page.menuOpen = false
         }
         M.DropdownMenuItem {

@@ -12,7 +12,7 @@ Item {
     readonly property QtObject query: QtObject { property string text: "" }
     readonly property bool expanded: searchState.targetValue === M.SearchBarState.Expanded
 
-    readonly property Component editor: M.SearchBarDefaults.InputField {
+    readonly property Component editor: M.SearchBarInputField {
         textFieldState: scene.query
         searchBarState: scene.searchState
         placeholder: Text { text: "搜索地点" }

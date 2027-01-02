@@ -1,6 +1,6 @@
 # FloatingActionButtonDefaults
 
-[FloatingActionButton 用法与交互](FloatingActionButton.md) · [M3 规格](https://m3.material.io/components/floating-action-button/specs) · [QML 源码](../../src/components/FloatingActionButtonDefaults/FloatingActionButtonDefaults.qml) · [示例场景](../../tools/screenshots/FloatingActionButton/Variants.qml)
+[FloatingActionButton 用法与交互](FloatingActionButton.md) · [M3 规格](https://m3.material.io/components/floating-action-button/specs) · [C++ 接口](../../src/components/FloatingActionButtonDefaults/FloatingActionButtonDefaults.h) · [实现](../../src/components/FloatingActionButtonDefaults/FloatingActionButtonDefaults.cpp) · [示例场景](../../tools/screenshots/FloatingActionButton/Variants.qml)
 
 容器色默认为 primaryContainer。`contentColorFor` 解析对应前景；`elevation()`、`loweredElevation()` 和 `bottomAppBarFabElevation()` 分别用于普通、降低和栏内场景。
 

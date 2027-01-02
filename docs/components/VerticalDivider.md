@@ -1,6 +1,6 @@
 # VerticalDivider
 
-[Divider](Divider.md) · [源码](../../src/components/VerticalDivider/VerticalDivider.qml) · [截图](../screenshots/Divider/Orientations.png)
+[Divider](Divider.md) · [源码](../../src/components/VerticalDivider/VerticalDivider.h) · [截图](../screenshots/Divider/Orientations.png)
 
 `VerticalDivider` 是 1 dp 宽的装饰性竖线，默认 `color: DividerDefaults.color`（`outlineVariant`），默认 `Layout.fillHeight: true`。高度由父布局、锚点或显式 `height` 决定。
 

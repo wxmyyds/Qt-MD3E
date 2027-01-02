@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Theme
 import MD3E.Icons
@@ -84,6 +85,24 @@ Rectangle {
         }
     }
 
+    Component {
+        id: liveSpec
+        QtObject { property real start: 32; property real topStart: 12 }
+    }
+    Component {
+        id: replacingRow
+        M.ListItem {
+            id: owner
+            Component { id: replaced; Text { text: "Final" } }
+            content: Text {
+                text: "Original"
+                Component.onCompleted: owner.content = replaced
+            }
+        }
+    }
+
+    WindowCapture { id: capture }
+
     TestCase {
         name: "Lists"
         when: windowShown
@@ -114,8 +133,7 @@ Rectangle {
             });
             const surface = findChild(row, "listItemSurface");
             function corner(x) {
-                const p = row.mapToItem(scene, x, row.height - 2);
-                return grabImage(scene).pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                return capture.pixel(grabImage(capture), row, x, row.height - 2);
             }
             compare(corner(1), surface.color);
             row.shapes.shape = { bottomStart: 18, bottomEnd: 0 };
@@ -134,10 +152,9 @@ Rectangle {
             const box = findChild(row, "passiveCheckbox");
             const layer = findChild(box, "checkboxState");
             function hasCheckboxTint() {
-                const image = grabImage(scene);
+                const image = grabImage(capture);
                 function pixel(x) {
-                    const p = layer.mapToItem(scene, x, layer.height / 2);
-                    return image.pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                    return capture.pixel(image, layer, x, layer.height / 2);
                 }
                 // Compare the state layer's rim with the same row just outside it.
                 return !Qt.colorEqual(pixel(5), pixel(-5));
@@ -158,6 +175,43 @@ Rectangle {
             verify(row._hovered && layer.hovered);
             row.interactionSource = null;
             verify(!row._hovered && !layer.hovered && row.source.hovered);
+        }
+
+        function test_reentrantContent() {
+            const row = createTemporaryObject(replacingRow, scene);
+            const headline = findChild(row, "listItemHeadline");
+            compare(headline.item.text, "Final");
+            compare(headline.children.length, 1);
+        }
+
+        function test_reassignDefaultListShapes() {
+            const item = findChild(createTemporaryObject(baselineFactory, scene), "oneLine");
+            const saved = item.shapes;
+            item.onClick = () => {};
+            verify(item.shapes !== saved);
+            item.shapes = saved;
+            wait(1);
+            verify(!!item.shapes && item.shapes === saved);
+        }
+
+        function test_liveSpecLifetime() {
+            const row = findChild(createTemporaryObject(baselineFactory, scene), "twoLine");
+            const headline = findChild(row, "listItemHeadline");
+            const spec = createTemporaryObject(liveSpec, scene);
+            row.verticalAlignment = Qt.AlignTop;
+            row.verticalAlignment = spec;
+            row.contentPadding = spec;
+            row.shapes.shape = spec;
+            row.shapes.pressedShape = spec;
+            compare(headline.x, 32);
+            spec.start = 40;
+            compare(headline.x, 40);
+            spec.destroy();
+            tryCompare(headline, "x", 16);
+            row.width = 360;
+            compare(row.verticalAlignment, Qt.AlignTop);
+            compare(row.shapes.shape, null);
+            compare(row.shapes.pressedShape, null);
         }
 
         function test_segmentedSelectionAndShapes() {

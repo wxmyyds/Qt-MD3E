@@ -1,6 +1,6 @@
 # TimePickerDialog
 
-[TimePicker 用法与交互](TimePicker.md) · [M3 规格](https://m3.material.io/components/time-pickers/specs) · [QML 源码](../../src/components/TimePickerDialog/TimePickerDialog.qml) · [示例场景](../../tools/screenshots/TimePicker/TimePickerDialog.qml)
+[TimePicker 用法与交互](TimePicker.md) · [M3 规格](https://m3.material.io/components/time-pickers/specs) · [C++ 源码](../../src/components/TimePickerDialog/TimePickerDialog.cpp) · [示例场景](../../tools/screenshots/TimePicker/TimePickerDialog.qml)
 
 标准时间选择对话框。提供必填确认按钮，并通过默认内容插槽放入表盘、双输入框或滚轮。内容变化时弹窗按可见项重新测量。
 

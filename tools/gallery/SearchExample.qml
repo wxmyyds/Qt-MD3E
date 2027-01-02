@@ -11,7 +11,7 @@ Rectangle {
     required property QtObject settings
     required property var pages
     readonly property bool fullScreen: settings.layout === "fullScreen"
-        || (settings.layout === "auto" && Window.width < 600)
+        || (settings.layout === "auto" && width < 600)
     readonly property bool expanded: barState.targetValue === M.SearchBarState.Expanded
     readonly property string keyword: query.text.trim().toLowerCase()
     property bool contained: true
@@ -103,7 +103,7 @@ Rectangle {
 
     Component {
         id: sharedInput
-        M.SearchBarDefaults.InputField {
+        M.SearchBarInputField {
             id: field
             objectName: "searchInput"
             textFieldState: query

@@ -946,7 +946,7 @@ ColumnLayout {
                     case "withIcon": return !input || !root.chip.avatar;
                     case "compactMenu": return !input && root.chip.trailingAction === "menu";
                     case "elevated": return !input;
-                    case "showCheckmark": return !input || root.chip.avatar || root.chip.withIcon;
+                    case "showCheckmark": return root.chip.canShowCheckmark;
                     default: return true;
                     }
                 }

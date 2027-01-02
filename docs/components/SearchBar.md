@@ -1,6 +1,6 @@
 # SearchBar 搜索条
 
-[组件总览](../components.md) · [源码](../../src/components/SearchBar/SearchBar.qml) · [Gallery 示例](../../tools/gallery/SearchExample.qml)
+[组件总览](../components.md) · [源码](../../src/components/SearchBar/SearchBar.cpp) · [Gallery 示例](../../tools/gallery/SearchExample.qml)
 
 ![收起的搜索入口和输入框，左浅右深](../screenshots/SearchBar/Entry.png)
 
@@ -25,7 +25,7 @@ Item {
     QtObject { id: query; property string text: "" }
     Component {
         id: editor
-        M.SearchBarDefaults.InputField {
+        M.SearchBarInputField {
             searchBarState: searchState
             textFieldState: query
             placeholder: Text { text: "搜索文件" }
@@ -77,19 +77,19 @@ Item {
 | [ExpandedFullScreenSearchBar](ExpandedFullScreenSearchBar.md) | 顶部 72 dp 输入区，带分隔线 | 紧凑窗口，结果占余下空间 |
 | [ExpandedFullScreenContainedSearchBar](ExpandedFullScreenContainedSearchBar.md) | 胶囊保持独立，不绘制分隔线 | 紧凑窗口，结果占余下空间 |
 
-可以用 `Loader` 在响应式布局中切换展开组件。将查询及业务状态放在 `Loader` 外，同一时刻只挂载一个展开组件。
+可以用 `Loader` 在响应式布局中切换展开组件。将查询及业务状态放在 `Loader` 外，同一时刻只挂载一个展开组件。Gallery 示例的自动布局按搜索预览区宽度切换：小于 600 逻辑像素时全屏，否则停靠。这个阈值由示例设置，不是 `SearchBar` 的默认行为。
 
 ## 公开接口与外观
 
 | 参数 | 类型与默认行为 |
 | --- | --- |
 | `state` | 必填 `SearchBarState`，关联入口与展开布局，不是 Qt 的命名状态字符串；此组件内不应再将 `state` 用作原生状态机名称。 |
-| `inputField` | 必填 `Component`。推荐 [SearchBarDefaults.InputField](SearchBarDefaults.md)。收起与展开分别实例化，因此不要在委托内保存业务状态。 |
+| `inputField` | 必填 `Component`。推荐 [SearchBarInputField](SearchBarDefaults.md)。收起与展开分别实例化，因此不要在委托内保存业务状态。 |
 | `shape` | 圆角半径，默认 28。Qt 用逻辑像素半径表达圆角形状。 |
 | `colors` | [SearchBarColors](SearchBarColors.md)，默认 `SearchBarDefaults.colors()`；`containerColor` 为 `surfaceContainerHigh`。建议搭配 `surface` 或 `surfaceContainerLowest` 背景，避免相邻层级对比过低。 |
 | `tonalElevation`、`shadowElevation` | 默认均为 0。前者仅对 `surface` 叠加色调，后者显式设置正值才绘制阴影。官网标高令牌为 Level 3，但状态图、Overview 和 Compose 默认值不要求可见投影。 |
 
-尺寸与配色集中在 [Appearance.search](../../src/theme/Appearance.qml)。默认高 56，建议宽 360–720，较窄时可随可用宽度缩小。宿主负责收起时的两侧 24 边距，停靠展开时通常缩至 12。字体、状态层和图标见[输入框](SearchBarDefaults.md)。展开与收起采用主题 FastSpatial，结果单独淡入淡出。禁用或隐藏入口会关闭当前展开层。
+尺寸与配色集中在 [Appearance.search](../../src/theme/Appearance.cpp)。默认高 56，建议宽 360–720，较窄时可随可用宽度缩小。宿主负责收起时的两侧 24 边距，停靠展开时通常缩至 12。字体、状态层和图标见[输入框](SearchBarDefaults.md)。展开与收起采用主题 FastSpatial，结果单独淡入淡出。禁用或隐藏入口会关闭当前展开层。
 
 ## 交互与无障碍
 

@@ -35,6 +35,8 @@ M.FilledTonalToggleButton {
 
 `shapes: ToggleButtonShapes` 的 `shape`、`pressedShape`、`checkedShape` 表示静止、按下、选中形状；按下优先，使用 FastSpatial。默认从全圆角切换为方圆角，`squareShapesFor(buttonSize)` 反转两种静止形状。`colors: ToggleButtonColors` 在普通四个颜色字段外增加 `checkedContainerColor` 和 `checkedContentColor`。`elevation: ToggleButtonElevation`、`border` 和 `contentPadding` 可覆盖；描边款默认不投影，选中取消描边，抬升款默认 1 dp、悬停 3 dp。
 
+[C++ 声明](../../src/components/ToggleButton/ToggleButton.h) · [实现](../../src/components/ToggleButton/ToggleButtonBase.cpp)
+
 对应的默认值工厂为 [ToggleButtonDefaults](ToggleButtonDefaults.md)、[ElevatedToggleButtonDefaults](ElevatedToggleButtonDefaults.md)、[FilledTonalToggleButtonDefaults](FilledTonalToggleButtonDefaults.md)、[OutlinedToggleButtonDefaults](OutlinedToggleButtonDefaults.md)。各款均提供 `colors()`、`shapesFor()`、`squareShapesFor()` 和 `contentPaddingFor()`。
 
 Tab 进入至少 48 dp 的热区；点击、Space 或 Enter 请求切换。键盘焦点环、状态层、涟漪和可选 `interactionSource` 同普通按钮。禁用不触发请求。控件以可勾选角色暴露当前值，名称使用标签或 `Accessible.name`，不要靠颜色传达选择状态。

@@ -1,6 +1,6 @@
 # Switch 开关
 
-[组件总览](../components.md) · [SwitchDefaults](SwitchDefaults.md) · [SwitchColors](SwitchColors.md) · [源码](../../src/components/Switch/Switch.qml) · [截图](../screenshots/Switch/States.png)
+[组件总览](../components.md) · [SwitchDefaults](SwitchDefaults.md) · [SwitchColors](SwitchColors.md) · [源码](../../src/components/Switch/Switch.cpp) · [截图](../screenshots/Switch/States.png)
 
 官方依据：[Switch Overview](https://m3.material.io/components/switch/overview) · [Guidelines](https://m3.material.io/components/switch/guidelines) · [Specs](https://m3.material.io/components/switch/specs) · [Accessibility](https://m3.material.io/components/switch/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary)
 

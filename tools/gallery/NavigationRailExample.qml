@@ -93,7 +93,8 @@ ColumnLayout {
         }
     }
 
-    component DemoWindow: Rectangle {
+    // 切换内外菜单时，将焦点留在当前演示窗口，避免整页成为焦点。
+    component DemoWindow: FocusScope {
         id: demo
         required property string prefix
         required property int frameHeight
@@ -187,7 +188,12 @@ ColumnLayout {
 
         Layout.fillWidth: true
         implicitHeight: viewport.height * viewport.scale + 32
-        radius: Appearance.rounding.large
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Appearance.rounding.large
+            color: root.backdrop
+        }
 
         Rectangle {
             id: viewport
@@ -317,7 +323,6 @@ ColumnLayout {
     DemoWindow {
         id: primary
         prefix: "navigationRail"
-        color: root.backdrop
         frameHeight: 560
     }
 
@@ -342,7 +347,6 @@ ColumnLayout {
 
     DemoWindow {
         prefix: "declarativeRail"
-        color: root.backdrop
         declared: true
         current: 1
         frameHeight: 480

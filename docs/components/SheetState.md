@@ -1,5 +1,7 @@
 # SheetState 面板状态
 
+[C++ 声明](../../src/components/SheetState/SheetState.h) · [实现](../../src/components/SheetState/SheetState.cpp) · [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar)
+
 [BottomSheet](BottomSheet.md) · [ModalBottomSheet](ModalBottomSheet.md) · [SideSheet](SideSheet.md) · [SheetValue](SheetValue.md) · [截图](../screenshots/BottomSheet/Standard.png)
 
 `SheetState` 是 BottomSheet、ModalBottomSheet、SideSheet 和 ModalSideSheet 共用的非可视状态对象。它与 Compose Material 3 的 `SheetState` 对齐，QML 中将宿主 `Item.state` 冲突的参数名统一写为 `sheetState`。

@@ -1,10 +1,10 @@
 # BottomAppBarScrollBehavior 停靠栏滚动行为
 
-[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/BottomAppBarScrollBehavior) · [源码](../../src/components/BottomAppBarScrollBehavior/BottomAppBarScrollBehavior.qml) · [组件总览](../components.md)
+[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/BottomAppBarScrollBehavior) · [C++ 实现](../../src/components/BottomAppBarScrollBehavior/BottomAppBarScrollBehavior.h) · [组件总览](../components.md)
 
 ![宿主示例：停靠工具栏的两种排列](../screenshots/Toolbars/Docked.png)
 
-以 BottomAppBarDefaults.ExitAlwaysScrollBehavior {} 使用，语义对应 Compose Material 3 1.5.0 的 exitAlwaysScrollBehavior 工厂。向后阅读时栏收起，反向立即恢复；scrollBehavior 为 null 时固定。栏本身也可拖动，方向跟随底边。
+以 BottomAppBarScrollBehavior {} 使用，语义对应 Compose Material 3 1.5.0 的 exitAlwaysScrollBehavior 工厂。向后阅读时栏收起，反向立即恢复；scrollBehavior 为 null 时固定。栏本身也可拖动，方向跟随底边。
 
 | 属性 | 默认值与说明 |
 | --- | --- |

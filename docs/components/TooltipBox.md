@@ -1,6 +1,6 @@
 # TooltipBox
 
-[Tooltip 用法与交互](Tooltip.md) · [M3 规格](https://m3.material.io/components/tooltips/specs) · [QML 源码](../../src/components/TooltipBox/TooltipBox.qml) · [示例场景](../../tools/screenshots/Tooltip/Variants.qml)
+[Tooltip 用法与交互](Tooltip.md) · [M3 规格](https://m3.material.io/components/tooltips/specs) · [C++ 源码](../../src/components/TooltipBox/TooltipBox.cpp) · [示例场景](../../tools/screenshots/Tooltip/Variants.qml)
 
 默认插槽 `content` 提供锚点。非持久提示可由悬停或键盘视觉焦点触发；持久提示由调用方通过 `state.show()` 和 `state.dismiss()` 控制。带操作的内容应能取得焦点。
 

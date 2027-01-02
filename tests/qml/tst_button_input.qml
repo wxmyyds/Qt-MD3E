@@ -39,6 +39,67 @@ Item {
             allow = true;
         }
 
+        Component {
+            id: action
+            M.Button {
+                id: button
+                property int clicks: 0
+                property int cancels: 0
+                onClick: () => ++button.clicks
+                onCanceled: ++cancels
+            }
+        }
+
+        function test_cancelDuringPointerSetup() {
+            const b = createTemporaryObject(action, pane);
+            b.pressXChanged.connect(() => b.enabled = false);
+            mousePress(b);
+            mouseRelease(b);
+            compare(b.cancels, 1);
+            verify(!b.pressed && !b.down);
+            compare(b.clicks, 0);
+            b.enabled = true;
+            mouseClick(b);
+            compare(b.clicks, 1);
+        }
+
+        function test_reentrantCancellation() {
+            const b = createTemporaryObject(action, pane);
+            b.pressedChanged.connect(() => {
+                if (b.pressed && !b.cancels)
+                    b.enabled = false;
+            });
+            b.click();
+            compare(b.cancels, 1);
+            compare(b.clicks, 0);
+            verify(!b.down);
+            b.enabled = true;
+            b.cancels = 0;
+            b.canceled.connect(() => {
+                b.enabled = true;
+                b.animateClick();
+            });
+            b.click();
+            compare(b.cancels, 1);
+            verify(b.down);
+            compare(b.clicks, 0);
+            tryCompare(b, "clicks", 1);
+            verify(!b.down);
+        }
+
+        function test_destroyFocusedInput() {
+            for (const type of [action, toggleBtn, iconToggleBtn]) {
+                const b = type.createObject(pane);
+                b.forceActiveFocus(Qt.TabFocusReason);
+                verify(b.visualFocus);
+                keyPress(Qt.Key_Space);
+                verify(b.down);
+                b.destroy();
+                tryCompare(pane.children, "length", 0);
+                keyRelease(Qt.Key_Space);
+            }
+        }
+
         function test_interrupt_data() {
             const cases = [];
             for (const [tag, type] of [["button", toggleBtn], ["icon", iconToggleBtn]]) {

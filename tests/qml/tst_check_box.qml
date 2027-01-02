@@ -110,6 +110,19 @@ Rectangle {
             verify(!input.Accessible.checked);
         }
 
+        function test_disableOnRelease() {
+            const box = item("box"), source = box.interactionSource;
+            const disable = () => { if (!source.pressed) box.enabled = false; };
+            source.pressedChanged.connect(disable);
+            mouseClick(box);
+            verify(!box.enabled && !box.checked);
+            compare(sample.clicks, 0);
+            source.pressedChanged.disconnect(disable);
+            box.enabled = true;
+            mouseClick(box);
+            compare(sample.clicks, 1);
+        }
+
         function test_controlledUnidirectional() {
             const box = item("box");
             sample.accept = false;

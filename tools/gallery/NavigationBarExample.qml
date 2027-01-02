@@ -63,12 +63,13 @@ ColumnLayout {
         id: destination
         required property var entry
         property real labelScale: 1
-        property real badgeWidth: 0
+        property real badgeOverhang: 0
         Accessible.name: (entry.accessibleText || entry.text)
             + (entry.badge === true ? "，有更新" : entry.badge ? "，" + entry.badge + " 条更新" : "")
         icon: M.BadgedBox {
             id: box
             readonly property color ink: parent.contentColor
+            readonly property real overhang: Math.max(0, childrenRect.width - width)
             MaterialSymbol {
                 text: destination.entry.iconName
                 iconSize: Appearance.navigationBar.iconSize
@@ -87,13 +88,18 @@ ColumnLayout {
                         text: destination.entry.badge > 999 ? "999+" : String(destination.entry.badge)
                     }
                 }
-                Binding { target: destination; property: "badgeWidth"; value: badge.visible ? badge.width : 0 }
+                // 为图标外的徽标留位，保留图标与标签之间的间距。
+                Binding {
+                    target: destination
+                    property: "badgeOverhang"
+                    value: badge.visible ? box.overhang : 0
+                }
             }
         }
         label: Item {
             id: caption
             readonly property real inset: destination.iconPosition === M.NavigationItemIconPosition.Start
-                ? Math.max(0, destination.badgeWidth - M.BadgeDefaults.largeSize) : 0
+                ? destination.badgeOverhang : 0
             implicitWidth: captionText.implicitWidth + inset
             implicitHeight: captionText.implicitHeight
             Text {

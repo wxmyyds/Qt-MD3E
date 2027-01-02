@@ -1,6 +1,6 @@
 # CheckableDropdownMenuItem
 
-[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [QML 源码](../../src/components/CheckableDropdownMenuItem/CheckableDropdownMenuItem.qml) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
+[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [C++ 源码](../../src/components/CheckableDropdownMenuItem/CheckableDropdownMenuItem.cpp) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
 
 多选项，回调请求新的勾选值。状态由宿主持有，点击不会自动写回或关闭菜单。
 

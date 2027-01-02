@@ -49,4 +49,4 @@ M.Button {
 
 外层触控区至少 48 dp。Tab 聚焦，Space 或 Enter 激活；指针悬停显示状态层，按下显示涟漪，键盘焦点有独立焦点环。禁用时不分发点击，内容为 38% onSurfaceVariant。`interactionSource: QtObject` 为空时无需外部对象；需要观察时提供可写的布尔属性 `hovered`、`focused`、`pressed`。独立按钮按标高驱动阴影，[按钮组](ButtonGroup.md)中的按钮不单独投影。
 
-[默认值与工厂](ButtonDefaults.md) · [配色](ButtonColors.md) · [形状](ButtonShapes.md) · [标高](ButtonElevation.md) · [场景源码](../../tools/screenshots/Button/Variants.qml)
+[C++ 声明](../../src/components/Button/Button.h) · [实现](../../src/components/Button/ButtonBase.cpp) · [默认值与工厂](ButtonDefaults.md) · [配色](ButtonColors.md) · [形状](ButtonShapes.md) · [标高](ButtonElevation.md) · [场景源码](../../tools/screenshots/Button/Variants.qml)

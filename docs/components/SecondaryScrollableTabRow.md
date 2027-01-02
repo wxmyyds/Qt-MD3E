@@ -1,6 +1,6 @@
 # SecondaryScrollableTabRow 可滚动次选项卡栏
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/tabs/overview) · [指南](https://m3.material.io/components/tabs/guidelines) · [规格](https://m3.material.io/components/tabs/specs) · [无障碍](https://m3.material.io/components/tabs/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [源码](../../src/components/SecondaryScrollableTabRow/SecondaryScrollableTabRow.qml)
+[组件总览](../components.md) · [概览](https://m3.material.io/components/tabs/overview) · [指南](https://m3.material.io/components/tabs/guidelines) · [规格](https://m3.material.io/components/tabs/specs) · [无障碍](https://m3.material.io/components/tabs/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [C++ 声明](../../src/components/SecondaryScrollableTabRow/SecondaryScrollableTabRow.h) · [共享实现](../../src/components/PrimaryTabRow/TabStrip.cpp)
 
 ![可滚动主栏与次栏，分别停在首项和末项](../screenshots/Tabs/Scrollable.png)
 

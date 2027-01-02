@@ -1,6 +1,6 @@
 # Checkbox 复选框
 
-[组件总览](../components.md) · [源码](../../src/components/Checkbox/Checkbox.qml) · [CheckboxDefaults](CheckboxDefaults.md) · [CheckboxColors](CheckboxColors.md) · [截图](../screenshots/Checkbox/States.png)
+[组件总览](../components.md) · [源码](../../src/components/Checkbox/Checkbox.cpp) · [CheckboxDefaults](CheckboxDefaults.md) · [CheckboxColors](CheckboxColors.md) · [截图](../screenshots/Checkbox/States.png)
 
 官方依据：[Checkbox Overview](https://m3.material.io/components/checkbox/overview) · [Guidelines](https://m3.material.io/components/checkbox/guidelines) · [Specs](https://m3.material.io/components/checkbox/specs) · [Accessibility](https://m3.material.io/components/checkbox/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary)
 
@@ -25,7 +25,7 @@ M.Checkbox {
 
 容器 18 × 18 dp、圆角 2 dp、未选中描边 2 dp，交互状态层直径 40 dp；可交互实例的最小目标为 48 × 48 dp。选中底色为 `primary`、勾线为 `onPrimary`；未选中透明底、`onSurfaceVariant` 描边；禁用颜色由 `CheckboxColors` 提供。按压使用涟漪而不叠加状态层，键盘焦点环使用 `secondary`。
 
-项目用 Canvas 绘制勾号/横线并用快速效果动效过渡；这是 Qt Quick 对 Compose 路径绘制的适配。错误颜色不作为组件内置 bool，需通过 `CheckboxDefaults.colors({ ... })` 传入颜色。
+勾号与横线由 `QQuickPaintedItem` 使用 `QPainterPath` 绘制，以快速效果动效过渡；`checkmarkStrokeWidth` 和 `outlineStrokeWidth` 默认均取 `CheckboxDefaults.strokeWidth`。这是 Qt Quick 对 Compose 路径绘制的适配。错误颜色不作为组件内置 bool，需通过 `CheckboxDefaults.colors({ ... })` 传入颜色。
 
 ## 无障碍
 

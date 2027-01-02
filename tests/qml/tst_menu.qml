@@ -38,7 +38,7 @@ Item {
                     onClick: () => { ++host.clicks; host.open = false; }
                     leadingIcon: MaterialSymbol { text: "add" }
                     text: Text { text: "New file" }
-                    trailingIcon: M.MenuDefaults.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+N" } }
+                    trailingIcon: M.DropdownMenuItemTrailingLabel { Text { text: "Ctrl+N" } }
                 }
                 M.HorizontalDivider {}
                 M.DropdownMenuItem {
@@ -81,7 +81,7 @@ Item {
                     objectName: "group0"
                     shapes: M.MenuDefaults.groupShape(0, 2)
                     containerColor: eHost.vibrant ? M.MenuDefaults.groupVibrantContainerColor : M.MenuDefaults.groupStandardContainerColor
-                    M.MenuDefaults.DropdownMenuGroupLabel { Text { text: "Display" } }
+                    M.DropdownMenuGroupLabel { objectName: "displayLabel"; Text { text: "Display" } }
                     M.CheckableDropdownMenuItem {
                         objectName: "chkGrid"
                         checked: eHost.gridChecked
@@ -120,10 +120,33 @@ Item {
         }
     }
 
-    M.MenuAnchorPosition.Custom {
+    M.MenuAnchorPositionCustom {
         id: customPosition
         xCandidates: scope => [-scope.menuSize.width, scope.anchorBounds.x + 12]
         yCandidates: scope => [scope.windowSize.height, scope.anchorBounds.y + 8]
+    }
+
+    Component {
+        id: dynamicPosition
+        M.MenuAnchorPositionCustom {
+            xCandidates: () => [80]
+            yCandidates: () => [96]
+        }
+    }
+
+    Component {
+        id: menuSpec
+        QtObject {
+            property bool focusable: false
+            property real width: 3
+            property color color: "red"
+            property real start: 13
+            property real top: 11
+            property real end: 15
+            property real bottom: 9
+            property real spacing: 23
+            property real topStart: 6
+        }
     }
 
     Component {
@@ -288,6 +311,86 @@ Item {
             const position = provider.calculatePosition(Qt.rect(200, 200, 80, 40), Qt.size(640, 480),
                 data.rtl ? Qt.RightToLeft : Qt.LeftToRight, Qt.size(120, 80));
             compare(position, Qt.point(data.x, data.y));
+        }
+
+        function test_destroyedCustomPosition() {
+            const anchor = dynamicPosition.createObject(scene);
+            const provider = M.MenuDefaults.rememberDropdownMenuPopupPositionProvider(anchor);
+            const position = () => provider.calculatePosition(Qt.rect(200, 200, 80, 40),
+                Qt.size(640, 480), Qt.LeftToRight, Qt.size(120, 80));
+            compare(position(), Qt.point(80, 96));
+            anchor.destroy();
+            tryCompare(provider, "_position", null);
+            compare(position(), Qt.point(200, 240));
+        }
+
+        function test_detachProviderInCandidate() {
+            const h = createTemporaryObject(expressivePopupHost, scene);
+            const menu = findChild(h, "expPopup");
+            const anchor = dynamicPosition.createObject(h);
+            let yCalls = 0;
+            anchor.xCandidates = () => { menu.popupPositionProvider = null; return [80]; };
+            anchor.yCandidates = () => { ++yCalls; return [96]; };
+            menu.popupPositionProvider = M.MenuDefaults.rememberDropdownMenuPopupPositionProvider(anchor);
+            h.open = true;
+            compare(menu.popupPositionProvider, null);
+            compare(yCalls, 0);
+            menu.popupPositionProvider = M.MenuDefaults.rememberDropdownMenuPopupPositionProvider(M.MenuAnchorPosition.Below);
+            compare(get("dropdownMenuExpressivePopup").x, h.x);
+        }
+
+        function test_destroyedClassicMenuSpecs() {
+            const h = createTemporaryObject(classicMenuHost, scene);
+            const menu = findChild(h, "classicMenu");
+            const spec = menuSpec.createObject(h);
+            menu.properties = spec;
+            menu.border = spec;
+            spec.destroy();
+            tryCompare(menu, "properties", null);
+            compare(menu.border, null);
+            h.open = true;
+            verify(get("itemNew").activeFocus);
+            const item = get("itemNew");
+            const layout = menuSpec.createObject(h);
+            item.shape = layout;
+            item.contentPadding = layout;
+            item.horizontalArrangement = layout;
+            const input = findChild(item, "menuItemInput");
+            compare(input.Accessible.role, Accessible.Button);
+            layout.destroy();
+            tryCompare(input.Accessible, "role", Accessible.MenuItem);
+            compare(item.shape, null);
+            compare(item.contentPadding, null);
+            compare(item.horizontalArrangement, null);
+            item.width += 10;
+            compare(item.height, 48);
+        }
+
+        function test_destroyedGroupedMenuSpecs() {
+            const h = createTemporaryObject(expressivePopupHost, scene, {open: true});
+            const group = get("group0"), label = get("displayLabel"), item = get("chkGrid");
+            const surface = findChild(group, "dropdownMenuGroupSurface");
+            const spec = menuSpec.createObject(h);
+            group.border = spec;
+            group.contentPadding = spec;
+            group.shapes.shape = spec;
+            group.shapes.inactiveShape = spec;
+            label.padding = spec;
+            item.shapes.shape = spec;
+            item.shapes.selectedShape = spec;
+            compare(surface.border.width, 3);
+            compare(item.shapes.selectedShape, spec);
+            spec.destroy();
+            tryVerify(() => surface.border.width === 0);
+            compare(group.contentPadding, null);
+            compare(group.shapes.shape, null);
+            compare(group.shapes.inactiveShape, null);
+            compare(label.padding, null);
+            compare(item.shapes.shape, null);
+            compare(item.shapes.selectedShape, null);
+            h.gridChecked = true;
+            label.width += 10;
+            tryCompare(findChild(item, "menuItemSurface"), "topLeftRadius", 0);
         }
 
         function test_popupPositionAndMotion() {
@@ -472,6 +575,22 @@ Item {
             mouseClick(chk);
             tryVerify(() => !leading.item);
             compare(h.gridChecked, false);
+        }
+
+        function test_anchorVisibilityAndExit() {
+            const host = createTemporaryObject(classicMenuHost, scene, {open: true});
+            const popup = get("dropdownMenuPopup");
+            tryCompare(popup, "opened", true);
+            host.visible = false;
+            verify(!popup.visible && !popup.opened);
+            verify(host.open);
+            host.visible = true;
+            tryCompare(popup, "opened", true);
+            verify(get("itemNew").activeFocus);
+            host.open = false;
+            keyClick(Qt.Key_Return);
+            compare(host.clicks, 0);
+            tryCompare(popup, "visible", false);
         }
 
         function test_anchorMovesAndHostControlsDismissal() {

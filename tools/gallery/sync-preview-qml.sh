@@ -25,32 +25,37 @@ trap 'rm -rf -- "$stage"' EXIT
 
 # Only native registrations belong to the runtime. Never copy a QML entry or
 # resource redirect from the build that produced the executable.
-for module in MD3E/Color MD3E/Theme MD3E/Icons MD3E/Animation MD3E/Components QtMD3E/Gallery; do
+[[ -f $bundle/modules.list ]] || fail "missing $bundle/modules.list"
+mapfile -t modules_list < "$bundle/modules.list"
+for module in "${modules_list[@]}"; do
+    [[ $module =~ ^MD3E/[A-Za-z][A-Za-z0-9_]*$ ]] || fail "invalid module in $bundle/modules.list: $module"
+done
+for required in MD3E/Components MD3E/Color MD3E/Theme MD3E/Icons; do
+    grep -Fxq "$required" "$bundle/modules.list" || fail "missing $required in $bundle/modules.list"
+done
+for module in "${modules_list[@]}" QtMD3E/Gallery; do
     dir="$stage/$module"
     mkdir -p "$dir"
     manifest="$dir/qmldir"
     case $module in
-        MD3E/Color|MD3E/Theme)
+        MD3E/*)
             native="$modules/$module"
             [[ -f $native/qmldir ]] || fail "missing $native/qmldir"
             grep -Fxq "module ${module//\//.}" "$native/qmldir" || fail "invalid $native/qmldir"
             sed '/^prefer /d; /\.qml$/d' "$native/qmldir" > "$manifest"
             plugin=$(awk '$1 == "plugin" || ($1 == "optional" && $2 == "plugin") {print $NF}' "$manifest")
             [[ -n $plugin && -f $native/lib$plugin.so ]] || fail "missing plugin in $native"
-            cp "$native/lib$plugin.so" "$native/"*.qmltypes "$dir/"
+            info=$(awk '$1 == "typeinfo" {print $2}' "$manifest")
+            [[ -n $info && -f $native/$info ]] || fail "missing typeinfo in $native"
+            cp "$native/lib$plugin.so" "$native/$info" "$dir/"
+            if [[ $module == MD3E/Components ]]; then
+                "$repo/tools/component-qmldir.sh" "$manifest"
+            fi
+            continue
             ;;
         *) printf 'module %s\n' "${module//\//.}" > "$manifest" ;;
     esac
-    if [[ $module == MD3E/Components ]]; then
-        "$repo/tools/component-qmldir.sh" --stage "$dir" >> "$manifest"
-        continue
-    fi
-    if [[ $module == QtMD3E/Gallery ]]; then
-        source_dir="$repo/tools/gallery"
-    else
-        name=${module##*/}
-        source_dir="$repo/src/${name,,}"
-    fi
+    source_dir="$repo/tools/gallery"
     [[ -d $source_dir ]] || fail "missing source directory: $source_dir"
     for file in "$source_dir"/*.qml; do
         filename=${file##*/}

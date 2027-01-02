@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
+import "../support"
 import QtQuick.Layouts
 import MD3E.Components as M
 import MD3E.Theme
@@ -65,7 +66,7 @@ Rectangle {
             property int clicks: 0
             property bool rtl: false
             LayoutMirroring.enabled: rtl
-            floatingActionButton: M.FloatingToolbarDefaults.StandardFloatingActionButton {
+            floatingActionButton: M.FloatingToolbarStandardFloatingActionButton {
                 Accessible.name: "Create"
                 onClick: () => ++withFab.clicks
                 content: MaterialSymbol { text: "add" }
@@ -87,7 +88,7 @@ Rectangle {
         id: verticalCombined
         M.VerticalFloatingToolbar {
             x: 48; y: 80; expanded: true
-            floatingActionButton: M.FloatingToolbarDefaults.VibrantFloatingActionButton {
+            floatingActionButton: M.FloatingToolbarVibrantFloatingActionButton {
                 Accessible.name: "Create"; onClick: () => {}
                 content: MaterialSymbol { text: "add" }
             }
@@ -115,7 +116,7 @@ Rectangle {
         M.HorizontalFloatingToolbar {
             expanded: true
             x: 30; y: 60
-            floatingActionButton: M.FloatingToolbarDefaults.StandardFloatingActionButton {
+            floatingActionButton: M.FloatingToolbarStandardFloatingActionButton {
                 onClick: () => {}
                 Accessible.name: "Add"
                 content: Item {
@@ -141,12 +142,22 @@ Rectangle {
             }
         }
     }
-    Component { id: floatScroll; M.FloatingToolbarDefaults.ExitAlwaysScrollBehavior { exitDirection: M.FloatingToolbarExitDirection.Bottom } }
-    Component { id: bottomScroll; M.BottomAppBarDefaults.ExitAlwaysScrollBehavior {} }
+    Component {
+        id: toolbarSpec
+        QtObject {
+            property int start: 21
+            property int end: 11
+            property int spacing: 13
+        }
+    }
+    Component { id: floatScroll; M.FloatingToolbarExitAlwaysScrollBehavior { exitDirection: M.FloatingToolbarExitDirection.Bottom } }
+    Component { id: bottomScroll; M.BottomAppBarScrollBehavior {} }
     Component { id: newState; M.FloatingToolbarState { initialOffsetLimit: -100; initialOffset: -20 } }
-    Component { id: expansion; M.FloatingToolbarDefaults.VerticalNestedScroll { expanded: true } }
+    Component { id: expansion; M.FloatingToolbarVerticalNestedScroll { expanded: true } }
     Flickable { id: view; x: 620; width: 170; height: 400; contentHeight: 1800; flickDeceleration: 1000 }
     M.Button { id: outside; x: 500; y: 500; onClick: () => {}; Text { text: "Outside" } }
+
+    WindowCapture { id: capture }
 
     TestCase {
         name: "Toolbars"
@@ -159,6 +170,27 @@ Rectangle {
         function get(item, name) { const part = findChild(item, name); verify(!!part, name); return part; }
         function init() { view.cancelFlick(); view.contentY = 0; mouseMove(scene, 2, 2); outside.forceActiveFocus(Qt.OtherFocusReason); }
         function cleanup() { Theme.reset(); }
+        function test_destroyedToolbarSpecs() {
+            const h = make(horizontal), d = make(docked), spec = make(toolbarSpec);
+            h.contentPadding = spec;
+            d.contentPadding = spec;
+            d.horizontalArrangement = spec;
+            const one = get(d, "one"), two = get(d, "two");
+            compare(get(h, "one").mapToItem(h, 0, 0).x, 21);
+            compare(one.mapToItem(d, 0, 0).x, 21);
+            compare(two.x - one.x, one.width + 13);
+            spec.destroy();
+            tryCompare(h, "contentPadding", null);
+            compare(d.contentPadding, null);
+            compare(d.horizontalArrangement, null);
+            compare(get(h, "one").mapToItem(h, 0, 0).x, 0);
+            compare(one.mapToItem(d, 0, 0).x, 0);
+            compare(two.x - one.x, one.width);
+            h.expanded = false;
+            d.width = 450;
+            d.horizontalArrangement = "spaceBetween";
+            compare(get(d, "three").x + get(d, "three").width, d.width);
+        }
         function test_geometry() {
             const h = make(horizontal), v = make(vertical), d = make(docked);
             compare(h.height, 64); compare(h.width, 168);
@@ -188,10 +220,9 @@ Rectangle {
                 compare(icon._resolvedContentColor, iconColor);
                 compare(toggle._resolvedContentColor, toggleColor);
                 tryVerify(() => {
-                    const image = grabImage(scene);
+                    const image = grabImage(capture);
                     function center(item) {
-                        const p = item.mapToItem(scene, item.width / 2, item.height / 2);
-                        return image.pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                        return capture.pixel(image, item, item.width / 2, item.height / 2);
                     }
                     return Qt.colorEqual(center(ink), iconColor) && Qt.colorEqual(center(toggleInk), toggleColor);
                 });
@@ -407,6 +438,22 @@ Rectangle {
                 h.visible = false;
             }
         }
+        function test_reparentHiddenControls() {
+            const h = make(horizontal), row = make(movableActions);
+            const action = get(row, "textAction");
+            row.parent = h.content[0].parent;
+            verify(!action.Accessible.ignored);
+            for (let i = 0; i < 3; ++i) {
+                h.visible = false;
+                verify(action.Accessible.ignored);
+                h.visible = true;
+                verify(!action.Accessible.ignored);
+            }
+            h.visible = false;
+            row.parent = scene;
+            verify(action.visible && action.enabled);
+            verify(!action.Accessible.ignored);
+        }
         function test_customFocus() {
             const h = make(combined);
             const custom = Qt.createQmlObject('import QtQuick; Item { implicitWidth:48; implicitHeight:48; activeFocusOnTab:true; Accessible.name:"Custom" }', h.content[0].parent);
@@ -617,15 +664,14 @@ Rectangle {
             compare(h.expandedShadowElevation, 1);
             compare(plain.expandedShadowElevation, 0);
             wait(200);
-            const p=bar.mapToItem(scene,bar.width/2,bar.height+2);
-            const q=fab.mapToItem(scene,fab.width/2,fab.height+2);
-            let image=grabImage(scene);
-            verify(image.pixel(p.x,p.y).toString()!==scene.color.toString(),"toolbar 1dp shadow");
-            verify(image.pixel(q.x,q.y).toString()!==scene.color.toString(),"FAB 3dp shadow");
+            const shadow = (image, item) => capture.pixel(image, item, item.width / 2, item.height + 2);
+            let image=grabImage(capture);
+            verify(shadow(image, bar).toString()!==scene.color.toString(),"toolbar 1dp shadow");
+            verify(shadow(image, fab).toString()!==scene.color.toString(),"FAB 3dp shadow");
             mouseMove(fab);wait(220);compare(fab._elevation,6);compare(get(h,"toolbarShadow").targetElevation,1);
-            const hover = grabImage(scene);
-            compare(hover.pixel(p.x,p.y),image.pixel(p.x,p.y));
-            verify(hover.pixel(q.x,q.y).toString() !== image.pixel(q.x,q.y).toString(), "FAB hover shadow");
+            const hover = grabImage(capture);
+            compare(shadow(hover, bar),shadow(image, bar));
+            verify(shadow(hover, fab).toString() !== shadow(image, fab).toString(), "FAB hover shadow");
             fab.forceActiveFocus(Qt.TabFocusReason);
             tryVerify(() => get(fab, "toolbarFabSurfaceFocus").visible);
             tryCompare(get(fab, "toolbarFabSurfaceState"), "activeState", "focused");
@@ -633,7 +679,9 @@ Rectangle {
             verify(fab.pressed && get(fab, "toolbarFabSurfaceRipple").active);
             mouseRelease(fab);
             h.expandedShadowElevation=0;mouseMove(scene,2,2);wait(220);
-            image=grabImage(scene);compare(image.pixel(p.x,p.y),scene.color);verify(image.pixel(q.x,q.y)!==scene.color,"independent FAB shadow");
+            image = grabImage(capture);
+            compare(shadow(image, bar), scene.color);
+            verify(!Qt.colorEqual(shadow(image, fab), scene.color), "independent FAB shadow");
         }
     }
 }

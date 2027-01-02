@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Theme
 
@@ -13,8 +14,8 @@ Rectangle {
         M.ButtonGroup {
             id: group
             property int clicks: 0
-            M.ButtonGroup.ClickableItem { label: "Play"; onClick: () => ++group.clicks }
-            M.ButtonGroup.ToggleableItem {
+            M.ButtonGroupClickableItem { label: "Play"; onClick: () => ++group.clicks }
+            M.ButtonGroupToggleableItem {
                 label: "Loop"
                 checked: false
                 onCheckedChange: value => checked = value
@@ -66,6 +67,8 @@ Rectangle {
         }
     }
 
+    WindowCapture { id: capture }
+
     TestCase {
         name: "ButtonGroup"
         when: windowShown
@@ -73,6 +76,36 @@ Rectangle {
         function cleanup() {
             mouseMove(scene, scene.width - 2, scene.height - 2);
             Theme.reset();
+        }
+
+        Component {
+            id: initiallyChecked
+            M.ButtonGroupToggleableItem { label: "Week"; checked: true; onCheckedChange: value => checked = value }
+        }
+
+        function test_initialLabelColor() {
+            const button = createTemporaryObject(initiallyChecked, scene);
+            const label = button._styledItems[0];
+            compare(label.color, button.colors.checkedContentColor);
+            button.checked = false;
+            compare(label.color, button.colors.contentColor);
+            button.checked = true;
+            Theme.setDark(!Theme.dark);
+            compare(label.color, Theme.colors.onSecondary);
+        }
+
+        function test_weightedMinimumWidths() {
+            const g = createTemporaryObject(scopedItems, scene, { width: 400 });
+            const [a, b] = g._items;
+            a.weight = 20;
+            b.weight = 1;
+            compare(b.width, Math.ceil(b.implicitWidth));
+            compare(b.x + b.width, g.width);
+            g.LayoutMirroring.enabled = true;
+            compare(b.x, 0);
+            a.weight = 1;
+            compare(a.width, b.width);
+            compare(a.x + a.width, g.width);
         }
 
         function test_scopeItems() {
@@ -90,16 +123,16 @@ Rectangle {
             const group = createTemporaryObject(standardGroupFactory, scene);
             const first = findChild(group, "b0"), second = findChild(group, "b1");
             tryVerify(() => second.x > first.width);
-            const p = first.background.mapToItem(scene, first.width / 2, first.background.height + 1);
-            const q = second.background.mapToItem(scene, second.width / 2, second.background.height + 1);
-            const before = grabImage(scene);
+            const before = grabImage(capture);
             mouseMove(first);
             tryCompare(first, "hovered", true);
             wait(220);
-            const after = grabImage(scene);
-            for (const pos of [p, q]) {
-                compare(before.pixel(pos.x, pos.y), scene.color);
-                compare(after.pixel(pos.x, pos.y), scene.color);
+            const after = grabImage(capture);
+            for (const button of [first, second]) {
+                const bg = button.background;
+                const p = capture.point(before, bg, button.width / 2, bg.height + 1);
+                compare(before.pixel(p.x, p.y), scene.color);
+                compare(after.pixel(p.x, p.y), scene.color);
             }
             verify(findChild(first, "buttonSurfaceState").hovered);
         }

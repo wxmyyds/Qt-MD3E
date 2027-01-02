@@ -98,15 +98,15 @@ ColumnLayout {
     }
     Component {
         id: pinned
-        M.TopAppBarDefaults.PinnedScrollBehavior { flickable: list }
+        M.TopAppBarPinnedScrollBehavior { flickable: list }
     }
     Component {
         id: enterAlways
-        M.TopAppBarDefaults.EnterAlwaysScrollBehavior { flickable: list }
+        M.TopAppBarEnterAlwaysScrollBehavior { flickable: list }
     }
     Component {
         id: exitUntilCollapsed
-        M.TopAppBarDefaults.ExitUntilCollapsedScrollBehavior { flickable: list }
+        M.TopAppBarExitUntilCollapsedScrollBehavior { flickable: list }
     }
     Component {
         id: heading
@@ -184,7 +184,7 @@ ColumnLayout {
             searchBarWidth: example.settings.adaptiveWidth ? M.SearchBarWidth.adaptive() : M.SearchBarWidth.Bounded
             navigationIcon: home
             actions: sortAction
-            scrollBehavior: M.SearchBarDefaults.EnterAlwaysSearchBarScrollBehavior { flickable: list }
+            scrollBehavior: M.SearchBarEnterAlwaysScrollBehavior { flickable: list }
             state: searchState
             inputField: editor
 
@@ -192,7 +192,7 @@ ColumnLayout {
             QtObject { id: query; property string text: "" }
             Component {
                 id: editor
-                M.SearchBarDefaults.InputField {
+                M.SearchBarInputField {
                     objectName: "appBarInput"
                     textFieldState: query
                     searchBarState: searchState

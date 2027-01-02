@@ -1,6 +1,6 @@
 # MenuDefaults
 
-[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [QML 源码](../../src/components/MenuDefaults/MenuDefaults.qml) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
+[Menu 用法与交互](Menu.md) · [M3 规格](https://m3.material.io/components/menus/specs) · [C++ 声明](../../src/components/MenuDefaults/MenuDefaults.h) · [实现](../../src/components/MenuDefaults/MenuDefaults.cpp) · [示例场景](../../tools/screenshots/Menu/DropdownMenuPopup.qml)
 
 [Compose 1.5.0](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) 菜单默认值。Kotlin 常量名在 QML 中以小写字母开头。尺寸单位为 dp，内边距按 `{ start, top, end, bottom }` 提供。
 
@@ -23,6 +23,6 @@
 - `groupShape(index, count)`、`groupShapes(overrides)` 生成 [MenuGroupShapes](MenuGroupShapes.md)。轮廓：`leadingGroupShape`、`middleGroupShape`、`trailingGroupShape`、`standaloneGroupShape`、`inactiveGroupShape`。
 - `itemShape(index, count)`、`itemShapes(overrides)` 生成 [MenuItemShapes](MenuItemShapes.md)。轮廓：`leadingItemShape`、`middleItemShape`、`trailingItemShape`、`standaloneItemShape`、`selectedItemShape`。
 - `itemColors(overrides)`、`itemVibrantColors(overrides)` 生成 [MenuItemColors](MenuItemColors.md)。`selectableItemColors(overrides)`、`selectableItemVibrantColors(overrides)` 生成 [SelectableMenuItemColors](SelectableMenuItemColors.md)。`overrides` 为可选属性对象。
-- 内联类型 `DropdownMenuGroupLabel` 和 `DropdownMenuItemTrailingLabel` 均以默认 `content` 插槽接收文本，支持 `padding`。标题另有 `contentAlignment`，默认垂直居中、起始对齐。
+- 独立类型 `DropdownMenuGroupLabel` 和 `DropdownMenuItemTrailingLabel` 均以默认 `content` 插槽接收文本，支持 `padding`。标题另有 `contentAlignment`，默认垂直居中、起始对齐。
 
 ![Menu · MenuDefaults 的使用场景](../screenshots/Menu/DropdownMenuPopup.png)

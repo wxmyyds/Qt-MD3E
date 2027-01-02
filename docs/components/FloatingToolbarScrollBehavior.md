@@ -1,10 +1,10 @@
 # FloatingToolbarScrollBehavior 悬浮栏出屏行为
 
-[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/FloatingToolbarScrollBehavior) · [源码](../../src/components/FloatingToolbarScrollBehavior/FloatingToolbarScrollBehavior.qml) · [组件总览](../components.md)
+[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/FloatingToolbarScrollBehavior) · [C++ 实现](../../src/components/FloatingToolbarScrollBehavior/FloatingToolbarScrollBehavior.h) · [组件总览](../components.md)
 
 ![宿主示例：横向悬浮栏的展开与收起，整栏出屏是独立行为](../screenshots/Toolbars/Horizontal.png)
 
-使用 FloatingToolbarDefaults.ExitAlwaysScrollBehavior {} 声明，映射 Compose Material 3 1.5.0 的 exitAlwaysScrollBehavior。正文向后滚动使整栏向指定边缘移出，反向立即恢复。与 expanded 收缩内容互为备选，不能同时使用自动收起与出屏。
+使用 FloatingToolbarExitAlwaysScrollBehavior {} 声明，映射 Compose Material 3 1.5.0 的 exitAlwaysScrollBehavior。正文向后滚动使整栏向指定边缘移出，反向立即恢复。与 expanded 收缩内容互为备选，不能同时使用自动收起与出屏。
 
 | 属性 | 默认值与说明 |
 | --- | --- |
@@ -15,7 +15,7 @@
 | reverseLayout | bool，false，反向列表从底端计算 |
 | snapAnimationSpec | 非空 QtObject，DefaultEffects 200 ms；传入 null 会报告参数错误并恢复默认值 |
 
-边界回弹排除在位移之外。继承项目共用 AppBarScrollBehavior；正文的惯性和减速交给 Flickable，不额外启动一轮惯性。直接拖动栏时仅沿 exitDirection 的轴运动，释放按半程吸附。滚动结束时若位移不足行程的 1%，直接归零并恢复交互。QML 通过属性绑定状态与 transform，不暴露 Compose Modifier / nestedScrollConnection，也不提供无效的 flingAnimationSpec。
+边界回弹排除在位移之外。继承项目共用 AppBarScrollBehavior；正文的惯性和减速交给 Flickable，不额外启动一轮惯性。直接拖动栏时仅沿 exitDirection 的轴运动，释放按半程吸附。滚动结束时若位移不足行程的 1%，直接归零并恢复交互。工具栏根据滚动偏移更新 `QQuickTransform`，不暴露 Compose Modifier / nestedScrollConnection，也不提供无效的 flingAnimationSpec。
 
 ```qml
 import QtQuick
@@ -30,7 +30,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 16
         expanded: true
-        scrollBehavior: M.FloatingToolbarDefaults.ExitAlwaysScrollBehavior {
+        scrollBehavior: M.FloatingToolbarExitAlwaysScrollBehavior {
             flickable: list
             exitDirection: M.FloatingToolbarExitDirection.Bottom
         }

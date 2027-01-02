@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [组件总览](components.md) · [加载原理](ARCHITECTURE.md#组件登记与磁盘预览)
 
-Gallery 直接运行仓库里的组件和示例。**准备一次原生运行环境，之后改 QML 只需重启。** 它不监视文件，也不会自动生成组件的导航、示例或属性面板。
+Gallery 通过原生插件调用组件，从工作区读取 `tools/gallery/` 下的 QML 示例。**改示例只需重启，改库需要重新构建或更新预览包。** 它不监视文件，也不会自动生成组件的导航、示例或属性面板。
 
 ## 日常使用
 
@@ -16,9 +16,9 @@ Gallery 直接运行仓库里的组件和示例。**准备一次原生运行环�
 
 | 改动 | 需要做什么 |
 | --- | --- |
-| 修改已有组件、内部类型、主题令牌或 Gallery 页面 | 保存源码并重启 |
-| 新增、重命名或删除 QML 类型 | 同步更新引用，再重启；无须更新预览包 |
-| 修改颜色或主题的 C++ 实现、插件接口、内嵌字体、启动程序，或更换不兼容的 Qt 运行环境 | 更新对应的原生运行环境 |
+| 修改 Gallery 页面、属性面板或示例 | 保存源码并重启 |
+| 新增、重命名或删除 Gallery 页面 | 同步更新引用，再重启 |
+| 修改组件、主题、图标、颜色、令牌、插件接口、启动程序，或更换不兼容的 Qt 运行环境 | 重新构建或更新匹配的原生运行环境 |
 | 提交正式组件库 | 维护正式 CMake 清单及测试，由 CI 验证构建与安装；这一步不影响本地预览 |
 
 ## 壁纸默认取色
@@ -35,18 +35,17 @@ Gallery 窗口使用 `surfaceContainer` 作为底色，左侧导航和中间页�
 
 ### 使用预览包
 
-1. 从 GitHub Actions 的 **Gallery Preview** 成功运行中下载 `Qt-MD3E-Gallery-linux-x86_64`。已有可用包时直接复用，不必按分支或组件版本下载。只有缺少可用运行环境时才需要手动生成新包。
-2. 解开下载的 ZIP，将其中的 `Qt-MD3E-Gallery-linux-x86_64.tar.gz` 解压到当前仓库的空目录 `gallery-preview/`。检查该目录直接包含 `bin/`、`lib/`、`modules/` 和 `licenses/`，不要多套一层目录。
+1. 从 GitHub Actions 的 **Gallery Preview** 成功运行中下载 `Qt-MD3E-Gallery-linux-x86_64`。预览包中的原生插件与类型信息须与工作区的组件声明匹配。
+2. 解开下载的 ZIP，将其中的 `Qt-MD3E-Gallery-linux-x86_64.tar.gz` 解压到当前仓库的空目录 `gallery-preview/`。检查该目录直接包含 `bin/`、`lib/`、`modules/`、`modules.list` 和 `licenses/`，不要多套一层目录。
 3. 运行 `./tools/run-gallery-preview.sh`。该目录已被 Git 忽略。运行库和 QML 导入路径只对本次启动生效，不用安装到系统或用户目录。
 
 ### 从源码构建一次
 
-如需自行构建，准备 [构建环境](../README.md#构建与测试)。下面的配置只构建 Gallery 和所需原生模块，不编译组件、图标及动效模块：
+如需自行构建，准备 [构建环境](../README.md#构建与测试)。下面的配置构建 Gallery、Components 及其依赖，无需启用 Animation：
 
 ```bash
 cmake -S . -B build-gallery -G Ninja \
     -DMD3E_BUILD_GALLERY=ON -DBUILD_TESTING=OFF \
-    -DMD3E_BUILD_COMPONENTS=OFF -DMD3E_BUILD_ICONS=OFF \
     -DMD3E_BUILD_ANIMATION=OFF
 cmake --build build-gallery --target Qt-MD3E-Gallery
 ```
@@ -66,7 +65,7 @@ cmake --build build-gallery --target Qt-MD3E-Gallery
 
 ## 增删组件与示例
 
-1. 在 `src/components/<Name>/<Name>.qml` 定义公开类型。同目录中的其他 QML 文件为内部类型。名称以大写字母开头，在模块内唯一。当前只扫描这一层，不收集嵌套目录、脚本或其他资源。
+1. 在 `src/components/<Name>/` 定义 C++ 类型，通过 `QML_ELEMENT` 登记公开入口，单例加 `QML_SINGLETON`。在[组件清单](../src/components/CMakeLists.txt) 登记源文件并重新构建。类型名以大写字母开头，在模块内唯一。
 2. 在 [Gallery.qml](../tools/gallery/Gallery.qml) 维护导航，在 [ComponentPage.qml](../tools/gallery/ComponentPage.qml) 接入示例并传入 `settings`，在 [PropertyPanel.qml](../tools/gallery/PropertyPanel.qml) 配置交互选项。示例直接使用库组件。可以在 `tools/gallery/` 直接添加独立的 QML 页面类型，无须把它编入程序。
 3. 删除组件时同时删除失效的示例、属性绑定和其他调用。重启后检查浅色与深色主题、输入状态、窄窗口和从右向左布局（RTL）。
 4. 在 [tools/screenshots/](../tools/screenshots/) 维护对应场景，按[截图生成说明](components.md#截图生成与核对)更新浅深色对照图。
@@ -76,7 +75,7 @@ cmake --build build-gallery --target Qt-MD3E-Gallery
 
 - **类型不可用**：检查终端中最早的 QML 报错、路径、文件名大小写和导入。删除后仍有引用会明确报错，不会加载旧包中的同名实现。
 - **组件没有显示在侧栏**：类型注册不等于页面注册，检查导航和示例是否已接入。
-- **缺少原生模块**：检查 `modules/MD3E/Color`、`modules/MD3E/Theme` 和 `lib/`，确认解压完整且 Qt 版本匹配。纯 QML 模块不需要预编译插件。
+- **缺少原生模块**：检查 `modules.list`、`modules/MD3E/` 下的 `Color`、`Theme`、`Icons`、`Components` 和预览包的 `lib/`，确认解压完整、组件导出与源码一致且 Qt 版本匹配。
 - **离屏输入隔离**：仅设 `QT_QPA_PLATFORM=offscreen` 仍可能连接桌面输入法，导致其他应用丢失输入焦点。CTest 的 QML 测试和预览同步脚本会为测试进程指定 Qt 本地 Compose 插件。Linux 下手动运行 `qmltestrunner` 时请使用下面的独立 D-Bus 会话（从仓库根目录运行，替换最后的路径可测单个文件）。不要把这些变量写入桌面或 Shell 的全局配置，正常交互预览沿用系统输入法。
 
   ```bash

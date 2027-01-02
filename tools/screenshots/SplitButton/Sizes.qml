@@ -16,13 +16,13 @@ Item {
                 id: pair
                 required property int modelData
                 anchors.horizontalCenter: parent.horizontalCenter
-                leadingButton: M.SplitButtonDefaults.LeadingButton {
+                leadingButton: M.SplitButtonLeadingButton {
                     minContainerHeight: pair.modelData
                     onClick: () => {}
                     MaterialSymbol { text: "send" }
                     Text { text: "Send" }
                 }
-                trailingButton: M.SplitButtonDefaults.TrailingButton {
+                trailingButton: M.SplitButtonTrailingButton {
                     minContainerHeight: pair.modelData
                     onClick: () => {}
                     Accessible.name: "More options"

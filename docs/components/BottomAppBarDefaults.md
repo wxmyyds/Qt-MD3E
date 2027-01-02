@@ -1,6 +1,6 @@
 # BottomAppBarDefaults 停靠工具栏默认值
 
-[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/BottomAppBarDefaults) · [源码](../../src/components/BottomAppBarDefaults/BottomAppBarDefaults.qml) · [组件总览](../components.md)
+[概览](https://m3.material.io/components/toolbars/overview) · [规格与令牌](https://m3.material.io/components/toolbars/specs) · [指南](https://m3.material.io/components/toolbars/guidelines) · [无障碍](https://m3.material.io/components/toolbars/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/BottomAppBarDefaults) · [源码](../../src/components/BottomAppBarDefaults/BottomAppBarDefaults.h) · [组件总览](../components.md)
 
 ![宿主示例：停靠工具栏的两种排列](../screenshots/Toolbars/Docked.png)
 
@@ -17,7 +17,7 @@
 | windowInsets | Qt.rect(0,0,0,0)，由宿主传入 |
 | snapAnimationSpec | FastSpatial 350 ms |
 
-ExitAlwaysScrollBehavior 为 Compose exitAlwaysScrollBehavior 工厂的 QML 内联类型，直接赋给 scrollBehavior。状态自动创建，也可传入 [BottomAppBarState](BottomAppBarState.md)。
+`BottomAppBarScrollBehavior` 对应 Compose 的 `exitAlwaysScrollBehavior` 工厂，直接赋给 `scrollBehavior`。状态自动创建，也可传入 [BottomAppBarState](BottomAppBarState.md)。
 
 ```qml
 import QtQuick
@@ -30,7 +30,7 @@ Item {
     M.FlexibleBottomAppBar {
         width: parent.width
         anchors.bottom: parent.bottom
-        scrollBehavior: M.BottomAppBarDefaults.ExitAlwaysScrollBehavior { flickable: list }
+        scrollBehavior: M.BottomAppBarScrollBehavior { flickable: list }
         M.IconButton {
             Accessible.name: "添加"
             onClick: () => {}

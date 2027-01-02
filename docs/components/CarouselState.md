@@ -1,6 +1,6 @@
 # CarouselState 轮播状态
 
-[Carousel](Carousel.md) · [源码](../../src/components/CarouselState/CarouselState.qml) · [截图](../screenshots/Carousel/Variants.png)
+[Carousel](Carousel.md) · [源码](../../src/components/CarouselState/CarouselState.cpp) · [截图](../screenshots/Carousel/Variants.png)
 
 `CarouselState` 是非可视状态对象。设置 `initialItem` 和 `itemCount` 后，通过只读的 `currentItem`、`currentItemOffsetFraction`、`isScrollInProgress` 观察位置。
 

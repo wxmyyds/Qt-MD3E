@@ -48,7 +48,7 @@ Item {
             subtitle: Text { text: "12 篇笔记" }
             navigationIcon: Back {}
             actions: Actions {}
-            scrollBehavior: M.TopAppBarDefaults.PinnedScrollBehavior {
+            scrollBehavior: M.TopAppBarPinnedScrollBehavior {
                 state: M.TopAppBarState { initialContentOffset: -64 }
             }
         }

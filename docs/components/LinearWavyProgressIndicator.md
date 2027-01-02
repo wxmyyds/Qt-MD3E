@@ -1,6 +1,6 @@
 # LinearWavyProgressIndicator
 
-[ProgressIndicator 用法与交互](ProgressIndicator.md) · [M3 规格](https://m3.material.io/components/progress-indicators/specs) · [QML 源码](../../src/components/LinearWavyProgressIndicator/LinearWavyProgressIndicator.qml) · [示例场景](../../tools/screenshots/ProgressIndicator/Variants.qml)
+[ProgressIndicator 用法与交互](ProgressIndicator.md) · [M3 规格](https://m3.material.io/components/progress-indicators/specs) · [C++ 声明](../../src/components/LinearWavyProgressIndicator/LinearWavyProgressIndicator.h) · [构造](../../src/components/LinearWavyProgressIndicator/LinearWavyProgressIndicator.cpp) · [状态与动效](../../src/components/LinearProgressIndicator/ProgressIndicatorBase.cpp) · [绘制](../../src/components/LinearProgressIndicator/ProgressIndicatorPainting.cpp) · [示例场景](../../tools/screenshots/ProgressIndicator/Variants.qml)
 
 线性波浪进度。`wavelength` 控制波长，`waveSpeed` 控制传播速度；`amplitude` 决定随进度变化的振幅。
 

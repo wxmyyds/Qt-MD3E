@@ -81,7 +81,7 @@ ColumnLayout {
                     showValueIndicator: example.settings.showValueIndicator
                     valueFormatter: v => Math.round(v) + "%"
                     Accessible.name: "媒体音量"
-                    track: M.SliderDefaults.Track {
+                    track: M.SliderTrack {
                         sliderState: volumeState
                         enabled: volumeSlider.enabled
                         sliderSize: volumeSlider.sliderSize
@@ -136,7 +136,7 @@ ColumnLayout {
                     sliderSize: example.resolvedSize
                     showValueIndicator: example.settings.showValueIndicator
                     Accessible.name: "声道平衡"
-                    track: M.SliderDefaults.CenteredTrack {
+                    track: M.SliderCenteredTrack {
                         sliderState: balanceState
                         enabled: balanceSlider.enabled
                         sliderSize: balanceSlider.sliderSize
@@ -186,7 +186,7 @@ ColumnLayout {
                     sliderSize: example.resolvedSize
                     showValueIndicator: example.settings.showValueIndicator
                     Accessible.name: "频率滤波范围"
-                    track: M.SliderDefaults.Track {
+                    track: M.SliderTrack {
                         rangeSliderState: rangeState
                         enabled: freqRangeSlider.enabled
                         sliderSize: freqRangeSlider.sliderSize
@@ -230,7 +230,7 @@ ColumnLayout {
                             sliderSize: example.resolvedSize
                             showValueIndicator: example.settings.showValueIndicator
                             Accessible.name: "主灯亮度"
-                            track: M.SliderDefaults.Track {
+                            track: M.SliderTrack {
                                 sliderState: lampState
                                 enabled: lampSlider.enabled
                                 sliderSize: lampSlider.sliderSize
@@ -268,7 +268,7 @@ ColumnLayout {
                             sliderSize: example.resolvedSize
                             showValueIndicator: example.settings.showValueIndicator
                             Accessible.name: "色温偏移"
-                            track: M.SliderDefaults.CenteredTrack {
+                            track: M.SliderCenteredTrack {
                                 sliderState: warmState
                                 enabled: warmSlider.enabled
                                 sliderSize: warmSlider.sliderSize

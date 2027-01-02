@@ -1,6 +1,6 @@
 # Qt-MD3E
 
-Qt-MD3E 是基于 Qt 6.8+、C++17 和 QML 的 Material Design 3 Expressive 组件库。它提供语义颜色、主题、排版、动效、图标和 Qt Quick 组件，可按模块裁剪。
+Qt-MD3E 是基于 Qt 6.8+ 和 C++17 的原生 Qt Quick Material Design 3 Expressive 组件库。它提供语义颜色、主题、排版、动效、图标和 Qt Quick 组件，可按模块裁剪。
 
 [组件总览](docs/components.md) · [Gallery 预览](docs/gallery.md) · [架构与主题](docs/ARCHITECTURE.md) · [协作规则](AGENTS.md)
 
@@ -8,13 +8,13 @@ Qt-MD3E 是基于 Qt 6.8+、C++17 和 QML 的 Material Design 3 Expressive 组�
 
 无需构建即可在[组件总览](docs/components.md)查看各变体的浅色、深色对照图。要交互体验组件，请运行 Gallery。
 
-**已准备好预览包时，新增、修改或删除 QML 后只需退出并重新运行：**
+**已准备好预览包时，新增、修改或删除 Gallery 示例 QML 后只需退出并重新运行：**
 
 ```bash
 ./tools/run-gallery-preview.sh
 ```
 
-启动器读取当前工作区的源码，不需要重新编译、下载预览包或触发工作流。首次准备、从源码构建、添加示例和故障排查见 [Gallery 预览](docs/gallery.md)。Gallery 不属于正式库，也不是应用运行时依赖。
+启动器只从当前工作区读取 Gallery 页面；组件和主题由原生插件提供，修改库后需重新构建或更新预览包。首次准备、从源码构建、添加示例和故障排查见 [Gallery 预览](docs/gallery.md)。Gallery 不属于正式库，也不是应用运行时依赖。
 
 ## 在应用中使用
 
@@ -40,11 +40,13 @@ ApplicationWindow {
 }
 ```
 
+正文默认继承应用字体族，库不内置、注册或替换正文字体。应用可显式设置 `Fonts.ui`，字体匹配和回退由 Qt 与平台处理。图标使用 `Material Symbols Rounded`，需由运行环境提供。
+
 组件默认读取 `Theme.colors`。用 `Theme.setSeedColor()` 设置种子色，用 `Theme.setRoles({primary: "#6750a4", onPrimary: "#ffffff"})` 批量覆盖颜色。生成失败时保留上一次成功的主题，错误见 `Theme.errorString`。详见 [颜色角色](docs/ARCHITECTURE.md#颜色角色)。
 
 ## 构建与测试
 
-本地开发需要 CMake 3.21+、C++17 编译器和 Qt 6.8+（Core、Gui、Qml、Quick；测试另需 Qt Test）。以下示例使用 Ninja，在仓库根目录执行：
+本地开发需要 CMake 3.21+、C++17 编译器和 Qt 6.8+（Core、Gui、Qml）。启用 Icons（含构建 Components 时）还需要 Qt Quick 开发包。测试另需 Qt Test，运行 QML 测试需要 `qmltestrunner` 和 Qt Quick、QtTest 等 QML 模块。以下示例使用 Ninja，在仓库根目录执行：
 
 ```bash
 cmake -S . -B build -G Ninja
@@ -62,7 +64,7 @@ ctest --test-dir build --output-on-failure
 | `MD3E_BUILD_ANIMATION` | 跟随 Theme | `md3e_animation` | `MD3E.Animation`：动效曲线与时长；依赖 Theme |
 | `MD3E_BUILD_ICONS` | `ON` | `md3e_icons` | `MD3E.Icons`：Material Symbols 渲染器，可独立使用 |
 | `MD3E_BUILD_COMPONENTS` | 跟随 Theme | `md3e_components` | `MD3E.Components`：公开组件；依赖 Color、Theme 和 Icons |
-| `MD3E_BUILD_GALLERY` | `OFF` | `Qt-MD3E-Gallery` | Linux 本地预览工具；需要原生 Color、Theme，组件从源码加载 |
+| `MD3E_BUILD_GALLERY` | `OFF` | `Qt-MD3E-Gallery` | Linux 本地预览工具；需要 Components 及其依赖，QML 从源码加载 |
 | `BUILD_TESTING` | `ON` | — | 构建并注册已启用模块的测试 |
 
 “跟随”指首次配置时的默认值。切换已有构建目录的配置时请检查 CMake 缓存。至少保留 Color、Icons 之一。关闭 MCU 后仍可使用静态配色、手动覆盖和自定义引擎。关闭 Animation 不会关闭组件动效。
@@ -83,4 +85,4 @@ target_link_libraries(my_app PRIVATE Qt-MD3E::md3e_components)
 
 ## 许可与归属
 
-项目采用 [MIT 许可](LICENSE)。[Material Color Utilities](third-party/material-color-utilities/README.md)、[Google Sans Flex](assets/fonts/LICENSE) 和 [第三方许可文件](licenses/) 分别遵循其原有许可。
+项目采用 [MIT 许可](LICENSE)。[Material Color Utilities](third-party/material-color-utilities/README.md) 和 [第三方许可文件](licenses/) 分别遵循其原有许可。

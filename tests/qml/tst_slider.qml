@@ -34,6 +34,15 @@ Item {
     }
 
     Component {
+        id: sourceComp
+        QtObject {
+            property bool hovered: false
+            property bool focused: false
+            property bool pressed: false
+        }
+    }
+
+    Component {
         id: discreteComp
         Item {
             width: 320; height: 120
@@ -64,7 +73,7 @@ Item {
                 anchors.centerIn: parent
                 width: 240
                 state: st
-                track: M.SliderDefaults.CenteredTrack {
+                track: M.SliderCenteredTrack {
                     sliderState: st
                     enabled: sl.enabled
                     sliderSize: sl.sliderSize
@@ -129,7 +138,7 @@ Item {
                 width: 260
                 state: st
                 sliderSize: parent.sz
-                track: M.SliderDefaults.Track {
+                track: M.SliderTrack {
                     sliderState: st
                     enabled: sl.enabled
                     sliderSize: sl.sliderSize
@@ -284,6 +293,110 @@ Item {
                 compare(scene.finishCount, 0);
                 sl.visible = false;
             }
+        }
+
+        function test_releasePosition() {
+            for (const component of [standardComp, verticalComp, rangeComp]) {
+                const sl = createTemporaryObject(component, scene).slider;
+                const vertical = component === verticalComp;
+                const before = scene.finishCount;
+                mousePress(sl, vertical ? 24 : 40, vertical ? 40 : 24);
+                mouseRelease(sl, vertical ? 24 : 160, vertical ? 160 : 24);
+                const value = component === rangeComp ? sl.state.startValue : sl.state.value;
+                verify(value > 60 && value < 70);
+                compare(scene.finishCount, before + 1);
+                verify(!sl.state.isDragging);
+                sl.visible = false;
+            }
+        }
+
+        function test_hiddenFocus() {
+            const host = createTemporaryObject(discreteComp, scene);
+            const sl = host.slider, st = host.sliderState;
+            const source = createTemporaryObject(sourceComp, scene);
+            sl.interactionSource = source;
+            sl.forceActiveFocus(Qt.TabFocusReason);
+            verify(source.focused && st._visualFocus);
+            host.visible = false;
+            keyClick(Qt.Key_Right);
+            findChild(sl, "sliderFocusHost").Accessible.increaseAction();
+            compare(st.value, 20);
+            compare(scene.finishCount, 0);
+            verify(!source.focused && !st._visualFocus && !sl.activeFocus);
+            verify(!findChild(sl, "sliderValueIndicator").shown);
+            host.visible = true;
+            sl.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Right);
+            compare(st.value, 40);
+            sl.state = null;
+            verify(!st._visualFocus && !findChild(sl, "sliderValueIndicator").shown);
+        }
+
+        function test_interruptKeyboardFocus_data() {
+            return [{tag: "disable", key: Qt.Key_End}, {tag: "transfer", key: Qt.Key_Right},
+                    {tag: "space", key: Qt.Key_Space}, {tag: "replace", key: Qt.Key_Home},
+                    {tag: "detach", key: Qt.Key_End}];
+        }
+
+        function test_interruptKeyboardFocus(data) {
+            const host = createTemporaryObject(standardComp, scene);
+            const sl = host.slider, st = host.sliderState;
+            const other = createTemporaryObject(standardComp, scene, {visible: false});
+            sl.forceActiveFocus(Qt.MouseFocusReason);
+            const interrupt = () => {
+                if (!st._visualFocus) return;
+                if (data.tag === "disable") sl.enabled = false;
+                else if (data.tag === "replace") sl.state = other.sliderState;
+                else if (data.tag === "detach") sl.state = null;
+                else scene.forceActiveFocus();
+            };
+            st._visualFocusChanged.connect(interrupt);
+            keyClick(data.key);
+            st._visualFocusChanged.disconnect(interrupt);
+            if (data.tag === "replace") compare(sl.state, other.sliderState);
+            else if (data.tag === "detach") compare(sl.state, null);
+            else verify(!sl.activeFocus);
+            verify(!st._visualFocus);
+            compare(st.value, 50);
+            compare(other.sliderState.value, 50);
+            compare(scene.changeCount, 0);
+            compare(scene.finishCount, 0);
+        }
+
+        function test_detachDuringNotification() {
+            const sl = createTemporaryObject(standardComp, scene).slider;
+            const source = createTemporaryObject(sourceComp, scene);
+            mouseMove(scene, 500, 400);
+            sl.interactionSource = source;
+            source.hoveredChanged.connect(() => {
+                if (source.hovered) sl.interactionSource = null;
+            });
+            mouseMove(sl, 40, 24);
+            compare(sl.interactionSource, null);
+            verify(!source.hovered);
+            const st = sl.state;
+            st._verticalChanged.connect(() => { if (st._vertical) sl.state = null; });
+            sl.vertical = true;
+            compare(sl.state, null);
+            sl.state = st;
+            verify(st._vertical);
+            compare(st._thumbWidth, findChild(sl, "sliderThumbSlot").width);
+        }
+
+        function test_formatterWork() {
+            const sl = createTemporaryObject(standardComp, scene).slider;
+            let calls = 0;
+            sl.valueFormatter = value => { ++calls; return value + "%"; };
+            sl.state.value = 20;
+            mouseMove(sl, 40, 24);
+            compare(calls, 0);
+            sl.showValueIndicator = true;
+            sl.forceActiveFocus(Qt.TabFocusReason);
+            compare(findChild(sl, "sliderValueIndicator").text, "20%");
+            const before = calls;
+            mouseMove(sl, 50, 24);
+            mouseMove(sl, 60, 24);
+            compare(calls, before);
         }
 
         function test_overlap() {

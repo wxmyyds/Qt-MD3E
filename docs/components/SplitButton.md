@@ -14,11 +14,11 @@ import MD3E.Icons
 M.SplitButtonLayout {
     id: split
     property bool expanded: false
-    leadingButton: M.SplitButtonDefaults.LeadingButton {
+    leadingButton: M.SplitButtonLeadingButton {
         onClick: () => console.log("Send")
         Text { text: qsTr("Send") }
     }
-    trailingButton: M.SplitButtonDefaults.TrailingButton {
+    trailingButton: M.SplitButtonTrailingButton {
         Accessible.name: qsTr("Send options")
         checked: split.expanded
         onCheckedChange: next => split.expanded = next
@@ -29,7 +29,7 @@ M.SplitButtonLayout {
 
 ## 插槽与默认值
 
-`leadingButton` 和 `trailingButton` 均为必填 `Component`；`spacing` 默认 2 dp。配套的 [SplitButtonDefaults](SplitButtonDefaults.md) 内联类型以 `LeadingButton` / `TrailingButton` 命名，无前缀为填充，另有 `Tonal`、`Elevated`、`Outlined` 三个前缀。配色、标高和文字样式继承对应的 [Button](Button.md)。菜单由宿主通过 [DropdownMenu 或 DropdownMenuPopup](Menu.md) 组合，关闭时同步尾段选中态。
+`leadingButton` 和 `trailingButton` 均为必填 `Component`；`spacing` 默认 2 dp。填充款使用 `SplitButtonLeadingButton` 和 `SplitButtonTrailingButton`。其他款式在 `SplitButton` 后加入 `Tonal`、`Elevated` 或 `Outlined`，完整类型名见 [SplitButtonDefaults](SplitButtonDefaults.md)。配色、标高和文字样式继承对应的 [Button](Button.md)。菜单由宿主通过 [DropdownMenu 或 DropdownMenuPopup](Menu.md) 组合，关闭时同步尾段选中态。
 
 两段均接受 `enabled`、`minContainerHeight`、`shapes: SplitButtonShapes`、`colors: ButtonColors`、`elevation: ButtonElevation`、`border`、`contentPadding`、`interactionSource` 与默认 `content`。主段用 `onClick`，尾段可选 `onClick` 或 `checked` 加 `onCheckedChange`。按下改变接缝圆角，选中尾段变成全圆角；图标按非对称圆角作光学偏移。Tab 分别聚焦两段，Space 或 Enter 激活。尾段图标要有 `Accessible.name`，RTL 时起止方向镜像。
 

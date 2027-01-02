@@ -1,8 +1,8 @@
 # ModalWideNavigationRail 模态宽导航轨
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/navigation-rail/overview) · [指南](https://m3.material.io/components/navigation-rail/guidelines) · [规格](https://m3.material.io/components/navigation-rail/specs) · [无障碍](https://m3.material.io/components/navigation-rail/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [Compose 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [QML 源码](../../src/components/ModalWideNavigationRail/ModalWideNavigationRail.qml)
+[组件总览](../components.md) · [概览](https://m3.material.io/components/navigation-rail/overview) · [指南](https://m3.material.io/components/navigation-rail/guidelines) · [规格](https://m3.material.io/components/navigation-rail/specs) · [无障碍](https://m3.material.io/components/navigation-rail/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [Compose 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [C++ 源码](../../src/components/ModalWideNavigationRail/ModalWideNavigationRail.cpp)
 
-折叠时为常驻窄轨，展开时通过 Qt Quick `Popup` 覆盖窗口的起始侧；RTL 时从右侧展开。适合展开后不能为主内容留足横向空间的页面。
+折叠时为常驻窄轨，展开时通过窗口内的原生弹层覆盖起始侧；RTL 时从右侧展开。适合展开后不能为主内容留足横向空间的页面。
 
 ![展开的模态导航轨与遮罩，左浅右深](../screenshots/WideNavigationRail/Modal.png)
 

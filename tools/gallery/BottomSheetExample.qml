@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import MD3E.Theme
 import MD3E.Components as M
@@ -105,7 +106,7 @@ ColumnLayout {
 
     Component {
         id: handle
-        M.BottomSheetDefaults.DragHandle {}
+        M.BottomSheetDragHandle {}
     }
 
     component Destinations: Column {

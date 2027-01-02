@@ -1,5 +1,7 @@
 # ModalBottomSheetProperties
 
+[C++ 声明](../../src/components/ModalBottomSheetProperties/ModalBottomSheetProperties.h) · [实现](../../src/components/ModalBottomSheetProperties/ModalBottomSheetProperties.cpp) · [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar)
+
 [ModalBottomSheet](ModalBottomSheet.md) · [ModalBottomSheetDefaults](ModalBottomSheetDefaults.md) · [截图](../screenshots/BottomSheet/Modal.png)
 
 ![模态底部面板](../screenshots/BottomSheet/Modal.png)

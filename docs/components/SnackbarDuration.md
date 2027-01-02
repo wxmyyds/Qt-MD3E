@@ -12,4 +12,4 @@
 | `M.SnackbarDuration.Long` | 10 秒。 |
 | `M.SnackbarDuration.Indefinite` | 不自动消失；有操作消息默认使用，应用应提供关闭入口。 |
 
-Qt 端采用固定时长，不调用 Android 平台的推荐无障碍超时服务。源码：[`SnackbarDuration.qml`](../../src/components/SnackbarDuration/SnackbarDuration.qml)。
+Qt 端采用固定时长，不调用 Android 平台的推荐无障碍超时服务。源码：[`SnackbarDuration.h`](../../src/components/SnackbarDuration/SnackbarDuration.h)。

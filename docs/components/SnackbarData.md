@@ -14,4 +14,4 @@
 
 重复完成同一对象不会重复推进队列。业务结果应处理 `showSnackbar()` 返回的 Promise，不要依赖动画或 `currentSnackbarData` 的瞬时变化。
 
-源码：[`SnackbarData.qml`](../../src/components/SnackbarData/SnackbarData.qml)。
+源码：[`SnackbarData.cpp`](../../src/components/SnackbarData/SnackbarData.cpp)。

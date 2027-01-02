@@ -1,6 +1,6 @@
 # Card 卡片
 
-[组件总览](../components.md) · [源码](../../src/components/Card/Card.qml) · [截图](../screenshots/Card/Variants.png)
+[组件总览](../components.md) · [源码](../../src/components/Card/Card.cpp) · [截图](../screenshots/Card/Variants.png)
 
 官方依据：[Cards Overview](https://m3.material.io/components/cards/overview) · [Guidelines](https://m3.material.io/components/cards/guidelines) · [Specs](https://m3.material.io/components/cards/specs) · [Accessibility](https://m3.material.io/components/cards/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary)
 
@@ -40,7 +40,7 @@ M.Card {
 | `ElevatedCard` | 抬升卡 | `elevatedCardColors()`、`elevatedCardElevation()` |
 | `OutlinedCard` | 描边卡 | `outlinedCardColors()`、`outlinedCardElevation()`、`outlinedCardBorder()` |
 
-三个类型均提供 `content`、`onClick`、`enabled`、`shape`、`colors`、`elevation` 和 `interactionSource`。`Card` 与 `OutlinedCard` 还提供 `border`；`ElevatedCard` 不公开描边参数。`onClick` 为函数时启用整卡交互，为 `null` 时为纯容器。Qt 用 `Component` 插槽表达 Compose 的 `ColumnScope` 内容，用 QML 的 `shape` 对象或半径表达 `Shape`。
+三个类型均提供 `content`、`onClick`、`enabled`、`shape`、`colors`、`elevation` 和 `interactionSource`。`Card` 与 `OutlinedCard` 还提供 `border`；`ElevatedCard` 不公开描边参数。`onClick` 为函数时启用整卡交互，为 `null` 时为纯容器。Qt 用默认子对象列表 `content` 表达 Compose 的 `ColumnScope` 内容，用 QML 的 `shape` 对象或半径表达 `Shape`。
 
 - `Card` 默认 `surfaceContainerHighest`、`onSurface`、静止标高 0。
 - `ElevatedCard` 默认 `surfaceContainerLow`、静止标高 1，悬停标高 3。
@@ -58,8 +58,8 @@ M.Card {
 
 ## Qt 适配与限制
 
-卡片按四个角分别绘制。为使 [Qt 6.8 软件渲染器](https://github.com/qt/qtdeclarative/blob/v6.8.3/src/quick/scenegraph/adaptations/software/qsgsoftwareinternalrectanglenode.cpp#L313)正确重绘圆角外的背景，表面将最大角半径同步到 `radius` 作遮挡判定，不改变各角形状。
+卡片使用 `QQuickPaintedItem` 按四个角分别绘制，表面、阴影、状态层、涟漪和焦点环共用同一组角半径。内容由原生纵向布局排列，支持 `Layout` 的尺寸、填充、边距和对齐提示。
 
 [Compose Material 3 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar)中，`Card.kt` 委托 `Surface.kt` 处理交互；`Ripple.kt` 默认使用透明度反馈，另有可选的双线内环。Qt 适配保留状态层和单线焦点环，按卡片自身的 [Qt Quick `clip`](https://doc.qt.io/qt-6.8/qml-qtquick-item.html#clip-prop) 决定内绘或外绘，不自动推断祖先裁剪。开启裁剪也会裁去卡片边界外的投影，需保留完整投影时应在外围预留空间。
 
-Compose 的 `Modifier`、`ColumnScope` 和 `BorderStroke` 在 QML 中分别映射为尺寸/布局属性、`Component content` 和 `{ width, color }` 的 `border` 对象。项目不复制 Qt Quick Controls 的文本属性，也不因缺少无障碍名称隐藏卡片。截图场景同时展示三种公开变体；真实 GPU 阴影、读屏播报尚未在本地离屏环境验证。
+Compose 的 `Modifier`、`ColumnScope` 和 `BorderStroke` 在 QML 中分别映射为尺寸/布局属性、纵向排列的 `content` 子对象列表 和 `{ width, color }` 的 `border` 对象。项目不复制 Qt Quick Controls 的文本属性，也不因缺少无障碍名称隐藏卡片。截图场景同时展示三种公开变体；真实 GPU 阴影、读屏播报尚未在本地离屏环境验证。

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Icons
 import MD3E.Theme
@@ -41,9 +42,21 @@ Rectangle {
             lineLimits: M.TextFieldLineLimits.SingleLine
         }
     }
+    Component {
+        id: fieldSpec
+        QtObject {
+            property bool above: true
+            property int topStart: 9
+            property int start: 23
+            property color backgroundColor: "red"
+        }
+    }
+    Component { id: model; QtObject { property string text: "x" } }
     Component { id: mark; Text { objectName: "fieldMark"; text: "!" } }
     Component { id: action; M.IconButton { Accessible.name: "Action"; onClick: () => {}; MaterialSymbol { text: "close" } } }
     Component { id: note; Text { text: "Details about this field. ".repeat(12) } }
+    WindowCapture { id: capture }
+
     TestCase {
         name: "TextFields"
         when: windowShown
@@ -57,11 +70,7 @@ Rectangle {
             verify(!!item, name);
             return item;
         }
-        function pixel(image, item, x, y) {
-            const point = item.mapToItem(scene, x, y);
-            const scale = scene.Screen.devicePixelRatio;
-            return image.pixel(Math.floor(point.x * scale), Math.floor(point.y * scale));
-        }
+
         function init() { mouseMove(scene, 4, 4); }
         function cleanup() { Theme.reset(); }
         function test_appearance_data() { return [{tag: "light"}, {tag: "dark"}]; }
@@ -85,15 +94,15 @@ Rectangle {
             compare(get(b, "Outline").strokeColor.toString(), Theme.colors.outline.toString());
             compare(get(b, "Container").color.a, 0);
             wait(200);
-            const image = grabImage(scene);
-            compare(pixel(image, a, 150, 40), Theme.colors.surfaceContainerHighest);
-            compare(pixel(image, b, 150, 40), Theme.colors.surface);
+            const image = grabImage(capture);
+            compare(capture.pixel(image, a, 150, 40, Math.floor), Theme.colors.surfaceContainerHighest);
+            compare(capture.pixel(image, b, 150, 40, Math.floor), Theme.colors.surface);
 
             // Filled hover uses StateLayer; Outlined hover changes strokeColor
             mouseMove(a, 80, 28);
             tryCompare(get(a, "State"), "activeState", "hovered");
             wait(220);
-            verify(!Qt.colorEqual(pixel(grabImage(scene), a, 150, 40), pixel(image, a, 150, 40)));
+            verify(!Qt.colorEqual(capture.pixel(grabImage(capture), a, 150, 40, Math.floor), capture.pixel(image, a, 150, 40, Math.floor)));
             mouseClick(a, 80, 28);
             compare(get(a, "State").activeState, "none");
             compare(get(a, "Caret").width, 2);
@@ -151,7 +160,7 @@ Rectangle {
 
             mouseClick(a, 80, 28);
             tryVerify(() => line.height === 2 && Qt.colorEqual(line.color, Theme.colors.primary));
-            compare(pixel(grabImage(scene), line, line.width / 2, 1), Theme.colors.primary);
+            compare(capture.pixel(grabImage(capture), line, line.width / 2, 1, Math.floor), Theme.colors.primary);
 
             mouseClick(b, 80, 28);
             b.width = 240;
@@ -160,9 +169,9 @@ Rectangle {
             compare(border.width, b.width);
             // The gap beside the floating label must expose the underlying surface.
             const gap = border.cutStart + Appearance.textField.cutoutPadding / 2;
-            const image = grabImage(scene);
-            compare(pixel(image, border, gap, 0.5), Theme.colors.surface);
-            compare(pixel(image, border, border.width - 20, 0.5), Theme.colors.primary);
+            const image = grabImage(capture);
+            compare(capture.pixel(image, border, gap, 0.5, Math.floor), Theme.colors.surface);
+            compare(capture.pixel(image, border, border.width - 20, 0.5, Math.floor), Theme.colors.primary);
             verify(!findChild(a, "fieldOutline"));
         }
         function test_edit_data() { return [{tag: "single", single: true}, {tag: "multi", single: false}]; }
@@ -194,6 +203,69 @@ Rectangle {
             compare(f.state.text, "d");
             f.state.text = "";
             compare(e.text, "");
+        }
+        function test_replaceEqualState() {
+            const f = make(filled), editor = get(f, "Editor");
+            f.state.text = "previous";
+            editor.forceActiveFocus();
+            editor.selectAll();
+            keyClick(Qt.Key_X);
+            compare(f.state.text, "x");
+            const next = make(model);
+            f.state = next;
+            editor.undo();
+            compare(next.text, "x");
+            compare(editor.text, "x");
+        }
+        function test_destroyedFieldSpecs() {
+            const f = make(filled), spec = make(fieldSpec);
+            const box = get(f, "Box"), editor = get(f, "Editor");
+            f.labelPosition = spec;
+            f.lineLimits = spec;
+            f.shape = spec;
+            f.contentPadding = spec;
+            f.colors.textSelectionColors = spec;
+            compare(f.lineLimits, spec);
+            compare(box.y, 20);
+            compare(get(f, "State").topLeftRadius, 9);
+            compare(get(f, "Viewport").x, 23);
+            compare(editor.selectionColor, Qt.color("red"));
+            spec.destroy();
+            tryCompare(f, "labelPosition", null);
+            compare(f.lineLimits, null);
+            compare(f.shape, null);
+            compare(f.contentPadding, null);
+            compare(f.colors.textSelectionColors, null);
+            compare(box.y, 0);
+            compare(get(f, "State").topLeftRadius, 0);
+            compare(get(f, "Viewport").x, 0);
+            f.width = 277;
+            f.enabled = false;
+            f.colors.textSelectionColors = { backgroundColor: Qt.color("blue") };
+            tryCompare(editor, "selectionColor", Qt.color("blue"));
+            f.lineLimits = M.TextFieldLineLimits.SingleLine;
+            verify(f._single);
+        }
+        function test_parentlessState() {
+            const f = make(filled);
+            function replace() { f.state = model.createObject(null); }
+            replace();
+            gc(); wait(0);
+            verify(!!f.state);
+            compare(get(f, "Editor").text, "x");
+        }
+        function test_hiddenFieldReleasesFocus() {
+            const f = make(filled), editor = get(f, "Editor");
+            editor.forceActiveFocus();
+            verify(f.interactionSource.focused);
+            f.visible = false;
+            keyClick(Qt.Key_A);
+            compare(f.state.text, "");
+            verify(!f.interactionSource.focused && !editor.activeFocus);
+            f.visible = true;
+            editor.forceActiveFocus();
+            keyClick(Qt.Key_B);
+            compare(f.state.text, "b");
         }
         function test_focus_data() { return test_edit_data(); }
         function test_focus(data) {
@@ -285,6 +357,19 @@ Rectangle {
             f.lineLimits = M.TextFieldLineLimits.Default;
             tryCompare(view, "contentY", 0);
         }
+        function test_manualScrollSurvivesStyleChange() {
+            const f = make(filled, {lineLimits: M.TextFieldLineLimits.multiLine(2, 3)});
+            const e = get(f, "Editor"), view = get(f, "Viewport");
+            f.state.text = "One\nTwo\nThree\nFour\nFive";
+            e.forceActiveFocus();
+            e.cursorPosition = e.length;
+            verify(view.contentY > 0);
+            view.contentY = 0;
+            f.isError = true;
+            compare(view.contentY, 0);
+            keyClick(Qt.Key_A);
+            verify(view.contentY > 0);
+        }
         function test_scroll() {
             const f = make(filled, {lineLimits: M.TextFieldLineLimits.multiLine(2, 4)});
             const e = get(f, "Editor"), view = get(f, "Viewport");
@@ -323,6 +408,39 @@ Rectangle {
             tryVerify(() => e.cursorRectangle.x > e.width / 2 && e.cursorRectangle.x < e.width);
             f.rtl = false;
             tryVerify(() => e.cursorRectangle.x < e.width / 2);
+        }
+        function test_factoryColorsSurviveGc() {
+            const a = make(filled), b = make(outlined);
+            // Let the factory results leave the JS stack before forcing collection.
+            function assignColors() {
+                a.colors = M.TextFieldDefaults.tonalColors({errorTextColor: "red"});
+                b.colors = M.OutlinedTextFieldDefaults.tonalColors({errorBorderColor: "blue"});
+            }
+            assignColors();
+            gc();
+            wait(0);
+            verify(!!a.colors);
+            verify(!!b.colors);
+            a.isError = b.isError = true;
+            tryCompare(get(a, "Editor"), "color", Qt.color("red"));
+            tryCompare(get(b, "Outline"), "strokeColor", Qt.color("blue"));
+        }
+        function test_tonalSameValueOverride() {
+            Theme.setThemeMode("light");
+            const a = M.TextFieldDefaults.tonalColors();
+            const b = M.OutlinedTextFieldDefaults.tonalColors();
+            const container = a.focusedContainerColor;
+            const outline = b.focusedIndicatorColor;
+            a.focusedContainerColor = container;
+            b.focusedIndicatorColor = outline;
+
+            Theme.setThemeMode("dark");
+            verify(!Qt.colorEqual(container, Theme.colors.surfaceContainer));
+            verify(!Qt.colorEqual(outline, Theme.colors.outlineVariant));
+            compare(a.focusedContainerColor, container);
+            compare(b.focusedIndicatorColor, outline);
+            compare(a.unfocusedContainerColor, Theme.colors.surfaceContainer);
+            compare(b.unfocusedIndicatorColor, Theme.colors.outlineVariant);
         }
         function test_defaults() {
             const f = make(outlined, { labelPosition: M.TextFieldLabelPosition.inside() });

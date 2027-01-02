@@ -1,5 +1,7 @@
 import QtQuick
 import QtTest
+import "../support"
+import QtQuick.Layouts
 import MD3E.Components as M
 import MD3E.Theme
 import MD3E.Icons
@@ -60,6 +62,8 @@ Rectangle {
         }
     }
 
+    WindowCapture { id: capture }
+
     TestCase {
         name: "Card"
         when: windowShown
@@ -67,6 +71,57 @@ Rectangle {
         function cleanup() {
             mouseMove(scene, scene.width - 2, scene.height - 2);
             Theme.reset();
+        }
+
+        Component {
+            id: liveSpec
+            QtObject {
+                property real radius: 7
+                property real width: 3
+                property color color: "red"
+            }
+        }
+
+        function test_destroyedSpecifications() {
+            const c = createTemporaryObject(interactiveCard, scene);
+            const surface = findChild(c, "cardSurface");
+            const spec = liveSpec.createObject(scene);
+            c.shape = spec;
+            c.border = spec;
+            compare(surface.topLeftRadius, 7);
+            compare(surface.border.width, 3);
+            spec.destroy();
+            tryCompare(surface.border, "width", 0);
+            compare(surface.topLeftRadius, 0);
+            ++c.width;
+            compare(c.shape, null);
+            compare(c.border, null);
+        }
+
+        Component {
+            id: constrainedCard
+            M.Card {
+                height: 200
+                ListView {
+                    objectName: "list"
+                    implicitWidth: 120; implicitHeight: 50
+                    Layout.fillHeight: true
+                    Layout.minimumHeight: 40
+                    Layout.maximumHeight: 60
+                }
+                Item { objectName: "other"; implicitHeight: 50; Layout.fillHeight: true }
+            }
+        }
+
+        function test_constrainedFill() {
+            const c = createTemporaryObject(constrainedCard, scene);
+            const list = findChild(c, "list"), other = findChild(c, "other");
+            compare(c.implicitWidth, 120);
+            compare(list.height, 60);
+            compare(other.height, 140);
+            c.height = 60;
+            compare(list.height, 40);
+            compare(other.height, 20);
         }
 
         function test_nonInteractiveContainer() {
@@ -99,8 +154,7 @@ Rectangle {
             const card = createTemporaryObject(interactiveCard, scene, { shape: 0 });
             const surface = findChild(card, "cardSurface");
             function corner(x) {
-                const p = card.mapToItem(scene, x, card.height - 2);
-                return grabImage(scene).pixel(Math.round(p.x * Screen.devicePixelRatio), Math.round(p.y * Screen.devicePixelRatio));
+                return capture.pixel(grabImage(capture), card, x, card.height - 2);
             }
             compare(corner(1), surface.color);
             card.shape = { bottomStart: 18, bottomEnd: 0 };
@@ -132,12 +186,10 @@ Rectangle {
                 compare(input.width, 180);
                 compare(input.height, 92);
                 // Sample the composed scene: grabbing the ring alone misses clipping.
-                const image = grabImage(scene);
-                const scale = scene.Screen.devicePixelRatio;
+                const image = grabImage(capture);
                 const edge = margin + ring.border.width / 2;
                 for (const [x, y] of [[edge, 46], [180 - edge, 46], [90, edge], [90, 92 - edge]]) {
-                    const p = c.mapToItem(scene, x, y);
-                    compare(image.pixel(Math.floor(p.x * scale), Math.floor(p.y * scale)), Theme.colors.secondary);
+                    compare(capture.pixel(image, c, x, y, Math.floor), Theme.colors.secondary);
                 }
             }
             c.clip = true;

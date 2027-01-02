@@ -1,6 +1,6 @@
 # SearchBarWidth 搜索应用栏宽度模式
 
-[组件总览](../components.md) · [概览](https://m3.material.io/components/search/overview) · [指南](https://m3.material.io/components/search/guidelines) · [规格](https://m3.material.io/components/search/specs) · [无障碍](https://m3.material.io/components/search/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [Compose 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [QML 源码](../../src/components/SearchBarWidth/SearchBarWidth.qml)
+[组件总览](../components.md) · [概览](https://m3.material.io/components/search/overview) · [指南](https://m3.material.io/components/search/guidelines) · [规格](https://m3.material.io/components/search/specs) · [无障碍](https://m3.material.io/components/search/accessibility) · [Compose API](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary) · [Compose 1.5.0 源码](https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.5.0/material3-1.5.0-sources.jar) · [C++ 声明](../../src/components/SearchBarWidth/SearchBarWidth.h) · [实现](../../src/components/SearchBarWidth/SearchBarWidth.cpp)
 
 [SearchTopAppBar](SearchTopAppBar.md) 的 `searchBarWidth: var` 参数接受 QML 单例 `SearchBarWidth` 提供的两种宽度策略。可用宽度先扣除安全区、内距、导航和尾操作，再扣除两侧各 8 dp。默认居中，`searchBarHorizontalAlignment` 可改为逻辑起始或末端对齐。
 

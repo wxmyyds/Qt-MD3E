@@ -36,25 +36,26 @@ Rectangle {
         id: small; width: parent.width
         title: titleText; subtitle: scene.extra ? detail : null
         navigationIcon: back; actions: buttons
-        scrollBehavior: M.TopAppBarDefaults.PinnedScrollBehavior { flickable: list }
+        scrollBehavior: M.TopAppBarPinnedScrollBehavior { flickable: list }
     }
     M.MediumFlexibleTopAppBar {
         id: medium; y: 80; width: parent.width
         title: titleText; subtitle: scene.extra ? detail : null
         navigationIcon: back; actions: buttons
-        scrollBehavior: M.TopAppBarDefaults.ExitUntilCollapsedScrollBehavior { flickable: list }
+        scrollBehavior: M.TopAppBarExitUntilCollapsedScrollBehavior { flickable: list }
     }
     M.LargeFlexibleTopAppBar {
         id: large; y: 230; width: parent.width
         title: titleText; subtitle: scene.extra ? detail : null
         navigationIcon: back; actions: buttons
-        scrollBehavior: M.TopAppBarDefaults.EnterAlwaysScrollBehavior { flickable: list }
+        scrollBehavior: M.TopAppBarEnterAlwaysScrollBehavior { flickable: list }
     }
+    Component { id: widthSpec; QtObject { property real maxWidth: 300 } }
     M.SearchBarState { id: searchState }
     QtObject { id: query; property string text: "" }
     Component {
         id: field
-        M.SearchBarDefaults.InputField {
+        M.SearchBarInputField {
             textFieldState: query; searchBarState: searchState
             placeholder: Text { text: "Search files" }
         }
@@ -63,7 +64,7 @@ Rectangle {
         id: search; y: 400; width: 440
         state: searchState; inputField: field
         navigationIcon: back; actions: buttons
-        scrollBehavior: M.SearchBarDefaults.EnterAlwaysSearchBarScrollBehavior { flickable: list }
+        scrollBehavior: M.SearchBarEnterAlwaysScrollBehavior { flickable: list }
     }
     M.ExpandedFullScreenContainedSearchBar { state: searchState; inputField: field; content: Item {} }
     TestCase {
@@ -74,6 +75,7 @@ Rectangle {
             scene.heading = "My files"; scene.presses = 0; list.contentY = 0; search.width = 440;
             small.titleHorizontalAlignment = Qt.AlignLeft; small.enabled = true;
             small.width = Qt.binding(() => scene.width);
+            search.searchBarWidth = M.SearchBarWidth.Bounded;
             search.windowInsets = Qt.rect(0,0,0,0); search.contentPadding = Qt.rect(0,0,0,0);
             small.windowInsets = Qt.rect(0,0,0,0); small.contentPadding = Qt.rect(0,0,0,0);
             Theme.reset(); scene.forceActiveFocus(); mouseMove(scene, 605, 515); wait(20);
@@ -174,6 +176,23 @@ Rectangle {
             keyClick(Qt.Key_Return); compare(scene.presses,1);
             keyClick(Qt.Key_Tab); verify(findChild(small,"sort").activeFocus);
             small.enabled = false; mouseClick(nav); compare(scene.presses,1);
+        }
+        function test_destroyedSearchWidth() {
+            const entry = findChild(search, "appBarSearch");
+            search.width = 1000;
+            const old = createTemporaryObject(widthSpec, scene);
+            const current = createTemporaryObject(widthSpec, scene);
+            search.searchBarWidth = old;
+            search.searchBarWidth = current;
+            old.destroy();
+            wait(0);
+            compare(search.searchBarWidth, current);
+            compare(entry.width, 300);
+            current.destroy();
+            tryCompare(search, "searchBarWidth", null);
+            compare(entry.width, 720);
+            search.width = 440;
+            compare(entry.width, 272);
         }
         function test_search() {
             const entry = findChild(search,"appBarSearch");

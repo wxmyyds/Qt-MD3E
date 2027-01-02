@@ -76,4 +76,4 @@ Host 在底部居中显示消息，保留主题 margin，退出时停止接受�
 
 默认 Host 会用 `Accessible.announce` 礼貌播报消息；具体播报取决于 Qt 平台和辅助技术。应用仍应避免将关键错误只放在 Snackbar 中。
 
-源码：[Snackbar](../../src/components/Snackbar/Snackbar.qml) · [SnackbarHost](../../src/components/SnackbarHost/SnackbarHost.qml) · [SnackbarHostState](../../src/components/SnackbarHostState/SnackbarHostState.qml)
+源码：[Snackbar](../../src/components/Snackbar/Snackbar.cpp) · [SnackbarHost](../../src/components/SnackbarHost/SnackbarHost.cpp) · [SnackbarHostState](../../src/components/SnackbarHostState/SnackbarHostState.cpp)

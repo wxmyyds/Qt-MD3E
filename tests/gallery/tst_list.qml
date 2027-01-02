@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Components as M
 import MD3E.Theme
 import QtMD3E.Gallery
@@ -8,6 +9,7 @@ Item {
     id: scene
     width: 900; height: 560
     Component { id: preview; Gallery { anchors.fill: parent; currentId: "List" } }
+    WindowCapture { id: capture }
     TestCase {
         name: "GalleryLists"
         when: windowShown
@@ -45,11 +47,10 @@ Item {
             const inner = segmented ? Appearance.list.innerRadius : 0;
             function sample(image, item) {
                 // Sample the top padding, clear of text and icons even without the symbol font.
-                const p = item.mapToItem(gallery, item.width / 2, item.contentPadding.top / 2);
-                return image.pixel(Math.round(p.x), Math.round(p.y));
+                return capture.pixel(image, item, item.width / 2, item.contentPadding.top / 2);
             }
             mouseMove(gallery, 1, 1);
-            tryVerify(() => Qt.colorEqual(sample(grabImage(gallery), parent), Theme.colors.surface));
+            tryVerify(() => Qt.colorEqual(sample(grabImage(capture), parent), Theme.colors.surface));
             compare(input.Accessible.description, "本周的书单与笔记，已收起");
             compare(indicator.color, Theme.colors.surface);
             compare(indicator.radius, indicator.width / 2);
@@ -72,13 +73,13 @@ Item {
             tryCompare(findChild(last, "listItemSurface"), "bottomLeftRadius", Appearance.list.outerRadius);
             tryVerify(() => first.mapToItem(parent, 0, 0).y === parent.height + gap
                 && last.mapToItem(first, 0, 0).y === first.height + gap);
-            tryVerify(() => Qt.colorEqual(sample(grabImage(gallery), parent), Theme.colors.surface));
-            const image = grabImage(gallery);
+            tryVerify(() => Qt.colorEqual(sample(grabImage(capture), parent), Theme.colors.surface));
+            const image = grabImage(capture);
             compare(sample(image, first), Theme.colors.surface);
             compare(sample(image, last), Theme.colors.surface);
             mouseMove(first, 60, 20);
-            tryVerify(() => !Qt.colorEqual(sample(grabImage(gallery), first), Theme.colors.surface));
-            const hover = grabImage(gallery);
+            tryVerify(() => !Qt.colorEqual(sample(grabImage(capture), first), Theme.colors.surface));
+            const hover = grabImage(capture);
             compare(sample(hover, parent), Theme.colors.surface);
             compare(sample(hover, last), Theme.colors.surface);
             mouseClick(first);

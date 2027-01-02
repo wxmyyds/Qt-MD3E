@@ -217,6 +217,61 @@ Rectangle {
             tryCompare(bound, "visibleInOverlay", false);
         }
 
+        function test_detachAndReopen() {
+            show();
+            dialog.parent = null;
+            verify(!dialog.visibleInOverlay && !dialog.opened);
+            dialog.parent = scene;
+            tryCompare(dialog, "opened", true);
+            dialog.visible = false;
+            verify(!dialog.visibleInOverlay && !dialog.opened);
+            dialog.close();
+            dialog.visible = true;
+            verify(!dialog.visibleInOverlay && !dialog.opened);
+        }
+
+        function test_reopenFromVisibilitySignal() {
+            show();
+            const popup = get("alertDialogPopup");
+            function reopen() {
+                if (!dialog.visibleInOverlay) {
+                    dialog.visibleInOverlayChanged.disconnect(reopen);
+                    dialog.open();
+                }
+            }
+            dialog.visibleInOverlayChanged.connect(reopen);
+            dialog.close();
+            tryCompare(dialog, "opened", true);
+            verify(popup.visible && !!popup.parent);
+            mouseClick(get("dlgConfirmBtn"));
+            compare(dialog.commits, 1);
+        }
+
+        function test_detachDuringDismissal() {
+            show();
+            keyClick(Qt.Key_Escape);
+            dialog.parent = null;
+            tryCompare(dialog, "dismisses", 1);
+            verify(!dialog.visibleInOverlay && !dialog.opened);
+            dialog.parent = scene;
+            show();
+            dialog.close();
+            tryCompare(dialog, "visibleInOverlay", false);
+            compare(dialog.dismisses, 1);
+        }
+
+        function test_noActivationDuringExit() {
+            show();
+            keyClick(Qt.Key_Tab);
+            verify(get("dlgConfirmBtn").activeFocus || get("dlgDismissBtn").activeFocus);
+            dialog.openedChanged.connect(() => {
+                if (!dialog.opened) keyClick(Qt.Key_Return);
+            });
+            dialog.close();
+            keyClick(Qt.Key_Return);
+            compare(dialog.commits + dialog.dismisses, 0);
+        }
+
         function test_interruptedExit() {
             dialog.visibleInOverlay = Qt.binding(() => suite.hostOpen);
             hostOpen = true;

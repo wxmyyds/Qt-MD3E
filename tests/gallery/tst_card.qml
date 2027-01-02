@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import QtMD3E.Gallery
 import MD3E.Components as M
 import MD3E.Theme
@@ -9,6 +10,8 @@ Item {
     width: 1200
     height: 840
     Gallery { id: gallery; anchors.fill: parent; currentId: "Card" }
+
+    WindowCapture { id: capture }
 
     TestCase {
         name: "GalleryCard"
@@ -28,8 +31,7 @@ Item {
                 for (const dark of [true, false]) {
                     Theme.setDark(dark);
                     verify(waitForRendering(gallery));
-                    const point = card.mapToItem(gallery, 8, card.height / 2);
-                    compare(grabImage(gallery).pixel(point.x, point.y), card.colors.disabledContainerColor);
+                    compare(capture.pixel(grabImage(capture), card, 8, card.height / 2), card.colors.disabledContainerColor);
                 }
             } finally {
                 toggle.click();

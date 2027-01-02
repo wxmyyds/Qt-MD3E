@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../support"
 import MD3E.Theme
 import MD3E.Components as M
 
@@ -31,17 +32,14 @@ Rectangle {
         }
     }
 
+    WindowCapture { id: capture }
+
     TestCase {
         name: "LoadingIndicator"
         when: windowShown
 
         function cleanup() { Theme.reset(); }
 
-        function pixel(image, item, x, y) {
-            const point = item.mapToItem(scene, x, y);
-            const scale = scene.Screen.devicePixelRatio;
-            return image.pixel(Math.floor(point.x * scale), Math.floor(point.y * scale));
-        }
 
         function test_defaults() {
             compare(M.LoadingIndicatorDefaults.containerWidth, 48);
@@ -131,9 +129,9 @@ Rectangle {
             const first = findChild(plain, "loadingCanvas"), second = findChild(contained, "loadingCanvas");
             tryVerify(() => !!first.context && !!second.context);
             verify(first.context !== second.context);
-            const image = grabImage(scene);
-            compare(pixel(image, plain, 24, 24), Theme.colors.primary);
-            compare(pixel(image, contained, 24, 24), Theme.colors.onPrimaryContainer);
+            const image = grabImage(capture);
+            compare(capture.pixel(image, plain, 24, 24, Math.floor), Theme.colors.primary);
+            compare(capture.pixel(image, contained, 24, 24, Math.floor), Theme.colors.onPrimaryContainer);
 
             plain.progress = NaN;
             contained.progress = NaN;
@@ -145,19 +143,19 @@ Rectangle {
             compare(plain._elapsedMs, 0);
             compare(contained._elapsedMs, 160);
             plain.color = Theme.colors.error;
-            tryVerify(() => Qt.colorEqual(pixel(grabImage(scene), plain, 24, 24), Theme.colors.error));
-            compare(pixel(grabImage(scene), contained, 24, 24), Theme.colors.onPrimaryContainer);
+            tryVerify(() => Qt.colorEqual(capture.pixel(grabImage(capture), plain, 24, 24, Math.floor), Theme.colors.error));
+            compare(capture.pixel(grabImage(capture), contained, 24, 24, Math.floor), Theme.colors.onPrimaryContainer);
         }
 
         function test_pixelsAndNoShadow() {
             Theme.setThemeMode("light");
             const indicator = createTemporaryObject(containedFactory, scene, { y: 8, width: 96, height: 96, progress: 1.0 });
             wait(40);
-            const shot = grabImage(scene);
-            compare(pixel(shot, indicator, 48, 48), Theme.colors.onPrimaryContainer);
-            compare(pixel(shot, indicator, 48, 3), Theme.colors.primaryContainer);
-            compare(pixel(shot, indicator, -2, 48), Theme.colors.surface);
-            compare(pixel(shot, indicator, 48, 98), Theme.colors.surface);
+            const shot = grabImage(capture);
+            compare(capture.pixel(shot, indicator, 48, 48, Math.floor), Theme.colors.onPrimaryContainer);
+            compare(capture.pixel(shot, indicator, 48, 3, Math.floor), Theme.colors.primaryContainer);
+            compare(capture.pixel(shot, indicator, -2, 48, Math.floor), Theme.colors.surface);
+            compare(capture.pixel(shot, indicator, 48, 98, Math.floor), Theme.colors.surface);
         }
     }
 }

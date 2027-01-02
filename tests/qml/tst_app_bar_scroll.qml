@@ -11,13 +11,20 @@ Item {
         flickDeceleration: 1000
     }
     Flickable { id: other; width: 320; height: 300; contentHeight: 1000; topMargin: 12 }
-    Component { id: pinned; M.TopAppBarDefaults.PinnedScrollBehavior {} }
-    Component { id: enter; M.TopAppBarDefaults.EnterAlwaysScrollBehavior {} }
-    Component { id: exitUntil; M.TopAppBarDefaults.ExitUntilCollapsedScrollBehavior {} }
-    Component { id: search; M.SearchBarDefaults.EnterAlwaysSearchBarScrollBehavior {} }
+    Component { id: pinned; M.TopAppBarPinnedScrollBehavior {} }
+    Component { id: enter; M.TopAppBarEnterAlwaysScrollBehavior {} }
+    Component { id: exitUntil; M.TopAppBarExitUntilCollapsedScrollBehavior {} }
+    Component { id: search; M.SearchBarEnterAlwaysScrollBehavior {} }
+    Component {
+        id: searchBar
+        M.SearchTopAppBar {
+            state: M.SearchBarState {}
+            inputField: Item {}
+        }
+    }
     Component {
         id: restored
-        M.TopAppBarDefaults.EnterAlwaysScrollBehavior {
+        M.TopAppBarEnterAlwaysScrollBehavior {
             state: M.TopAppBarState {
                 initialHeightOffsetLimit: -100
                 initialHeightOffset: -40
@@ -140,6 +147,34 @@ Item {
             view.contentY = 60;
             compare(state.scrollOffset, -60);
             compare(previous.scrollOffset, -42);
+        }
+        function test_parentlessBindings() {
+            const bar = createTemporaryObject(searchBar, tests);
+            function bind() {
+                bar.scrollBehavior = search.createObject(null, {flickable: view});
+                bar.scrollBehavior.scrollState = searchState.createObject(null);
+            }
+            bind();
+            gc(); wait(0);
+            verify(!!bar.scrollBehavior);
+            verify(!!bar.scrollBehavior.scrollState);
+            view.contentY = 20;
+            compare(bar.scrollBehavior.scrollState.scrollOffset, -20);
+        }
+        function test_rebindDuringScroll() {
+            const field = behavior(search);
+            const previous = field.scrollState;
+            const replacement = createTemporaryObject(searchState, tests);
+            previous.contentOffsetChanged.connect(() => field.scrollState = replacement);
+            view.contentY = 28;
+            compare(field.scrollState, replacement);
+            compare(replacement.scrollOffset, -28);
+            compare(replacement.contentOffset, -28);
+            replacement.contentOffsetChanged.connect(() => field.scrollState = null);
+            view.contentY = 40;
+            compare(field.scrollState, null);
+            compare(field._offset, 0);
+            verify(!field._draggable);
         }
         function test_snapExpanded() {
             const field = behavior(search);
